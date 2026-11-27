@@ -79,7 +79,8 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public void ApplyTransitionSnapshot(MissionTransitionSnapshot transitionSnapshot, int? missionNumber, bool isMatchConnected)
+        public void ApplyTransitionSnapshot(MissionTransitionSnapshot transitionSnapshot, int? missionNumber,
+            bool isMatchConnected)
         {
             _currentTransition = transitionSnapshot;
             _currentMissionNumber = missionNumber;

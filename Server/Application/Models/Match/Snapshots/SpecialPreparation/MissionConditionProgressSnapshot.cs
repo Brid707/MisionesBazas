@@ -8,6 +8,7 @@ namespace Application.Models
         public int TricksWonWithNormalOneCount { get; set; }
 
         public int[] SpecialWinningCardIds { get; set; }
+
         public int CapturedHeartCardCount { get; set; }
     }
 }

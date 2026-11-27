@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Application.Models;
 using Contract = Services.DataContracts;
@@ -9,14 +10,16 @@ namespace Services.Mapping
     internal static class MissionRetryMapper
     {
         private static readonly IReadOnlyDictionary<RetryRejection, Contract.MissionRetryRejectionReason>
-            s_rejectionReasons = new Dictionary<RetryRejection, Contract.MissionRetryRejectionReason>
+            RejectionReasons = new Dictionary<RetryRejection, Contract.MissionRetryRejectionReason>
             {
                 { RetryRejection.None, Contract.MissionRetryRejectionReason.None },
                 { RetryRejection.MatchUnavailable, Contract.MissionRetryRejectionReason.MatchUnavailable },
                 { RetryRejection.ParticipantNotAllowed, Contract.MissionRetryRejectionReason.ParticipantNotAllowed },
                 { RetryRejection.InvalidSubmission, Contract.MissionRetryRejectionReason.InvalidSubmission },
-                { RetryRejection.SubmissionIdentityReused,
-                    Contract.MissionRetryRejectionReason.SubmissionIdentityReused },
+                {
+                    RetryRejection.SubmissionIdentityReused,
+                    Contract.MissionRetryRejectionReason.SubmissionIdentityReused
+                },
                 { RetryRejection.WrongMissionAttempt, Contract.MissionRetryRejectionReason.WrongMissionAttempt },
                 { RetryRejection.RetryUnavailable, Contract.MissionRetryRejectionReason.RetryUnavailable },
                 { RetryRejection.StaleMatchState, Contract.MissionRetryRejectionReason.StaleMatchState },
@@ -39,6 +42,12 @@ namespace Services.Mapping
 
         internal static Contract.MissionRetryDecision MapDecision(MissionRetryConfirmation confirmation)
         {
+            if (!RejectionReasons.TryGetValue(confirmation.RejectionReason,
+                out Contract.MissionRetryRejectionReason rejectionReason))
+            {
+                throw new ArgumentOutOfRangeException(nameof(confirmation));
+            }
+
             return new Contract.MissionRetryDecision
             {
                 MissionRetrySubmissionId = confirmation.MissionRetrySubmissionId,
@@ -46,7 +55,7 @@ namespace Services.Mapping
                 HasRestartedMission = confirmation.HasRestartedMission,
                 CommittedMatchStateVersion = confirmation.CommittedMatchStateVersion,
                 CurrentMissionAttemptId = confirmation.CurrentMissionAttemptId,
-                RejectionReason = s_rejectionReasons[confirmation.RejectionReason]
+                RejectionReason = rejectionReason
             };
         }
     }

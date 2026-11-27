@@ -1,15 +1,28 @@
+using System;
 using System.Collections.Generic;
 using Application.Models;
+using Domain;
 using Services.DataContracts;
 using TrickTakingMissions.Rules.Enums;
+using AppActionType = Application.Models.DistressSignalActionType;
+using ContractActionType = Services.DataContracts.DistressSignalActionType;
 using ContractDirection = Services.DataContracts.DistressPassDirection;
-
-using Domain;
 
 namespace Services.Mapping
 {
     internal static class DistressSignalMapper
     {
+        private static readonly IReadOnlyDictionary<ContractActionType, AppActionType> ActionTypesByContract =
+            new Dictionary<ContractActionType, AppActionType>
+            {
+                { ContractActionType.None, AppActionType.None },
+                { ContractActionType.ProposeUsage, AppActionType.ProposeUsage },
+                { ContractActionType.VoteUsage, AppActionType.VoteUsage },
+                { ContractActionType.VoteDirection, AppActionType.VoteDirection },
+                { ContractActionType.SubmitPassCard, AppActionType.SubmitPassCard },
+                { ContractActionType.CancelProposal, AppActionType.CancelProposal }
+            };
+
         private static readonly IReadOnlyDictionary<ContractDirection, PassDirection> DirectionsByContract =
             new Dictionary<ContractDirection, PassDirection>
             {
@@ -26,9 +39,14 @@ namespace Services.Mapping
                 { DistressSignalRejection.MatchUnavailable, DistressSignalFailureReason.MatchUnavailable },
                 { DistressSignalRejection.ParticipantNotAllowed, DistressSignalFailureReason.ParticipantNotAllowed },
                 { DistressSignalRejection.WrongMissionAttempt, DistressSignalFailureReason.WrongMissionAttempt },
-                { DistressSignalRejection.MissionPreparationRequired,
-                    DistressSignalFailureReason.MissionPreparationRequired },
-                { DistressSignalRejection.MissionAttemptFinished, DistressSignalFailureReason.MissionAttemptFinished },
+                {
+                    DistressSignalRejection.MissionPreparationRequired,
+                    DistressSignalFailureReason.MissionPreparationRequired
+                },
+                {
+                    DistressSignalRejection.MissionAttemptFinished,
+                    DistressSignalFailureReason.MissionAttemptFinished
+                },
                 { DistressSignalRejection.DistressAlreadyUsed, DistressSignalFailureReason.DistressAlreadyUsed },
                 { DistressSignalRejection.TrickAlreadyStarted, DistressSignalFailureReason.TrickAlreadyStarted },
                 { DistressSignalRejection.RadioAlreadyUsed, DistressSignalFailureReason.RadioAlreadyUsed },
@@ -49,7 +67,7 @@ namespace Services.Mapping
                 CardIdToPass = submission.CardIdToPass,
                 SelectedDirection = selectedDirection,
                 IsVoteAccepted = submission.IsVoteAccepted,
-                ActionType = (Application.Models.DistressSignalActionType)(int)submission.ActionType
+                ActionType = MapEnum(submission.ActionType, ActionTypesByContract)
             };
         }
 
@@ -58,6 +76,17 @@ namespace Services.Mapping
             return FailuresByRejection.TryGetValue(rejection, out DistressSignalFailureReason reason)
                 ? reason
                 : DistressSignalFailureReason.InvalidSubmission;
+        }
+
+        private static TTarget MapEnum<TSource, TTarget>(TSource sourceValue, IReadOnlyDictionary<TSource, TTarget>
+            mappings) where TSource : struct, Enum where TTarget : struct, Enum
+        {
+            if (!mappings.TryGetValue(sourceValue, out TTarget mappedValue))
+            {
+                throw new ArgumentOutOfRangeException(nameof(sourceValue));
+            }
+
+            return mappedValue;
         }
     }
 }

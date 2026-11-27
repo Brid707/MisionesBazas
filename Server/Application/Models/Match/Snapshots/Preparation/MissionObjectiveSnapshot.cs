@@ -14,6 +14,7 @@ namespace Application.Models
         public int? AssignedPlayerUserId { get; set; }
 
         public bool IsRevealed { get; set; }
+
         public MissionObjectiveStatus Status { get; set; }
 
         public int? CompletedAtTrickNumber { get; set; }

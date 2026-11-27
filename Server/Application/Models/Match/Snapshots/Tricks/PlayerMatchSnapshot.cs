@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>
@@ -35,7 +34,9 @@ namespace Application.Models
         public PlayerMissionPreparationSnapshot MissionPreparation { get; set; }
 
         public PlayerCapturedCardsSnapshot[] CapturedCardsByPlayer { get; set; }
+
         public MissionEvaluationSnapshot MissionEvaluation { get; set; }
+
         public MissionRetrySnapshot MissionRetry { get; set; }
 
         public MissionTransitionSnapshot MissionTransition { get; set; }
@@ -43,8 +44,11 @@ namespace Application.Models
         public PlayerRadioCommunicationSnapshot[] RadioCommunications { get; set; }
 
         public RadioCommunicationMode RadioMode { get; set; }
+
         public MissionConditionProgressSnapshot MissionConditionProgress { get; set; }
+
         public RadioAvailabilitySnapshot OwnRadioAvailability { get; set; }
+
         public DistressSignalSnapshot DistressSignal { get; set; }
     }
 }

@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>

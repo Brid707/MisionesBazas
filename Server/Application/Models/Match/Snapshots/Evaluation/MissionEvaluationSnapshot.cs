@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Describes public attempt progress without private hands or hidden objective identities.</summary>

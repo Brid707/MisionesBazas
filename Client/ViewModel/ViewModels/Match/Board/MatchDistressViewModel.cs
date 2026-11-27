@@ -56,14 +56,21 @@ namespace ViewModel.ViewModels
             _participantUserId = participantUserId;
             _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
             _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ?? throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ?? throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
+            _matchStateVersionProvider = matchStateVersionProvider ??
+                throw new ArgumentNullException(nameof(matchStateVersionProvider));
+            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
+                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
             _isDisposedProvider = isDisposedProvider ?? throw new ArgumentNullException(nameof(isDisposedProvider));
-            _isMatchConnectedProvider = isMatchConnectedProvider ?? throw new ArgumentNullException(nameof(isMatchConnectedProvider));
-            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ?? throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
-            _isMissionAttemptFinishedProvider = isMissionAttemptFinishedProvider ?? throw new ArgumentNullException(nameof(isMissionAttemptFinishedProvider));
-            _participantNameResolver = participantNameResolver ?? throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ?? throw new ArgumentNullException(nameof(synchronizeMatchAction));
+            _isMatchConnectedProvider = isMatchConnectedProvider ??
+                throw new ArgumentNullException(nameof(isMatchConnectedProvider));
+            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ??
+                throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
+            _isMissionAttemptFinishedProvider = isMissionAttemptFinishedProvider ??
+                throw new ArgumentNullException(nameof(isMissionAttemptFinishedProvider));
+            _participantNameResolver = participantNameResolver ??
+                throw new ArgumentNullException(nameof(participantNameResolver));
+            _synchronizeMatchAction = synchronizeMatchAction ??
+                throw new ArgumentNullException(nameof(synchronizeMatchAction));
             _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
             _setFeedbackAction = setFeedbackAction ?? throw new ArgumentNullException(nameof(setFeedbackAction));
 

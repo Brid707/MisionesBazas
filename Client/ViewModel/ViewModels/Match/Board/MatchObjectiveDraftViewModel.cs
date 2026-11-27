@@ -44,16 +44,22 @@ namespace ViewModel.ViewModels
             _participantUserId = participantUserId;
             _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
             _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ?? throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ?? throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _isSpecialPreparationVisibleProvider = isSpecialPreparationVisibleProvider ?? throw new ArgumentNullException(nameof(isSpecialPreparationVisibleProvider));
-            _participantNameResolver = participantNameResolver ?? throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ?? throw new ArgumentNullException(nameof(synchronizeMatchAction));
+            _matchStateVersionProvider = matchStateVersionProvider ??
+                throw new ArgumentNullException(nameof(matchStateVersionProvider));
+            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
+                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
+            _isSpecialPreparationVisibleProvider = isSpecialPreparationVisibleProvider ??
+                throw new ArgumentNullException(nameof(isSpecialPreparationVisibleProvider));
+            _participantNameResolver = participantNameResolver ??
+                throw new ArgumentNullException(nameof(participantNameResolver));
+            _synchronizeMatchAction = synchronizeMatchAction ??
+                throw new ArgumentNullException(nameof(synchronizeMatchAction));
             _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
             _isDisposedProvider = isDisposedProvider ?? throw new ArgumentNullException(nameof(isDisposedProvider));
 
             UnassignedMissionObjectives = new ObservableCollection<MissionObjectiveViewModel>();
-            SelectMissionObjectiveCommand = new AsyncRelayCommand(SelectMissionObjectiveAsync, CanSelectMissionObjective);
+            SelectMissionObjectiveCommand = new AsyncRelayCommand(
+                SelectMissionObjectiveAsync, CanSelectMissionObjective);
             PassObjectiveDraftCommand = new AsyncRelayCommand(PassObjectiveDraftAsync, CanSubmitObjectiveDraft);
         }
 

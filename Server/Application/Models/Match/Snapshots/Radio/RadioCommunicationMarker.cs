@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Identifies radio communication state without carrying private hands.</summary>

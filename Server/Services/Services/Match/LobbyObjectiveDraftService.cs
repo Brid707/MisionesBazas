@@ -17,20 +17,19 @@ namespace Services.Services
         private readonly Action _ensureSessionBudget;
         private readonly Action<string, int> _ensureParticipantAllowed;
 
-        public LobbyObjectiveDraftService(
-            ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged,
-            Action ensureSessionBudget,
-            Action<string, int> ensureParticipantAllowed)
+        public LobbyObjectiveDraftService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
+            Action ensureSessionBudget, Action<string, int> ensureParticipantAllowed)
         {
             _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ?? throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
+            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
+                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
             _ensureSessionBudget = ensureSessionBudget ?? throw new ArgumentNullException(nameof(ensureSessionBudget));
-            _ensureParticipantAllowed = ensureParticipantAllowed ?? throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _ensureParticipantAllowed = ensureParticipantAllowed ??
+                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
         }
 
-        public MissionObjectiveDraftDecision ProcessObjectiveDraftAction(
-            MissionObjectiveDraftSubmission submission, int participantUserId)
+        public MissionObjectiveDraftDecision ProcessObjectiveDraftAction(MissionObjectiveDraftSubmission submission,
+            int participantUserId)
         {
             if (submission == null || string.IsNullOrWhiteSpace(submission.LobbyCode) ||
                 submission.LobbyCode.Length > MaximumMatchActionLobbyCodeLength)

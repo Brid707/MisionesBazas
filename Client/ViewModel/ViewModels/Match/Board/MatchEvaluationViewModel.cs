@@ -44,7 +44,8 @@ namespace ViewModel.ViewModels
             NotifyMissionEvaluationProperties();
         }
 
-        public string GetMatchFaultFeedback(MatchAccessFault matchAccessFault, bool hasPendingRadio, bool hasPendingPreparation)
+        public string GetMatchFaultFeedback(MatchAccessFault matchAccessFault, bool hasPendingRadio,
+            bool hasPendingPreparation)
         {
             string feedbackResourceKey = "Match_AccessUnavailable";
             if (matchAccessFault?.FailureCode == nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached))

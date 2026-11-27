@@ -17,20 +17,20 @@ namespace Services.Services
         private readonly Action _ensureSessionBudget;
         private readonly Action<string, int> _ensureParticipantAllowed;
 
-        public LobbySpecialPreparationService(
-            ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged,
-            Action ensureSessionBudget,
+        public LobbySpecialPreparationService(ILobbyUseCase lobbyUseCase,
+            Action<string, long> broadcastMatchStateChanged, Action ensureSessionBudget,
             Action<string, int> ensureParticipantAllowed)
         {
             _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ?? throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
+            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
+                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
             _ensureSessionBudget = ensureSessionBudget ?? throw new ArgumentNullException(nameof(ensureSessionBudget));
-            _ensureParticipantAllowed = ensureParticipantAllowed ?? throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _ensureParticipantAllowed = ensureParticipantAllowed ??
+                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
         }
 
-        public MissionPreparationConfirmation IdentifyHeartNineOwner(
-            HeartNineIdentificationSubmission submission, int participantUserId)
+        public MissionPreparationConfirmation IdentifyHeartNineOwner(HeartNineIdentificationSubmission submission,
+            int participantUserId)
         {
             if (submission == null)
             {
@@ -39,13 +39,14 @@ namespace Services.Services
             return CommitMissionPreparation(MissionPreparationMapper.MapSubmission(submission), participantUserId);
         }
 
-        public MissionPreparationConfirmation AssignMissionTrickDistribution(
-            MissionTrickDistributionSubmission submission, int participantUserId)
+        public MissionPreparationConfirmation AssignMissionTrickDistribution(MissionTrickDistributionSubmission
+            submission, int participantUserId)
         {
             if (submission == null)
             {
                 throw CreatePreparationFault(MissionPreparationFailureReason.InvalidSubmission);
             }
+
             return CommitMissionPreparation(MissionPreparationMapper.MapSubmission(submission), participantUserId);
         }
 
@@ -56,6 +57,7 @@ namespace Services.Services
             {
                 throw CreatePreparationFault(MissionPreparationFailureReason.InvalidSubmission);
             }
+
             return CommitMissionPreparation(MissionPreparationMapper.MapSubmission(submission), participantUserId);
         }
 
@@ -67,6 +69,7 @@ namespace Services.Services
             {
                 throw CreatePreparationFault(MissionPreparationFailureReason.InvalidSubmission);
             }
+
             return CommitMissionPreparation(MissionPreparationMapper.MapSubmission(submission), participantUserId);
         }
 
@@ -83,6 +86,7 @@ namespace Services.Services
             _ensureParticipantAllowed(request.LobbyCode, participantUserId);
 
             MissionPreparationCommit commit = ExecuteMissionPreparation(request, participantUserId);
+
             if (commit.Rejection != MissionPreparationRejection.None)
             {
                 throw CreatePreparationFault(MissionPreparationMapper.MapRejection(commit.Rejection));
@@ -122,6 +126,7 @@ namespace Services.Services
                     FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable)
                 }, new FaultReason(ex.Message));
             }
+
             return commit;
         }
 

@@ -69,24 +69,34 @@ namespace ViewModel.ViewModels
             _participantUserId = participantUserId;
             _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
             _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ?? throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ?? throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _isMatchInPlayableStateProvider = isMatchInPlayableStateProvider ?? throw new ArgumentNullException(nameof(isMatchInPlayableStateProvider));
-            _isDistressSignalInProgressProvider = isDistressSignalInProgressProvider ?? throw new ArgumentNullException(nameof(isDistressSignalInProgressProvider));
-            _isMissionAttemptFinishedProvider = isMissionAttemptFinishedProvider ?? throw new ArgumentNullException(nameof(isMissionAttemptFinishedProvider));
-            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ?? throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
-            _hasLocalPlayerCommunicatedProvider = hasLocalPlayerCommunicatedProvider ?? throw new ArgumentNullException(nameof(hasLocalPlayerCommunicatedProvider));
+            _matchStateVersionProvider = matchStateVersionProvider ??
+                throw new ArgumentNullException(nameof(matchStateVersionProvider));
+            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
+                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
+            _isMatchInPlayableStateProvider = isMatchInPlayableStateProvider ??
+                throw new ArgumentNullException(nameof(isMatchInPlayableStateProvider));
+            _isDistressSignalInProgressProvider = isDistressSignalInProgressProvider ??
+                throw new ArgumentNullException(nameof(isDistressSignalInProgressProvider));
+            _isMissionAttemptFinishedProvider = isMissionAttemptFinishedProvider ??
+                throw new ArgumentNullException(nameof(isMissionAttemptFinishedProvider));
+            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ??
+                throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
+            _hasLocalPlayerCommunicatedProvider = hasLocalPlayerCommunicatedProvider ??
+                throw new ArgumentNullException(nameof(hasLocalPlayerCommunicatedProvider));
             _ownHandCards = ownHandCards ?? throw new ArgumentNullException(nameof(ownHandCards));
             _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
-            _participantNameResolver = participantNameResolver ?? throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ?? throw new ArgumentNullException(nameof(synchronizeMatchAction));
+            _participantNameResolver = participantNameResolver ??
+                throw new ArgumentNullException(nameof(participantNameResolver));
+            _synchronizeMatchAction = synchronizeMatchAction ??
+                throw new ArgumentNullException(nameof(synchronizeMatchAction));
             _onFeedbackChanged = onFeedbackChanged ?? throw new ArgumentNullException(nameof(onFeedbackChanged));
 
             AvailableRadioMarkers = new ObservableCollection<RadioMarkerOptionViewModel>();
             RadioCommunications = new ObservableCollection<PlayerRadioCommunicationViewModel>();
 
             SubmitRadioCommunicationCommand = new AsyncRelayCommand(SubmitRadioCommunicationAsync, CanSubmitRadio);
-            ToggleCommunicationModeCommand = new RelayCommand(ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
+            ToggleCommunicationModeCommand = new RelayCommand(
+                ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
         }
 
         public ObservableCollection<RadioMarkerOptionViewModel> AvailableRadioMarkers { get; }

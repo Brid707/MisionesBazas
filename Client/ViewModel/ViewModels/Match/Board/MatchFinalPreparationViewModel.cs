@@ -15,7 +15,7 @@ namespace ViewModel.ViewModels
     public sealed class MatchFinalPreparationViewModel : ViewModelBase
     {
         private const int MissionFortySixNumber = 46;
-        private static readonly int s_requiredHeartCardCount =
+        private static readonly int RequiredHeartCardCount =
             DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
 
         private readonly string _lobbyCode;
@@ -52,16 +52,23 @@ namespace ViewModel.ViewModels
             _participantUserId = participantUserId;
             _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
             _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ?? throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ?? throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
+            _matchStateVersionProvider = matchStateVersionProvider ??
+                throw new ArgumentNullException(nameof(matchStateVersionProvider));
+            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
+                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
             _stageProvider = stageProvider ?? throw new ArgumentNullException(nameof(stageProvider));
-            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ?? throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
-            _eligibleRoleParticipants = eligibleRoleParticipants ?? throw new ArgumentNullException(nameof(eligibleRoleParticipants));
-            _participantNameResolver = participantNameResolver ?? throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ?? throw new ArgumentNullException(nameof(synchronizeMatchAction));
+            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ??
+                throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
+            _eligibleRoleParticipants = eligibleRoleParticipants ??
+                throw new ArgumentNullException(nameof(eligibleRoleParticipants));
+            _participantNameResolver = participantNameResolver ??
+                throw new ArgumentNullException(nameof(participantNameResolver));
+            _synchronizeMatchAction = synchronizeMatchAction ??
+                throw new ArgumentNullException(nameof(synchronizeMatchAction));
 
             ConfirmedMissionRoles = new ObservableCollection<PublicMissionRoleViewModel>();
-            IdentifyHeartNineOwnerCommand = new AsyncRelayCommand(IdentifyHeartNineOwnerAsync, () => CanIdentifyHeartNineOwnership);
+            IdentifyHeartNineOwnerCommand = new AsyncRelayCommand(
+                IdentifyHeartNineOwnerAsync, () => CanIdentifyHeartNineOwnership);
             AssignTrickDistributionCommand = new AsyncRelayCommand(AssignTrickDistributionAsync, CanAssignDistribution);
         }
 
@@ -84,7 +91,7 @@ namespace ViewModel.ViewModels
 
         public string HeartCaptureProgressDisplay => string.Format(CultureInfo.InvariantCulture,
             "{0}/{1}", _snapshotProvider()?.MissionConditionProgress?.CapturedHeartCardCount ?? 0,
-            s_requiredHeartCardCount);
+            RequiredHeartCardCount);
 
         public bool CanIdentifyHeartNineOwnership =>
             _canSubmitMatchRequestProvider() &&

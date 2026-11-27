@@ -48,10 +48,14 @@ namespace ViewModel.ViewModels
             _participantUserId = participantUserId;
             _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
             _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ?? throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ?? throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _participantNameResolver = participantNameResolver ?? throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ?? throw new ArgumentNullException(nameof(synchronizeMatchAction));
+            _matchStateVersionProvider = matchStateVersionProvider ??
+                throw new ArgumentNullException(nameof(matchStateVersionProvider));
+            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
+                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
+            _participantNameResolver = participantNameResolver ??
+                throw new ArgumentNullException(nameof(participantNameResolver));
+            _synchronizeMatchAction = synchronizeMatchAction ??
+                throw new ArgumentNullException(nameof(synchronizeMatchAction));
             _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
             _finalPreparation = finalPreparation ?? throw new ArgumentNullException(nameof(finalPreparation));
 
@@ -61,8 +65,8 @@ namespace ViewModel.ViewModels
             AssignMissionRoleCommand = new AsyncRelayCommand(AssignMissionRoleAsync, CanAssignMissionRole);
             RespondCapableCommand = new AsyncRelayCommand(() => RespondBlindObjectivesAsync(BlindObjectiveResponse.Yes),
                 () => CanRespondBlindObjectives);
-            RespondNotCapableCommand = new AsyncRelayCommand(() => RespondBlindObjectivesAsync(BlindObjectiveResponse.No),
-                () => CanRespondBlindObjectives);
+            RespondNotCapableCommand = new AsyncRelayCommand(
+                () => RespondBlindObjectivesAsync(BlindObjectiveResponse.No), () => CanRespondBlindObjectives);
         }
 
         public ObservableCollection<LobbyPlayerItemViewModel> EligibleRoleParticipants { get; }
@@ -258,7 +262,8 @@ namespace ViewModel.ViewModels
                     EligibleRoleParticipants.Add(participant);
                 }
             }
-            SelectedRoleParticipant = EligibleRoleParticipants.FirstOrDefault(player => player.IdUser == selectedUserId);
+            SelectedRoleParticipant = EligibleRoleParticipants.FirstOrDefault(
+                player => player.IdUser == selectedUserId);
             BlindObjectiveResponseDescriptions.Clear();
             foreach (BlindObjectiveParticipantSnapshot response in preparation?.BlindObjectiveResponses ??
                 Array.Empty<BlindObjectiveParticipantSnapshot>())

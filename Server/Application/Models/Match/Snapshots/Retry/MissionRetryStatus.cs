@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Describes automatic retry presentation without exposing server timing internals.</summary>

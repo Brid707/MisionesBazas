@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Carries public objective marker identity without exposing domain rule types.</summary>

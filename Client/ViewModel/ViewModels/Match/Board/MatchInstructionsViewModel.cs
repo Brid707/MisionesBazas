@@ -52,7 +52,7 @@ namespace ViewModel.ViewModels
         private const int MissionFortyNineNumber = 49;
         private const int MissionFiftyNumber = 50;
 
-        private static readonly IReadOnlyDictionary<int, string> s_missionInstructions =
+        private static readonly IReadOnlyDictionary<int, string> MissionInstructions =
             new Dictionary<int, string>
             {
                 { MissionFiveNumber, "MissionInstruction_MissionFive_Description" },
@@ -106,10 +106,10 @@ namespace ViewModel.ViewModels
         private int? _currentMissionNumber;
 
         public bool IsMissionInstructionVisible =>
-            _currentMissionNumber.HasValue && s_missionInstructions.ContainsKey(_currentMissionNumber.Value);
+            _currentMissionNumber.HasValue && MissionInstructions.ContainsKey(_currentMissionNumber.Value);
 
         public string MissionInstructionResourceKey => IsMissionInstructionVisible
-            ? s_missionInstructions[_currentMissionNumber.Value]
+            ? MissionInstructions[_currentMissionNumber.Value]
             : string.Empty;
 
         public void UpdateMissionNumber(int? missionNumber)

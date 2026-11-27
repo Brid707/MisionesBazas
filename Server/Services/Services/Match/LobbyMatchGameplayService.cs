@@ -16,14 +16,14 @@ namespace Services.Services
         private readonly Action<string, long> _broadcastMatchStateChanged;
         private readonly Action<string, int> _ensureParticipantAllowed;
 
-        public LobbyMatchGameplayService(
-            ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged,
-            Action<string, int> ensureParticipantAllowed)
+        public LobbyMatchGameplayService(ILobbyUseCase lobbyUseCase,
+            Action<string, long> broadcastMatchStateChanged, Action<string, int> ensureParticipantAllowed)
         {
             _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ?? throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
-            _ensureParticipantAllowed = ensureParticipantAllowed ?? throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
+                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
+            _ensureParticipantAllowed = ensureParticipantAllowed ??
+                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
         }
 
         public PlayerMatchSnapshot GetPlayerMatch(string lobbyCode, int participantUserId)
@@ -33,6 +33,7 @@ namespace Services.Services
                 OperationContext.Current?.SessionId);
             Application.Models.PlayerMatchSnapshot participantSnapshot = _lobbyUseCase.Match.GetPlayerMatch(
                 lobbyCode, participantUserId);
+
             if (participantSnapshot == null)
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
@@ -40,6 +41,7 @@ namespace Services.Services
                     FailureCode = FaultMatchUnavailable
                 });
             }
+
             return MatchGameplayMapper.MapSnapshot(participantSnapshot);
         }
 
@@ -57,6 +59,7 @@ namespace Services.Services
             _ensureParticipantAllowed(cardPlaySubmission.LobbyCode, participantUserId);
 
             CardPlayDecision playDecision;
+
             try
             {
                 playDecision = MatchGameplayMapper.MapCardPlayDecision(

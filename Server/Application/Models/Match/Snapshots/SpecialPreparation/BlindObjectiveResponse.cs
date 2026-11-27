@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Identifies a mission preparation stage or decision explicitly.</summary>

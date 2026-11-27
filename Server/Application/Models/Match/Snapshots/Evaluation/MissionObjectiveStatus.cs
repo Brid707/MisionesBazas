@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Describes public mission evaluation with explicit serialized values.</summary>

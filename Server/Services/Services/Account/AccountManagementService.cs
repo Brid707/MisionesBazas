@@ -9,7 +9,7 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 namespace Services.Services
 {
     /// <summary>
-    /// Implements the <see cref="IAccountManagementService"/> WCF contract for user registration and account operations.
+    /// Implements the <see cref="IAccountManagementService"/> WCF contract for registration and account operations.
     /// </summary>
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountManagementService : IAccountManagementService
@@ -60,9 +60,7 @@ namespace Services.Services
             {
                 try
                 {
-                    UserRegistrationOutcome outcome = _accountManagementUseCase.RegisterUser(
-                        user.Username,
-                        user.Email,
+                    UserRegistrationOutcome outcome = _accountManagementUseCase.RegisterUser(user.Username, user.Email,
                         user.PasswordHash);
 
                     result = new OperationResult
@@ -88,6 +86,7 @@ namespace Services.Services
         private OperationResult HandleRegistrationFault(Exception ex, UserRegister user)
         {
             _logger.Error(ex, UnexpectedRegistrationFaultTemplate, user.Username, user.Email);
+
             return new OperationResult
             {
                 IsSuccess = false,

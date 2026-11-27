@@ -116,7 +116,8 @@ namespace ViewModel.ViewModels
             Distress.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
 
             PlayCardCommand = new AsyncRelayCommand(SubmitSelectedCardAsync, CanPlaySelectedCard);
-            RetryPendingMatchRequestCommand = new AsyncRelayCommand(SynchronizeMatchAsync, CanRetryPendingMatchRequest);
+            RetryPendingMatchRequestCommand = new AsyncRelayCommand(SynchronizeMatchAsync,
+                CanRetryPendingMatchRequest);
 
             _matchClient.MatchStateChanged += OnMatchStateChanged;
             _completedTrickDisplayTimer = new Timer(OnCompletedTrickDisplayElapsed, null,
@@ -188,7 +189,8 @@ namespace ViewModel.ViewModels
         public string MissionTransitionStatusResourceKey => Transition.MissionTransitionStatusResourceKey;
 
         // Passthroughs: ObjectiveDraft
-        public ObservableCollection<MissionObjectiveViewModel> UnassignedMissionObjectives => ObjectiveDraft.UnassignedMissionObjectives;
+        public ObservableCollection<MissionObjectiveViewModel> UnassignedMissionObjectives =>
+            ObjectiveDraft.UnassignedMissionObjectives;
         public ICommand SelectMissionObjectiveCommand => ObjectiveDraft.SelectMissionObjectiveCommand;
         public ICommand PassObjectiveDraftCommand => ObjectiveDraft.PassObjectiveDraftCommand;
         public bool IsMissionPreparationComplete => ObjectiveDraft.IsMissionPreparationComplete;
@@ -196,7 +198,8 @@ namespace ViewModel.ViewModels
         public string CurrentObjectiveDraftPlayerName => ObjectiveDraft.CurrentObjectiveDraftPlayerName;
 
         // Passthroughs: FinalPreparation
-        public ObservableCollection<PublicMissionRoleViewModel> ConfirmedMissionRoles => FinalPreparation.ConfirmedMissionRoles;
+        public ObservableCollection<PublicMissionRoleViewModel> ConfirmedMissionRoles =>
+            FinalPreparation.ConfirmedMissionRoles;
         public ICommand IdentifyHeartNineOwnerCommand => FinalPreparation.IdentifyHeartNineOwnerCommand;
         public ICommand AssignTrickDistributionCommand => FinalPreparation.AssignTrickDistributionCommand;
         public bool IsTrickDistributionSelection => FinalPreparation.IsTrickDistributionSelection;
@@ -216,8 +219,10 @@ namespace ViewModel.ViewModels
         }
 
         // Passthroughs: SpecialPreparation
-        public ObservableCollection<LobbyPlayerItemViewModel> EligibleRoleParticipants => SpecialPreparation.EligibleRoleParticipants;
-        public ObservableCollection<BlindObjectiveResponseViewModel> BlindObjectiveResponseDescriptions => SpecialPreparation.BlindObjectiveResponseDescriptions;
+        public ObservableCollection<LobbyPlayerItemViewModel> EligibleRoleParticipants =>
+            SpecialPreparation.EligibleRoleParticipants;
+        public ObservableCollection<BlindObjectiveResponseViewModel> BlindObjectiveResponseDescriptions =>
+            SpecialPreparation.BlindObjectiveResponseDescriptions;
         public ICommand AssignMissionRoleCommand => SpecialPreparation.AssignMissionRoleCommand;
         public ICommand RespondCapableCommand => SpecialPreparation.RespondCapableCommand;
         public ICommand RespondNotCapableCommand => SpecialPreparation.RespondNotCapableCommand;
@@ -243,7 +248,8 @@ namespace ViewModel.ViewModels
 
         // Passthroughs: Radio
         public ObservableCollection<RadioMarkerOptionViewModel> AvailableRadioMarkers => Radio.AvailableRadioMarkers;
-        public ObservableCollection<PlayerRadioCommunicationViewModel> RadioCommunications => Radio.RadioCommunications;
+        public ObservableCollection<PlayerRadioCommunicationViewModel> RadioCommunications =>
+            Radio.RadioCommunications;
         public ICommand SubmitRadioCommunicationCommand => Radio.SubmitRadioCommunicationCommand;
         public ICommand ToggleCommunicationModeCommand => Radio.ToggleCommunicationModeCommand;
         public bool IsCommunicationModeActive
@@ -382,7 +388,8 @@ namespace ViewModel.ViewModels
         private async Task SynchronizeCoreAsync()
         {
             string preparationFeedback = await SpecialPreparation.ConfirmPendingPreparationAsync();
-            string rejectionResourceKey = await ObjectiveDraft.ConfirmPendingObjectiveDraftAsync() ?? preparationFeedback;
+            string rejectionResourceKey = await ObjectiveDraft.ConfirmPendingObjectiveDraftAsync() ??
+                preparationFeedback;
             string radioFeedback = await Radio.ConfirmPendingRadioAsync();
             if (radioFeedback != null)
             {
@@ -413,22 +420,20 @@ namespace ViewModel.ViewModels
 
         private bool CanPlaySelectedCard(object selectedCard)
         {
-            if (IsDistressSignalInProgress)
-            {
-                return false;
-            }
-
-            if (selectedCard is int cardId)
+            bool canPlay = false;
+            if (!IsDistressSignalInProgress && selectedCard is int cardId)
             {
                 if (IsCommunicationModeActive)
                 {
-                    return CanCommunicate && Radio.GetValidPositionsForCard(cardId).Count > 0;
+                    canPlay = CanCommunicate && Radio.GetValidPositionsForCard(cardId).Count > 0;
                 }
-
-                return CanPlayCurrentTurn() && GetPlayableCardIds().Contains(cardId);
+                else
+                {
+                    canPlay = CanPlayCurrentTurn() && GetPlayableCardIds().Contains(cardId);
+                }
             }
 
-            return false;
+            return canPlay;
         }
 
         private bool IsMatchInPlayableState
@@ -443,16 +448,16 @@ namespace ViewModel.ViewModels
 
         private bool CanPlayCurrentTurn()
         {
-            if (!IsMatchInPlayableState)
+            bool canPlay = false;
+            if (IsMatchInPlayableState)
             {
-                return false;
+                bool isTurnActive = CurrentTurnPlayerUserId == _participantUserId;
+                bool isPlayAllowed = !IsDistressSignalInProgress && !IsMissionAttemptFinished;
+                bool isPendingFree = _pendingCardPlaySubmission == null && IsMissionPreparationComplete;
+                canPlay = isTurnActive && isPlayAllowed && isPendingFree;
             }
 
-            bool isTurnActive = CurrentTurnPlayerUserId == _participantUserId;
-            bool isPlayAllowed = !IsDistressSignalInProgress && !IsMissionAttemptFinished;
-            bool isPendingFree = _pendingCardPlaySubmission == null && IsMissionPreparationComplete;
-
-            return isTurnActive && isPlayAllowed && isPendingFree;
+            return canPlay;
         }
 
         private void UpdateHandCardRaisedStates()
@@ -483,10 +488,8 @@ namespace ViewModel.ViewModels
                 if (IsCommunicationModeActive)
                 {
                     await Radio.ExecuteCardCommunicationFromHandAsync(cardId);
-                    return;
                 }
-
-                if (CanPlaySelectedCard(selectedCard))
+                else if (CanPlaySelectedCard(selectedCard))
                 {
                     _pendingCardPlaySubmission = new CardPlaySubmission
                     {

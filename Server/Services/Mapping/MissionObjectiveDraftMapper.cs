@@ -6,45 +6,65 @@ namespace Services.Mapping
 {
     internal static class MissionObjectiveDraftMapper
     {
-        private static readonly IReadOnlyDictionary<MissionObjectiveDraftAction, ObjectiveDraftAction> s_actions =
-            new Dictionary<MissionObjectiveDraftAction, ObjectiveDraftAction>
+        private static readonly IReadOnlyDictionary<MissionObjectiveDraftAction, ObjectiveDraftAction>
+            DraftActions = new Dictionary<MissionObjectiveDraftAction, ObjectiveDraftAction>
             {
                 { MissionObjectiveDraftAction.SelectObjective, ObjectiveDraftAction.SelectObjective },
                 { MissionObjectiveDraftAction.Pass, ObjectiveDraftAction.Pass }
             };
+
         private static readonly IReadOnlyDictionary<ObjectiveDraftRejectionReason,
-            MissionObjectiveDraftRejectionReason> s_rejections =
+            MissionObjectiveDraftRejectionReason> DraftRejections =
             new Dictionary<ObjectiveDraftRejectionReason, MissionObjectiveDraftRejectionReason>
             {
-                { ObjectiveDraftRejectionReason.None,
-                    MissionObjectiveDraftRejectionReason.None },
-                { ObjectiveDraftRejectionReason.MatchUnavailable,
-                    MissionObjectiveDraftRejectionReason.MatchUnavailable },
-                { ObjectiveDraftRejectionReason.ParticipantNotAllowed,
-                    MissionObjectiveDraftRejectionReason.ParticipantNotAllowed },
-                { ObjectiveDraftRejectionReason.InvalidSubmission,
-                    MissionObjectiveDraftRejectionReason.InvalidSubmission },
-                { ObjectiveDraftRejectionReason.SubmissionIdentityReused,
-                    MissionObjectiveDraftRejectionReason.SubmissionIdentityReused },
-                { ObjectiveDraftRejectionReason.StaleMatchState,
-                    MissionObjectiveDraftRejectionReason.StaleMatchState },
-                { ObjectiveDraftRejectionReason.NotDraftTurn,
-                    MissionObjectiveDraftRejectionReason.NotDraftTurn },
-                { ObjectiveDraftRejectionReason.ObjectiveUnavailable,
-                    MissionObjectiveDraftRejectionReason.ObjectiveUnavailable },
-                { ObjectiveDraftRejectionReason.PreparationCompleted,
-                    MissionObjectiveDraftRejectionReason.PreparationCompleted },
-                { ObjectiveDraftRejectionReason.RequestLimitReached,
-                    MissionObjectiveDraftRejectionReason.RequestLimitReached },
-                { ObjectiveDraftRejectionReason.UnsupportedDraftMode,
-                    MissionObjectiveDraftRejectionReason.UnsupportedDraftMode },
-                { ObjectiveDraftRejectionReason.SubmissionExpired,
-                    MissionObjectiveDraftRejectionReason.SubmissionExpired }
+                { ObjectiveDraftRejectionReason.None, MissionObjectiveDraftRejectionReason.None },
+                {
+                    ObjectiveDraftRejectionReason.MatchUnavailable,
+                    MissionObjectiveDraftRejectionReason.MatchUnavailable
+                },
+                {
+                    ObjectiveDraftRejectionReason.ParticipantNotAllowed,
+                    MissionObjectiveDraftRejectionReason.ParticipantNotAllowed
+                },
+                {
+                    ObjectiveDraftRejectionReason.InvalidSubmission,
+                    MissionObjectiveDraftRejectionReason.InvalidSubmission
+                },
+                {
+                    ObjectiveDraftRejectionReason.SubmissionIdentityReused,
+                    MissionObjectiveDraftRejectionReason.SubmissionIdentityReused
+                },
+                {
+                    ObjectiveDraftRejectionReason.StaleMatchState,
+                    MissionObjectiveDraftRejectionReason.StaleMatchState
+                },
+                { ObjectiveDraftRejectionReason.NotDraftTurn, MissionObjectiveDraftRejectionReason.NotDraftTurn },
+                {
+                    ObjectiveDraftRejectionReason.ObjectiveUnavailable,
+                    MissionObjectiveDraftRejectionReason.ObjectiveUnavailable
+                },
+                {
+                    ObjectiveDraftRejectionReason.PreparationCompleted,
+                    MissionObjectiveDraftRejectionReason.PreparationCompleted
+                },
+                {
+                    ObjectiveDraftRejectionReason.RequestLimitReached,
+                    MissionObjectiveDraftRejectionReason.RequestLimitReached
+                },
+                {
+                    ObjectiveDraftRejectionReason.UnsupportedDraftMode,
+                    MissionObjectiveDraftRejectionReason.UnsupportedDraftMode
+                },
+                {
+                    ObjectiveDraftRejectionReason.SubmissionExpired,
+                    MissionObjectiveDraftRejectionReason.SubmissionExpired
+                }
             };
 
         internal static ObjectiveDraftSubmission MapSubmission(MissionObjectiveDraftSubmission submission)
         {
-            s_actions.TryGetValue(submission.ObjectiveDraftAction, out ObjectiveDraftAction action);
+            DraftActions.TryGetValue(submission.ObjectiveDraftAction, out ObjectiveDraftAction action);
+
             return new ObjectiveDraftSubmission
             {
                 LobbyCode = submission.LobbyCode,
@@ -59,14 +79,16 @@ namespace Services.Mapping
 
         internal static MissionObjectiveDraftDecision MapDecision(ObjectiveDraftDecision decision)
         {
-            bool hasKnownRejection = s_rejections.TryGetValue(decision.RejectionReason,
+            bool hasKnownRejection = DraftRejections.TryGetValue(decision.RejectionReason,
                 out MissionObjectiveDraftRejectionReason rejection);
             if (!hasKnownRejection)
             {
                 rejection = MissionObjectiveDraftRejectionReason.InvalidSubmission;
             }
+
             bool isAccepted = hasKnownRejection && decision.IsAccepted &&
                 decision.RejectionReason == ObjectiveDraftRejectionReason.None;
+
             return new MissionObjectiveDraftDecision
             {
                 ObjectiveDraftSubmissionId = decision.ObjectiveDraftSubmissionId,

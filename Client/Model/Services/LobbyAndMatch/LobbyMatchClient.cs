@@ -26,7 +26,8 @@ namespace Model.Services
         private int _observedMissionAttemptId;
         private bool _isDisposed;
 
-        public LobbyMatchClient(Func<LobbyServiceClient> clientAccessor, Action ensureClientIsOpen, ILoggerService logger)
+        public LobbyMatchClient(Func<LobbyServiceClient> clientAccessor, Action ensureClientIsOpen,
+            ILoggerService logger)
         {
             _clientAccessor = clientAccessor ?? throw new ArgumentNullException(nameof(clientAccessor));
             _ensureClientIsOpen = ensureClientIsOpen ?? throw new ArgumentNullException(nameof(ensureClientIsOpen));
@@ -74,8 +75,8 @@ namespace Model.Services
                 submission.LobbyCode, participantUserId);
         }
 
-        public Task<MissionPreparationConfirmation> RespondToBlindObjectivesAsync(BlindObjectiveResponseSubmission submission,
-            int participantUserId)
+        public Task<MissionPreparationConfirmation> RespondToBlindObjectivesAsync(
+            BlindObjectiveResponseSubmission submission, int participantUserId)
         {
             return ExecuteMatchOperationAsync(channel => channel.RespondToBlindObjectives(submission,
                 participantUserId),

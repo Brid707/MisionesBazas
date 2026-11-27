@@ -17,19 +17,19 @@ namespace Services.Services
         private readonly Action _ensureSessionBudget;
         private readonly Action<string, int> _ensureParticipantAllowed;
 
-        public LobbyDistressSignalService(
-            ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged,
-            Action ensureSessionBudget,
-            Action<string, int> ensureParticipantAllowed)
+        public LobbyDistressSignalService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
+            Action ensureSessionBudget, Action<string, int> ensureParticipantAllowed)
         {
             _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ?? throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
+            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
+                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
             _ensureSessionBudget = ensureSessionBudget ?? throw new ArgumentNullException(nameof(ensureSessionBudget));
-            _ensureParticipantAllowed = ensureParticipantAllowed ?? throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _ensureParticipantAllowed = ensureParticipantAllowed ??
+                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
         }
 
-        public DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission, int participantUserId)
+        public DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission,
+            int participantUserId)
         {
             if (!IsSubmissionValid(submission))
             {
@@ -86,12 +86,26 @@ namespace Services.Services
 
         private static bool IsSubmissionValid(DistressSignalSubmission submission)
         {
-            return submission is not null
-                && !string.IsNullOrWhiteSpace(submission.LobbyCode)
-                && submission.LobbyCode.Length <= MaximumMatchActionLobbyCodeLength
-                && Enum.IsDefined(typeof(ContractActionType), submission.ActionType)
-                && submission.ActionType != ContractActionType.None
-                && Enum.IsDefined(typeof(ContractPassDirection), submission.SelectedDirection);
+            bool isValid = false;
+
+            if (submission is not null)
+            {
+                bool hasLobbyCode = !string.IsNullOrWhiteSpace(submission.LobbyCode);
+                bool isLobbyCodeWithinLimit = hasLobbyCode
+                    && (submission.LobbyCode.Length <= MaximumMatchActionLobbyCodeLength);
+
+                bool isDefinedActionType = Enum.IsDefined(typeof(ContractActionType), submission.ActionType);
+                bool hasValidActionType = isDefinedActionType
+                    && (submission.ActionType != ContractActionType.None);
+
+                bool hasValidDirection = Enum.IsDefined(typeof(ContractPassDirection), submission.SelectedDirection);
+
+                isValid = isLobbyCodeWithinLimit
+                    && hasValidActionType
+                    && hasValidDirection;
+            }
+
+            return isValid;
         }
 
         private static FaultException<DistressSignalFault> CreateDistressFault(DistressSignalFailureReason reason)

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
 using System.Text.RegularExpressions;
-using System.Threading;
 using Application.Models;
 using Application.Ports;
 using Domain;
@@ -13,6 +12,7 @@ using Services.DataContracts;
 using Services.Mapping;
 using Services.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using Contract = global::Services.DataContracts;
 
 namespace Services.Services
 {
@@ -60,8 +60,7 @@ namespace Services.Services
         private const byte UnspecifiedSettingValue = 0;
         private const int MaximumMatchActionMessagesPerSecond = 8;
 
-        private static readonly ConcurrentDictionary<string,
-            ConcurrentDictionary<int, ILobbyCallback>> s_roomCallbacks =
+        private static readonly ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> RoomCallbacks =
                 new ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>>(
                     StringComparer.OrdinalIgnoreCase);
 
@@ -93,18 +92,18 @@ namespace Services.Services
             _accountAccessPolicy = accountAccessPolicy;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-            _distressSignalService = new LobbyDistressSignalService(
-                _lobbyUseCase, PublishMatchStateChange, EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
-            _matchGameplayService = new LobbyMatchGameplayService(
-                _lobbyUseCase, PublishMatchStateChange, EnsureMatchParticipantAllowed);
-            _missionRetryService = new LobbyMissionRetryService(
-                _lobbyUseCase, PublishMatchStateChange, EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
-            _objectiveDraftService = new LobbyObjectiveDraftService(
-                _lobbyUseCase, PublishMatchStateChange, EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
-            _radioCommunicationService = new LobbyRadioCommunicationService(
-                _lobbyUseCase, PublishMatchStateChange, EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
-            _specialPreparationService = new LobbySpecialPreparationService(
-                _lobbyUseCase, PublishMatchStateChange, EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+            _distressSignalService = new LobbyDistressSignalService(_lobbyUseCase, PublishMatchStateChange,
+                EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+            _matchGameplayService = new LobbyMatchGameplayService(_lobbyUseCase, PublishMatchStateChange,
+                EnsureMatchParticipantAllowed);
+            _missionRetryService = new LobbyMissionRetryService(_lobbyUseCase, PublishMatchStateChange,
+                EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+            _objectiveDraftService = new LobbyObjectiveDraftService(_lobbyUseCase, PublishMatchStateChange,
+                EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+            _radioCommunicationService = new LobbyRadioCommunicationService(_lobbyUseCase, PublishMatchStateChange,
+                EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+            _specialPreparationService = new LobbySpecialPreparationService(_lobbyUseCase, PublishMatchStateChange,
+                EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
         }
 
         public LobbyResult UpdateLobbySettings(string lobbyCode, int requesterUserId, LobbySettings settings)
@@ -113,6 +112,7 @@ namespace Services.Services
             EnsureRegisteredRoomChannel(lobbyCode, requesterUserId);
             LobbyActionOutcome configurationUpdate = _lobbyUseCase.UpdateLobbySettings(lobbyCode, requesterUserId,
                 MapLobbyConfiguration(settings));
+
             if (configurationUpdate.IsSuccess)
             {
                 PublishLobbyState(configurationUpdate);
@@ -134,10 +134,11 @@ namespace Services.Services
         private static void EnsureRegisteredRoomChannel(string lobbyCode, int requesterUserId)
         {
             ILobbyCallback requesterCallback = null;
-            bool hasRegisteredChannel = s_roomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
+            bool hasRegisteredChannel = RoomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
                 out ConcurrentDictionary<int, ILobbyCallback> participants) &&
                 participants.TryGetValue(requesterUserId, out requesterCallback);
             IContextChannel callbackChannel = requesterCallback as IContextChannel;
+
             if (!hasRegisteredChannel || callbackChannel?.SessionId != OperationContext.Current?.SessionId)
             {
                 throw new FaultException(FaultLobbyHostRequired);
@@ -147,6 +148,7 @@ namespace Services.Services
         private void PublishLobbyState(LobbyActionOutcome lobbyActionOutcome)
         {
             Lobby confirmedLobby = MapToLobbyResult(lobbyActionOutcome).Lobby;
+
             if (confirmedLobby != null)
             {
                 BroadcastToRoom(confirmedLobby.LobbyCode, null,
@@ -157,6 +159,7 @@ namespace Services.Services
         private void ObserveParticipantChannel(ILobbyCallback callback)
         {
             ICommunicationObject participantChannel = callback as ICommunicationObject;
+
             if (participantChannel != null)
             {
                 participantChannel.Closed += OnParticipantChannelDisconnected;
@@ -167,14 +170,14 @@ namespace Services.Services
         private void OnParticipantChannelDisconnected(object sender, EventArgs e)
         {
             foreach (KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>> room
-                in s_roomCallbacks.ToArray())
+                in RoomCallbacks.ToArray())
             {
                 RemoveMatchingDisconnectedChannel(room, sender);
             }
         }
 
-        private void RemoveMatchingDisconnectedChannel(
-            KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>> room, object disconnectedChannel)
+        private void RemoveMatchingDisconnectedChannel(KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>>
+            room, object disconnectedChannel)
         {
             foreach (KeyValuePair<int, ILobbyCallback> participant in room.Value.ToArray())
             {
@@ -187,7 +190,7 @@ namespace Services.Services
 
         private void HandleParticipantChannelLoss(string lobbyCode, int participantUserId, ILobbyCallback callback)
         {
-            if (s_roomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
+            if (RoomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
                 out ConcurrentDictionary<int, ILobbyCallback> participants))
             {
                 RemoveCurrentDisconnectedChannel(participants, participantUserId, callback);
@@ -198,6 +201,7 @@ namespace Services.Services
             int participantUserId, ILobbyCallback callback)
         {
             bool hasRemovedCurrentChannel;
+
             lock (LobbyMatchPresence.RegistryGate)
             {
                 hasRemovedCurrentChannel = ((ICollection<KeyValuePair<int, ILobbyCallback>>)participants)
@@ -207,6 +211,7 @@ namespace Services.Services
                     LobbyMatchPresence.MarkConnectionsChanged(FindCallbackRoomCode(participants));
                 }
             }
+
             if (hasRemovedCurrentChannel)
             {
                 string lobbyCode = FindCallbackRoomCode(participants);
@@ -218,7 +223,7 @@ namespace Services.Services
 
         private static string FindCallbackRoomCode(ConcurrentDictionary<int, ILobbyCallback> participants)
         {
-            return s_roomCallbacks.FirstOrDefault(room => ReferenceEquals(room.Value, participants)).Key ??
+            return RoomCallbacks.FirstOrDefault(room => ReferenceEquals(room.Value, participants)).Key ??
                 string.Empty;
         }
 
@@ -227,16 +232,19 @@ namespace Services.Services
             EnsureParticipantOperationAllowed(hostUserId);
             LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.CreateLobby(hostUserId,
                 MapLobbyConfiguration(settings));
+
             if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null)
             {
                 RegisterCurrentCallback(lobbyActionOutcome.Lobby.LobbyCode, hostUserId);
             }
 
             LobbyResult entryDecision = MapToLobbyResult(lobbyActionOutcome);
+
             if (hostUserId < 0)
             {
                 entryDecision.GuestSessionToken = GuestParticipantCredentials.GetCredential(hostUserId);
             }
+
             return entryDecision;
         }
 
@@ -244,6 +252,7 @@ namespace Services.Services
         {
             EnsureParticipantOperationAllowed(userId);
             LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.JoinLobby(lobbyCode, userId);
+
             if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null &&
                 lobbyActionOutcome.AffectedPlayer != null)
             {
@@ -251,18 +260,17 @@ namespace Services.Services
                 RegisterCurrentCallback(canonicalCode, userId);
 
                 LobbyPlayer joinedPlayer = MapToPlayerDto(lobbyActionOutcome.AffectedPlayer);
-                BroadcastToRoom(
-                    canonicalCode,
-                    userId,
-                    callback => callback.OnPlayerJoinedLobby(joinedPlayer));
+                BroadcastToRoom(canonicalCode, userId, callback => callback.OnPlayerJoinedLobby(joinedPlayer));
                 PublishLobbyState(lobbyActionOutcome);
             }
 
             LobbyResult entryDecision = MapToLobbyResult(lobbyActionOutcome);
+
             if (userId < 0)
             {
                 entryDecision.GuestSessionToken = GuestParticipantCredentials.GetCredential(userId);
             }
+
             return entryDecision;
         }
 
@@ -282,12 +290,11 @@ namespace Services.Services
             EnsureParticipantOperationAllowed(hostUserId);
             EnsureRegisteredRoomChannel(lobbyCode, hostUserId);
             LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.KickPlayer(lobbyCode, hostUserId, targetUserId);
+
             if (lobbyActionOutcome.IsSuccess)
             {
-                BroadcastToRoom(
-                    lobbyCode,
-                    excludedUserId: null,
-                    callback => callback.OnPlayerLeftLobby(targetUserId, PlayerKickedReason));
+                BroadcastToRoom(lobbyCode, excludedUserId: null, callback => callback.OnPlayerLeftLobby(targetUserId,
+                    PlayerKickedReason));
                 UnregisterCallback(lobbyCode, targetUserId);
                 PublishLobbyState(lobbyActionOutcome);
             }
@@ -298,8 +305,9 @@ namespace Services.Services
         {
             EnsureParticipantOperationAllowed(hostUserId);
             EnsureRegisteredRoomChannel(lobbyCode, hostUserId);
-            LobbyActionOutcome reentryAuthorization = _lobbyUseCase.AuthorizeKickedPlayerReentry(
-                lobbyCode, hostUserId, targetUserId);
+            LobbyActionOutcome reentryAuthorization = _lobbyUseCase.AuthorizeKickedPlayerReentry(lobbyCode, hostUserId,
+                targetUserId);
+
             return MapToLobbyResult(reentryAuthorization);
         }
 
@@ -307,23 +315,22 @@ namespace Services.Services
         {
             EnsureParticipantOperationAllowed(userId);
             LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.UpdatePlayerReadiness(lobbyCode, userId, isReady);
+
             if (lobbyActionOutcome.IsSuccess)
             {
-                BroadcastToRoom(
-                    lobbyCode,
-                    excludedUserId: null,
-                    callback => callback.OnPlayerReadyStatusChanged(userId, isReady));
+                BroadcastToRoom(lobbyCode, excludedUserId: null, callback => callback.OnPlayerReadyStatusChanged(
+                    userId, isReady));
                 PublishLobbyState(lobbyActionOutcome);
             }
         }
 
-        public LobbyChatMessageSubmissionOutcome SendLobbyChatMessage(
-            LobbyChatMessageSubmission chatMessageSubmission)
+        public LobbyChatMessageSubmissionOutcome SendLobbyChatMessage(LobbyChatMessageSubmission chatMessageSubmission)
         {
             LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome = new LobbyChatMessageSubmissionOutcome
             {
                 ChatMessageRejectionReason = LobbyChatMessageRejectionReason.InvalidChatMessage
             };
+
             try
             {
                 chatMessageSubmissionOutcome = ProcessAuthenticatedChatMessage(chatMessageSubmission);
@@ -350,8 +357,8 @@ namespace Services.Services
             return chatMessageSubmissionOutcome;
         }
 
-        private LobbyChatMessageSubmissionOutcome ProcessAuthenticatedChatMessage(
-            LobbyChatMessageSubmission chatMessageSubmission)
+        private LobbyChatMessageSubmissionOutcome ProcessAuthenticatedChatMessage(LobbyChatMessageSubmission
+            chatMessageSubmission)
         {
             LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome = new LobbyChatMessageSubmissionOutcome
             {
@@ -359,6 +366,7 @@ namespace Services.Services
             };
             int authenticatedAccountUserId = _accountAccessPolicy.ResolveAllowedAccountUserId(
                 AccountSessionHeader.ReadCurrentAccountSessionToken());
+
             if (chatMessageSubmission != null && authenticatedAccountUserId > 0)
             {
                 chatMessageSubmissionOutcome.ChatMessageSubmissionId = chatMessageSubmission.ChatMessageSubmissionId;
@@ -379,9 +387,8 @@ namespace Services.Services
             return chatMessageSubmissionOutcome;
         }
 
-        private LobbyChatMessageSubmissionOutcome ProcessParticipantChatMessage(
-            LobbyChatMessageSubmission chatMessageSubmission, int authenticatedAccountUserId,
-            string participantUsername)
+        private LobbyChatMessageSubmissionOutcome ProcessParticipantChatMessage(LobbyChatMessageSubmission
+            chatMessageSubmission, int authenticatedAccountUserId, string participantUsername)
         {
             LobbyChatMessageProcessing chatMessageProcessing = _lobbyChatMessageUseCase.ProcessChatMessage(
                 new AuthenticatedChatMessageSubmission
@@ -393,6 +400,7 @@ namespace Services.Services
                 });
             LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome = MapChatSubmissionOutcome(
                 chatMessageSubmission, chatMessageProcessing);
+
             if (chatMessageSubmissionOutcome.ChatAccountBanNotice != null)
             {
                 RemoveBannedAccountFromLobbies(authenticatedAccountUserId,
@@ -407,15 +415,15 @@ namespace Services.Services
                     Message = chatMessageProcessing.CensoredChatMessageText,
                     SentAt = DateTime.UtcNow
                 };
-                BroadcastToRoom(chatMessageSubmission.LobbyCode, null,
-                    participantCallback => participantCallback.OnReceiveLobbyChatMessage(publishedChatMessage));
+                BroadcastToRoom(chatMessageSubmission.LobbyCode, null, participantCallback =>
+                participantCallback.OnReceiveLobbyChatMessage(publishedChatMessage));
             }
 
             return chatMessageSubmissionOutcome;
         }
 
-        private static LobbyChatMessageSubmissionOutcome MapChatSubmissionOutcome(
-            LobbyChatMessageSubmission chatMessageSubmission, LobbyChatMessageProcessing chatMessageProcessing)
+        private static LobbyChatMessageSubmissionOutcome MapChatSubmissionOutcome(LobbyChatMessageSubmission
+            chatMessageSubmission, LobbyChatMessageProcessing chatMessageProcessing)
         {
             ChatInfractionRecord recordedInfraction = chatMessageProcessing.RecordedChatInfraction;
             LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome = new LobbyChatMessageSubmissionOutcome
@@ -426,12 +434,14 @@ namespace Services.Services
                 IsChatMessageAccepted = chatMessageProcessing.ChatMessageRejectionReason ==
                     ChatMessageRejectionReason.None
             };
+
             if (recordedInfraction != null)
             {
                 chatMessageSubmissionOutcome.IsRepeatedChatMessageSubmission =
                     recordedInfraction.IsRepeatedChatMessageSubmission;
                 chatMessageSubmissionOutcome.ChatInfractionNotice = CreateChatInfractionNotice(
                     chatMessageSubmission.ChatMessageSubmissionId, recordedInfraction);
+
                 if (recordedInfraction.IsAccountBanned)
                 {
                     chatMessageSubmissionOutcome.ChatAccountBanNotice = CreateChatAccountBanNotice(
@@ -446,6 +456,7 @@ namespace Services.Services
             ChatInfractionRecord recordedInfraction)
         {
             ChatAccountInfractionState accountInfractionState = recordedInfraction.AccountInfractionState;
+
             return new ChatInfractionNotice
             {
                 ChatMessageSubmissionId = chatMessageSubmissionId,
@@ -462,6 +473,7 @@ namespace Services.Services
             ChatAccountInfractionState accountInfractionState)
         {
             ChatAccountBanType chatAccountBanType = ChatAccountBanType.Temporary;
+
             if (accountInfractionState.IsChatAccountPermanentlyBanned)
             {
                 chatAccountBanType = ChatAccountBanType.Permanent;
@@ -479,7 +491,7 @@ namespace Services.Services
         private void RemoveBannedAccountFromLobbies(int accountUserId, ChatAccountBanNotice chatAccountBanNotice)
         {
             _accountAccessPolicy.RevokeAccountSessions(accountUserId);
-            foreach (KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>> lobbyCallbacks in s_roomCallbacks)
+            foreach (KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>> lobbyCallbacks in RoomCallbacks)
             {
                 if (lobbyCallbacks.Value.TryGetValue(accountUserId, out ILobbyCallback accountCallback))
                 {
@@ -500,12 +512,10 @@ namespace Services.Services
             }
             catch (CommunicationException)
             {
-                // The account restriction is already committed and must not depend on callback delivery.
                 _logger.Warning(BanCallbackCommunicationFaultedTemplate);
             }
             catch (TimeoutException)
             {
-                // The remaining participants must still receive the account departure notification.
                 _logger.Warning(BanCallbackTimeoutTemplate);
             }
         }
@@ -516,8 +526,10 @@ namespace Services.Services
             {
                 GuestParticipantCredentials.EnsureGuestAllowed(participantUserId);
             }
+
             bool isRegisteredAccountAllowed = _accountAccessPolicy.IsAccountOperationAllowed(
                 participantUserId, AccountSessionHeader.ReadCurrentAccountSessionToken());
+
             if (participantUserId >= 0 && !isRegisteredAccountAllowed)
             {
                 throw new FaultException(ChatMessageRejectionReason.ChatAuthenticationRequired.ToString());
@@ -529,6 +541,7 @@ namespace Services.Services
             EnsureParticipantOperationAllowed(hostUserId);
             EnsureRegisteredRoomChannel(lobbyCode, hostUserId);
             bool canStart;
+
             try
             {
                 canStart = _lobbyUseCase.CanTransitionLobbyToGame(lobbyCode, hostUserId);
@@ -538,6 +551,7 @@ namespace Services.Services
                 _logger.Error(ex, MatchStartupPersistenceFailureTemplate, lobbyCode);
                 throw new FaultException(FaultMatchUnavailable);
             }
+
             if (canStart)
             {
                 int generatedGameId = NormalizeRoomKey(lobbyCode).GetHashCode() & int.MaxValue;
@@ -564,19 +578,19 @@ namespace Services.Services
             string departureReason)
         {
             string lobbyCode = participantDeparture.Lobby.LobbyCode;
+
             if (participantDeparture.IsRoomDisbanded)
             {
                 lock (LobbyMatchPresence.RegistryGate)
                 {
-                    s_roomCallbacks.TryRemove(NormalizeRoomKey(lobbyCode),
+                    RoomCallbacks.TryRemove(NormalizeRoomKey(lobbyCode),
                         out ConcurrentDictionary<int, ILobbyCallback> _);
                     LobbyMatchPresence.ForgetRoom(NormalizeRoomKey(lobbyCode));
                 }
             }
             else
             {
-                BroadcastToRoom(lobbyCode, userId,
-                    callback => callback.OnPlayerLeftLobby(userId, departureReason));
+                BroadcastToRoom(lobbyCode, userId, callback => callback.OnPlayerLeftLobby(userId, departureReason));
                 PublishLobbyState(participantDeparture);
             }
         }
@@ -590,7 +604,7 @@ namespace Services.Services
             if (callback != null)
             {
                 string roomKey = NormalizeRoomKey(lobbyCode);
-                ConcurrentDictionary<int, ILobbyCallback> participants = s_roomCallbacks.GetOrAdd(roomKey,
+                ConcurrentDictionary<int, ILobbyCallback> participants = RoomCallbacks.GetOrAdd(roomKey,
                     _ => new ConcurrentDictionary<int, ILobbyCallback>());
                 lock (LobbyMatchPresence.RegistryGate)
                 {
@@ -603,6 +617,7 @@ namespace Services.Services
                     }
                     LobbyMatchPresence.Touch(roomKey, userId, context.SessionId);
                 }
+
                 ObserveParticipantChannel(callback);
             }
         }
@@ -610,7 +625,7 @@ namespace Services.Services
         private static void UnregisterCallback(string lobbyCode, int userId)
         {
             string roomKey = NormalizeRoomKey(lobbyCode);
-            if (s_roomCallbacks.TryGetValue(roomKey, out ConcurrentDictionary<int, ILobbyCallback> participants))
+            if (RoomCallbacks.TryGetValue(roomKey, out ConcurrentDictionary<int, ILobbyCallback> participants))
             {
                 lock (LobbyMatchPresence.RegistryGate)
                 {
@@ -625,11 +640,13 @@ namespace Services.Services
         internal static KeyValuePair<int, ILobbyCallback>[] GetMatchCallbacks(string lobbyCode)
         {
             KeyValuePair<int, ILobbyCallback>[] callbacks = Array.Empty<KeyValuePair<int, ILobbyCallback>>();
-            if (s_roomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
+
+            if (RoomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
                 out ConcurrentDictionary<int, ILobbyCallback> participants))
             {
                 callbacks = participants.ToArray();
             }
+
             return callbacks;
         }
 
@@ -638,17 +655,16 @@ namespace Services.Services
             BroadcastToRoom(lobbyCode, null, callback => callback.OnMatchStateChanged(matchStateVersion));
         }
 
-        private void BroadcastToRoom(
-            string lobbyCode,
-            int? excludedUserId,
-            Action<ILobbyCallback> notificationAction)
+        private void BroadcastToRoom(string lobbyCode, int? excludedUserId, Action<ILobbyCallback> notificationAction)
         {
             string roomKey = NormalizeRoomKey(lobbyCode);
-            if (s_roomCallbacks.TryGetValue(roomKey, out ConcurrentDictionary<int, ILobbyCallback> participants))
+
+            if (RoomCallbacks.TryGetValue(roomKey, out ConcurrentDictionary<int, ILobbyCallback> participants))
             {
                 foreach (KeyValuePair<int, ILobbyCallback> entry in participants.ToArray())
                 {
                     bool shouldNotify = !excludedUserId.HasValue || entry.Key != excludedUserId.Value;
+
                     if (shouldNotify)
                     {
                         TryInvokeCallback(participants, entry, notificationAction);
@@ -657,17 +673,16 @@ namespace Services.Services
             }
         }
 
-        private void TryInvokeCallback(
-            ConcurrentDictionary<int, ILobbyCallback> participants,
-            KeyValuePair<int, ILobbyCallback> entry,
-            Action<ILobbyCallback> notificationAction)
+        private void TryInvokeCallback(ConcurrentDictionary<int, ILobbyCallback> participants,
+            KeyValuePair<int, ILobbyCallback> entry, Action<ILobbyCallback> notificationAction)
         {
             string roomCode = FindCallbackRoomCode(participants);
+
             try
             {
                 ICommunicationObject communicationChannel = entry.Value as ICommunicationObject;
                 bool isChannelOpen = communicationChannel == null ||
-                                     communicationChannel.State == CommunicationState.Opened;
+                    communicationChannel.State == CommunicationState.Opened;
 
                 if (isChannelOpen)
                 {
@@ -701,6 +716,7 @@ namespace Services.Services
         private LobbyResult MapToLobbyResult(LobbyActionOutcome lobbyActionOutcome)
         {
             Lobby mappedLobby = null;
+
             if (lobbyActionOutcome.Lobby != null)
             {
                 mappedLobby = new Lobby
@@ -737,8 +753,8 @@ namespace Services.Services
             };
         }
 
-        public MissionPreparationConfirmation IdentifyHeartNineOwner(
-            HeartNineIdentificationSubmission submission, int participantUserId)
+        public MissionPreparationConfirmation IdentifyHeartNineOwner(HeartNineIdentificationSubmission submission,
+            int participantUserId)
         {
             return _specialPreparationService.IdentifyHeartNineOwner(submission, participantUserId);
         }
@@ -749,49 +765,48 @@ namespace Services.Services
             return _specialPreparationService.AssignMissionTrickDistribution(submission, participantUserId);
         }
 
-        public MissionPreparationConfirmation AssignMissionRole(
-            MissionRoleAssignmentSubmission submission, int participantUserId)
+        public MissionPreparationConfirmation AssignMissionRole(MissionRoleAssignmentSubmission submission,
+            int participantUserId)
         {
             return _specialPreparationService.AssignMissionRole(submission, participantUserId);
         }
 
-        public MissionPreparationConfirmation RespondToBlindObjectives(
-            BlindObjectiveResponseSubmission submission, int participantUserId)
+        public MissionPreparationConfirmation RespondToBlindObjectives(BlindObjectiveResponseSubmission submission,
+            int participantUserId)
         {
             return _specialPreparationService.RespondToBlindObjectives(submission, participantUserId);
         }
 
-        public MissionObjectiveDraftDecision ProcessObjectiveDraftAction(
-            MissionObjectiveDraftSubmission submission, int participantUserId)
+        public MissionObjectiveDraftDecision ProcessObjectiveDraftAction(MissionObjectiveDraftSubmission submission,
+            int participantUserId)
         {
             return _objectiveDraftService.ProcessObjectiveDraftAction(submission, participantUserId);
         }
 
-        public global::Services.DataContracts.PlayerMatchSnapshot GetPlayerMatch(string lobbyCode, int participantUserId)
+        public Contract.PlayerMatchSnapshot GetPlayerMatch(string lobbyCode, int participantUserId)
         {
             return _matchGameplayService.GetPlayerMatch(lobbyCode, participantUserId);
         }
 
-        public MissionRetryDecision ConfirmMissionRetry(
-            MissionRetrySubmission submission, int participantUserId)
+        public MissionRetryDecision ConfirmMissionRetry(MissionRetrySubmission submission, int participantUserId)
         {
             return _missionRetryService.ConfirmMissionRetry(submission, participantUserId);
         }
 
-        public RadioCommunicationConfirmation SubmitRadioCommunication(
-            RadioCommunicationSubmission submission, int participantUserId)
+        public RadioCommunicationConfirmation SubmitRadioCommunication(RadioCommunicationSubmission submission,
+            int participantUserId)
         {
             return _radioCommunicationService.SubmitRadioCommunication(submission, participantUserId);
         }
 
-        public global::Services.DataContracts.CardPlayDecision PlayCard(
-            global::Services.DataContracts.CardPlaySubmission cardPlaySubmission, int participantUserId)
+        public Contract.CardPlayDecision PlayCard(Contract.CardPlaySubmission cardPlaySubmission,
+            int participantUserId)
         {
             return _matchGameplayService.PlayCard(cardPlaySubmission, participantUserId);
         }
 
-        public DistressSignalConfirmation SubmitDistressSignal(
-            DistressSignalSubmission submission, int participantUserId)
+        public DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission,
+            int participantUserId)
         {
             return _distressSignalService.SubmitDistressSignal(submission, participantUserId);
         }
@@ -809,6 +824,7 @@ namespace Services.Services
                         FailureCode = nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached)
                     });
                 }
+
                 _matchActionSessionBudget = requestBudget;
             }
         }

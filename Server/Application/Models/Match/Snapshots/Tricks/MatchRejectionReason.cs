@@ -1,4 +1,3 @@
-
 namespace Application.Models
 {
     /// <summary>Identifies expected play rejections without exposing private state.</summary>

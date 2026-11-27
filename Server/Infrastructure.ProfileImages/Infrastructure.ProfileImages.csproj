@@ -10,6 +10,7 @@
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <RootNamespace>Infrastructure.ProfileImages</RootNamespace>
     <AssemblyName>Infrastructure.ProfileImages</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
