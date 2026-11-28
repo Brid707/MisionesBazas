@@ -23,6 +23,9 @@ namespace View.Services
             { MessageCode.LobbyHostRequired, "Lobby_HostRequired" },
             { MessageCode.LobbyConfigurationInvalid, "Lobby_ConfigurationInvalid" },
             { MessageCode.LobbyMatchInProgress, "Lobby_MatchInProgress" },
+            { MessageCode.MatchConfirmExit, "Match_ConfirmExit" },
+            { MessageCode.MatchReturnedToLobbyByDeparture, "Match_ReturnedToLobbyByDeparture" },
+            { MessageCode.MatchReturnedToLobbyByVote, "Match_ReturnedToLobbyByVote" },
             { MessageCode.RegisterEmailPermanentlyBlocked, "Register_EmailPermanentlyBlocked" },
             { MessageCode.EmptyEmail, nameof(View.Properties.Langs.Resources.Login_EmptyEmail) },
             { MessageCode.EmptyPassword, nameof(View.Properties.Langs.Resources.Login_EmptyPassword) },
@@ -130,6 +133,27 @@ namespace View.Services
                     View.Properties.Langs.Resources.MainWindow_Title,
                     MessageBoxButton.OK, MessageBoxImage.Error);
             });
+        }
+
+        /// <summary>
+        /// Displays a yes/no confirmation prompt mapped from an integer message code.
+        /// </summary>
+        /// <param name="messageCode">The integer identifier from <see cref="MessageCode"/>.</param>
+        /// <returns><see langword="true"/> when the user confirms the action; otherwise <see langword="false"/>.</returns>
+        public bool ShowConfirmation(int messageCode)
+        {
+            string message = ResolveMessage(messageCode);
+            bool isConfirmed = false;
+
+            if (Application.Current?.Dispatcher != null)
+            {
+                isConfirmed = Application.Current.Dispatcher.Invoke(() =>
+                    MessageBox.Show(message,
+                        View.Properties.Langs.Resources.MainWindow_Title,
+                        MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
+            }
+
+            return isConfirmed;
         }
 
         private string ResolveMessage(int messageCode)

@@ -1123,6 +1123,17 @@ namespace Model.GameServices
         [System.ServiceModel.FaultContractAttribute(typeof(Model.GameServices.MatchAccessFault))]
         [System.ServiceModel.FaultContractAttribute(typeof(Model.GameServices.DistressSignalFault))]
         Model.GameServices.DistressSignalConfirmation SubmitDistressSignal(Model.GameServices.DistressSignalSubmission submission, int participantUserId);
+
+        [System.ServiceModel.OperationContractAttribute(Action = "urn:misiones-bazas:match:LeaveMatch", ReplyAction = "*")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.GameServices.MatchAccessFault))]
+        Model.GameServices.LeaveMatchConfirmation LeaveMatch(string lobbyCode, int participantUserId);
+
+        [System.ServiceModel.OperationContractAttribute(
+            Action = "urn:misiones-bazas:match:SubmitDepartureResolutionVote", ReplyAction = "*")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.GameServices.MatchAccessFault))]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.GameServices.DepartureResolutionFault))]
+        Model.GameServices.DepartureResolutionConfirmation SubmitDepartureResolutionVote(
+            Model.GameServices.DepartureResolutionVoteSubmission submission, int participantUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/UpdateLobbySettings", ReplyAction="http://tempuri.org/ILobbyService/UpdateLobbySettingsResponse")]
         Model.GameServices.LobbyResult UpdateLobbySettings(string lobbyCode, int requesterUserId, Model.GameServices.LobbySettings settings);
@@ -1216,6 +1227,10 @@ namespace Model.GameServices
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/OnLobbyDisbanded")]
         void OnLobbyDisbanded(string reason);
+
+        [System.ServiceModel.OperationContractAttribute(
+            IsOneWay = true, Action = "urn:misiones-bazas:match:ReturnedToLobby")]
+        void OnMatchReturnedToLobby(Model.GameServices.Lobby lobby, int departedUserId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -1400,6 +1415,17 @@ namespace Model.GameServices
             Model.GameServices.DistressSignalSubmission submission, int participantUserId)
         {
             return base.Channel.SubmitDistressSignal(submission, participantUserId);
+        }
+
+        public Model.GameServices.LeaveMatchConfirmation LeaveMatch(string lobbyCode, int participantUserId)
+        {
+            return base.Channel.LeaveMatch(lobbyCode, participantUserId);
+        }
+
+        public Model.GameServices.DepartureResolutionConfirmation SubmitDepartureResolutionVote(
+            Model.GameServices.DepartureResolutionVoteSubmission submission, int participantUserId)
+        {
+            return base.Channel.SubmitDepartureResolutionVote(submission, participantUserId);
         }
     }
     

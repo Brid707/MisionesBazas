@@ -254,6 +254,69 @@ namespace Application
             return canStart;
         }
 
+        public LobbyActionOutcome ReturnLobbyToWaitingState(string lobbyCode)
+        {
+            LobbyActionOutcome lobbyActionOutcome = CreateErrorOutcome(
+                ErrorCodeLobbyNotFound, ErrorMessageLobbyNotFound);
+            string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
+
+            if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
+            {
+                lobbyActionOutcome = ApplyReturnToWaitingUnderLock(lobby);
+
+                if (lobbyActionOutcome.IsRoomDisbanded)
+                {
+                    _activeLobbies.TryRemove(normalizedCode, out LobbyRoomData _);
+                    _logger.Information(LobbyDisbandedTemplate, normalizedCode);
+                }
+            }
+
+            return lobbyActionOutcome;
+        }
+
+        private static LobbyActionOutcome ApplyReturnToWaitingUnderLock(LobbyRoomData lobby)
+        {
+            LobbyActionOutcome lobbyActionOutcome;
+
+            lock (lobby)
+            {
+                if (lobby.Players.Count == 0)
+                {
+                    lobby.Status = LobbyRoomRules.StatusClosed;
+                    lobby.StateVersion++;
+                    lobbyActionOutcome = new LobbyActionOutcome
+                    {
+                        IsSuccess = true,
+                        ErrorCode = ErrorCodeSuccess,
+                        Message = MessagePlayerLeft,
+                        IsRoomDisbanded = true,
+                        Lobby = CreateRoomSnapshot(lobby)
+                    };
+                }
+                else
+                {
+                    lobby.Status = LobbyRoomRules.StatusWaiting;
+                    lobby.Players.ForEach(ResetParticipantReadinessForWaiting);
+                    lobby.StateVersion++;
+                    lobbyActionOutcome = new LobbyActionOutcome
+                    {
+                        IsSuccess = true,
+                        ErrorCode = ErrorCodeSuccess,
+                        Message = MessageReadinessUpdated,
+                        IsRoomDisbanded = false,
+                        Lobby = CreateRoomSnapshot(lobby)
+                    };
+                }
+            }
+
+            return lobbyActionOutcome;
+        }
+
+        private static void ResetParticipantReadinessForWaiting(LobbyParticipantData participant)
+        {
+            participant.IsReady = participant.IsHost;
+        }
+
         public LobbyActionOutcome UpdateLobbySettings(string lobbyCode, int requesterUserId,
             LobbyConfiguration lobbyConfiguration)
         {

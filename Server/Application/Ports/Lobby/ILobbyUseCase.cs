@@ -88,5 +88,12 @@ namespace Application.Ports
         /// <param name="hostUserId">The unique identifier of the host requesting the launch.</param>
         /// <returns>True if the lobby can transition and was marked in-game; otherwise, false.</returns>
         bool CanTransitionLobbyToGame(string lobbyCode, int hostUserId);
+
+        /// <summary>
+        /// Returns an active in-game lobby back to waiting status after a match ends or is aborted.
+        /// </summary>
+        /// <param name="lobbyCode">The alphanumeric invitation code of the lobby.</param>
+        /// <returns>A <see cref="LobbyActionOutcome"/> with the updated room snapshot or disbanded status.</returns>
+        LobbyActionOutcome ReturnLobbyToWaitingState(string lobbyCode);
     }
 }

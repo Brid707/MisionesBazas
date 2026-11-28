@@ -74,7 +74,8 @@ namespace Application.UseCases
 
         internal static bool CanScheduleMissionTransition(MatchState matchState)
         {
-            return matchState.MissionAttempt.Phase == MissionAttemptPhase.Finished &&
+            return !matchState.DepartureState.IsVotingActive &&
+                matchState.MissionAttempt.Phase == MissionAttemptPhase.Finished &&
                 (matchState.MissionAttempt.Status == MissionAttemptStatus.Failed ||
                     matchState.MissionAttempt.Status == MissionAttemptStatus.Succeeded);
         }

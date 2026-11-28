@@ -106,6 +106,19 @@ namespace ViewModel.ViewModels
                 GetParticipantName, SynchronizeMatchAsync, _seatedPlayers,
                 key => MatchFeedbackResourceKey = key);
 
+            DepartureResolution = new MatchDepartureResolutionViewModel(new MatchDepartureResolutionContext
+            {
+                LobbyCode = _lobbyCode,
+                ParticipantUserId = _participantUserId,
+                MatchClient = _matchClient,
+                SnapshotProvider = () => _confirmedMatchSnapshot,
+                MatchStateVersionProvider = () => MatchStateVersion,
+                CanSubmitMatchRequestProvider = CanSubmitMatchRequest,
+                ParticipantNameResolver = GetParticipantName,
+                SynchronizeMatchAction = SynchronizeMatchAsync,
+                SetFeedbackAction = key => MatchFeedbackResourceKey = key
+            });
+
             Instructions.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Evaluation.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Transition.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
@@ -114,6 +127,7 @@ namespace ViewModel.ViewModels
             SpecialPreparation.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Radio.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Distress.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
+            DepartureResolution.PropertyChanged += (sender, e) => OnPropertyChanged(e.PropertyName);
 
             PlayCardCommand = new AsyncRelayCommand(SubmitSelectedCardAsync, CanPlaySelectedCard);
             RetryPendingMatchRequestCommand = new AsyncRelayCommand(SynchronizeMatchAsync,
@@ -125,6 +139,8 @@ namespace ViewModel.ViewModels
             _matchRefreshTimer = new Timer(OnRefreshTimer, null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
         }
 
+        public event EventHandler<MatchParticipantsChangedEventArgs> MatchParticipantsChanged;
+
         // Sub-viewmodels
         public MatchInstructionsViewModel Instructions { get; }
         public MatchEvaluationViewModel Evaluation { get; }
@@ -134,6 +150,7 @@ namespace ViewModel.ViewModels
         public MatchSpecialPreparationViewModel SpecialPreparation { get; }
         public MatchRadioCommunicationViewModel Radio { get; }
         public MatchDistressViewModel Distress { get; }
+        public MatchDepartureResolutionViewModel DepartureResolution { get; }
 
         // Local Board collections and commands
         public ObservableCollection<HandCardViewModel> OwnHandCards { get; }
@@ -194,7 +211,7 @@ namespace ViewModel.ViewModels
         public ICommand SelectMissionObjectiveCommand => ObjectiveDraft.SelectMissionObjectiveCommand;
         public ICommand PassObjectiveDraftCommand => ObjectiveDraft.PassObjectiveDraftCommand;
         public bool IsMissionPreparationComplete => ObjectiveDraft.IsMissionPreparationComplete;
-        public bool IsObjectiveDraftVisible => ObjectiveDraft.IsObjectiveDraftVisible;
+        public bool IsObjectiveDraftVisible => !IsDepartureVoteVisible && ObjectiveDraft.IsObjectiveDraftVisible;
         public string CurrentObjectiveDraftPlayerName => ObjectiveDraft.CurrentObjectiveDraftPlayerName;
 
         // Passthroughs: FinalPreparation
@@ -226,7 +243,8 @@ namespace ViewModel.ViewModels
         public ICommand AssignMissionRoleCommand => SpecialPreparation.AssignMissionRoleCommand;
         public ICommand RespondCapableCommand => SpecialPreparation.RespondCapableCommand;
         public ICommand RespondNotCapableCommand => SpecialPreparation.RespondNotCapableCommand;
-        public bool IsSpecialPreparationVisible => SpecialPreparation.IsSpecialPreparationVisible;
+        public bool IsSpecialPreparationVisible =>
+            !IsDepartureVoteVisible && SpecialPreparation.IsSpecialPreparationVisible;
         public bool IsRoleAssignmentVisible => SpecialPreparation.IsRoleAssignmentVisible;
         public bool IsBlindResponseChoiceVisible => SpecialPreparation.IsBlindResponseChoiceVisible;
         public bool AreBlindResponsesVisible => SpecialPreparation.AreBlindResponsesVisible;
@@ -320,7 +338,20 @@ namespace ViewModel.ViewModels
         public bool CanConfirmDistressCard => Distress.CanConfirmDistressCard;
         public bool HasLocalPlayerCommunicated => Distress.HasLocalPlayerCommunicated;
         public bool HasAnyPlayerCommunicated => Distress.HasAnyPlayerCommunicated;
-        public bool CanUseDistressSignal => Distress.CanUseDistressSignal;
+        public bool CanUseDistressSignal => !IsDepartureVoteVisible && Distress.CanUseDistressSignal;
+
+        // Passthroughs: Departure Resolution
+        public bool IsDepartureVoteVisible => DepartureResolution.IsDepartureVoteVisible;
+        public string DepartedPlayerName => DepartureResolution.DepartedPlayerName;
+        public bool HasLocalPlayerVoted => DepartureResolution.HasLocalPlayerVoted;
+        public string DepartureVotesProgressDisplay => DepartureResolution.DepartureVotesProgressDisplay;
+        public ICommand VoteContinueWithThreePlayersCommand =>
+            DepartureResolution.VoteContinueWithThreePlayersCommand;
+        public ICommand VoteReturnToLobbyCommand => DepartureResolution.VoteReturnToLobbyCommand;
+
+        public bool IsMatchTerminated => IsCampaignCompleted ||
+            _confirmedMatchSnapshot?.MissionTransition?.Status == MissionTransitionStatus.AttemptLimitReached ||
+            _confirmedMatchSnapshot?.MissionTransition?.Status == MissionTransitionStatus.MissionUnavailable;
 
         public void ConfigureParticipantNames(IEnumerable<LobbyPlayerItemViewModel> participants)
         {
@@ -440,7 +471,7 @@ namespace ViewModel.ViewModels
         {
             get
             {
-                bool isSessionActive = !_isDisposed && _isMatchConnected;
+                bool isSessionActive = !_isDisposed && _isMatchConnected && !IsDepartureVoteVisible;
                 bool isMatchLive = _confirmedMatchSnapshot != null && !_confirmedMatchSnapshot.IsDealCompleted;
                 return isSessionActive && isMatchLive;
             }
@@ -532,6 +563,7 @@ namespace ViewModel.ViewModels
                     playerSnapshot.MissionPreparation?.MissionNumber,
                     _isMatchConnected);
                 _isMatchConnected = true;
+                NotifyParticipantsChangedIfNeeded(playerSnapshot);
                 HashSet<int> playableCardIds = new HashSet<int>(GetPlayableCardIds());
                 UpdatePublicSeatStates(playerSnapshot);
                 ObjectiveDraft.ApplyObjectiveDraftSnapshot(playerSnapshot.MissionPreparation);
@@ -547,6 +579,8 @@ namespace ViewModel.ViewModels
                 Instructions.UpdateMissionNumber(playerSnapshot.MissionPreparation?.MissionNumber);
                 Transition.NotifyMissionTransitionProperties();
                 Distress.NotifyDistressProperties();
+                DepartureResolution.NotifyDepartureProperties();
+                OnPropertyChanged(nameof(IsMatchTerminated));
                 MatchFeedbackResourceKey = GetCurrentMatchFeedback();
             }
             else if (!isSameMatch)
@@ -653,7 +687,25 @@ namespace ViewModel.ViewModels
             {
                 feedbackResourceKey = "Match_Notice_CommunicationActive";
             }
+            if (IsDepartureVoteVisible)
+            {
+                feedbackResourceKey = "Match_Departure_VotingFeedback";
+            }
             return feedbackResourceKey;
+        }
+
+        private void NotifyParticipantsChangedIfNeeded(PlayerMatchSnapshot playerSnapshot)
+        {
+            bool haveParticipantsChanged = _seatedPlayers.Count > 0 &&
+                playerSnapshot.ParticipantUserIds != null &&
+                (_seatedPlayers.Count != playerSnapshot.ParticipantUserIds.Length ||
+                    _seatedPlayers.Any(player => !playerSnapshot.ParticipantUserIds.Contains(player.IdUser)));
+
+            if (haveParticipantsChanged)
+            {
+                MatchParticipantsChanged?.Invoke(this,
+                    new MatchParticipantsChangedEventArgs(playerSnapshot.ParticipantUserIds));
+            }
         }
 
         private void ReplacePublicPlays(PlayerMatchSnapshot playerSnapshot)

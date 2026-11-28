@@ -75,7 +75,8 @@ namespace Services.Mapping
                     RadioMode = MatchEnumMapper.MapRadioMode(snapshot.RadioMode),
                     MissionConditionProgress = MapConditionProgress(snapshot.MissionConditionProgress),
                     OwnRadioAvailability = MapRadioAvailability(snapshot.OwnRadioAvailability),
-                    DistressSignal = MapDistressSignal(snapshot.DistressSignal)
+                    DistressSignal = MapDistressSignal(snapshot.DistressSignal),
+                    DepartureResolution = DepartureResolutionMapper.MapSnapshot(snapshot.DepartureResolution)
                 };
             }
 

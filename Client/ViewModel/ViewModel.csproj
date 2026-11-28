@@ -61,6 +61,8 @@
     <Compile Include="Services\ILanguageService.cs" />
     <Compile Include="Services\INavigationService.cs" />
     <Compile Include="Services\MatchBoardContext.cs" />
+    <Compile Include="Services\MatchDepartureResolutionContext.cs" />
+    <Compile Include="Services\MatchParticipantsChangedEventArgs.cs" />
     <Compile Include="Services\ViewModelNavigationLogging.cs" />
     <Compile Include="Services\ViewModelUiServices.cs" />
     <Compile Include="ViewModels\Authentication\ChangePasswordViewModel.cs" />
@@ -126,6 +128,7 @@
   <ItemGroup>
     <Compile Include="ViewModels\Match\Cards\HandCardViewModel.cs" />
     <Compile Include="ViewModels\Match\Board\MatchBoardViewModel.cs" />
+    <Compile Include="ViewModels\Match\Board\MatchDepartureResolutionViewModel.cs" />
     <Compile Include="ViewModels\Match\Board\MatchDistressViewModel.cs" />
   </ItemGroup>
   <ItemGroup>

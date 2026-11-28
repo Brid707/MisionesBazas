@@ -70,6 +70,7 @@ namespace Services.Services
         private readonly ILoggerService _logger;
 
         private readonly LobbyDistressSignalService _distressSignalService;
+        private readonly LobbyMatchDepartureService _matchDepartureService;
         private readonly LobbyMatchGameplayService _matchGameplayService;
         private readonly LobbyMissionRetryService _missionRetryService;
         private readonly LobbyObjectiveDraftService _objectiveDraftService;
@@ -94,6 +95,16 @@ namespace Services.Services
 
             _distressSignalService = new LobbyDistressSignalService(_lobbyUseCase, PublishMatchStateChange,
                 EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+            _matchDepartureService = new LobbyMatchDepartureService(_lobbyUseCase, new LobbyMatchDepartureCallbacks
+            {
+                BroadcastMatchStateChanged = PublishMatchStateChange,
+                EnsureSessionBudget = EnsureMatchActionSessionBudget,
+                EnsureParticipantAllowed = EnsureMatchParticipantAllowed,
+                ForgetCallbackRoom = ForgetCallbackRoom,
+                NotifyMatchReturnedToLobby = NotifyMatchReturnedToLobby,
+                PublishLobbyState = PublishLobbyState,
+                UnregisterParticipantCallback = UnregisterCallback
+            });
             _matchGameplayService = new LobbyMatchGameplayService(_lobbyUseCase, PublishMatchStateChange,
                 EnsureMatchParticipantAllowed);
             _missionRetryService = new LobbyMissionRetryService(_lobbyUseCase, PublishMatchStateChange,
@@ -278,10 +289,11 @@ namespace Services.Services
         {
             EnsureParticipantOperationAllowed(userId);
             LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.LeaveLobby(lobbyCode, userId);
+
             if (lobbyActionOutcome.IsSuccess)
             {
                 UnregisterCallback(lobbyCode, userId);
-                NotifyPlayerDeparture(lobbyActionOutcome, userId, PlayerLeftReason);
+                NotifyRoomOrMatchDeparture(lobbyCode, lobbyActionOutcome, userId);
             }
         }
 
@@ -499,7 +511,7 @@ namespace Services.Services
                         lobbyCallbacks.Key, accountUserId);
                     UnregisterCallback(lobbyCallbacks.Key, accountUserId);
                     NotifyAccountBanSafely(accountCallback, chatAccountBanNotice);
-                    NotifyPlayerDeparture(accountDepartureOutcome, accountUserId, ReasonParticipantRemoved);
+                    NotifyRoomOrMatchDeparture(lobbyCallbacks.Key, accountDepartureOutcome, accountUserId);
                 }
             }
         }
@@ -563,6 +575,59 @@ namespace Services.Services
             else
             {
                 throw new FaultException(FaultMatchStartRejected);
+            }
+        }
+
+        private void NotifyRoomOrMatchDeparture(string lobbyCode, LobbyActionOutcome lobbyActionOutcome, int userId)
+        {
+            if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null)
+            {
+                bool isMatchRoom = lobbyActionOutcome.Lobby.Status == LobbyRoomRules.StatusInGame ||
+                    lobbyActionOutcome.IsRoomDisbanded;
+
+                if (isMatchRoom)
+                {
+                    MatchDepartureOutcome matchDepartureOutcome = _matchDepartureService.HandleImplicitMatchLeave(
+                        lobbyCode, lobbyActionOutcome, userId);
+
+                    if (!matchDepartureOutcome.IsProcessed || lobbyActionOutcome.IsRoomDisbanded)
+                    {
+                        NotifyPlayerDeparture(lobbyActionOutcome, userId, PlayerLeftReason);
+                    }
+                }
+                else
+                {
+                    NotifyPlayerDeparture(lobbyActionOutcome, userId, PlayerLeftReason);
+                }
+            }
+        }
+
+        private void NotifyMatchReturnedToLobby(LobbyActionOutcome lobbyReturnOutcome, int departedUserId)
+        {
+            if (lobbyReturnOutcome.Lobby != null && lobbyReturnOutcome.IsSuccess)
+            {
+                string lobbyCode = lobbyReturnOutcome.Lobby.LobbyCode;
+
+                if (lobbyReturnOutcome.IsRoomDisbanded)
+                {
+                    ForgetCallbackRoom(lobbyCode);
+                }
+                else
+                {
+                    Lobby confirmedLobby = MapToLobbyResult(lobbyReturnOutcome).Lobby;
+                    BroadcastToRoom(lobbyCode, null,
+                        callback => callback.OnMatchReturnedToLobby(confirmedLobby, departedUserId));
+                }
+            }
+        }
+
+        private static void ForgetCallbackRoom(string lobbyCode)
+        {
+            lock (LobbyMatchPresence.RegistryGate)
+            {
+                RoomCallbacks.TryRemove(NormalizeRoomKey(lobbyCode),
+                    out ConcurrentDictionary<int, ILobbyCallback> _);
+                LobbyMatchPresence.ForgetRoom(NormalizeRoomKey(lobbyCode));
             }
         }
 
@@ -809,6 +874,17 @@ namespace Services.Services
             int participantUserId)
         {
             return _distressSignalService.SubmitDistressSignal(submission, participantUserId);
+        }
+
+        public LeaveMatchConfirmation LeaveMatch(string lobbyCode, int participantUserId)
+        {
+            return _matchDepartureService.LeaveMatch(lobbyCode, participantUserId);
+        }
+
+        public DepartureResolutionConfirmation SubmitDepartureResolutionVote(
+            DepartureResolutionVoteSubmission submission, int participantUserId)
+        {
+            return _matchDepartureService.SubmitDepartureResolutionVote(submission, participantUserId);
         }
 
         private void EnsureMatchActionSessionBudget()

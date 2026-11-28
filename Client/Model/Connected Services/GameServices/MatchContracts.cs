@@ -3865,6 +3865,8 @@ namespace Model.GameServices
         
         private Model.GameServices.DistressSignalSnapshot DistressSignalField;
         
+        private Model.GameServices.MatchDepartureResolutionSnapshot DepartureResolutionField;
+        
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -4173,6 +4175,433 @@ namespace Model.GameServices
             set
             {
                 this.DistressSignalField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=23)]
+        public Model.GameServices.MatchDepartureResolutionSnapshot DepartureResolution
+        {
+            get
+            {
+                return this.DepartureResolutionField;
+            }
+            set
+            {
+                this.DepartureResolutionField = value;
+            }
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchDepartureVoteOption", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public enum MatchDepartureVoteOption : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RestartMissionWithThreePlayers = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ReturnToLobby = 2,
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchDepartureOutcomeStatus", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public enum MatchDepartureOutcomeStatus : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VotingResolution = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ReturnedToLobby = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RestartedWithThreePlayers = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        TerminatedMatchExit = 4,
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DepartureResolutionFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public enum DepartureResolutionFailureReason : int
+    {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidSubmission = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchUnavailable = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ParticipantNotAllowed = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        WrongMissionAttempt = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        VotingNotActive = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AlreadyVoted = 6,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        StaleMatchState = 7,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        OperationUnavailable = 8,
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DepartureResolutionFault", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public partial class DepartureResolutionFault : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private Model.GameServices.DepartureResolutionFailureReason FailureReasonField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
+        public Model.GameServices.DepartureResolutionFailureReason FailureReason
+        {
+            get
+            {
+                return this.FailureReasonField;
+            }
+            set
+            {
+                this.FailureReasonField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchDepartureResolutionSnapshot", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public partial class MatchDepartureResolutionSnapshot : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private bool IsVotingActiveField;
+        
+        private int DepartedUserIdField;
+        
+        private int RemainingParticipantsCountField;
+        
+        private int[] VotedUserIdsField;
+        
+        private int RestartVotesCountField;
+        
+        private int ReturnToLobbyVotesCountField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
+        public bool IsVotingActive
+        {
+            get
+            {
+                return this.IsVotingActiveField;
+            }
+            set
+            {
+                this.IsVotingActiveField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public int DepartedUserId
+        {
+            get
+            {
+                return this.DepartedUserIdField;
+            }
+            set
+            {
+                this.DepartedUserIdField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=2)]
+        public int RemainingParticipantsCount
+        {
+            get
+            {
+                return this.RemainingParticipantsCountField;
+            }
+            set
+            {
+                this.RemainingParticipantsCountField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public int[] VotedUserIds
+        {
+            get
+            {
+                return this.VotedUserIdsField;
+            }
+            set
+            {
+                this.VotedUserIdsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
+        public int RestartVotesCount
+        {
+            get
+            {
+                return this.RestartVotesCountField;
+            }
+            set
+            {
+                this.RestartVotesCountField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=5)]
+        public int ReturnToLobbyVotesCount
+        {
+            get
+            {
+                return this.ReturnToLobbyVotesCountField;
+            }
+            set
+            {
+                this.ReturnToLobbyVotesCountField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DepartureResolutionVoteSubmission", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public partial class DepartureResolutionVoteSubmission : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private string LobbyCodeField;
+        
+        private System.Guid MatchIdField;
+        
+        private int MissionAttemptIdField;
+        
+        private long ExpectedMatchStateVersionField;
+        
+        private Model.GameServices.MatchDepartureVoteOption SelectedOptionField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
+        public string LobbyCode
+        {
+            get
+            {
+                return this.LobbyCodeField;
+            }
+            set
+            {
+                this.LobbyCodeField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public System.Guid MatchId
+        {
+            get
+            {
+                return this.MatchIdField;
+            }
+            set
+            {
+                this.MatchIdField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=2)]
+        public int MissionAttemptId
+        {
+            get
+            {
+                return this.MissionAttemptIdField;
+            }
+            set
+            {
+                this.MissionAttemptIdField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public long ExpectedMatchStateVersion
+        {
+            get
+            {
+                return this.ExpectedMatchStateVersionField;
+            }
+            set
+            {
+                this.ExpectedMatchStateVersionField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
+        public Model.GameServices.MatchDepartureVoteOption SelectedOption
+        {
+            get
+            {
+                return this.SelectedOptionField;
+            }
+            set
+            {
+                this.SelectedOptionField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DepartureResolutionConfirmation", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public partial class DepartureResolutionConfirmation : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private Model.GameServices.MatchDepartureOutcomeStatus ResolutionStatusField;
+        
+        private long CommittedMatchStateVersionField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
+        public Model.GameServices.MatchDepartureOutcomeStatus ResolutionStatus
+        {
+            get
+            {
+                return this.ResolutionStatusField;
+            }
+            set
+            {
+                this.ResolutionStatusField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public long CommittedMatchStateVersion
+        {
+            get
+            {
+                return this.CommittedMatchStateVersionField;
+            }
+            set
+            {
+                this.CommittedMatchStateVersionField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LeaveMatchConfirmation", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public partial class LeaveMatchConfirmation : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private bool IsProcessedField;
+        
+        private Model.GameServices.MatchDepartureOutcomeStatus ResolutionStatusField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
+        public bool IsProcessed
+        {
+            get
+            {
+                return this.IsProcessedField;
+            }
+            set
+            {
+                this.IsProcessedField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public Model.GameServices.MatchDepartureOutcomeStatus ResolutionStatus
+        {
+            get
+            {
+                return this.ResolutionStatusField;
+            }
+            set
+            {
+                this.ResolutionStatusField = value;
             }
         }
     }

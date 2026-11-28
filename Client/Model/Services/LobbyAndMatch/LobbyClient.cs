@@ -61,6 +61,8 @@ namespace Model.Services
 
         public event Action<string> LobbyDisbanded;
 
+        public event EventHandler<MatchReturnedToLobbyEventArgs> MatchReturnedToLobby;
+
         public event Action<AuthenticationErrorType> ConnectionErrorOccurred;
 
         public event Action<long> MatchStateChanged;
@@ -351,6 +353,11 @@ namespace Model.Services
             LobbyDisbanded?.Invoke(reason);
         }
 
+        public void OnMatchReturnedToLobby(Lobby lobby, int departedUserId)
+        {
+            MatchReturnedToLobby?.Invoke(this, new MatchReturnedToLobbyEventArgs(lobby, departedUserId));
+        }
+
         public void Dispose()
         {
             Dispose(true);
@@ -503,6 +510,17 @@ namespace Model.Services
             DistressSignalSubmission submission, int participantUserId)
         {
             return _matchClient.SubmitDistressSignalAsync(submission, participantUserId);
+        }
+
+        public Task<LeaveMatchConfirmation> LeaveMatchAsync(string lobbyCode, int participantUserId)
+        {
+            return _matchClient.LeaveMatchAsync(lobbyCode, participantUserId);
+        }
+
+        public Task<DepartureResolutionConfirmation> SubmitDepartureResolutionVoteAsync(
+            DepartureResolutionVoteSubmission submission, int participantUserId)
+        {
+            return _matchClient.SubmitDepartureResolutionVoteAsync(submission, participantUserId);
         }
 
         private static void PreserveGuestCredential(LobbyResult entryDecision)

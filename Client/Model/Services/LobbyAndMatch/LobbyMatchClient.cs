@@ -131,6 +131,29 @@ namespace Model.Services
                 submission.LobbyCode, participantUserId);
         }
 
+        public async Task<LeaveMatchConfirmation> LeaveMatchAsync(string lobbyCode, int participantUserId)
+        {
+            LeaveMatchConfirmation leaveMatchConfirmation = await ExecuteMatchOperationAsync(
+                channel => channel.LeaveMatch(lobbyCode, participantUserId), lobbyCode, participantUserId);
+
+            lock (_matchPresenceGate)
+            {
+                _registeredMatchLobbyCode = null;
+                _observedMatchId = Guid.Empty;
+                _observedMissionAttemptId = 0;
+            }
+
+            return leaveMatchConfirmation;
+        }
+
+        public Task<DepartureResolutionConfirmation> SubmitDepartureResolutionVoteAsync(
+            DepartureResolutionVoteSubmission submission, int participantUserId)
+        {
+            return ExecuteMatchOperationAsync(
+                channel => channel.SubmitDepartureResolutionVote(submission, participantUserId),
+                submission.LobbyCode, participantUserId);
+        }
+
         private async Task<T> ExecuteMatchOperationAsync<T>(Func<LobbyServiceClient, T> matchOperation,
             string lobbyCode, int participantUserId)
         {

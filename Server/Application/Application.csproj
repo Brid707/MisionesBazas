@@ -167,6 +167,7 @@
     <Compile Include="UseCases\Match\Core\MatchUseCase.cs" />
     <Compile Include="UseCases\Match\Core\MatchSnapshotProjection.cs" />
     <Compile Include="UseCases\Match\Core\MatchPlayValidation.cs" />
+    <Compile Include="UseCases\Match\Departure\MatchDepartureHandler.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\Match\Distress\DistressSignalRejection.cs" />
@@ -254,6 +255,13 @@
     <Compile Include="UseCases\Match\Preparation\MatchFinalMissionPreparationHandler.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Models\Match\Departure\DepartureResolutionCommit.cs" />
+    <Compile Include="Models\Match\Departure\DepartureResolutionRejection.cs" />
+    <Compile Include="Models\Match\Departure\DepartureResolutionRequest.cs" />
+    <Compile Include="Models\Match\Departure\MatchDepartureOutcome.cs" />
+    <Compile Include="Models\Match\Departure\MatchDepartureResolutionStatus.cs" />
+    <Compile Include="Models\Match\Snapshots\Departure\MatchDepartureResolutionSnapshot.cs" />
+    <Compile Include="Models\Match\State\MatchDepartureResolutionState.cs" />
     <Compile Include="Models\PlayerProfiles\OwnPlayerProfile.cs" />
     <Compile Include="Models\PlayerProfiles\PlayerProfileUnavailableException.cs" />
     <Compile Include="Ports\Account\IPlayerProfileUseCase.cs" />

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.ServiceModel;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
@@ -24,12 +27,19 @@ namespace ViewModel.ViewModels
         private const int DefaultStartingTrick = 1;
         private const int DefaultTricksPerMission = 9;
         private const string LogOpenHowToPlayDialogError = "Error opening HowToPlay dialog from match view.";
+        private const string LogLeaveMatchFailed =
+            "Failed to notify server when leaving match in LobbyCode={LobbyCode} ({ExceptionType}).";
 
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
         private readonly ILoggerService _logger;
+        private readonly SynchronizationContext _uiContext;
         private readonly int _currentUserId;
 
+        private IMatchClient _matchClient;
+        private ILobbyClient _subscribedLobbyClient;
+        private IProfileImageCache _profileImageCache;
         private int _currentMissionNumber;
         private int _targetMissionCount;
         private int _currentTrickNumber;
@@ -38,15 +48,21 @@ namespace ViewModel.ViewModels
         private LobbyPlayerItemViewModel _leftPlayer;
         private LobbyPlayerItemViewModel _topPlayer;
         private LobbyPlayerItemViewModel _rightPlayer;
+        private bool _isDisposed;
+        private bool _isExitingMatch;
 
-        public GameMatchViewModel(
-            INavigationService navigationService,
-            ILobbySession lobbySession,
-            ILoggerService logger)
+        public GameMatchViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
         {
-            _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
+            if (uiServices == null)
+            {
+                throw new ArgumentNullException(nameof(uiServices));
+            }
+
+            _navigationService = uiServices.NavigationService;
+            _dialogService = uiServices.DialogService;
+            _logger = uiServices.Logger;
             _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _uiContext = SynchronizationContext.Current;
             _currentUserId = UserSession.Current.EnsureActiveUserId();
 
             _currentMissionNumber = DefaultStartingMission;
@@ -56,6 +72,7 @@ namespace ViewModel.ViewModels
 
             Players = new ObservableCollection<LobbyPlayerItemViewModel>();
             HowToPlayCommand = new RelayCommand(ExecuteHowToPlay);
+            ExitMatchCommand = new AsyncRelayCommand(ExecuteExitMatchAsync, CanExecuteExitMatch);
 
             LoadTransportedLobbyData();
         }
@@ -86,7 +103,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string MissionProgressDisplay => string.Format(CultureInfo.InvariantCulture, "{0}/{1}", 
+        public string MissionProgressDisplay => string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
             CurrentMissionNumber, TargetMissionCount);
 
         public int CurrentTrickNumber
@@ -174,21 +191,34 @@ namespace ViewModel.ViewModels
 
         public ICommand HowToPlayCommand { get; }
 
+        public ICommand ExitMatchCommand { get; }
+
         public MatchBoardViewModel MatchBoard { get; private set; }
 
         public void ConfigureMatch(IMatchClient matchClient)
         {
+            UnsubscribeMatchAndLobbyEvents();
             MatchBoard?.Dispose();
+            _matchClient = matchClient;
             MatchBoardContext context = new MatchBoardContext(_lobbySession.CurrentLobby.LobbyCode, _currentUserId,
                 matchClient);
             MatchBoard = new MatchBoardViewModel(context, _logger);
+            MatchBoard.MatchParticipantsChanged += OnMatchParticipantsChanged;
             MatchBoard.ConfigureParticipantNames(Players);
+
+            if (matchClient is ILobbyClient lobbyClient)
+            {
+                SubscribeToLobbyEvents(lobbyClient);
+            }
+
             OnPropertyChanged(nameof(MatchBoard));
             _ = MatchBoard.SynchronizeMatchAsync();
         }
 
         public void ConfigureProfileImages(IProfileImageCache profileImageCache)
         {
+            _profileImageCache = profileImageCache;
+
             foreach (LobbyPlayerItemViewModel player in Players)
             {
                 player.AttachProfileImage(profileImageCache);
@@ -197,16 +227,16 @@ namespace ViewModel.ViewModels
 
         public void Dispose()
         {
+            _isDisposed = true;
+            UnsubscribeMatchAndLobbyEvents();
             MatchBoard?.Dispose();
-            foreach (LobbyPlayerItemViewModel player in Players)
-            {
-                player.Dispose();
-            }
+            DisposePlayers();
         }
 
         private void LoadTransportedLobbyData()
         {
             Lobby activeLobby = _lobbySession.CurrentLobby;
+
             if (activeLobby != null)
             {
                 TargetMissionCount = activeLobby.TargetMissionCount > 0
@@ -222,32 +252,18 @@ namespace ViewModel.ViewModels
 
         private void AssignTableSeats(IList<LobbyPlayer> lobbyPlayers)
         {
+            DisposePlayers();
             Players.Clear();
             List<LobbyPlayerItemViewModel> orderedItems = new List<LobbyPlayerItemViewModel>();
-
-            int localIndex = 0;
-            for (int i = 0; i < lobbyPlayers.Count; i++)
-            {
-                if (lobbyPlayers[i] != null && lobbyPlayers[i].IdUser == _currentUserId)
-                {
-                    localIndex = i;
-                    break;
-                }
-            }
+            int localIndex = FindLocalPlayerIndex(lobbyPlayers);
 
             for (int offset = 0; offset < lobbyPlayers.Count; offset++)
             {
                 LobbyPlayer participant = lobbyPlayers[(localIndex + offset) % lobbyPlayers.Count];
+
                 if (participant != null)
                 {
-                    LobbyPlayerItemViewModel item = new LobbyPlayerItemViewModel(
-                        participant.IdUser,
-                        participant.Username,
-                        participant.IsHost)
-                    {
-                        IsCurrentPlayer = participant.IdUser == _currentUserId,
-                        IsReady = participant.IsReady
-                    };
+                    LobbyPlayerItemViewModel item = CreatePlayerSeatItem(participant);
                     Players.Add(item);
                     orderedItems.Add(item);
                 }
@@ -261,6 +277,224 @@ namespace ViewModel.ViewModels
             RightPlayer = orderedItems.Count == 3
                 ? orderedItems.ElementAtOrDefault(2)
                 : orderedItems.ElementAtOrDefault(3);
+        }
+
+        private int FindLocalPlayerIndex(IList<LobbyPlayer> lobbyPlayers)
+        {
+            int localIndex = 0;
+
+            for (int index = 0; index < lobbyPlayers.Count; index++)
+            {
+                if (lobbyPlayers[index] != null && lobbyPlayers[index].IdUser == _currentUserId)
+                {
+                    localIndex = index;
+                    break;
+                }
+            }
+
+            return localIndex;
+        }
+
+        private LobbyPlayerItemViewModel CreatePlayerSeatItem(LobbyPlayer participant)
+        {
+            var item = new LobbyPlayerItemViewModel(participant.IdUser, participant.Username, participant.IsHost)
+            {
+                IsCurrentPlayer = participant.IdUser == _currentUserId,
+                IsReady = participant.IsReady
+            };
+
+            if (_profileImageCache != null)
+            {
+                item.AttachProfileImage(_profileImageCache);
+            }
+
+            return item;
+        }
+
+        private void DisposePlayers()
+        {
+            foreach (LobbyPlayerItemViewModel player in Players)
+            {
+                player.Dispose();
+            }
+        }
+
+        private void SubscribeToLobbyEvents(ILobbyClient lobbyClient)
+        {
+            _subscribedLobbyClient = lobbyClient;
+            lobbyClient.MatchReturnedToLobby += OnServerMatchReturnedToLobby;
+            lobbyClient.LobbyDisbanded += OnServerLobbyDisbanded;
+            lobbyClient.LobbyStateChanged += OnServerLobbyStateChanged;
+        }
+
+        private void UnsubscribeMatchAndLobbyEvents()
+        {
+            if (MatchBoard != null)
+            {
+                MatchBoard.MatchParticipantsChanged -= OnMatchParticipantsChanged;
+            }
+
+            if (_subscribedLobbyClient != null)
+            {
+                _subscribedLobbyClient.MatchReturnedToLobby -= OnServerMatchReturnedToLobby;
+                _subscribedLobbyClient.LobbyDisbanded -= OnServerLobbyDisbanded;
+                _subscribedLobbyClient.LobbyStateChanged -= OnServerLobbyStateChanged;
+                _subscribedLobbyClient = null;
+            }
+        }
+
+        private bool CanExecuteExitMatch()
+        {
+            return !_isDisposed && !_isExitingMatch;
+        }
+
+        private async Task ExecuteExitMatchAsync()
+        {
+            bool isTerminationConfirmed = MatchBoard != null && MatchBoard.IsMatchTerminated;
+
+            if (isTerminationConfirmed || _dialogService.ShowConfirmation(MessageCode.MatchConfirmExit))
+            {
+                await PerformMatchExitAsync();
+            }
+        }
+
+        private async Task PerformMatchExitAsync()
+        {
+            _isExitingMatch = true;
+            string lobbyCode = _lobbySession.CurrentLobby?.LobbyCode;
+            UnsubscribeMatchAndLobbyEvents();
+            MatchBoard?.Dispose();
+
+            if (!string.IsNullOrWhiteSpace(lobbyCode) && _matchClient != null)
+            {
+                await NotifyServerLeaveSafelyAsync(lobbyCode);
+            }
+
+            _lobbySession.ClearLobby();
+            _navigationService.NavigateTo(ViewId.GameMenu);
+        }
+
+        private async Task NotifyServerLeaveSafelyAsync(string lobbyCode)
+        {
+            try
+            {
+                await _matchClient.LeaveMatchAsync(lobbyCode, _currentUserId);
+            }
+            catch (FaultException ex)
+            {
+                _logger.Warning(LogLeaveMatchFailed, lobbyCode, ex.GetType().Name);
+            }
+            catch (CommunicationException ex)
+            {
+                _logger.Warning(LogLeaveMatchFailed, lobbyCode, ex.GetType().Name);
+            }
+            catch (TimeoutException ex)
+            {
+                _logger.Warning(LogLeaveMatchFailed, lobbyCode, ex.GetType().Name);
+            }
+        }
+
+        private void OnServerMatchReturnedToLobby(object sender, MatchReturnedToLobbyEventArgs e)
+        {
+            DispatchToUiThread(() => HandleMatchReturnedToLobby(e));
+        }
+
+        private void HandleMatchReturnedToLobby(MatchReturnedToLobbyEventArgs e)
+        {
+            if (!_isDisposed && !_isExitingMatch)
+            {
+                _isExitingMatch = true;
+                UnsubscribeMatchAndLobbyEvents();
+                MatchBoard?.Dispose();
+                _lobbySession.SetLobby(e.UpdatedLobby);
+
+                int messageCode = e.DepartedUserId != 0
+                    ? MessageCode.MatchReturnedToLobbyByDeparture
+                    : MessageCode.MatchReturnedToLobbyByVote;
+                _dialogService.ShowInformation(messageCode);
+                _navigationService.NavigateTo(ViewId.Lobby);
+            }
+        }
+
+        private void OnServerLobbyDisbanded(string reason)
+        {
+            DispatchToUiThread(HandleLobbyDisbanded);
+        }
+
+        private void HandleLobbyDisbanded()
+        {
+            if (!_isDisposed && !_isExitingMatch)
+            {
+                _isExitingMatch = true;
+                UnsubscribeMatchAndLobbyEvents();
+                MatchBoard?.Dispose();
+                _lobbySession.ClearLobby();
+                _navigationService.NavigateTo(ViewId.GameMenu);
+            }
+        }
+
+        private void OnServerLobbyStateChanged(object sender, LobbyStateChangedEventArgs e)
+        {
+            DispatchToUiThread(() => _lobbySession.SetLobby(e.ConfirmedLobby));
+        }
+
+        private void OnMatchParticipantsChanged(object sender, MatchParticipantsChangedEventArgs e)
+        {
+            DispatchToUiThread(() => RealignSeatedParticipants(e.ParticipantUserIds));
+        }
+
+        private void RealignSeatedParticipants(int[] activeParticipantUserIds)
+        {
+            if (!_isDisposed && activeParticipantUserIds != null && activeParticipantUserIds.Length > 0)
+            {
+                List<LobbyPlayer> remainingPlayers = activeParticipantUserIds
+                    .Select(ResolveLobbyPlayer)
+                    .Where(player => player != null)
+                    .ToList();
+
+                if (remainingPlayers.Count == activeParticipantUserIds.Length)
+                {
+                    AssignTableSeats(remainingPlayers);
+                    MatchBoard?.ConfigureParticipantNames(Players);
+                }
+            }
+        }
+
+        private LobbyPlayer ResolveLobbyPlayer(int participantUserId)
+        {
+            LobbyPlayer lobbyPlayer = _lobbySession.CurrentLobby?.Players?
+                .FirstOrDefault(player => player.IdUser == participantUserId);
+
+            if (lobbyPlayer == null)
+            {
+                LobbyPlayerItemViewModel existingItem = Players
+                    .FirstOrDefault(player => player.IdUser == participantUserId);
+
+                if (existingItem != null)
+                {
+                    lobbyPlayer = new LobbyPlayer
+                    {
+                        IdUser = existingItem.IdUser,
+                        Username = existingItem.Username,
+                        IsHost = existingItem.IsHost,
+                        IsReady = existingItem.IsReady
+                    };
+                }
+            }
+
+            return lobbyPlayer;
+        }
+
+        private void DispatchToUiThread(Action uiAction)
+        {
+            if (_uiContext != null && SynchronizationContext.Current != _uiContext)
+            {
+                _uiContext.Post(_ => uiAction(), null);
+            }
+            else
+            {
+                uiAction();
+            }
         }
 
         private void ExecuteHowToPlay()

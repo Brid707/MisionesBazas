@@ -50,5 +50,7 @@ namespace Application.Models
         public RadioAvailabilitySnapshot OwnRadioAvailability { get; set; }
 
         public DistressSignalSnapshot DistressSignal { get; set; }
+
+        public MatchDepartureResolutionSnapshot DepartureResolution { get; set; }
     }
 }

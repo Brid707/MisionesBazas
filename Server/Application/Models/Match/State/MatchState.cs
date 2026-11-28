@@ -64,6 +64,7 @@ namespace Application.Models
         public MatchRadioCommunicationState RadioState { get; } = new MatchRadioCommunicationState();
         public MatchSpecialPreparationState SpecialPreparationState { get; } = new MatchSpecialPreparationState();
         public MatchTransitionState TransitionState { get; } = new MatchTransitionState();
+        public MatchDepartureResolutionState DepartureState { get; } = new MatchDepartureResolutionState();
 
         // Radio State Passthroughs
         public Dictionary<int, CommittedRadioCommunication> RadioCommunicationsByParticipantUserId =>
@@ -155,6 +156,16 @@ namespace Application.Models
             MatchStateVersion++;
         }
 
+        internal void RestartAttemptWithRemainingParticipants(int[] remainingParticipantUserIds,
+            PreparedMissionAttempt preparedAttempt)
+        {
+            ParticipantUserIds = (int[])remainingParticipantUserIds.Clone();
+            MissionAttempt = null;
+            ApplyPreparedMissionAttempt(preparedAttempt);
+            DepartureState.Clear();
+            MatchStateVersion++;
+        }
+
         private void ApplyPreparedMissionAttempt(PreparedMissionAttempt preparedAttempt)
         {
             bool isInitialAttempt = MissionAttempt == null;
@@ -189,6 +200,7 @@ namespace Application.Models
             ObjectiveDraftHistoryByParticipant.Clear();
             ResetDistressState();
             HasDistressBeenRejected = false;
+            DepartureState.Clear();
         }
 
         public void ResetDistressState()

@@ -59,5 +59,15 @@ namespace Services.Contracts
         [FaultContract(typeof(MatchAccessFault))]
         [FaultContract(typeof(DistressSignalFault))]
         DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission, int participantUserId);
+
+        [OperationContract(Action = "urn:misiones-bazas:match:LeaveMatch", ReplyAction = "*")]
+        [FaultContract(typeof(MatchAccessFault))]
+        LeaveMatchConfirmation LeaveMatch(string lobbyCode, int participantUserId);
+
+        [OperationContract(Action = "urn:misiones-bazas:match:SubmitDepartureResolutionVote", ReplyAction = "*")]
+        [FaultContract(typeof(MatchAccessFault))]
+        [FaultContract(typeof(DepartureResolutionFault))]
+        DepartureResolutionConfirmation SubmitDepartureResolutionVote(DepartureResolutionVoteSubmission submission,
+            int participantUserId);
     }
 }

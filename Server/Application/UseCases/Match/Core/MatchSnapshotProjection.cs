@@ -43,7 +43,8 @@ namespace Application.UseCases
                 MissionRetry = MatchMissionRetrySnapshotProjector.CreateMissionRetry(transition),
                 MissionEvaluation = MatchEvaluationSnapshotProjector.CreateMissionEvaluation(matchState),
                 MissionPreparation = MatchObjectiveDraftSnapshotProjector.CreateMissionPreparation(matchState, participantSeat),
-                DistressSignal = CreateDistressSignalSnapshot(matchState)
+                DistressSignal = CreateDistressSignalSnapshot(matchState),
+                DepartureResolution = CreateDepartureResolutionSnapshot(matchState)
             };
         }
 
@@ -161,6 +162,31 @@ namespace Application.UseCases
                     break;
             }
             return mappedPhase;
+        }
+
+        private static MatchDepartureResolutionSnapshot CreateDepartureResolutionSnapshot(MatchState matchState)
+        {
+            MatchDepartureResolutionState departureState = matchState.DepartureState;
+            int[] votedUserIds = departureState.VotesBySeat.Keys
+                .Where(seat => seat < matchState.ParticipantUserIds.Length)
+                .Select(seat => matchState.ParticipantUserIds[seat])
+                .ToArray();
+            int restartVotesCount = departureState.VotesBySeat.Values
+                .Count(option => option == Domain.DisconnectionResolutionOption.RestartMissionWithThreePlayers);
+            int returnToLobbyVotesCount = departureState.VotesBySeat.Values
+                .Count(option => option == Domain.DisconnectionResolutionOption.ReturnToLobby);
+            int remainingParticipantsCount = matchState.ParticipantUserIds
+                .Count(id => !departureState.HasDeparted(id));
+
+            return new MatchDepartureResolutionSnapshot
+            {
+                IsVotingActive = departureState.IsVotingActive,
+                DepartedUserId = departureState.DepartedUserId,
+                RemainingParticipantsCount = remainingParticipantsCount,
+                VotedUserIds = votedUserIds,
+                RestartVotesCount = restartVotesCount,
+                ReturnToLobbyVotesCount = returnToLobbyVotesCount
+            };
         }
     }
 }

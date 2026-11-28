@@ -26,6 +26,8 @@ namespace Model.Services
 
         event Action<string> LobbyDisbanded;
 
+        event EventHandler<MatchReturnedToLobbyEventArgs> MatchReturnedToLobby;
+
         event Action<AuthenticationErrorType> ConnectionErrorOccurred;
 
         Task<LobbyResult> CreateLobbyAsync(int hostUserId, LobbySettings lobbySettings);

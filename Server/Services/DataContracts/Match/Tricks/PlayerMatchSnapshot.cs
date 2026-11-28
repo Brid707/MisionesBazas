@@ -71,5 +71,8 @@ namespace Services.DataContracts
         public RadioAvailabilitySnapshot OwnRadioAvailability { get; set; }
         [DataMember(Order = 23)]
         public DistressSignalSnapshot DistressSignal { get; set; }
+
+        [DataMember(Order = 24)]
+        public MatchDepartureResolutionSnapshot DepartureResolution { get; set; }
     }
 }

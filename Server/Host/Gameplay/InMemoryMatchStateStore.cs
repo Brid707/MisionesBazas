@@ -50,5 +50,20 @@ namespace Host.Gameplay
             }
             return matchState;
         }
+
+        public bool RemoveMatch(string lobbyCode)
+        {
+            bool isRemoved = false;
+
+            if (!string.IsNullOrWhiteSpace(lobbyCode))
+            {
+                lock (_matchesByLobbyCode)
+                {
+                    isRemoved = _matchesByLobbyCode.Remove(lobbyCode);
+                }
+            }
+
+            return isRemoved;
+        }
     }
 }

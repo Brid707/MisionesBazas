@@ -39,6 +39,9 @@
         public const int LobbyConfigurationInvalid = 1034;
         public const int LobbyMatchInProgress = 1035;
         public const int LobbyKickedParticipantReentryDenied = 1036;
+        public const int MatchConfirmExit = 1037;
+        public const int MatchReturnedToLobbyByDeparture = 1038;
+        public const int MatchReturnedToLobbyByVote = 1039;
 
         // Social and friend request codes (1050 - 1069)
         public const int EmptyFriendUsername = 1050;

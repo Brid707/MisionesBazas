@@ -25,5 +25,8 @@ namespace Model.Services
         Task<CardPlayDecision> PlayCardAsync(CardPlaySubmission cardPlaySubmission, int participantUserId);
         Task<DistressSignalConfirmation> SubmitDistressSignalAsync(
             DistressSignalSubmission submission, int participantUserId);
+        Task<LeaveMatchConfirmation> LeaveMatchAsync(string lobbyCode, int participantUserId);
+        Task<DepartureResolutionConfirmation> SubmitDepartureResolutionVoteAsync(
+            DepartureResolutionVoteSubmission submission, int participantUserId);
     }
 }

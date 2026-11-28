@@ -37,6 +37,7 @@ namespace Application.UseCases
         private readonly MatchMissionRetryHandler _missionRetryHandler;
         private readonly MatchTransitionSchedulingHandler _transitionSchedulingHandler;
         private readonly MatchTransitionExecutionHandler _transitionExecutionHandler;
+        private readonly MatchDepartureHandler _departureHandler;
 
         public MatchUseCase(IMatchStateStore matchStateStore, IMissionDeckDealer missionDeckDealer,
             MatchExecutionDependencies executionDependencies)
@@ -63,6 +64,7 @@ namespace Application.UseCases
                 _matchStateStore, _matchClock, _participantPresence);
             _transitionExecutionHandler = new MatchTransitionExecutionHandler(
                 _matchStateStore, _missionDeckDealer, _matchClock, _participantPresence, _logger);
+            _departureHandler = new MatchDepartureHandler(_matchStateStore, _missionDeckDealer, _logger);
         }
 
         public Guid StartMatch(MatchStartContext startContext)
@@ -116,7 +118,7 @@ namespace Application.UseCases
                 lock (matchState)
                 {
                     int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
-                    if (participantSeat >= 0)
+                    if (participantSeat >= 0 && !matchState.DepartureState.HasDeparted(participantUserId))
                     {
                         playerSnapshot = MatchSnapshotProjection.CreateSnapshot(matchState, participantSeat,
                             _matchClock.GetTimestampMilliseconds());
@@ -187,6 +189,17 @@ namespace Application.UseCases
             MissionTransitionWork transitionWork, CancellationToken cancellationToken)
         {
             return _transitionExecutionHandler.ExecuteScheduledMissionTransition(transitionWork, cancellationToken);
+        }
+
+        public MatchDepartureOutcome LeaveMatch(string lobbyCode, int participantUserId)
+        {
+            return _departureHandler.LeaveMatch(lobbyCode, participantUserId);
+        }
+
+        public DepartureResolutionCommit SubmitDepartureResolutionVote(DepartureResolutionRequest request,
+            int participantUserId)
+        {
+            return _departureHandler.SubmitDepartureResolutionVote(request, participantUserId);
         }
 
         internal static MissionRoleAssignmentContext CreateRoleContext(MatchState matchState, int actorSeat, int targetSeat)

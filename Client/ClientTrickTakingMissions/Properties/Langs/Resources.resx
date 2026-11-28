@@ -873,4 +873,22 @@
   <data name="Profile_SaveChanges" xml:space="preserve"><value>Guardar cambios</value></data>
   <data name="Profile_CancelEditing" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Profile_RetryLoad" xml:space="preserve"><value>Actualizar perfil</value></data>
+  <data name="Match_Button_ExitMatch" xml:space="preserve"><value>Salir de la partida</value></data>
+  <data name="Match_ConfirmExit" xml:space="preserve"><value>¿Estás seguro de que deseas salir de la partida en curso? Abandonarás también la sala.</value></data>
+  <data name="Match_ReturnedToLobbyByDeparture" xml:space="preserve"><value>La partida finalizó porque un jugador salió y no quedan suficientes tripulantes para continuar. Regresaron a la sala.</value></data>
+  <data name="Match_ReturnedToLobbyByVote" xml:space="preserve"><value>Se decidió regresar a la sala tras la salida de un jugador.</value></data>
+  <data name="Match_Departure_VotingFeedback" xml:space="preserve"><value>Un jugador abandonó la partida. Se requiere votación para continuar.</value></data>
+  <data name="Match_Departure_Title" xml:space="preserve"><value>Salida de jugador</value></data>
+  <data name="Match_Departure_PlayerLeftPrompt" xml:space="preserve"><value>salió de la partida. ¿Desean reiniciar la misión actual con 3 jugadores o regresar a la sala?</value></data>
+  <data name="Match_Departure_Button_ContinueThree" xml:space="preserve"><value>Continuar con 3 jugadores</value></data>
+  <data name="Match_Departure_Button_ReturnLobby" xml:space="preserve"><value>Regresar a la sala</value></data>
+  <data name="Match_Departure_WaitingVotes" xml:space="preserve"><value>Tu voto fue registrado. Esperando a los demás jugadores:</value></data>
+  <data name="Match_DepartureError_InvalidSubmission" xml:space="preserve"><value>El voto enviado no es válido.</value></data>
+  <data name="Match_DepartureError_MatchUnavailable" xml:space="preserve"><value>La partida ya no está disponible.</value></data>
+  <data name="Match_DepartureError_ParticipantNotAllowed" xml:space="preserve"><value>No tienes permiso para votar en esta partida.</value></data>
+  <data name="Match_DepartureError_WrongMissionAttempt" xml:space="preserve"><value>La votación ya no corresponde al intento actual.</value></data>
+  <data name="Match_DepartureError_VotingNotActive" xml:space="preserve"><value>No hay una votación de salida activa.</value></data>
+  <data name="Match_DepartureError_AlreadyVoted" xml:space="preserve"><value>Ya emitiste tu voto para esta votación.</value></data>
+  <data name="Match_DepartureError_StaleMatchState" xml:space="preserve"><value>El estado de la partida cambió; sincronizando.</value></data>
+  <data name="Match_DepartureError_OperationUnavailable" xml:space="preserve"><value>No se pudo registrar el voto en este momento.</value></data>
 </root>

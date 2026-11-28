@@ -71,6 +71,7 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
     <Compile Include="Services\LobbyAndMatch\LobbyStateChangedEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\MatchReturnedToLobbyEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\ChatAccountBanAppliedEventArgs.cs" />
     <Compile Include="Security\AccountSessionEndpointBehavior.cs" />
     <Compile Include="Connected Services\GameServices\Reference.cs" />

@@ -63,7 +63,15 @@
     <Compile Include="Security\AccountSessionHeader.cs" />
     <Compile Include="Contracts\Lobby\ILobbyCallback.cs" />
     <Compile Include="Contracts\Lobby\ILobbyService.cs" />
-        <Compile Include="DataContracts\Match\Distress\DistressPassDirection.cs" />
+    <Compile Include="DataContracts\Match\Departure\DepartureResolutionConfirmation.cs" />
+    <Compile Include="DataContracts\Match\Departure\DepartureResolutionFailureReason.cs" />
+    <Compile Include="DataContracts\Match\Departure\DepartureResolutionFault.cs" />
+    <Compile Include="DataContracts\Match\Departure\DepartureResolutionVoteSubmission.cs" />
+    <Compile Include="DataContracts\Match\Departure\LeaveMatchConfirmation.cs" />
+    <Compile Include="DataContracts\Match\Departure\MatchDepartureOutcomeStatus.cs" />
+    <Compile Include="DataContracts\Match\Departure\MatchDepartureResolutionSnapshot.cs" />
+    <Compile Include="DataContracts\Match\Departure\MatchDepartureVoteOption.cs" />
+    <Compile Include="DataContracts\Match\Distress\DistressPassDirection.cs" />
     <Compile Include="DataContracts\Match\Distress\DistressSignalActionType.cs" />
     <Compile Include="DataContracts\Match\Distress\DistressSignalConfirmation.cs" />
     <Compile Include="DataContracts\Match\Distress\DistressSignalFailureReason.cs" />
@@ -204,7 +212,10 @@
     <Compile Include="Services\Match\LobbyRadioCommunicationService.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Mapping\DepartureResolutionMapper.cs" />
     <Compile Include="Mapping\DistressSignalMapper.cs" />
+    <Compile Include="Services\Match\LobbyMatchDepartureCallbacks.cs" />
+    <Compile Include="Services\Match\LobbyMatchDepartureService.cs" />
     <Compile Include="Services\Match\LobbyDistressSignalService.cs" />
   </ItemGroup>
   <ItemGroup>

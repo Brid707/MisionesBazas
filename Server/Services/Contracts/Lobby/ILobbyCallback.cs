@@ -68,5 +68,13 @@ namespace Services.Contracts
         /// <param name="reason">The reason describing why the room was closed.</param>
         [OperationContract(IsOneWay = true)]
         void OnLobbyDisbanded(string reason);
+
+        /// <summary>
+        /// Notifies remaining match participants that the match ended due to departure and returned to the lobby.
+        /// </summary>
+        /// <param name="lobby">The updated lobby room snapshot in waiting status.</param>
+        /// <param name="departedUserId">The user who left when fewer than three remained, or zero by vote.</param>
+        [OperationContract(IsOneWay = true, Action = "urn:misiones-bazas:match:ReturnedToLobby")]
+        void OnMatchReturnedToLobby(Lobby lobby, int departedUserId);
     }
 }

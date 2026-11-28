@@ -32,5 +32,8 @@ namespace Application.Ports
         /// <returns>A commit describing acceptance and execution status.</returns>
         Application.Models.DistressSignalCommit SubmitDistressSignal(
             Application.Models.DistressSignalRequest request, int participantUserId);
+        Application.Models.MatchDepartureOutcome LeaveMatch(string lobbyCode, int participantUserId);
+        Application.Models.DepartureResolutionCommit SubmitDepartureResolutionVote(
+            Application.Models.DepartureResolutionRequest request, int participantUserId);
     }
 }

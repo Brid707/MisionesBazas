@@ -873,4 +873,22 @@
   <data name="Profile_SaveChanges" xml:space="preserve"><value>Save changes</value></data>
   <data name="Profile_CancelEditing" xml:space="preserve"><value>Cancel</value></data>
   <data name="Profile_RetryLoad" xml:space="preserve"><value>Refresh profile</value></data>
+  <data name="Match_Button_ExitMatch" xml:space="preserve"><value>Leave match</value></data>
+  <data name="Match_ConfirmExit" xml:space="preserve"><value>Are you sure you want to leave the ongoing match? You will also leave the lobby.</value></data>
+  <data name="Match_ReturnedToLobbyByDeparture" xml:space="preserve"><value>The match ended because a player left and there are not enough crew members remaining to continue. Returned to lobby.</value></data>
+  <data name="Match_ReturnedToLobbyByVote" xml:space="preserve"><value>It was decided to return to the lobby after a player left.</value></data>
+  <data name="Match_Departure_VotingFeedback" xml:space="preserve"><value>A player left the match. A vote is required to continue.</value></data>
+  <data name="Match_Departure_Title" xml:space="preserve"><value>Player left the match</value></data>
+  <data name="Match_Departure_PlayerLeftPrompt" xml:space="preserve"><value>left the match. Do you want to restart the current mission with 3 players or return to the lobby?</value></data>
+  <data name="Match_Departure_Button_ContinueThree" xml:space="preserve"><value>Continue with 3 players</value></data>
+  <data name="Match_Departure_Button_ReturnLobby" xml:space="preserve"><value>Return to lobby</value></data>
+  <data name="Match_Departure_WaitingVotes" xml:space="preserve"><value>Your vote has been recorded. Waiting for the other players:</value></data>
+  <data name="Match_DepartureError_InvalidSubmission" xml:space="preserve"><value>The submitted vote is invalid.</value></data>
+  <data name="Match_DepartureError_MatchUnavailable" xml:space="preserve"><value>The match is no longer available.</value></data>
+  <data name="Match_DepartureError_ParticipantNotAllowed" xml:space="preserve"><value>You are not allowed to vote in this match.</value></data>
+  <data name="Match_DepartureError_WrongMissionAttempt" xml:space="preserve"><value>The vote no longer matches the current attempt.</value></data>
+  <data name="Match_DepartureError_VotingNotActive" xml:space="preserve"><value>There is no active departure vote.</value></data>
+  <data name="Match_DepartureError_AlreadyVoted" xml:space="preserve"><value>You have already submitted your vote.</value></data>
+  <data name="Match_DepartureError_StaleMatchState" xml:space="preserve"><value>The match state changed; synchronizing.</value></data>
+  <data name="Match_DepartureError_OperationUnavailable" xml:space="preserve"><value>Could not submit the vote right now.</value></data>
 </root>

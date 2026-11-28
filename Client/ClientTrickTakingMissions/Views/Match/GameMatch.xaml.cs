@@ -15,11 +15,11 @@ namespace View.Views
         {
             InitializeComponent();
 
-            INavigationService navigationService = new WpfNavigationService();
-            var viewModel = new GameMatchViewModel(
-                navigationService,
-                LobbySession.Current,
+            var uiServices = new ViewModelUiServices(
+                new WpfNavigationService(),
+                new WpfDialogService(),
                 ClientLoggingRuntime.CreateLogger<GameMatchViewModel>());
+            var viewModel = new GameMatchViewModel(uiServices, LobbySession.Current);
             DataContext = viewModel;
             Loaded += OnGameMatchLoaded;
             Unloaded += OnGameMatchUnloaded;
