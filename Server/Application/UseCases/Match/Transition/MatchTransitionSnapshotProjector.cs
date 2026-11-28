@@ -7,7 +7,7 @@ namespace Application.UseCases
     internal static class MatchTransitionSnapshotProjector
     {
         private static readonly IReadOnlyDictionary<MissionTransitionScheduleStatus,
-            MissionTransitionStatus> s_transitionStatuses =
+            MissionTransitionStatus> TransitionStatuses =
             new Dictionary<MissionTransitionScheduleStatus, MissionTransitionStatus>
             {
                 { MissionTransitionScheduleStatus.Inactive, MissionTransitionStatus.Inactive },
@@ -47,7 +47,7 @@ namespace Application.UseCases
                 Kind = GetTransitionKind(matchState.TransitionAction),
                 DestinationMissionNumber = matchState.DestinationMissionNumber,
                 TargetMissionCount = matchState.TargetMissionCount,
-                Status = s_transitionStatuses[matchState.MissionTransitionStatus],
+                Status = TransitionStatuses[matchState.MissionTransitionStatus],
                 MissionTransitionScheduleId = matchState.MissionTransitionScheduleId,
                 RemainingDelayMilliseconds = (int)Math.Min(remainingMilliseconds,
                     MissionTransitionPolicy.CountdownMilliseconds),

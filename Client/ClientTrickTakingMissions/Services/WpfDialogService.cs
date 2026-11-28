@@ -17,7 +17,7 @@ namespace View.Services
         private const string LogMissingResourceText =
             "Missing localized resource text for ResourceKey={ResourceKey} (MessageCode={MessageCode}).";
 
-        private static readonly Dictionary<int, string> s_resourceKeys = new Dictionary<int, string>
+        private static readonly Dictionary<int, string> ResourceKeys = new Dictionary<int, string>
         {
             { MessageCode.LobbyKickedParticipantReentryDenied, "Lobby_KickedParticipantReentryDenied" },
             { MessageCode.LobbyHostRequired, "Lobby_HostRequired" },
@@ -160,7 +160,7 @@ namespace View.Services
         {
             string resolvedText;
 
-            if (s_resourceKeys.TryGetValue(messageCode, out var resourceKey))
+            if (ResourceKeys.TryGetValue(messageCode, out var resourceKey))
             {
                 string text = View.Properties.Langs.Resources.ResourceManager.GetString(resourceKey);
                 if (!string.IsNullOrEmpty(text))

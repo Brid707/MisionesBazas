@@ -6,7 +6,7 @@ namespace Application.UseCases
 {
     internal static class MatchMissionRetrySnapshotProjector
     {
-        private static readonly IReadOnlyDictionary<MissionTransitionStatus, MissionRetryStatus> s_legacyRetryStatuses =
+        private static readonly IReadOnlyDictionary<MissionTransitionStatus, MissionRetryStatus> LegacyRetryStatuses =
             new Dictionary<MissionTransitionStatus, MissionRetryStatus>
             {
                 { MissionTransitionStatus.Inactive, MissionRetryStatus.Inactive },
@@ -25,7 +25,7 @@ namespace Application.UseCases
                 MissionAttemptId = transition.MissionAttemptId,
                 AttemptNumber = transition.AttemptNumber,
                 ReadyParticipantUserIds = Array.Empty<int>(),
-                Status = isRetry ? s_legacyRetryStatuses[transition.Status] : MissionRetryStatus.Inactive,
+                Status = isRetry ? LegacyRetryStatuses[transition.Status] : MissionRetryStatus.Inactive,
                 MissionRetryScheduleId = isRetry ? transition.MissionTransitionScheduleId : Guid.Empty,
                 RemainingDelayMilliseconds = isRetry ? transition.RemainingDelayMilliseconds : 0,
                 MissingParticipantUserIds = isRetry ? (int[])transition.MissingParticipantUserIds.Clone() :

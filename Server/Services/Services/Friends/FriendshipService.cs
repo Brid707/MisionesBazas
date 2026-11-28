@@ -26,7 +26,7 @@ namespace Services.Services
         private const string OperationFriendRemoved = "FriendRemoved";
         private const string OperationGameInvitation = "GameInvitation";
 
-        private static readonly ConcurrentDictionary<int, IFriendshipServiceCallback> s_onlineSubscribers
+        private static readonly ConcurrentDictionary<int, IFriendshipServiceCallback> OnlineSubscribers
             = new ConcurrentDictionary<int, IFriendshipServiceCallback>();
         private readonly IFriendshipUseCase _friendshipUseCase;
         private readonly ILoggerService _logger;
@@ -53,7 +53,7 @@ namespace Services.Services
 
                 if (callback != null)
                 {
-                    s_onlineSubscribers[userId] = callback;
+                    OnlineSubscribers[userId] = callback;
                     AttachChannelDisconnectHandlers(userId, callback, operationContext.Channel);
                     NotifyFriendsAboutStatusChange(userId, true);
                 }
@@ -64,7 +64,7 @@ namespace Services.Services
         {
             if (IsValidUserId(userId))
             {
-                if (s_onlineSubscribers.TryRemove(userId, out IFriendshipServiceCallback _))
+                if (OnlineSubscribers.TryRemove(userId, out IFriendshipServiceCallback _))
                 {
                     NotifyFriendsAboutStatusChange(userId, false);
                 }
@@ -121,7 +121,7 @@ namespace Services.Services
         {
             if (gameInvitation != null && IsValidUserId(gameInvitation.ReceiverUserId))
             {
-                if (s_onlineSubscribers.TryGetValue(gameInvitation.ReceiverUserId, 
+                if (OnlineSubscribers.TryGetValue(gameInvitation.ReceiverUserId, 
                     out IFriendshipServiceCallback receiverCallback))
                 {
                     TrySendGameInvitationCallback(gameInvitation, receiverCallback);
@@ -131,12 +131,12 @@ namespace Services.Services
 
         internal static bool IsUserOnline(int userId)
         {
-            return s_onlineSubscribers.ContainsKey(userId);
+            return OnlineSubscribers.ContainsKey(userId);
         }
 
         internal static void NotifyFriendRequestReceived(FriendRequest friendRequest, ILoggerService logger = null)
         {
-            if (friendRequest != null && s_onlineSubscribers.TryGetValue(
+            if (friendRequest != null && OnlineSubscribers.TryGetValue(
                 friendRequest.ReceiverUserId,
                 out IFriendshipServiceCallback receiverCallback))
             {
@@ -147,7 +147,7 @@ namespace Services.Services
         internal static void NotifySingleFriendStatus(int targetSubscriberUserId, int friendUserId, bool isOnline,
             ILoggerService logger = null)
         {
-            if (s_onlineSubscribers.TryGetValue(targetSubscriberUserId, out IFriendshipServiceCallback callback))
+            if (OnlineSubscribers.TryGetValue(targetSubscriberUserId, out IFriendshipServiceCallback callback))
             {
                 TrySendStatusChangedCallback(targetSubscriberUserId, callback, friendUserId, isOnline, logger);
             }
@@ -155,7 +155,7 @@ namespace Services.Services
 
         internal void NotifyFriendRemoved(int targetSubscriberUserId, int removedByUserId)
         {
-            if (s_onlineSubscribers.TryGetValue(targetSubscriberUserId, out IFriendshipServiceCallback callback))
+            if (OnlineSubscribers.TryGetValue(targetSubscriberUserId, out IFriendshipServiceCallback callback))
             {
                 TrySendFriendRemovedCallback(targetSubscriberUserId, callback, removedByUserId);
             }
@@ -163,10 +163,10 @@ namespace Services.Services
 
         internal void HandleSubscriberChannelClosed(int userId, IFriendshipServiceCallback closedCallback)
         {
-            if (s_onlineSubscribers.TryGetValue(userId, out IFriendshipServiceCallback activeCallback) &&
+            if (OnlineSubscribers.TryGetValue(userId, out IFriendshipServiceCallback activeCallback) &&
                 ReferenceEquals(activeCallback, closedCallback))
             {
-                if (s_onlineSubscribers.TryRemove(userId, out IFriendshipServiceCallback _))
+                if (OnlineSubscribers.TryRemove(userId, out IFriendshipServiceCallback _))
                 {
                     NotifyFriendsAboutStatusChange(userId, false);
                 }
@@ -207,18 +207,18 @@ namespace Services.Services
                 }
                 else
                 {
-                    s_onlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
+                    OnlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
                     logger?.Warning(CallbackChannelClosedTemplate, subscriberUserId, OperationFriendRequest);
                 }
             }
             catch (TimeoutException)
             {
-                s_onlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
                 logger?.Warning(CallbackTimeoutTemplate, subscriberUserId, OperationFriendRequest);
             }
             catch (CommunicationException)
             {
-                s_onlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
                 logger?.Warning(CallbackCommunicationFaultedTemplate, subscriberUserId, OperationFriendRequest);
             }
         }
@@ -239,18 +239,18 @@ namespace Services.Services
                 }
                 else
                 {
-                    s_onlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
+                    OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
                     logger?.Warning(CallbackChannelClosedTemplate, targetSubscriberUserId, OperationFriendStatus);
                 }
             }
             catch (TimeoutException)
             {
-                s_onlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
                 logger?.Warning(CallbackTimeoutTemplate, targetSubscriberUserId, OperationFriendStatus);
             }
             catch (CommunicationException)
             {
-                s_onlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
                 logger?.Warning(CallbackCommunicationFaultedTemplate, targetSubscriberUserId, OperationFriendStatus);
             }
         }
@@ -266,18 +266,18 @@ namespace Services.Services
                 }
                 else
                 {
-                    s_onlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
+                    OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
                     _logger.Warning(CallbackChannelClosedTemplate, targetSubscriberUserId, OperationFriendRemoved);
                 }
             }
             catch (TimeoutException)
             {
-                s_onlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
                 _logger.Warning(CallbackTimeoutTemplate, targetSubscriberUserId, OperationFriendRemoved);
             }
             catch (CommunicationException)
             {
-                s_onlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
                 _logger.Warning(CallbackCommunicationFaultedTemplate, targetSubscriberUserId, OperationFriendRemoved);
             }
         }
@@ -293,19 +293,19 @@ namespace Services.Services
                 }
                 else
                 {
-                    s_onlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
+                    OnlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
                     _logger.Warning(CallbackChannelClosedTemplate, gameInvitation.ReceiverUserId,
                         OperationGameInvitation);
                 }
             }
             catch (TimeoutException)
             {
-                s_onlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
                 _logger.Warning(CallbackTimeoutTemplate, gameInvitation.ReceiverUserId, OperationGameInvitation);
             }
             catch (CommunicationException)
             {
-                s_onlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
+                OnlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
                 _logger.Warning(CallbackCommunicationFaultedTemplate, gameInvitation.ReceiverUserId,
                     OperationGameInvitation);
             }

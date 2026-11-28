@@ -9,14 +9,14 @@ namespace Services.Security
     internal static class GuestParticipantCredentials
     {
         private const int MaximumGuestSessions = 4096;
-        private static readonly Dictionary<int, string> s_credentialsByGuestId = new Dictionary<int, string>();
+        private static readonly Dictionary<int, string> CredentialsByGuestId = new Dictionary<int, string>();
 
         internal static void EnsureGuestAllowed(int guestUserId)
         {
             string presentedCredential = AccountSessionHeader.ReadCurrentAccountSessionToken();
-            lock (s_credentialsByGuestId)
+            lock (CredentialsByGuestId)
             {
-                if (s_credentialsByGuestId.TryGetValue(guestUserId, out string expectedCredential))
+                if (CredentialsByGuestId.TryGetValue(guestUserId, out string expectedCredential))
                 {
                     if (!string.Equals(expectedCredential, presentedCredential, StringComparison.Ordinal))
                     {
@@ -25,11 +25,11 @@ namespace Services.Security
                 }
                 else
                 {
-                    if (s_credentialsByGuestId.Count >= MaximumGuestSessions)
+                    if (CredentialsByGuestId.Count >= MaximumGuestSessions)
                     {
                         throw new FaultException("GuestCapacityReached");
                     }
-                    s_credentialsByGuestId.Add(guestUserId, CreateCredential());
+                    CredentialsByGuestId.Add(guestUserId, CreateCredential());
                 }
             }
         }
@@ -37,9 +37,9 @@ namespace Services.Security
         internal static string GetCredential(int guestUserId)
         {
             string guestCredential;
-            lock (s_credentialsByGuestId)
+            lock (CredentialsByGuestId)
             {
-                s_credentialsByGuestId.TryGetValue(guestUserId, out guestCredential);
+                CredentialsByGuestId.TryGetValue(guestUserId, out guestCredential);
             }
             return guestCredential;
         }

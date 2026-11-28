@@ -367,7 +367,7 @@ namespace Domain
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives, failureReason);
             }
-            else if (context.CapturedHeartCardCount == s_requiredHeartCardCount)
+            else if (context.CapturedHeartCardCount == RequiredHeartCardCount)
             {
                 result = MissionEvaluationResult.Success(updatedObjectives,
                     MissionFailureReasons.MissionSuccessMessage);
@@ -375,12 +375,12 @@ namespace Domain
             return result;
         }
 
-        private static readonly int s_requiredHeartCardCount =
+        private static readonly int RequiredHeartCardCount =
             TrickTakingMissions.Rules.Rules.DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
 
         private static string GetHeartCaptureFailure(MissionEvaluationContext context)
         {
-            if (context.CapturedHeartCardCount < 0 || context.CapturedHeartCardCount > s_requiredHeartCardCount)
+            if (context.CapturedHeartCardCount < 0 || context.CapturedHeartCardCount > RequiredHeartCardCount)
             {
                 throw new ArgumentException(nameof(context.CapturedHeartCardCount));
             }
@@ -393,7 +393,7 @@ namespace Domain
                 failureReason = MissionFailureReasons.Mission46HeartCapturedByWrongSeat;
             }
             else if (context.CurrentTrickNumber == context.TotalTricksInMission &&
-                context.CapturedHeartCardCount != s_requiredHeartCardCount)
+                context.CapturedHeartCardCount != RequiredHeartCardCount)
             {
                 failureReason = MissionFailureReasons.Mission46HeartsIncomplete;
             }

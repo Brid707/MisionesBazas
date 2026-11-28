@@ -19,7 +19,7 @@ namespace View.Services
         private const string LogUnrecognizedDialogId =
             "Unrecognized DialogId={DialogId} requested for modal presentation.";
 
-        private static readonly Dictionary<int, Func<Page>> s_pageFactories = new Dictionary<int, Func<Page>>
+        private static readonly Dictionary<int, Func<Page>> PageFactories = new Dictionary<int, Func<Page>>
         {
             { ViewId.HomeScreen, () => new HomeScreen() },
             { ViewId.LoginPage, () => new LoginPage() },
@@ -32,7 +32,7 @@ namespace View.Services
             { ViewId.GameMatch, () => new GameMatch() }
         };
 
-        private static readonly Dictionary<int, Func<Window>> s_dialogFactories = new Dictionary<int, Func<Window>>
+        private static readonly Dictionary<int, Func<Window>> DialogFactories = new Dictionary<int, Func<Window>>
         {
             { ViewId.ForgotPasswordDialog, () => new ForgotPassword() },
             { ViewId.ChangePasswordDialog, () => new ChangePassword() },
@@ -64,7 +64,7 @@ namespace View.Services
         {
             Application.Current?.Dispatcher?.Invoke(() =>
             {
-                if (s_pageFactories.TryGetValue(viewId, out var factory))
+                if (PageFactories.TryGetValue(viewId, out var factory))
                 {
                     MainWindow mainWindow = FindMainWindow();
                     if (mainWindow != null)
@@ -110,7 +110,7 @@ namespace View.Services
         {
             Application.Current?.Dispatcher?.Invoke(() =>
             {
-                if (s_dialogFactories.TryGetValue(dialogId, out var factory))
+                if (DialogFactories.TryGetValue(dialogId, out var factory))
                 {
                     Window dialog = factory();
                     Window owner = ResolveDialogOwner(dialog);

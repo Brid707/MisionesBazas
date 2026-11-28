@@ -18,7 +18,7 @@ namespace Domain
 
         public MissionEvaluationFailureCode FailureCode { get; init; }
 
-        private static readonly IReadOnlyDictionary<string, MissionEvaluationFailureCode> s_failureCodes =
+        private static readonly IReadOnlyDictionary<string, MissionEvaluationFailureCode> FailureCodes =
             new Dictionary<string, MissionEvaluationFailureCode>
             {
                 { MissionFailureReasons.ObjectiveCapturedByWrongSeat,
@@ -133,7 +133,7 @@ namespace Domain
         private static MissionEvaluationFailureCode GetFailureCode(string failureReason)
         {
             MissionEvaluationFailureCode failureCode = MissionEvaluationFailureCode.SpecialMissionConstraint;
-            if (failureReason != null && s_failureCodes.TryGetValue(failureReason, out var knownFailureCode))
+            if (failureReason != null && FailureCodes.TryGetValue(failureReason, out var knownFailureCode))
             {
                 failureCode = knownFailureCode;
             }

@@ -17,8 +17,8 @@ namespace Model.Session
             "Ignored stale lobby snapshot with StateVersion {IncomingVersion} (current {CurrentVersion}).";
         private const string LobbySessionClearedTemplate = "Lobby session state cleared.";
 
-        private static readonly object s_syncRoot = new object();
-        private static LobbySession s_instance;
+        private static readonly object SyncRoot = new object();
+        private static LobbySession _instance;
 
         private ILoggerFactory _loggerFactory;
         private ILoggerService _sessionLogger;
@@ -33,18 +33,18 @@ namespace Model.Session
         {
             get
             {
-                if (s_instance == null)
+                if (_instance == null)
                 {
-                    lock (s_syncRoot)
+                    lock (SyncRoot)
                     {
-                        if (s_instance == null)
+                        if (_instance == null)
                         {
-                            s_instance = new LobbySession();
+                            _instance = new LobbySession();
                         }
                     }
                 }
 
-                return s_instance;
+                return _instance;
             }
         }
 
@@ -56,7 +56,7 @@ namespace Model.Session
         {
             get
             {
-                lock (s_syncRoot)
+                lock (SyncRoot)
                 {
                     if (_client == null)
                     {
@@ -76,7 +76,7 @@ namespace Model.Session
                 throw new ArgumentNullException(nameof(loggerFactory));
             }
 
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
                 _loggerFactory = loggerFactory;
                 _sessionLogger = loggerFactory.CreateLogger<LobbySession>();
@@ -85,7 +85,7 @@ namespace Model.Session
 
         public void SetLobby(Lobby lobby)
         {
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
                 bool isCurrentOrNewerRoom = _currentLobby == null || lobby == null ||
                     _currentLobby.LobbyCode != lobby.LobbyCode || lobby.StateVersion >= _currentLobby.StateVersion;
@@ -103,7 +103,7 @@ namespace Model.Session
 
         public void ClearLobby()
         {
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
                 _currentLobby = null;
                 if (_client != null)

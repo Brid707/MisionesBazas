@@ -10,7 +10,7 @@ namespace Application.UseCases
 {
     internal static class MatchObjectiveDraftSnapshotProjector
     {
-        private static readonly IReadOnlyDictionary<ObjectiveTokenType, MissionObjectiveToken> s_objectiveTokens =
+        private static readonly IReadOnlyDictionary<ObjectiveTokenType, MissionObjectiveToken> ObjectiveTokens =
             new Dictionary<ObjectiveTokenType, MissionObjectiveToken>
             {
                 { ObjectiveTokenType.None, MissionObjectiveToken.None },
@@ -92,7 +92,7 @@ namespace Application.UseCases
                 MissionObjectiveId = matchState.ObjectiveCardIdsByObjectiveId
                     .Single(entry => entry.Value == objective.CardId).Key,
                 CardId = objective.IsRevealed ? (int?)objective.CardId : null,
-                Token = s_objectiveTokens[objective.Token],
+                Token = ObjectiveTokens[objective.Token],
                 AssignedPlayerUserId = objective.AssignedSeat.HasValue
                     ? (int?)matchState.ParticipantUserIds[objective.AssignedSeat.Value] : null,
                 Status = MissionEvaluationMapper.MapObjectiveStatus(objective.Status),

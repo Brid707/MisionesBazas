@@ -11,7 +11,7 @@ namespace Model.Session
         private const int GuestIdMaximum = 10000;
 
         private static readonly object _lockObject = new object();
-        private static readonly Random s_random = new Random();
+        private static readonly Random RandomGenerator = new Random();
         private static UserSession _instance;
 
         private UserSessionData _currentUser;
@@ -79,7 +79,7 @@ namespace Model.Session
             {
                 if (_currentUser == null)
                 {
-                    int guestSuffix = s_random.Next(GuestIdMinimum, GuestIdMaximum);
+                    int guestSuffix = RandomGenerator.Next(GuestIdMinimum, GuestIdMaximum);
                     _currentUser = new UserSessionData
                     {
                         IdUser = -guestSuffix,

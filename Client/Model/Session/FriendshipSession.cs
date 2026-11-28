@@ -13,8 +13,8 @@ namespace Model.Session
             "FriendshipSession logging must be configured during App.OnStartup before creating social clients.";
         private const string SocialSessionClearedTemplate = "Friendship session state cleared.";
 
-        private static readonly object s_syncRoot = new object();
-        private static FriendshipSession s_instance;
+        private static readonly object SyncRoot = new object();
+        private static FriendshipSession _instance;
 
         private ILoggerFactory _loggerFactory;
         private ILoggerService _sessionLogger;
@@ -29,18 +29,18 @@ namespace Model.Session
         {
             get
             {
-                if (s_instance == null)
+                if (_instance == null)
                 {
-                    lock (s_syncRoot)
+                    lock (SyncRoot)
                     {
-                        if (s_instance == null)
+                        if (_instance == null)
                         {
-                            s_instance = new FriendshipSession();
+                            _instance = new FriendshipSession();
                         }
                     }
                 }
 
-                return s_instance;
+                return _instance;
             }
         }
 
@@ -48,7 +48,7 @@ namespace Model.Session
         {
             get
             {
-                lock (s_syncRoot)
+                lock (SyncRoot)
                 {
                     if (_client == null)
                     {
@@ -65,7 +65,7 @@ namespace Model.Session
         {
             get
             {
-                lock (s_syncRoot)
+                lock (SyncRoot)
                 {
                     if (_requestClient == null)
                     {
@@ -88,7 +88,7 @@ namespace Model.Session
                 throw new ArgumentNullException(nameof(loggerFactory));
             }
 
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
                 _loggerFactory = loggerFactory;
                 _sessionLogger = loggerFactory.CreateLogger<FriendshipSession>();
@@ -102,7 +102,7 @@ namespace Model.Session
 
         public void ClearSession()
         {
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
                 if (_client != null)
                 {

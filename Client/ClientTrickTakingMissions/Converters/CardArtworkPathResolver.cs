@@ -13,7 +13,7 @@ namespace View.Converters
         private const string StandardCardPath = "/View;component/Assets/Images/Cards/Card_{0}_{1}.png";
         private const string ObjectiveCardPath =
             "/View;component/Assets/Images/ObjectiveCards/Card_Objective_{0}_{1}.png";
-        private static readonly IReadOnlyDictionary<int, string> s_numberNames = new Dictionary<int, string>
+        private static readonly IReadOnlyDictionary<int, string> NumberNames = new Dictionary<int, string>
         {
             { 1, "One" }, { 2, "Two" }, { 3, "Three" }, { 4, "Four" }, { 5, "Five" },
             { 6, "Six" }, { 7, "Seven" }, { 8, "Eight" }, { 9, "Nine" }
@@ -44,7 +44,7 @@ namespace View.Converters
             if (!isObjectiveCard || !isSpecialCard)
             {
                 string suitName = isSpecialCard ? card.SpecialSymbol.ToString() : card.Suit.ToString();
-                string numberName = isSpecialCard ? "King" : s_numberNames[card.Number];
+                string numberName = isSpecialCard ? "King" : NumberNames[card.Number];
                 artworkPath = string.Format(CultureInfo.InvariantCulture,
                     isObjectiveCard ? ObjectiveCardPath : StandardCardPath, suitName, numberName);
             }

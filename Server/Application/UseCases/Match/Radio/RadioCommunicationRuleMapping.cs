@@ -6,7 +6,7 @@ namespace Application.UseCases
 {
     internal static class RadioCommunicationRuleMapping
     {
-        private static readonly IReadOnlyDictionary<RadioPublicMarker, RadioTokenPosition> s_positions =
+        private static readonly IReadOnlyDictionary<RadioPublicMarker, RadioTokenPosition> Positions =
             new Dictionary<RadioPublicMarker, RadioTokenPosition>
             {
                 { RadioPublicMarker.None, RadioTokenPosition.None },
@@ -16,12 +16,12 @@ namespace Application.UseCases
                 { RadioPublicMarker.Hidden, RadioTokenPosition.Interference }
             };
 
-        internal static RadioTokenPosition MapRequestedMarker(RadioPublicMarker marker) => s_positions[marker];
+        internal static RadioTokenPosition MapRequestedMarker(RadioPublicMarker marker) => Positions[marker];
 
         internal static RadioPublicMarker MapResolvedMarker(RadioTokenPosition position)
         {
             RadioPublicMarker marker = RadioPublicMarker.None;
-            foreach (KeyValuePair<RadioPublicMarker, RadioTokenPosition> entry in s_positions)
+            foreach (KeyValuePair<RadioPublicMarker, RadioTokenPosition> entry in Positions)
             {
                 if (entry.Value == position)
                 {
@@ -33,11 +33,11 @@ namespace Application.UseCases
 
         internal static RadioCommunicationRejection MapRejection(RadioCommunicationRejectionReason reason)
         {
-            return s_rejections[reason];
+            return Rejections[reason];
         }
 
         private static readonly IReadOnlyDictionary<RadioCommunicationRejectionReason,
-            RadioCommunicationRejection> s_rejections =
+            RadioCommunicationRejection> Rejections =
             new Dictionary<RadioCommunicationRejectionReason, RadioCommunicationRejection>
             {
                 { RadioCommunicationRejectionReason.DisruptedUntilTrick,

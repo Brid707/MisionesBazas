@@ -15,9 +15,9 @@ namespace View.Services
         private const string RuntimeNotInitializedMessage =
             "ClientLoggingRuntime must be initialized during App.OnStartup before creating views.";
 
-        private static readonly object s_syncRoot = new object();
-        private static readonly DependencyObject s_designModeProbe = new DependencyObject();
-        private static ILoggerFactory s_loggerFactory;
+        private static readonly object SyncRoot = new object();
+        private static readonly DependencyObject DesignModeProbe = new DependencyObject();
+        private static ILoggerFactory _loggerFactory;
 
         public static void Initialize(ILoggerFactory loggerFactory)
         {
@@ -26,23 +26,23 @@ namespace View.Services
                 throw new ArgumentNullException(nameof(loggerFactory));
             }
 
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
-                s_loggerFactory = loggerFactory;
+                _loggerFactory = loggerFactory;
             }
         }
 
         public static ILoggerService CreateLogger<TCaller>()
         {
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
-                if (s_loggerFactory != null)
+                if (_loggerFactory != null)
                 {
-                    return s_loggerFactory.CreateLogger<TCaller>();
+                    return _loggerFactory.CreateLogger<TCaller>();
                 }
             }
 
-            if (DesignerProperties.GetIsInDesignMode(s_designModeProbe))
+            if (DesignerProperties.GetIsInDesignMode(DesignModeProbe))
             {
                 return NullLoggerService.Instance;
             }

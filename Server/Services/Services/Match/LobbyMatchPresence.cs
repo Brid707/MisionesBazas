@@ -16,11 +16,11 @@ namespace Services.Services
     {
         private const string PresenceProbeFailedTemplate =
             "Match presence probe failed. ExceptionType={ExceptionType}.";
-        private static readonly ConditionalWeakTable<ILobbyCallback, LobbyCallbackPresenceLease> s_leases =
+        private static readonly ConditionalWeakTable<ILobbyCallback, LobbyCallbackPresenceLease> Leases =
             new ConditionalWeakTable<ILobbyCallback, LobbyCallbackPresenceLease>();
-        private static readonly Dictionary<string, long> s_roomVersions =
+        private static readonly Dictionary<string, long> RoomVersions =
             new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        private static long s_connectionVersion;
+        private static long _connectionVersion;
         private readonly ILoggerService _logger;
 
         internal static object RegistryGate { get; } = new object();
@@ -34,8 +34,8 @@ namespace Services.Services
         {
             lock (RegistryGate)
             {
-                s_connectionVersion++;
-                s_roomVersions[lobbyCode] = s_connectionVersion;
+                _connectionVersion++;
+                RoomVersions[lobbyCode] = _connectionVersion;
             }
         }
 
@@ -43,7 +43,7 @@ namespace Services.Services
         {
             lock (RegistryGate)
             {
-                s_roomVersions.Remove(lobbyCode);
+                RoomVersions.Remove(lobbyCode);
             }
         }
 
@@ -62,7 +62,7 @@ namespace Services.Services
 
         private static LobbyCallbackPresenceLease GetLease(ILobbyCallback callback)
         {
-            return s_leases.GetValue(callback, _ => CreatePresenceLease());
+            return Leases.GetValue(callback, _ => CreatePresenceLease());
         }
 
         private static LobbyCallbackPresenceLease CreatePresenceLease()
@@ -91,7 +91,7 @@ namespace Services.Services
                     .ToDictionary(entry => entry.Key, entry => entry.Value);
                 int[] missingParticipants = query.ParticipantUserIds.Where(participantUserId =>
                     !HasLiveCallback(query.LobbyCode, callbacks, participantUserId)).ToArray();
-                s_roomVersions.TryGetValue(query.LobbyCode, out long connectionVersion);
+                RoomVersions.TryGetValue(query.LobbyCode, out long connectionVersion);
                 presence = new MatchParticipantPresence
                 {
                     ConnectionVersion = connectionVersion,

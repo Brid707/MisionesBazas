@@ -9,7 +9,7 @@ namespace Application.UseCases
     /// <summary>Maps internal evaluation values to the explicit public snapshot contracts.</summary>
     internal static class MissionEvaluationMapper
     {
-        private static readonly IReadOnlyDictionary<ObjectiveStatus, MissionObjectiveStatus> s_objectiveStatuses =
+        private static readonly IReadOnlyDictionary<ObjectiveStatus, MissionObjectiveStatus> ObjectiveStatuses =
             new Dictionary<ObjectiveStatus, MissionObjectiveStatus>
             {
                 { ObjectiveStatus.Pending, MissionObjectiveStatus.Pending },
@@ -18,7 +18,7 @@ namespace Application.UseCases
             };
 
         private static readonly IReadOnlyDictionary<MissionAttemptStatus, MissionAttemptEvaluationStatus>
-            s_attemptStatuses = new Dictionary<MissionAttemptStatus, MissionAttemptEvaluationStatus>
+            AttemptStatuses = new Dictionary<MissionAttemptStatus, MissionAttemptEvaluationStatus>
             {
                 { MissionAttemptStatus.InProgress, MissionAttemptEvaluationStatus.InProgress },
                 { MissionAttemptStatus.Succeeded, MissionAttemptEvaluationStatus.Succeeded },
@@ -26,7 +26,7 @@ namespace Application.UseCases
             };
 
         private static readonly IReadOnlyDictionary<MissionEvaluationFailureCode, MissionEvaluationFailureReason>
-            s_failureReasons = new Dictionary<MissionEvaluationFailureCode, MissionEvaluationFailureReason>
+            FailureReasons = new Dictionary<MissionEvaluationFailureCode, MissionEvaluationFailureReason>
             {
                 { MissionEvaluationFailureCode.None,
                     MissionEvaluationFailureReason.None },
@@ -113,7 +113,7 @@ namespace Application.UseCases
 
         internal static MissionObjectiveStatus MapObjectiveStatus(ObjectiveStatus objectiveStatus)
         {
-            if (!s_objectiveStatuses.TryGetValue(objectiveStatus, out MissionObjectiveStatus publicStatus))
+            if (!ObjectiveStatuses.TryGetValue(objectiveStatus, out MissionObjectiveStatus publicStatus))
             {
                 throw new ArgumentOutOfRangeException(nameof(objectiveStatus));
             }
@@ -122,7 +122,7 @@ namespace Application.UseCases
 
         internal static MissionAttemptEvaluationStatus MapAttemptStatus(MissionAttemptStatus attemptStatus)
         {
-            if (!s_attemptStatuses.TryGetValue(attemptStatus, out MissionAttemptEvaluationStatus publicStatus))
+            if (!AttemptStatuses.TryGetValue(attemptStatus, out MissionAttemptEvaluationStatus publicStatus))
             {
                 throw new ArgumentOutOfRangeException(nameof(attemptStatus));
             }
@@ -131,7 +131,7 @@ namespace Application.UseCases
 
         internal static MissionEvaluationFailureReason MapFailureReason(MissionEvaluationFailureCode failureCode)
         {
-            if (!s_failureReasons.TryGetValue(failureCode, out MissionEvaluationFailureReason publicReason))
+            if (!FailureReasons.TryGetValue(failureCode, out MissionEvaluationFailureReason publicReason))
             {
                 throw new ArgumentOutOfRangeException(nameof(failureCode));
             }
