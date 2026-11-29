@@ -19,10 +19,6 @@ namespace Persistence.Entities
         {
             this.Friendship = new ObservableCollection<Friendship>();
             this.Friendship1 = new ObservableCollection<Friendship>();
-            this.GamePlayer = new ObservableCollection<GamePlayer>();
-            this.Invitation = new ObservableCollection<Invitation>();
-            this.Lobby = new ObservableCollection<Lobby>();
-            this.LobbyPlayer = new ObservableCollection<LobbyPlayer>();
             this.PlayerBlock = new ObservableCollection<PlayerBlock>();
             this.PlayerBlock1 = new ObservableCollection<PlayerBlock>();
         }
@@ -40,14 +36,6 @@ namespace Persistence.Entities
         public virtual ObservableCollection<Friendship> Friendship { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ObservableCollection<Friendship> Friendship1 { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<GamePlayer> GamePlayer { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Invitation> Invitation { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<Lobby> Lobby { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ObservableCollection<LobbyPlayer> LobbyPlayer { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ObservableCollection<PlayerBlock> PlayerBlock { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

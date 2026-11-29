@@ -58,55 +58,10 @@
   <ItemGroup>
     <Compile Include="Repository\BlockedAccountEmailRepository.cs" />
     <Compile Include="Repository\ModerationDatabaseConnection.cs" />
-    <Compile Include="AttemptCard.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="AttemptObjective.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="AttemptRulePlayer.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Card.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Communication.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="DistressTransfer.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="DistressUse.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
     <Compile Include="Experience.cs">
       <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Friendship.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Game.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="GameMission.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="GamePlayer.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="GameSystemMessage.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Invitation.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Lobby.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="LobbyMessage.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="LobbyPlayer.cs">
       <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Repository\FriendshipRepository.cs" />
@@ -125,40 +80,10 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>TrickTakingMissionsModel.edmx</DependentUpon>
     </Compile>
-    <Compile Include="Mission.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="MissionAttempt.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="MissionRestriction.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="MissionToken.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="PlayerLevels_Result.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="NormalCard.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Play.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
     <Compile Include="PlayerBlock.cs">
       <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
     </Compile>
     <Compile Include="PlayerProfile.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="RuleDefinition.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="SpecialCard.cs">
-      <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Trick.cs">
       <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
     </Compile>
     <Compile Include="User.cs">
@@ -226,7 +151,10 @@
       <Name>Domain</Name>
     </ProjectReference>
     <None Include="Scripts\SetupDatabase.sql" />
-    <None Include="Migrations\002_PermanentlyBlockedAccountEmail.sql" />
+    <None Include="Scripts\000_PreMigrationBackupAndInventory.sql" />
     <None Include="Migrations\001_ChatModeration.sql" />
+    <None Include="Migrations\002_PermanentlyBlockedAccountEmail.sql" />
+    <None Include="Migrations\003_SchemaCleanup.sql" />
+    <None Include="Migrations\004_ChatSanctionAuditAndAccountEvolution.sql" />
   </ItemGroup>
 </Project>

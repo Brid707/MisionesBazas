@@ -16,6 +16,10 @@ namespace Persistence.Repository
     public sealed class UserRepository : IUserRepository
     {
         private readonly ILoggerService _logger;
+
+        private const byte ActiveUserStatus = 1;
+        private const byte DeletedUserStatus = 2;
+
         private const string GetUserByEmailEntityFailureTemplate =
             "Entity Framework connection failed while querying user by email {Email}.";
         private const string GetUserByEmailSqlFailureTemplate =
@@ -41,12 +45,18 @@ namespace Persistence.Repository
         private const string CreateUserSqlFailureTemplate =
             "SQL execution failed while inserting user account for username {Username}.";
 
+        private const string DeactivateAccountEntityFailureTemplate =
+            "Entity Framework connection failed while deactivating account for user {UserId}.";
+        private const string DeactivateAccountDbUpdateFailureTemplate =
+            "Database update failed while deactivating account for user {UserId}.";
+
         private const string DatabaseConnectionFailureMessage = "Failed to connect to the database.";
         private const string DatabaseQueryFailureMessage = "Failed to execute query in the database.";
         private const string UpdateUserSessionFailureMessage = "Failed to update user session in the database.";
         private const string InsertUserRecordsFailureMessage = "Failed to insert user account records into " +
             "the database.";
         private const string ExecuteInsertQueryFailureMessage = "Failed to execute insert query in the database.";
+        private const string DeactivateAccountFailureMessage = "Failed to deactivate user account in the database.";
 
         public UserRepository(ILoggerService logger)
         {
@@ -62,7 +72,7 @@ namespace Persistence.Repository
                 using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
                 {
                     IQueryable<User> query = from user in context.User
-                                             where user.Email == email
+                                             where user.Email == email && user.Status == ActiveUserStatus
                                              select user;
                     User foundUser = query.FirstOrDefault();
 
@@ -95,7 +105,7 @@ namespace Persistence.Repository
                 using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
                 {
                     User foundUser = context.User.Find(userId);
-                    if (foundUser != null)
+                    if (foundUser != null && foundUser.Status == ActiveUserStatus)
                     {
                         foundUserAccount = MapToDomainModel(foundUser);
                     }
@@ -124,7 +134,7 @@ namespace Persistence.Repository
                 using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
                 {
                     IQueryable<User> query = from user in context.User
-                                             where user.Username == username
+                                             where user.Username == username && user.Status == ActiveUserStatus
                                              select user;
                     User foundUser = query.FirstOrDefault();
 
@@ -231,6 +241,43 @@ namespace Persistence.Repository
                 profile.DisplayName = displayName;
                 context.SaveChanges();
             }
+        }
+
+        public bool DeactivateAccount(int userId)
+        {
+            bool wasDeactivated = false;
+
+            try
+            {
+                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                {
+                    IQueryable<User> query = from user in context.User
+                                             where user.IdUser == userId && user.Status == ActiveUserStatus
+                                             select user;
+                    User foundUser = query.FirstOrDefault();
+
+                    if (foundUser != null)
+                    {
+                        foundUser.Status = DeletedUserStatus;
+                        foundUser.Email = null;
+                        foundUser.PasswordHash = null;
+                        context.SaveChanges();
+                        wasDeactivated = true;
+                    }
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.Error(ex, DeactivateAccountDbUpdateFailureTemplate, userId);
+                throw new InvalidOperationException(DeactivateAccountFailureMessage, ex);
+            }
+            catch (EntityException ex)
+            {
+                _logger.Error(ex, DeactivateAccountEntityFailureTemplate, userId);
+                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
+            }
+
+            return wasDeactivated;
         }
 
         private static UserAccount MapToDomainModel(User entity)

@@ -49,5 +49,13 @@ namespace Application.Ports
         /// Thrown when a persistence access or constraint error occurs.
         /// </exception>
         int CreateUser(UserAccount user, string displayName);
+
+        /// <summary>
+        /// Deactivates an active user account and dissociates its credentials for email reuse.
+        /// </summary>
+        /// <param name="userId">The unique identifier of the user account to deactivate.</param>
+        /// <returns>True if an active account was deactivated; otherwise, false.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when a persistence access error occurs.</exception>
+        bool DeactivateAccount(int userId);
     }
 }

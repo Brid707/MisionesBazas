@@ -27,66 +27,10 @@ namespace Persistence.Entities
             throw new UnintentionalCodeFirstException();
         }
     
-        public virtual DbSet<AttemptCard> AttemptCard { get; set; }
-        public virtual DbSet<AttemptObjective> AttemptObjective { get; set; }
-        public virtual DbSet<AttemptRulePlayer> AttemptRulePlayer { get; set; }
-        public virtual DbSet<Card> Card { get; set; }
-        public virtual DbSet<Communication> Communication { get; set; }
-        public virtual DbSet<DistressTransfer> DistressTransfer { get; set; }
-        public virtual DbSet<DistressUse> DistressUse { get; set; }
         public virtual DbSet<Experience> Experience { get; set; }
         public virtual DbSet<Friendship> Friendship { get; set; }
-        public virtual DbSet<Game> Game { get; set; }
-        public virtual DbSet<GameMission> GameMission { get; set; }
-        public virtual DbSet<GamePlayer> GamePlayer { get; set; }
-        public virtual DbSet<GameSystemMessage> GameSystemMessage { get; set; }
-        public virtual DbSet<Invitation> Invitation { get; set; }
-        public virtual DbSet<Lobby> Lobby { get; set; }
-        public virtual DbSet<LobbyMessage> LobbyMessage { get; set; }
-        public virtual DbSet<LobbyPlayer> LobbyPlayer { get; set; }
-        public virtual DbSet<Mission> Mission { get; set; }
-        public virtual DbSet<MissionAttempt> MissionAttempt { get; set; }
-        public virtual DbSet<MissionRestriction> MissionRestriction { get; set; }
-        public virtual DbSet<MissionToken> MissionToken { get; set; }
-        public virtual DbSet<NormalCard> NormalCard { get; set; }
-        public virtual DbSet<Play> Play { get; set; }
         public virtual DbSet<PlayerBlock> PlayerBlock { get; set; }
         public virtual DbSet<PlayerProfile> PlayerProfile { get; set; }
-        public virtual DbSet<RuleDefinition> RuleDefinition { get; set; }
-        public virtual DbSet<SpecialCard> SpecialCard { get; set; }
-        public virtual DbSet<Trick> Trick { get; set; }
         public virtual DbSet<User> User { get; set; }
-    
-        [DbFunction("MisionesBazas_Experiencia_v4Entities", "NivelesJugadores")]
-        public virtual IQueryable<PlayerLevels_Result> PlayerLevels(Nullable<int> xpPerLevel)
-        {
-            var xpPerLevelParameter = xpPerLevel.HasValue ?
-                new ObjectParameter("XPPorNivel", xpPerLevel) :
-                new ObjectParameter("XPPorNivel", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.CreateQuery<PlayerLevels_Result>("[MisionesBazas_Experiencia_v4Entities].[NivelesJugadores](@XPPorNivel)", xpPerLevelParameter);
-        }
-    
-        public virtual int StartGame(Nullable<int> idGame)
-        {
-            var idGameParameter = idGame.HasValue ?
-                new ObjectParameter("IdGame", idGame) :
-                new ObjectParameter("IdGame", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("IniciarPartida", idGameParameter);
-        }
-    
-        public virtual int GrantVictoryExperience(Nullable<int> idGame, Nullable<int> xpPerVictory)
-        {
-            var idGameParameter = idGame.HasValue ?
-                new ObjectParameter("IdGame", idGame) :
-                new ObjectParameter("IdGame", typeof(int));
-    
-            var xpPerVictoryParameter = xpPerVictory.HasValue ?
-                new ObjectParameter("XPPorVictoria", xpPerVictory) :
-                new ObjectParameter("XPPorVictoria", typeof(int));
-    
-            return ((IObjectContextAdapter)this).ObjectContext.ExecuteFunction("OtorgarExperienciaVictoria", idGameParameter, xpPerVictoryParameter);
-        }
     }
 }

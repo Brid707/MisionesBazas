@@ -74,6 +74,7 @@
     <Compile Include="Models\Lobby\LobbyRoomData.cs" />
     <Compile Include="Models\Account\UserAccount.cs" />
     <Compile Include="Models\Account\UserRegistrationOutcome.cs" />
+    <Compile Include="Models\Account\UserDeactivationOutcome.cs" />
     <Compile Include="Ports\Email\IEmailService.cs" />
     <Compile Include="Models\Friends\FriendRequestData.cs" />
     <Compile Include="Models\Friends\FriendSummaryData.cs" />

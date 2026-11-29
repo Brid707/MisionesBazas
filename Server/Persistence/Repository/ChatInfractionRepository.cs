@@ -20,12 +20,26 @@ namespace Persistence.Repository
         private const int SubmissionDigestColumnIndex = 0;
         private const int SubmissionPointsColumnIndex = 1;
 
+        private const byte PointsWarningSanctionType = 1;
+        private const byte TemporaryBanSanctionType = 2;
+        private const byte PermanentBanSanctionType = 3;
+
         private const string AccountUserIdParameter = "@accountUserId";
         private const string AccountLockResourceParameter = "@accountLockResource";
         private const string AccountLockResourcePrefix = "ChatModerationAccount:";
         private const string ChatMessageSubmissionIdParameter = "@chatMessageSubmissionId";
         private const string ChatMessageContentDigestParameter = "@chatMessageContentDigest";
         private const string CurrentMessageInfractionPointsParameter = "@currentMessageInfractionPoints";
+        private const string OffendingMessageTextParameter = "@offendingMessageText";
+        private const string InfractionCategoryParameter = "@infractionCategory";
+        private const string AssignedPointsParameter = "@assignedPoints";
+        private const string SanctionTypeParameter = "@sanctionType";
+        private const string InsertSanctionAuditSql =
+            "INSERT INTO dbo.ChatSanctionAudit " +
+            "(AccountUserId, ChatMessageSubmissionId, OffendingMessageText, InfractionCategory, AssignedPoints, " +
+            "SanctionType) " +
+            "VALUES (@accountUserId, @chatMessageSubmissionId, @offendingMessageText, @infractionCategory, " +
+            "@assignedPoints, @sanctionType)";
         private const string AccumulatedChatInfractionPointsParameter = "@accumulatedChatInfractionPoints";
         private const string ThreateningChatMessageCountParameter = "@threateningChatMessageCount";
         private const string PreviousTemporaryChatBanCountParameter = "@previousTemporaryChatBanCount";
@@ -120,6 +134,11 @@ namespace Persistence.Repository
                 recordedChatInfraction.CurrentMessageInfractionPoints = ChatInfractionRules.GetMessageInfractionPoints(
                     chatInfractionSubmission.DetectedInfractionCategory);
                 InsertSubmission(moderationTransaction, chatInfractionSubmission, recordedChatInfraction);
+                if (recordedChatInfraction.CurrentMessageInfractionPoints > 0 &&
+                    !string.IsNullOrEmpty(chatInfractionSubmission.OriginalChatMessageText))
+                {
+                    InsertSanctionAudit(moderationTransaction, chatInfractionSubmission, recordedChatInfraction);
+                }
             }
 
             recordedChatInfraction.IsAccountBanned = ChatInfractionRules.IsAccountBanned(
@@ -287,6 +306,34 @@ namespace Persistence.Repository
 
                 moderationCommand.Parameters.AddWithValue(ChatAccountBanEndsAtUtcParameter, chatAccountBanEndValue);
                 moderationCommand.ExecuteNonQuery();
+            }
+        }
+
+        private static void InsertSanctionAudit(SqlTransaction moderationTransaction,
+            ChatInfractionSubmission chatInfractionSubmission, ChatInfractionRecord recordedChatInfraction)
+        {
+            byte sanctionType = PointsWarningSanctionType;
+            if (recordedChatInfraction.AccountInfractionState.IsChatAccountPermanentlyBanned)
+            {
+                sanctionType = PermanentBanSanctionType;
+            }
+            else if (recordedChatInfraction.AccountInfractionState.ChatAccountBanEndsAtUtc.HasValue)
+            {
+                sanctionType = TemporaryBanSanctionType;
+            }
+
+            using (SqlCommand auditCommand = new SqlCommand(InsertSanctionAuditSql,
+                moderationTransaction.Connection, moderationTransaction))
+            {
+                AddSubmissionIdentityParameters(auditCommand, chatInfractionSubmission);
+                auditCommand.Parameters.AddWithValue(OffendingMessageTextParameter,
+                    chatInfractionSubmission.OriginalChatMessageText);
+                auditCommand.Parameters.AddWithValue(InfractionCategoryParameter,
+                    (byte)chatInfractionSubmission.DetectedInfractionCategory);
+                auditCommand.Parameters.AddWithValue(AssignedPointsParameter,
+                    recordedChatInfraction.CurrentMessageInfractionPoints);
+                auditCommand.Parameters.AddWithValue(SanctionTypeParameter, sanctionType);
+                auditCommand.ExecuteNonQuery();
             }
         }
     }

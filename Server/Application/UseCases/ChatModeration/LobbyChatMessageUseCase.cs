@@ -102,14 +102,22 @@ namespace Application
         {
             ChatMessageModerationDecision moderationDecision = _chatMessageModerator.EvaluateChatMessage(
                 chatMessageSubmission.OriginalChatMessageText);
+
+            ChatInfractionSubmission infractionSubmission = new ChatInfractionSubmission
+            {
+                AccountUserId = chatMessageSubmission.AccountUserId,
+                ChatMessageSubmissionId = chatMessageSubmission.ChatMessageSubmissionId,
+                ChatMessageContentDigest = ComputeChatMessageContentDigest(chatMessageSubmission),
+                DetectedInfractionCategory = moderationDecision.DetectedInfractionCategory
+            };
+
+            if (moderationDecision.DetectedInfractionCategory != ChatInfractionCategory.None)
+            {
+                infractionSubmission.OriginalChatMessageText = chatMessageSubmission.OriginalChatMessageText;
+            }
+
             ChatInfractionRecord recordedChatInfraction = _chatInfractionRepository.RecordChatMessageInfraction(
-                new ChatInfractionSubmission
-                {
-                    AccountUserId = chatMessageSubmission.AccountUserId,
-                    ChatMessageSubmissionId = chatMessageSubmission.ChatMessageSubmissionId,
-                    ChatMessageContentDigest = ComputeChatMessageContentDigest(chatMessageSubmission),
-                    DetectedInfractionCategory = moderationDecision.DetectedInfractionCategory
-                });
+                infractionSubmission);
             if (moderationDecision.DetectedInfractionCategory != ChatInfractionCategory.None)
             {
                 _moderationLogger.Warning(ChatInfractionDetectedTemplate,

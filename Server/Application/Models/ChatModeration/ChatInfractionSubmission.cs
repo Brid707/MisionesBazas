@@ -14,5 +14,7 @@ namespace Application.Models
         public string ChatMessageContentDigest { get; set; }
 
         public ChatInfractionCategory DetectedInfractionCategory { get; set; }
+
+        public string OriginalChatMessageText { get; set; }
     }
 }

@@ -3,7 +3,7 @@ using Application.Models;
 namespace Application.Ports
 {
     /// <summary>
-    /// Defines the inbound application port for managing user accounts, including registration.
+    /// Defines the inbound application port for managing user accounts, including registration and deactivation.
     /// </summary>
     public interface IAccountManagementUseCase
     {
@@ -17,5 +17,14 @@ namespace Application.Ports
         /// A <see cref="UserRegistrationOutcome"/> summarizing the result of the registration attempt.
         /// </returns>
         UserRegistrationOutcome RegisterUser(string username, string email, string passwordHash);
+
+        /// <summary>
+        /// Deactivates an active user account, clearing credentials and freeing the email for reuse.
+        /// </summary>
+        /// <param name="userId">The unique identifier of the account to deactivate.</param>
+        /// <returns>
+        /// A <see cref="UserDeactivationOutcome"/> summarizing the result of the deactivation attempt.
+        /// </returns>
+        UserDeactivationOutcome DeactivateAccount(int userId);
     }
 }

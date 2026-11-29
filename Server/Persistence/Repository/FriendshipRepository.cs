@@ -19,6 +19,7 @@ namespace Persistence.Repository
         private const byte PendingFriendshipStatus = 1;
         private const byte AcceptedFriendshipStatus = 2;
         private const byte OnlineUserStatus = 1;
+        private const byte ActiveFriendUserStatus = 1;
         private const string PrimaryUserNavigationProperty = "User";
         private const string SecondaryUserNavigationProperty = "User1";
         private const string BlockPlayerDbUpdateFailureTemplate =
@@ -285,6 +286,8 @@ namespace Persistence.Repository
                             .Include(SecondaryUserNavigationProperty)
                         where friendship.Status == AcceptedFriendshipStatus
                             && (friendship.IdUserLow == userId || friendship.IdUserHigh == userId)
+                            && friendship.User.Status == ActiveFriendUserStatus
+                            && friendship.User1.Status == ActiveFriendUserStatus
                         select friendship;
 
                     List<Friendship> entities = query.ToList();
@@ -321,6 +324,8 @@ namespace Persistence.Repository
                         where friendship.Status == PendingFriendshipStatus
                             && ((friendship.IdUserLow == userId && !friendship.RequestedByLow)
                                 || (friendship.IdUserHigh == userId && friendship.RequestedByLow))
+                            && friendship.User.Status == ActiveFriendUserStatus
+                            && friendship.User1.Status == ActiveFriendUserStatus
                         select friendship;
 
                     List<Friendship> entities = await query.ToListAsync();
@@ -358,6 +363,8 @@ namespace Persistence.Repository
                         where friendship.Status == PendingFriendshipStatus
                             && ((friendship.IdUserLow == userId && friendship.RequestedByLow)
                                 || (friendship.IdUserHigh == userId && !friendship.RequestedByLow))
+                            && friendship.User.Status == ActiveFriendUserStatus
+                            && friendship.User1.Status == ActiveFriendUserStatus
                         select friendship;
 
                     List<Friendship> entities = await query.ToListAsync();

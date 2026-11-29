@@ -15,10 +15,14 @@ namespace Application
             "Authentication rejected due to missing or empty credentials.";
         private const string LoginRejectedUserNotFoundTemplate =
             "Authentication failed: no account exists with email {Email}.";
+        private const string LoginRejectedInactiveAccountTemplate =
+            "Authentication failed: account with email {Email} is not active.";
         private const string LoginRejectedInvalidCredentialsTemplate =
             "Authentication failed: invalid password credentials provided for email {Email}.";
         private const string UserAuthenticatedSuccessfullyTemplate =
             "User {Username} (id {UserId}) authenticated successfully.";
+
+        private const byte ActiveUserStatus = 1;
 
         private readonly IUserRepository _userRepository;
         private readonly ILoggerService _logger;
@@ -44,6 +48,10 @@ namespace Application
                 if (user == null)
                 {
                     _logger.Warning(LoginRejectedUserNotFoundTemplate, email);
+                }
+                else if (user.Status != ActiveUserStatus)
+                {
+                    _logger.Warning(LoginRejectedInactiveAccountTemplate, email);
                 }
                 else if (!string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
                 {
