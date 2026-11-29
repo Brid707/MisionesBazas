@@ -62,6 +62,7 @@ namespace ViewModel.ViewModels
             }
 
             _navigationService = uiServices.NavigationService;
+            PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
             _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
@@ -88,6 +89,8 @@ namespace ViewModel.ViewModels
             SubscribeToLobbyEvents();
         }
 
+        /// <summary>Gets the shared profile-opening actions for this screen.</summary>
+        public PlayerProfileCommands PlayerProfiles { get; }
         public bool CanEditCurrentLobby => _lobbySession.CurrentLobby?.HostUserId == _currentUserId &&
             !_hasLobbyConnectionFailure;
 

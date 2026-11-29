@@ -18,7 +18,7 @@ namespace View.Views
             InitializeComponent();
 
             LobbyViewModel viewModel = new LobbyViewModel(
-                ClientLoggingRuntime.CreateUiServices<LobbyViewModel>(),
+                ClientLoggingRuntime.CreateUiServices<LobbyViewModel>(allowsGuestLobbyAccess: true),
                 LobbySession.Current,
                 new ChatModerationPresenter());
             Loaded += (_, __) =>

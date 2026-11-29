@@ -873,6 +873,11 @@
   <data name="Profile_Button_SaveChanges" xml:space="preserve"><value>Save changes</value></data>
   <data name="Profile_Button_CancelEditing" xml:space="preserve"><value>Cancel</value></data>
   <data name="Profile_Button_RetryLoad" xml:space="preserve"><value>Refresh profile</value></data>
+  <data name="Profile_Window_Title" xml:space="preserve"><value>Player profile</value></data>
+  <data name="Profile_Button_ClosePublicProfile" xml:space="preserve"><value>Close</value></data>
+  <data name="Profile_Button_ViewPublicProfile" xml:space="preserve"><value>View profile</value></data>
+  <data name="Profile_Message_PublicReadOnly" xml:space="preserve"><value>This profile is read-only.</value></data>
+  <data name="Profile_Message_GuestHasNoPublicProfile" xml:space="preserve"><value>Guests do not have a permanent profile.</value></data>
   <data name="Match_Button_ExitMatch" xml:space="preserve"><value>Leave match</value></data>
   <data name="Match_Dialog_ConfirmExit" xml:space="preserve"><value>Are you sure you want to leave the ongoing match? You will also leave the lobby.</value></data>
   <data name="Match_Message_ReturnedToLobbyByDeparture" xml:space="preserve"><value>The match ended because a player left and there are not enough crew members remaining to continue. Returned to lobby.</value></data>

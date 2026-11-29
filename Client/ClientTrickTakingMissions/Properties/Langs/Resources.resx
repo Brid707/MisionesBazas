@@ -873,6 +873,11 @@
   <data name="Profile_Button_SaveChanges" xml:space="preserve"><value>Guardar cambios</value></data>
   <data name="Profile_Button_CancelEditing" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Profile_Button_RetryLoad" xml:space="preserve"><value>Actualizar perfil</value></data>
+  <data name="Profile_Window_Title" xml:space="preserve"><value>Perfil del jugador</value></data>
+  <data name="Profile_Button_ClosePublicProfile" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Profile_Button_ViewPublicProfile" xml:space="preserve"><value>Ver perfil</value></data>
+  <data name="Profile_Message_PublicReadOnly" xml:space="preserve"><value>Este perfil es de solo lectura.</value></data>
+  <data name="Profile_Message_GuestHasNoPublicProfile" xml:space="preserve"><value>Los invitados no tienen un perfil permanente.</value></data>
   <data name="Match_Button_ExitMatch" xml:space="preserve"><value>Salir de la partida</value></data>
   <data name="Match_Dialog_ConfirmExit" xml:space="preserve"><value>¿Estás seguro de que deseas salir de la partida en curso? Abandonarás también la sala.</value></data>
   <data name="Match_Message_ReturnedToLobbyByDeparture" xml:space="preserve"><value>La partida finalizó porque un jugador salió y no quedan suficientes tripulantes para continuar. Regresaron a la sala.</value></data>

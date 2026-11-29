@@ -3481,6 +3481,15 @@ namespace View.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Cerrar.
+        /// </summary>
+        public static string Profile_Button_ClosePublicProfile {
+            get {
+                return ResourceManager.GetString("Profile_Button_ClosePublicProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Editar.
         /// </summary>
         public static string Profile_Button_EditBiography {
@@ -3504,6 +3513,15 @@ namespace View.Properties.Langs {
         public static string Profile_Button_SaveChanges {
             get {
                 return ResourceManager.GetString("Profile_Button_SaveChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ver perfil.
+        /// </summary>
+        public static string Profile_Button_ViewPublicProfile {
+            get {
+                return ResourceManager.GetString("Profile_Button_ViewPublicProfile", resourceCulture);
             }
         }
         
@@ -3760,11 +3778,29 @@ namespace View.Properties.Langs {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Los invitados no tienen un perfil permanente..
+        /// </summary>
+        public static string Profile_Message_GuestHasNoPublicProfile {
+            get {
+                return ResourceManager.GetString("Profile_Message_GuestHasNoPublicProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Los invitados no pueden guardar ni editar una biografía..
         /// </summary>
         public static string Profile_Message_GuestReadOnly {
             get {
                 return ResourceManager.GetString("Profile_Message_GuestReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Este perfil es de solo lectura..
+        /// </summary>
+        public static string Profile_Message_PublicReadOnly {
+            get {
+                return ResourceManager.GetString("Profile_Message_PublicReadOnly", resourceCulture);
             }
         }
         
@@ -3819,6 +3855,15 @@ namespace View.Properties.Langs {
         public static string Profile_Status_StatisticsPending {
             get {
                 return ResourceManager.GetString("Profile_Status_StatisticsPending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Perfil del jugador.
+        /// </summary>
+        public static string Profile_Window_Title {
+            get {
+                return ResourceManager.GetString("Profile_Window_Title", resourceCulture);
             }
         }
         
