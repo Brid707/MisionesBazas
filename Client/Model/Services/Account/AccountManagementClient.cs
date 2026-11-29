@@ -1,4 +1,5 @@
 using System;
+using System.Configuration;
 using System.Runtime.Serialization;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -135,13 +136,26 @@ namespace Model.Services
             {
                 _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(EndpointConfigurationName);
             }
-            catch (Exception ex)
+            catch (ConfigurationErrorsException ex)
             {
-                _logger.Warning(FallbackEndpointLogTemplate, ex.GetType().Name);
-                NetTcpBinding binding = new NetTcpBinding(SecurityMode.None);
-                EndpointAddress endpointAddress = new EndpointAddress(DefaultEndpointAddress);
-                _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(binding, endpointAddress);
+                InitializeDefaultChannelFactory(ex.GetType().Name);
             }
+            catch (InvalidOperationException ex)
+            {
+                InitializeDefaultChannelFactory(ex.GetType().Name);
+            }
+            catch (CommunicationException ex)
+            {
+                InitializeDefaultChannelFactory(ex.GetType().Name);
+            }
+        }
+
+        private void InitializeDefaultChannelFactory(string exceptionTypeName)
+        {
+            _logger.Warning(FallbackEndpointLogTemplate, exceptionTypeName);
+            NetTcpBinding binding = new NetTcpBinding(SecurityMode.None);
+            EndpointAddress endpointAddress = new EndpointAddress(DefaultEndpointAddress);
+            _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(binding, endpointAddress);
         }
 
         private void EnsureFactoryIsOpen()

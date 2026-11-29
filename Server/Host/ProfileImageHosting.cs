@@ -18,14 +18,27 @@ namespace Host
 {
     internal static class ProfileImageHosting
     {
+        private const string ProfileImagesDirectorySettingKey = "ProfileImagesDirectory";
+        private const string ProfileImageEndpointAddressSettingKey = "ProfileImageEndpointAddress";
+        private const string DefaultAppFolderName = "MisionesBazas";
+        private const string DefaultServerFolderName = "Server";
+        private const string DefaultProfileImagesFolderName = "ProfileImages";
+        private const string DefaultEndpointAddress = "net.tcp://localhost:8090/ProfileImageService";
+        private const string MetadataEndpointAddress = "mex";
+        private const int SendTimeoutSeconds = 5;
+        private const int ReceiveTimeoutMinutes = 5;
+        private const int MaximumConcurrentCalls = 8;
+        private const int MaximumConcurrentSessions = 128;
+        private const int MaximumConcurrentInstances = 1;
+
         internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
-            string storageDirectory = ConfigurationManager.AppSettings["ProfileImagesDirectory"];
+            string storageDirectory = ConfigurationManager.AppSettings[ProfileImagesDirectorySettingKey];
             if (string.IsNullOrWhiteSpace(storageDirectory))
             {
                 storageDirectory = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "MisionesBazas", "Server", "ProfileImages");
+                    DefaultAppFolderName, DefaultServerFolderName, DefaultProfileImagesFolderName);
             }
             var useCase = new ProfileImageUseCase(
                 new ProfileImageProcessor(),
@@ -36,15 +49,15 @@ namespace Host
                 useCase,
                 accountAccessPolicy,
                 loggerFactory.CreateLogger<ProfileImageService>());
-            string endpointAddress = ConfigurationManager.AppSettings["ProfileImageEndpointAddress"] ??
-                "net.tcp://localhost:8090/ProfileImageService";
+            string endpointAddress = ConfigurationManager.AppSettings[ProfileImageEndpointAddressSettingKey] ??
+                DefaultEndpointAddress;
             var host = new ServiceHost(service, new Uri(endpointAddress));
             var binding = new NetTcpBinding(SecurityMode.None)
             {
                 MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
                 MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                SendTimeout = TimeSpan.FromSeconds(5),
-                ReceiveTimeout = TimeSpan.FromMinutes(5)
+                SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds),
+                ReceiveTimeout = TimeSpan.FromMinutes(ReceiveTimeoutMinutes)
             };
             binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
             host.AddServiceEndpoint(typeof(IProfileImageService), binding, string.Empty);
@@ -53,12 +66,12 @@ namespace Host
                 host.Description.Behaviors.Add(new ServiceMetadataBehavior { HttpGetEnabled = false });
             }
             host.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
-                MetadataExchangeBindings.CreateMexTcpBinding(), "mex");
+                MetadataExchangeBindings.CreateMexTcpBinding(), MetadataEndpointAddress);
             host.Description.Behaviors.Add(new ServiceThrottlingBehavior
             {
-                MaxConcurrentCalls = 8,
-                MaxConcurrentSessions = 128,
-                MaxConcurrentInstances = 1
+                MaxConcurrentCalls = MaximumConcurrentCalls,
+                MaxConcurrentSessions = MaximumConcurrentSessions,
+                MaxConcurrentInstances = MaximumConcurrentInstances
             });
             return host;
         }

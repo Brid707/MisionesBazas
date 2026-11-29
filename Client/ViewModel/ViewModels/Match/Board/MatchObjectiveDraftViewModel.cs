@@ -13,6 +13,9 @@ namespace ViewModel.ViewModels
 {
     public sealed class MatchObjectiveDraftViewModel : ViewModelBase
     {
+        private const string MissionDraftErrorPrefix = "MissionDraft_Error_";
+        private const string SelectionFreeCycleResourceKey = "MissionDraft_Label_SelectionFreeCycle";
+
         private readonly string _lobbyCode;
         private readonly int _participantUserId;
         private readonly IMatchClient _matchClient;
@@ -141,13 +144,13 @@ namespace ViewModel.ViewModels
             string feedbackResourceKey = null;
             if (!decision.IsAccepted)
             {
-                feedbackResourceKey = "MissionDraft_Error_" + decision.RejectionReason;
+                feedbackResourceKey = MissionDraftErrorPrefix + decision.RejectionReason;
             }
             else if (decision.HasCompletedSelectionFreeCycle &&
                 _lastSelectionFreeCycleSubmissionId != decision.ObjectiveDraftSubmissionId)
             {
                 _lastSelectionFreeCycleSubmissionId = decision.ObjectiveDraftSubmissionId;
-                feedbackResourceKey = "MissionDraft_Label_SelectionFreeCycle";
+                feedbackResourceKey = SelectionFreeCycleResourceKey;
             }
             return feedbackResourceKey;
         }

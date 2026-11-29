@@ -13,6 +13,7 @@ namespace Domain
     public static class DeckDealRules
     {
         private const int NormalDeckCardCount = 36;
+        private const int DefaultFirstSpecialCardReceivingSeat = 0;
 
         public static IReadOnlyList<Card> ShuffleDeck(IReadOnlyList<Card> deck, Random randomGenerator)
         {
@@ -40,7 +41,7 @@ namespace Domain
         }
 
         public static MissionDeal DealCards(IReadOnlyList<Card> shuffledDeck, int playerCount,
-            int firstSpecialCardReceivingSeat = 0)
+            int firstSpecialCardReceivingSeat = DefaultFirstSpecialCardReceivingSeat)
         {
             if (shuffledDeck is null)
             {
@@ -141,7 +142,7 @@ namespace Domain
 
         private static bool IsOfficialCard(Card card)
         {
-            Card officialCard = card.IdCard >= 1 && card.IdCard <= DeckRules.TotalDeckSize
+            Card officialCard = card.IdCard >= DeckRules.MinimumCardId && card.IdCard <= DeckRules.TotalDeckSize
                 ? DeckRules.GetCardById(card.IdCard) : null;
             return officialCard != null && card.Suit == officialCard.Suit &&
                 card.Number == officialCard.Number && card.SpecialSymbol == officialCard.SpecialSymbol;

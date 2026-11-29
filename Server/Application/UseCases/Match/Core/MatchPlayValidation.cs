@@ -71,7 +71,8 @@ namespace Application.UseCases
             {
                 playRejectionReason = MatchRejectionReason.NotPlayerTurn;
             }
-            else if (cardPlaySubmission.CardId < 1 || cardPlaySubmission.CardId > DeckRules.TotalDeckSize ||
+            else if (cardPlaySubmission.CardId < DeckRules.MinimumCardId ||
+                cardPlaySubmission.CardId > DeckRules.TotalDeckSize ||
                 !matchState.PlayerHandCardIdsBySeat[participantSeat].Contains(cardPlaySubmission.CardId))
             {
                 playRejectionReason = MatchRejectionReason.CardNotInHand;

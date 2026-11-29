@@ -8,6 +8,10 @@ namespace Domain
 {
     public static class MissionObjectiveEvaluationRules
     {
+        private const int FirstMissionTrickNumber = 1;
+        private const int SingleCapturedObjectiveCount = 1;
+        private const int SingleArrowObjectiveCount = 1;
+
         public static void ValidateEvaluationContext(MissionEvaluationContext context)
         {
             if (context == null)
@@ -24,7 +28,7 @@ namespace Domain
             }
 
             ValidateRequiredWonTrickCounts(context);
-            bool isTrickNumberValid = context.CurrentTrickNumber >= 1 &&
+            bool isTrickNumberValid = context.CurrentTrickNumber >= FirstMissionTrickNumber &&
                 context.CurrentTrickNumber <= context.TotalTricksInMission;
             bool isWinningPlayIncluded = context.CompletedTrickPlays.Contains(context.WinningPlay);
 
@@ -117,7 +121,7 @@ namespace Domain
             IReadOnlyList<MissionObjective> capturedObjectives, List<MissionObjective> updatedObjectives)
         {
             MissionEvaluationResult missionEvaluation = null;
-            if (capturedObjectives.Count > 1)
+            if (capturedObjectives.Count > SingleCapturedObjectiveCount)
             {
                 MissionObjective numericObjective = capturedObjectives.FirstOrDefault(IsNumericObjective);
                 MissionObjective[] arrowObjectives = capturedObjectives.Where(IsArrowObjective).ToArray();
@@ -128,7 +132,7 @@ namespace Domain
                     missionEvaluation = FailObjective(updatedObjectives, numericObjective.CardId,
                         MissionFailureReasons.MultipleOrderedTokensInSameTrick);
                 }
-                if (missionEvaluation == null && arrowObjectives.Length > 1)
+                if (missionEvaluation == null && arrowObjectives.Length > SingleArrowObjectiveCount)
                 {
                     missionEvaluation = FailObjective(updatedObjectives, arrowObjectives[1].CardId,
                         MissionFailureReasons.MultipleArrowTokensInSameTrick);

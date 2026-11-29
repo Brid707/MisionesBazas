@@ -1,11 +1,10 @@
 using System;
 using System.ComponentModel;
-using System.ServiceModel;
-using System.Threading.Tasks;
 using System.Windows;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Services;
+using ViewModel.ViewModels;
 
 namespace View.Views
 {
@@ -14,14 +13,12 @@ namespace View.Views
     /// </summary>
     public partial class MainWindow : Window
     {
-        private const int GracefulDisconnectTimeoutMs = 500;
         private const string LogHomeNavigationFailure = "Failed to navigate to initial HomeScreen view.";
-        private const string LogLeaveLobbyCommunicationFailure =
-            "Communication error leaving LobbyCode={LobbyCode} during window close ({ExceptionType}).";
-        private const string LogLeaveLobbyTimeout =
-            "Timed out leaving LobbyCode={LobbyCode} during window close ({ExceptionType}).";
 
         private readonly ILoggerService _logger;
+        private readonly MainWindowViewModel _viewModel;
+        private bool _isShutdownDisconnectCompleted;
+        private bool _isClosingInProgress;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class.
@@ -30,6 +27,10 @@ namespace View.Views
         {
             InitializeComponent();
             _logger = ClientLoggingRuntime.CreateLogger<MainWindow>();
+            _viewModel = new MainWindowViewModel(
+                ClientLoggingRuntime.CreateLogger<MainWindowViewModel>(),
+                LobbySession.Current);
+            DataContext = _viewModel;
             Closing += OnMainWindowClosing;
 
             try
@@ -43,36 +44,20 @@ namespace View.Views
             }
         }
 
-        private void OnMainWindowClosing(object sender, CancelEventArgs e)
+        private async void OnMainWindowClosing(object sender, CancelEventArgs e)
         {
-            if (LobbySession.Current.HasActiveLobby)
+            if (!_isShutdownDisconnectCompleted && _viewModel.HasPendingLobbyDisconnect)
             {
-                string lobbyCode = LobbySession.Current.CurrentLobby?.LobbyCode;
-                int userId = UserSession.Current.EnsureActiveUserId();
+                e.Cancel = true;
 
-                if (!string.IsNullOrWhiteSpace(lobbyCode))
+                if (!_isClosingInProgress)
                 {
-                    Task.Run(() => LeaveActiveLobbySafelyAsync(lobbyCode, userId))
-                        .Wait(TimeSpan.FromMilliseconds(GracefulDisconnectTimeoutMs));
+                    _isClosingInProgress = true;
+                    await _viewModel.LeaveActiveLobbyBeforeCloseAsync();
+                    _isShutdownDisconnectCompleted = true;
+                    _isClosingInProgress = false;
+                    Close();
                 }
-
-                LobbySession.Current.ClearLobby();
-            }
-        }
-
-        private async Task LeaveActiveLobbySafelyAsync(string lobbyCode, int userId)
-        {
-            try
-            {
-                await LobbySession.Current.Client.LeaveLobbyAsync(lobbyCode, userId);
-            }
-            catch (CommunicationException ex)
-            {
-                _logger.Warning(LogLeaveLobbyCommunicationFailure, lobbyCode, ex.GetType().Name);
-            }
-            catch (TimeoutException ex)
-            {
-                _logger.Warning(LogLeaveLobbyTimeout, lobbyCode, ex.GetType().Name);
             }
         }
     }

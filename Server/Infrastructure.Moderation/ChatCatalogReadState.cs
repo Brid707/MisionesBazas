@@ -11,6 +11,11 @@ namespace Infrastructure.Moderation
         internal const int MaximumCatalogEntries = 2000;
         internal const int MaximumCatalogExpressionLength = 160;
         private const int MaximumNormalizedCatalogCharacters = 64000;
+        private const string ExpressionIdentitySeparator = ":";
+        private const string BudgetExceededMessage =
+            "The chat catalog exceeds its entry or normalized text budget.";
+        private const string ConflictingDefinitionMessage =
+            "A normalized chat expression has conflicting catalog definitions.";
 
         private readonly Dictionary<string, ProhibitedChatExpression> _catalogExpressionsByIdentity =
             new Dictionary<string, ProhibitedChatExpression>();
@@ -28,7 +33,8 @@ namespace Infrastructure.Moderation
                 .NormalizeChatMessageText(expression.ExpressionText)
                 .ComparableChatMessageText;
             ValidateEntryBudget(normalizedExpressionText);
-            string expressionIdentity = expression.ExpressionCultureName + ":" + normalizedExpressionText;
+            string expressionIdentity = expression.ExpressionCultureName + ExpressionIdentitySeparator +
+                normalizedExpressionText;
             ProhibitedChatExpression previousExpression;
             if (_catalogExpressionsByIdentity.TryGetValue(expressionIdentity, out previousExpression))
             {
@@ -47,7 +53,7 @@ namespace Infrastructure.Moderation
                 normalizedExpressionText.Length > MaximumCatalogExpressionLength ||
                 _normalizedCatalogCharacterCount + normalizedExpressionText.Length > MaximumNormalizedCatalogCharacters)
             {
-                throw new InvalidDataException("The chat catalog exceeds its entry or normalized text budget.");
+                throw new InvalidDataException(BudgetExceededMessage);
             }
         }
 
@@ -57,7 +63,7 @@ namespace Infrastructure.Moderation
             if (previousExpression.InfractionCategory != expression.InfractionCategory ||
                 previousExpression.CanMatchObfuscatedLetters != expression.CanMatchObfuscatedLetters)
             {
-                throw new InvalidDataException("A normalized chat expression has conflicting catalog definitions.");
+                throw new InvalidDataException(ConflictingDefinitionMessage);
             }
         }
     }

@@ -8,6 +8,7 @@ namespace Services.Services
 {
     public sealed class LobbyMatchGameplayService
     {
+        private const int MaximumLobbyCodeLength = 16;
         private const string FaultMatchUnavailable = "MatchUnavailable";
         private const string FaultInvalidSubmission = "InvalidSubmission";
         private const string MissionEvaluationUnavailableCode = "MissionEvaluationUnavailable";
@@ -48,7 +49,7 @@ namespace Services.Services
         public CardPlayDecision PlayCard(CardPlaySubmission cardPlaySubmission, int participantUserId)
         {
             if (cardPlaySubmission == null || string.IsNullOrWhiteSpace(cardPlaySubmission.LobbyCode) ||
-                cardPlaySubmission.LobbyCode.Length > 16)
+                cardPlaySubmission.LobbyCode.Length > MaximumLobbyCodeLength)
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {

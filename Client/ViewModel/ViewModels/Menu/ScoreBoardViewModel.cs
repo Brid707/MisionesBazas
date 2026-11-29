@@ -31,6 +31,16 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class ScoreBoardViewModel : ViewModelBase
     {
+        private const int FirstPlacePosition = 1;
+        private const int SecondPlacePosition = 2;
+        private const int ThirdPlacePosition = 3;
+        private const string FirstPlaceSampleUsername = "ChampionPlayer";
+        private const string SecondPlaceSampleUsername = "AceCardMaster";
+        private const string ThirdPlaceSampleUsername = "TrickWinner";
+        private const int FirstPlaceSampleXp = 5200;
+        private const int SecondPlaceSampleXp = 4350;
+        private const int ThirdPlaceSampleXp = 3100;
+
         /// <summary>
         /// Occurs when the scoreboard requests to close.
         /// </summary>
@@ -61,9 +71,24 @@ namespace ViewModel.ViewModels
         private void LoadSampleRankings()
         {
             // TODO: Retrieve global user rankings from backend service.
-            Rankings.Add(new UserRankingItem { Position = 1, Username = "ChampionPlayer", TotalXP = 5200 });
-            Rankings.Add(new UserRankingItem { Position = 2, Username = "AceCardMaster", TotalXP = 4350 });
-            Rankings.Add(new UserRankingItem { Position = 3, Username = "TrickWinner", TotalXP = 3100 });
+            Rankings.Add(new UserRankingItem
+            {
+                Position = FirstPlacePosition,
+                Username = FirstPlaceSampleUsername,
+                TotalXP = FirstPlaceSampleXp
+            });
+            Rankings.Add(new UserRankingItem
+            {
+                Position = SecondPlacePosition,
+                Username = SecondPlaceSampleUsername,
+                TotalXP = SecondPlaceSampleXp
+            });
+            Rankings.Add(new UserRankingItem
+            {
+                Position = ThirdPlacePosition,
+                Username = ThirdPlaceSampleUsername,
+                TotalXP = ThirdPlaceSampleXp
+            });
         }
 
         private void ExecuteClose()

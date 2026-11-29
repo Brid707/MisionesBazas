@@ -8,18 +8,10 @@ namespace View.Styles
     /// </summary>
     public static class FontTypography
     {
-        // Standard font families.
-        public static FontFamily TitleFontFamily { get; } =
-            new FontFamily("Impact, Arial Black, Segoe UI");
-
-        public static FontFamily BodyFontFamily { get; } =
-            new FontFamily("Segoe UI");
-
-        public static FontFamily GameBrandTitleFontFamily { get; } =
-            new FontFamily("Cooper Black, Georgia, Arial Black");
-
-        public static FontFamily AuthenticationHeadingFontFamily { get; } =
-            new FontFamily("Segoe Print, Segoe UI");
+        private const string TitleFontFamilyNames = "Impact, Arial Black, Segoe UI";
+        private const string BodyFontFamilyName = "Segoe UI";
+        private const string GameBrandTitleFontFamilyNames = "Cooper Black, Georgia, Arial Black";
+        private const string AuthenticationHeadingFontFamilyNames = "Segoe Print, Segoe UI";
 
         // Display and hero title font sizes.
         public const double HeroTitleFontSize = 80.0;
@@ -44,5 +36,18 @@ namespace View.Styles
         public const double CaptionFontSize = 14.0;
         public const double SmallFontSize = 12.0;
         public const double MicroFontSize = 10.0;
+
+        // Standard font families.
+        public static FontFamily TitleFontFamily { get; } =
+            new FontFamily(TitleFontFamilyNames);
+
+        public static FontFamily BodyFontFamily { get; } =
+            new FontFamily(BodyFontFamilyName);
+
+        public static FontFamily GameBrandTitleFontFamily { get; } =
+            new FontFamily(GameBrandTitleFontFamilyNames);
+
+        public static FontFamily AuthenticationHeadingFontFamily { get; } =
+            new FontFamily(AuthenticationHeadingFontFamilyNames);
     }
 }

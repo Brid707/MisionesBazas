@@ -16,6 +16,13 @@ namespace ViewModel.ViewModels
     public sealed class MatchFinalPreparationViewModel : ViewModelBase
     {
         private const int MissionFortySixNumber = 46;
+        private const string HeartCaptureProgressFormat = "{0}/{1}";
+        private const string FirstAndLastRoleLabelKey = "MissionRole_Label_FirstAndLast";
+        private const string FirstFourRoleLabelKey = "MissionRole_Label_FirstFour";
+        private const string LastTrickRoleLabelKey = "MissionRole_Label_Last";
+        private const string HeartNineOwnerRoleLabelKey = "MissionRole_Label_HeartNineOwner";
+        private const string HeartCapturerRoleLabelKey = "MissionRole_Label_HeartCapturer";
+
         private static readonly int RequiredHeartCardCount =
             DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
 
@@ -80,7 +87,8 @@ namespace ViewModel.ViewModels
             _isMissionPreparationCompleteProvider();
 
         public string HeartCaptureProgressDisplay => string.Format(CultureInfo.InvariantCulture,
-            "{0}/{1}", _snapshotProvider()?.MissionConditionProgress?.CapturedHeartCardCount ?? 0,
+            HeartCaptureProgressFormat,
+            _snapshotProvider()?.MissionConditionProgress?.CapturedHeartCardCount ?? 0,
             RequiredHeartCardCount);
 
         public bool CanIdentifyHeartNineOwnership =>
@@ -177,12 +185,12 @@ namespace ViewModel.ViewModels
         public void ApplyFinalMissionRoles(PlayerMissionPreparationSnapshot preparation)
         {
             ConfirmedMissionRoles.Clear();
-            AddPublicMissionRole("MissionRole_Label_FirstAndLast",
+            AddPublicMissionRole(FirstAndLastRoleLabelKey,
                 preparation?.FirstAndLastTrickWinnerParticipantUserId);
-            AddPublicMissionRole("MissionRole_Label_FirstFour", preparation?.FirstFourTricksWinnerParticipantUserId);
-            AddPublicMissionRole("MissionRole_Label_Last", preparation?.LastTrickWinnerParticipantUserId);
-            AddPublicMissionRole("MissionRole_Label_HeartNineOwner", preparation?.HeartNineOwnerParticipantUserId);
-            AddPublicMissionRole("MissionRole_Label_HeartCapturer", preparation?.RequiredHeartCaptureParticipantUserId);
+            AddPublicMissionRole(FirstFourRoleLabelKey, preparation?.FirstFourTricksWinnerParticipantUserId);
+            AddPublicMissionRole(LastTrickRoleLabelKey, preparation?.LastTrickWinnerParticipantUserId);
+            AddPublicMissionRole(HeartNineOwnerRoleLabelKey, preparation?.HeartNineOwnerParticipantUserId);
+            AddPublicMissionRole(HeartCapturerRoleLabelKey, preparation?.RequiredHeartCaptureParticipantUserId);
             NotifyFinalPreparationProperties();
         }
 

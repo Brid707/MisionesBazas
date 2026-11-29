@@ -9,6 +9,9 @@ namespace Services.Security
     internal static class GuestParticipantCredentials
     {
         private const int MaximumGuestSessions = 4096;
+        private const int CredentialByteLength = 32;
+        private const string ParticipantNotAllowedFault = "ParticipantNotAllowed";
+        private const string GuestCapacityReachedFault = "GuestCapacityReached";
         private static readonly Dictionary<int, string> CredentialsByGuestId = new Dictionary<int, string>();
 
         internal static void EnsureGuestAllowed(int guestUserId)
@@ -20,14 +23,14 @@ namespace Services.Security
                 {
                     if (!string.Equals(expectedCredential, presentedCredential, StringComparison.Ordinal))
                     {
-                        throw new FaultException("ParticipantNotAllowed");
+                        throw new FaultException(ParticipantNotAllowedFault);
                     }
                 }
                 else
                 {
                     if (CredentialsByGuestId.Count >= MaximumGuestSessions)
                     {
-                        throw new FaultException("GuestCapacityReached");
+                        throw new FaultException(GuestCapacityReachedFault);
                     }
                     CredentialsByGuestId.Add(guestUserId, CreateCredential());
                 }
@@ -46,7 +49,7 @@ namespace Services.Security
 
         private static string CreateCredential()
         {
-            var credentialBytes = new byte[32];
+            var credentialBytes = new byte[CredentialByteLength];
             using (RandomNumberGenerator randomGenerator = RandomNumberGenerator.Create())
             {
                 randomGenerator.GetBytes(credentialBytes);

@@ -8,6 +8,9 @@ namespace View.Converters
 {
     public sealed class MissionObjectiveTokenToImagePathConverter : IValueConverter
     {
+        private const string TokenArtworkPathFormat =
+            "/View;component/Assets/Images/Tokens/ObjectiveMarkers/Icon_Token_{0}.png";
+
         private static readonly IReadOnlyDictionary<MissionObjectiveToken, string> TokenFiles =
             new Dictionary<MissionObjectiveToken, string>
             {
@@ -29,8 +32,7 @@ namespace View.Converters
 
             if (value is MissionObjectiveToken token && TokenFiles.TryGetValue(token, out string tokenFile))
             {
-                tokenPath = string.Format(CultureInfo.InvariantCulture,
-                    "/View;component/Assets/Images/Tokens/ObjectiveMarkers/Icon_Token_{0}.png", tokenFile);
+                tokenPath = string.Format(CultureInfo.InvariantCulture, TokenArtworkPathFormat, tokenFile);
             }
 
             return tokenPath;

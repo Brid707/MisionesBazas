@@ -20,6 +20,7 @@ namespace View.Services
         private static readonly Dictionary<int, string> ResourceKeys = new Dictionary<int, string>
         {
             { MessageCode.LobbyKickedParticipantReentryDenied, "Lobby_KickedParticipantReentryDenied" },
+            { MessageCode.LobbyKickedNotice, nameof(View.Properties.Langs.Resources.Lobby_KickedNotice) },
             { MessageCode.LobbyHostRequired, "Lobby_HostRequired" },
             { MessageCode.LobbyConfigurationInvalid, "Lobby_ConfigurationInvalid" },
             { MessageCode.LobbyMatchInProgress, "Lobby_MatchInProgress" },

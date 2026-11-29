@@ -13,6 +13,9 @@ namespace ViewModel.ViewModels
     /// <summary>Coordinates voting state when a 4-player match pauses after one participant leaves.</summary>
     public sealed class MatchDepartureResolutionViewModel : ViewModelBase
     {
+        private const string DepartureVotesFormat = "{0} / {1}";
+        private const string DepartureErrorPrefix = "Match_DepartureError_";
+
         private readonly MatchDepartureResolutionContext _context;
 
         public MatchDepartureResolutionViewModel(MatchDepartureResolutionContext context)
@@ -61,7 +64,7 @@ namespace ViewModel.ViewModels
             {
                 int votedCount = DepartureResolution?.VotedUserIds?.Length ?? 0;
                 int remainingCount = DepartureResolution?.RemainingParticipantsCount ?? 0;
-                return string.Format(CultureInfo.InvariantCulture, "{0} / {1}", votedCount, remainingCount);
+                return string.Format(CultureInfo.InvariantCulture, DepartureVotesFormat, votedCount, remainingCount);
             }
         }
 
@@ -113,7 +116,7 @@ namespace ViewModel.ViewModels
             }
             catch (FaultException<DepartureResolutionFault> ex)
             {
-                _context.SetFeedbackAction("Match_DepartureError_" + ex.Detail.FailureReason);
+                _context.SetFeedbackAction(DepartureErrorPrefix + ex.Detail.FailureReason);
                 await _context.SynchronizeMatchAction();
             }
         }

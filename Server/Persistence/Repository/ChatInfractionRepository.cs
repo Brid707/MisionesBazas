@@ -12,6 +12,26 @@ namespace Persistence.Repository
     /// <summary>Commits per-account moderation decisions with SQL transaction locks and replay protection.</summary>
     public sealed class ChatInfractionRepository : IChatInfractionRepository
     {
+        private const int AccumulatedPointsColumnIndex = 0;
+        private const int ThreateningCountColumnIndex = 1;
+        private const int TemporaryBanCountColumnIndex = 2;
+        private const int PermanentlyBannedColumnIndex = 3;
+        private const int BanEndsAtUtcColumnIndex = 4;
+        private const int SubmissionDigestColumnIndex = 0;
+        private const int SubmissionPointsColumnIndex = 1;
+
+        private const string AccountUserIdParameter = "@accountUserId";
+        private const string AccountLockResourceParameter = "@accountLockResource";
+        private const string AccountLockResourcePrefix = "ChatModerationAccount:";
+        private const string ChatMessageSubmissionIdParameter = "@chatMessageSubmissionId";
+        private const string ChatMessageContentDigestParameter = "@chatMessageContentDigest";
+        private const string CurrentMessageInfractionPointsParameter = "@currentMessageInfractionPoints";
+        private const string AccumulatedChatInfractionPointsParameter = "@accumulatedChatInfractionPoints";
+        private const string ThreateningChatMessageCountParameter = "@threateningChatMessageCount";
+        private const string PreviousTemporaryChatBanCountParameter = "@previousTemporaryChatBanCount";
+        private const string IsChatAccountPermanentlyBannedParameter = "@isChatAccountPermanentlyBanned";
+        private const string ChatAccountBanEndsAtUtcParameter = "@chatAccountBanEndsAtUtc";
+        private const string SelectDatabaseUtcTimeSql = "SELECT SYSUTCDATETIME()";
         private const string PersistenceFailureTemplate = "Chat persistence failed for {AccountOperationName}.";
         private const string SelectAccountStateSql =
             "SELECT AccumulatedChatInfractionPoints, ThreateningChatMessageCount, PreviousTemporaryChatBanCount, " +
@@ -121,7 +141,7 @@ namespace Persistence.Repository
             using (SqlCommand moderationCommand = new SqlCommand(
                 SelectAccountStateSql, moderationConnection, moderationTransaction))
             {
-                moderationCommand.Parameters.AddWithValue("@accountUserId", accountUserId);
+                moderationCommand.Parameters.AddWithValue(AccountUserIdParameter, accountUserId);
                 using (SqlDataReader stateReader = moderationCommand.ExecuteReader())
                 {
                     if (stateReader.Read())
@@ -137,17 +157,18 @@ namespace Persistence.Repository
         private static ChatAccountInfractionState MapAccountState(SqlDataReader stateReader)
         {
             DateTime? chatAccountBanEndsAtUtc = null;
-            if (!stateReader.IsDBNull(4))
+            if (!stateReader.IsDBNull(BanEndsAtUtcColumnIndex))
             {
-                chatAccountBanEndsAtUtc = DateTime.SpecifyKind(stateReader.GetDateTime(4), DateTimeKind.Utc);
+                chatAccountBanEndsAtUtc = DateTime.SpecifyKind(
+                    stateReader.GetDateTime(BanEndsAtUtcColumnIndex), DateTimeKind.Utc);
             }
 
             return new ChatAccountInfractionState
             {
-                AccumulatedChatInfractionPoints = stateReader.GetInt32(0),
-                ThreateningChatMessageCount = stateReader.GetInt32(1),
-                PreviousTemporaryChatBanCount = stateReader.GetInt32(2),
-                IsChatAccountPermanentlyBanned = stateReader.GetBoolean(3),
+                AccumulatedChatInfractionPoints = stateReader.GetInt32(AccumulatedPointsColumnIndex),
+                ThreateningChatMessageCount = stateReader.GetInt32(ThreateningCountColumnIndex),
+                PreviousTemporaryChatBanCount = stateReader.GetInt32(TemporaryBanCountColumnIndex),
+                IsChatAccountPermanentlyBanned = stateReader.GetBoolean(PermanentlyBannedColumnIndex),
                 ChatAccountBanEndsAtUtc = chatAccountBanEndsAtUtc
             };
         }
@@ -157,8 +178,8 @@ namespace Persistence.Repository
             using (SqlCommand moderationCommand = new SqlCommand(AcquireAccountLockSql,
                 moderationTransaction.Connection, moderationTransaction))
             {
-                moderationCommand.Parameters.AddWithValue("@accountLockResource",
-                    "ChatModerationAccount:" + accountUserId);
+                moderationCommand.Parameters.AddWithValue(AccountLockResourceParameter,
+                    AccountLockResourcePrefix + accountUserId);
                 moderationCommand.ExecuteNonQuery();
             }
         }
@@ -171,7 +192,7 @@ namespace Persistence.Repository
             using (SqlCommand moderationCommand = new SqlCommand(InsertAccountStateSql,
                 moderationTransaction.Connection, moderationTransaction))
             {
-                moderationCommand.Parameters.AddWithValue("@accountUserId", accountUserId);
+                moderationCommand.Parameters.AddWithValue(AccountUserIdParameter, accountUserId);
                 moderationCommand.ExecuteNonQuery();
             }
         }
@@ -179,7 +200,7 @@ namespace Persistence.Repository
         private static DateTime ReadDatabaseUtcTime(SqlTransaction moderationTransaction)
         {
             DateTime evaluatedAtUtc;
-            using (SqlCommand moderationCommand = new SqlCommand("SELECT SYSUTCDATETIME()",
+            using (SqlCommand moderationCommand = new SqlCommand(SelectDatabaseUtcTimeSql,
                 moderationTransaction.Connection, moderationTransaction))
             {
                 evaluatedAtUtc = DateTime.SpecifyKind((DateTime)moderationCommand.ExecuteScalar(), DateTimeKind.Utc);
@@ -205,8 +226,10 @@ namespace Persistence.Repository
                     {
                         recordedChatInfraction.IsRepeatedChatMessageSubmission = true;
                         recordedChatInfraction.HasConflictingChatMessageIdentifier =
-                            submissionReader.GetString(0) != chatInfractionSubmission.ChatMessageContentDigest;
-                        recordedChatInfraction.CurrentMessageInfractionPoints = submissionReader.GetInt32(1);
+                            submissionReader.GetString(SubmissionDigestColumnIndex) !=
+                            chatInfractionSubmission.ChatMessageContentDigest;
+                        recordedChatInfraction.CurrentMessageInfractionPoints =
+                            submissionReader.GetInt32(SubmissionPointsColumnIndex);
                     }
                 }
             }
@@ -225,9 +248,9 @@ namespace Persistence.Repository
                 moderationTransaction.Connection, moderationTransaction))
             {
                 AddSubmissionIdentityParameters(moderationCommand, chatInfractionSubmission);
-                moderationCommand.Parameters.AddWithValue("@chatMessageContentDigest",
+                moderationCommand.Parameters.AddWithValue(ChatMessageContentDigestParameter,
                     chatInfractionSubmission.ChatMessageContentDigest);
-                moderationCommand.Parameters.AddWithValue("@currentMessageInfractionPoints",
+                moderationCommand.Parameters.AddWithValue(CurrentMessageInfractionPointsParameter,
                     recordedChatInfraction.CurrentMessageInfractionPoints);
                 moderationCommand.ExecuteNonQuery();
             }
@@ -236,8 +259,8 @@ namespace Persistence.Repository
         private static void AddSubmissionIdentityParameters(SqlCommand moderationCommand,
             ChatInfractionSubmission chatInfractionSubmission)
         {
-            moderationCommand.Parameters.AddWithValue("@accountUserId", chatInfractionSubmission.AccountUserId);
-            moderationCommand.Parameters.AddWithValue("@chatMessageSubmissionId",
+            moderationCommand.Parameters.AddWithValue(AccountUserIdParameter, chatInfractionSubmission.AccountUserId);
+            moderationCommand.Parameters.AddWithValue(ChatMessageSubmissionIdParameter,
                 chatInfractionSubmission.ChatMessageSubmissionId);
         }
 
@@ -247,14 +270,14 @@ namespace Persistence.Repository
             using (SqlCommand moderationCommand = new SqlCommand(UpdateAccountStateSql,
                 moderationTransaction.Connection, moderationTransaction))
             {
-                moderationCommand.Parameters.AddWithValue("@accountUserId", accountUserId);
-                moderationCommand.Parameters.AddWithValue("@accumulatedChatInfractionPoints",
+                moderationCommand.Parameters.AddWithValue(AccountUserIdParameter, accountUserId);
+                moderationCommand.Parameters.AddWithValue(AccumulatedChatInfractionPointsParameter,
                     accountInfractionState.AccumulatedChatInfractionPoints);
-                moderationCommand.Parameters.AddWithValue("@threateningChatMessageCount",
+                moderationCommand.Parameters.AddWithValue(ThreateningChatMessageCountParameter,
                     accountInfractionState.ThreateningChatMessageCount);
-                moderationCommand.Parameters.AddWithValue("@previousTemporaryChatBanCount",
+                moderationCommand.Parameters.AddWithValue(PreviousTemporaryChatBanCountParameter,
                     accountInfractionState.PreviousTemporaryChatBanCount);
-                moderationCommand.Parameters.AddWithValue("@isChatAccountPermanentlyBanned",
+                moderationCommand.Parameters.AddWithValue(IsChatAccountPermanentlyBannedParameter,
                     accountInfractionState.IsChatAccountPermanentlyBanned);
                 object chatAccountBanEndValue = DBNull.Value;
                 if (accountInfractionState.ChatAccountBanEndsAtUtc.HasValue)
@@ -262,7 +285,7 @@ namespace Persistence.Repository
                     chatAccountBanEndValue = accountInfractionState.ChatAccountBanEndsAtUtc.Value;
                 }
 
-                moderationCommand.Parameters.AddWithValue("@chatAccountBanEndsAtUtc", chatAccountBanEndValue);
+                moderationCommand.Parameters.AddWithValue(ChatAccountBanEndsAtUtcParameter, chatAccountBanEndValue);
                 moderationCommand.ExecuteNonQuery();
             }
         }

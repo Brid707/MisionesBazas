@@ -11,6 +11,15 @@ namespace ViewModel.ViewModels
     public sealed class ProfileBiographyViewModel : ViewModelBase
     {
         private const string ProfileFeedbackPrefix = "Profile_";
+        private const string ProfileNotLoadedKey = "Profile_NotLoaded";
+        private const string ProfileGuestReadOnlyKey = "Profile_GuestReadOnly";
+        private const string ProfileLoadingKey = "Profile_Loading";
+        private const string ProfileStatisticsPendingKey = "Profile_StatisticsPending";
+        private const string ProfileSaveSucceededKey = "Profile_SaveSucceeded";
+        private const string ProfileDraftPreservedKey = "Profile_DraftPreserved";
+        private const string ProfileSaveUnconfirmedKey = "Profile_SaveUnconfirmed";
+        private const string ProfileSavingKey = "Profile_Saving";
+
         private readonly IPlayerProfileClient _profileClient;
         private readonly string _accountSessionToken;
         private bool _isBusy;
@@ -26,7 +35,7 @@ namespace ViewModel.ViewModels
         {
             _profileClient = profileClient;
             _accountSessionToken = accountSessionToken;
-            _feedbackResourceKey = IsRegisteredAccount ? "Profile_NotLoaded" : "Profile_GuestReadOnly";
+            _feedbackResourceKey = IsRegisteredAccount ? ProfileNotLoadedKey : ProfileGuestReadOnlyKey;
             ReloadProfileCommand = new AsyncRelayCommand(LoadOwnProfileAsync, CanReloadProfile);
             EditBiographyCommand = new RelayCommand(BeginBiographyEditing, CanBeginBiographyEditing);
             CancelBiographyCommand = new RelayCommand(CancelBiographyEditing, CanCancelBiographyEditing);
@@ -100,7 +109,7 @@ namespace ViewModel.ViewModels
             if (CanReloadProfile())
             {
                 IsBusy = true;
-                FeedbackResourceKey = "Profile_Loading";
+                FeedbackResourceKey = ProfileLoadingKey;
                 try
                 {
                     PlayerProfileClientResult profileResult = await _profileClient.GetOwnProfileAsync(
@@ -121,7 +130,7 @@ namespace ViewModel.ViewModels
                 ProfileDetails = profileResult.Profile;
                 Biography = ProfileDetails.Biography ?? string.Empty;
                 HasLoadedProfile = true;
-                FeedbackResourceKey = "Profile_StatisticsPending";
+                FeedbackResourceKey = ProfileStatisticsPendingKey;
                 ResolveUnconfirmedSave();
             }
             else
@@ -138,11 +147,11 @@ namespace ViewModel.ViewModels
                 if (Biography == BiographyDraft)
                 {
                     IsBiographyEditing = false;
-                    FeedbackResourceKey = "Profile_SaveSucceeded";
+                    FeedbackResourceKey = ProfileSaveSucceededKey;
                 }
                 else
                 {
-                    FeedbackResourceKey = "Profile_DraftPreserved";
+                    FeedbackResourceKey = ProfileDraftPreservedKey;
                 }
             }
         }
@@ -184,7 +193,7 @@ namespace ViewModel.ViewModels
             {
                 BiographyDraft = Biography;
                 IsBiographyEditing = false;
-                FeedbackResourceKey = _hasUnconfirmedSave ? "Profile_SaveUnconfirmed" : "Profile_StatisticsPending";
+                FeedbackResourceKey = _hasUnconfirmedSave ? ProfileSaveUnconfirmedKey : ProfileStatisticsPendingKey;
                 CommandManager.InvalidateRequerySuggested();
             }
         }
@@ -194,7 +203,7 @@ namespace ViewModel.ViewModels
             if (CanSaveBiography())
             {
                 IsBusy = true;
-                FeedbackResourceKey = "Profile_Saving";
+                FeedbackResourceKey = ProfileSavingKey;
                 try
                 {
                     PlayerProfileClientResult saveResult = await _profileClient.UpdateOwnBiographyAsync(
@@ -218,12 +227,12 @@ namespace ViewModel.ViewModels
             {
                 Biography = saveResult.SavedBiography;
                 IsBiographyEditing = false;
-                FeedbackResourceKey = "Profile_SaveSucceeded";
+                FeedbackResourceKey = ProfileSaveSucceededKey;
             }
             else
             {
                 _hasUnconfirmedSave = saveResult.IsSaveUnconfirmed;
-                FeedbackResourceKey = _hasUnconfirmedSave ? "Profile_SaveUnconfirmed" :
+                FeedbackResourceKey = _hasUnconfirmedSave ? ProfileSaveUnconfirmedKey :
                     ProfileFeedbackPrefix + saveResult.FailureReason;
             }
         }

@@ -19,6 +19,8 @@ namespace Persistence.Repository
         private const byte PendingFriendshipStatus = 1;
         private const byte AcceptedFriendshipStatus = 2;
         private const byte OnlineUserStatus = 1;
+        private const string PrimaryUserNavigationProperty = "User";
+        private const string SecondaryUserNavigationProperty = "User1";
         private const string BlockPlayerDbUpdateFailureTemplate =
             "Database update failed while blocking player {BlockedId} by blocker {BlockerId}.";
         private const string BlockPlayerEntityFailureTemplate =
@@ -279,7 +281,8 @@ namespace Persistence.Repository
                 using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
                 {
                     IQueryable<Friendship> query =
-                        from friendship in context.Friendship.Include("User").Include("User1")
+                        from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
+                            .Include(SecondaryUserNavigationProperty)
                         where friendship.Status == AcceptedFriendshipStatus
                             && (friendship.IdUserLow == userId || friendship.IdUserHigh == userId)
                         select friendship;
@@ -313,7 +316,8 @@ namespace Persistence.Repository
                 using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
                 {
                     IQueryable<Friendship> query =
-                        from friendship in context.Friendship.Include("User").Include("User1")
+                        from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
+                            .Include(SecondaryUserNavigationProperty)
                         where friendship.Status == PendingFriendshipStatus
                             && ((friendship.IdUserLow == userId && !friendship.RequestedByLow)
                                 || (friendship.IdUserHigh == userId && friendship.RequestedByLow))
@@ -349,7 +353,8 @@ namespace Persistence.Repository
                 using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
                 {
                     IQueryable<Friendship> query =
-                        from friendship in context.Friendship.Include("User").Include("User1")
+                        from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
+                            .Include(SecondaryUserNavigationProperty)
                         where friendship.Status == PendingFriendshipStatus
                             && ((friendship.IdUserLow == userId && friendship.RequestedByLow)
                                 || (friendship.IdUserHigh == userId && !friendship.RequestedByLow))

@@ -8,6 +8,9 @@ namespace View.Controls
     public sealed class OverlappingCardHandPanel : Panel
     {
         private const double MaximumCardSpacingRatio = 0.55;
+        private const int MinimumOverlappingCardCount = 1;
+        private const double CenteringDivisor = 2.0;
+
         private Size _cardSlotSize;
 
         protected override Size MeasureOverride(Size availableSize)
@@ -32,7 +35,7 @@ namespace View.Controls
         {
             int cardCount = InternalChildren.Count;
             double cardSpacing = 0;
-            if (cardCount > 1)
+            if (cardCount > MinimumOverlappingCardCount)
             {
                 cardSpacing = Math.Min(_cardSlotSize.Width * MaximumCardSpacingRatio,
                     Math.Max(0, finalSize.Width - _cardSlotSize.Width) / (cardCount - 1));
@@ -41,7 +44,7 @@ namespace View.Controls
             double occupiedWidth = cardCount > 0
                 ? _cardSlotSize.Width + cardSpacing * (cardCount - 1)
                 : 0;
-            double firstCardOffset = Math.Max(0, (finalSize.Width - occupiedWidth) / 2);
+            double firstCardOffset = Math.Max(0, (finalSize.Width - occupiedWidth) / CenteringDivisor);
             double cardTopOffset = Math.Max(0, finalSize.Height - _cardSlotSize.Height);
             for (int cardIndex = 0; cardIndex < cardCount; cardIndex++)
             {

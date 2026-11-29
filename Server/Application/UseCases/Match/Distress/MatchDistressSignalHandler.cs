@@ -367,7 +367,8 @@ namespace Application.UseCases
             DistressSignalRejection rejection = DistressSignalRejection.None;
             List<int> playerHand = matchState.PlayerHandCardIdsBySeat[participantSeat];
 
-            if (cardIdToPass < 1 || cardIdToPass > DeckRules.TotalDeckSize || !playerHand.Contains(cardIdToPass))
+            if (cardIdToPass < DeckRules.MinimumCardId || cardIdToPass > DeckRules.TotalDeckSize ||
+                !playerHand.Contains(cardIdToPass))
             {
                 rejection = DistressSignalRejection.CardNotInHand;
             }

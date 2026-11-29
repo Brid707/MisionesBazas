@@ -12,6 +12,9 @@ namespace Persistence.Repository
     /// <summary>Retains hashed normalized email restrictions independently of the account lifecycle.</summary>
     public sealed class BlockedAccountEmailRepository : IBlockedAccountEmailRepository
     {
+        private const int Sha256DigestByteLength = 32;
+        private const string AccountUserIdParameterName = "@accountUserId";
+        private const string EmailDigestParameterName = "@emailDigest";
         private const string PersistenceFailureTemplate = "Chat persistence failed for {AccountOperationName}.";
         private const string VerifyBlockedEmailFailureMessage = "Unable to verify permanent email restrictions.";
         private const string PermanentRestrictionRequiresEmailMessage =
@@ -19,6 +22,8 @@ namespace Persistence.Repository
 
         private const string SelectBlockedEmailSql =
             "SELECT COUNT(1) FROM dbo.PermanentlyBlockedAccountEmail WHERE NormalizedAccountEmailDigest=@emailDigest";
+        private const string SelectAccountEmailSql =
+            "SELECT Email FROM dbo.[User] WHERE IdUser=@accountUserId";
         private const string InsertBlockedEmailSql =
             "IF NOT EXISTS (SELECT 1 FROM dbo.PermanentlyBlockedAccountEmail WITH (UPDLOCK,HOLDLOCK) " +
             "WHERE NormalizedAccountEmailDigest=@emailDigest) " +
@@ -56,10 +61,10 @@ namespace Persistence.Repository
         {
             string accountEmail;
             using (SqlCommand accountEmailQuery = new SqlCommand(
-                "SELECT Email FROM dbo.[User] WHERE IdUser=@accountUserId",
+                SelectAccountEmailSql,
                 moderationTransaction.Connection, moderationTransaction))
             {
-                accountEmailQuery.Parameters.Add("@accountUserId", SqlDbType.Int).Value = accountUserId;
+                accountEmailQuery.Parameters.Add(AccountUserIdParameterName, SqlDbType.Int).Value = accountUserId;
                 accountEmail = accountEmailQuery.ExecuteScalar() as string;
             }
 
@@ -81,7 +86,7 @@ namespace Persistence.Repository
             string normalizedAccountEmail = accountEmail.Trim().ToUpperInvariant();
             using (SHA256 emailHasher = SHA256.Create())
             {
-                emailCommand.Parameters.Add("@emailDigest", SqlDbType.Binary, 32).Value =
+                emailCommand.Parameters.Add(EmailDigestParameterName, SqlDbType.Binary, Sha256DigestByteLength).Value =
                     emailHasher.ComputeHash(Encoding.Unicode.GetBytes(normalizedAccountEmail));
             }
         }

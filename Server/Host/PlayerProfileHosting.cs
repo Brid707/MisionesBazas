@@ -17,6 +17,7 @@ namespace Host
         private const int MaximumProfileServiceInstances = 1;
         private const string ProfileBindingName = "PlayerProfileBinding";
         private const string ProfileEndpointAddress = "net.tcp://localhost:8090/PlayerProfileService";
+        private const string MetadataEndpointAddress = "mex";
 
         internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
@@ -30,7 +31,7 @@ namespace Host
                 profileHost.Description.Behaviors.Add(new ServiceMetadataBehavior { HttpGetEnabled = false });
             }
             profileHost.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
-                MetadataExchangeBindings.CreateMexTcpBinding(), "mex");
+                MetadataExchangeBindings.CreateMexTcpBinding(), MetadataEndpointAddress);
             profileHost.Description.Behaviors.Add(new ServiceThrottlingBehavior
             {
                 MaxConcurrentCalls = MaximumConcurrentProfileCalls,

@@ -10,6 +10,7 @@ namespace Host.Gameplay
     internal sealed class InMemoryMatchStateStore : IMatchStateStore
     {
         private const int MaximumRetainedMatches = 128;
+        private const string MatchCapacityReachedMessage = "MatchCapacityReached";
         private readonly Dictionary<string, MatchState> _matchesByLobbyCode =
             new Dictionary<string, MatchState>(StringComparer.OrdinalIgnoreCase);
 
@@ -22,7 +23,7 @@ namespace Host.Gameplay
                 {
                     if (_matchesByLobbyCode.Count >= MaximumRetainedMatches)
                     {
-                        throw new InvalidOperationException("MatchCapacityReached");
+                        throw new InvalidOperationException(MatchCapacityReachedMessage);
                     }
                     matchState = createMatch();
                     _matchesByLobbyCode.Add(lobbyCode, matchState);

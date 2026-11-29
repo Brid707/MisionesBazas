@@ -15,9 +15,17 @@ namespace Model.Services
     public sealed class ProfileImageCache : IProfileImageCache
     {
         private const int MaximumCachedPlayers = ProfileImageLimits.MaximumRequestedPlayers;
+        private const int MaximumConcurrentRefreshes = 1;
+        private const int RefreshIntervalSeconds = 30;
+        private const int AllPlayersRefreshOwnerId = 0;
+        private const string UploadedRefreshDeferredTraceFormat =
+            "Uploaded profile image display refresh deferred: {0}";
+        private const string BackgroundRefreshDeferredTraceFormat = "Profile image refresh deferred: {0}";
+
         private readonly IProfileImageClient _profileImageClient;
         private readonly object _entryLock = new object();
-        private readonly SemaphoreSlim _refreshGate = new SemaphoreSlim(1, 1);
+        private readonly SemaphoreSlim _refreshGate =
+            new SemaphoreSlim(MaximumConcurrentRefreshes, MaximumConcurrentRefreshes);
         private readonly Dictionary<int, ProfileImageCacheEntry> _entries =
             new Dictionary<int, ProfileImageCacheEntry>();
         private readonly Timer _refreshTimer;
@@ -28,7 +36,8 @@ namespace Model.Services
         {
             _profileImageClient = profileImageClient;
             _profileImageClient.ProfileImageChanged += OnServerImageChanged;
-            _refreshTimer = new Timer(_ => ScheduleRefresh(), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+            _refreshTimer = new Timer(_ => ScheduleRefresh(), null,
+                TimeSpan.FromSeconds(RefreshIntervalSeconds), TimeSpan.FromSeconds(RefreshIntervalSeconds));
         }
 
         public event Action<int> ProfileImageChanged;
@@ -123,7 +132,7 @@ namespace Model.Services
                 }
                 catch (ProfileImageOperationException ex)
                 {
-                    Trace.TraceWarning("Uploaded profile image display refresh deferred: {0}", ex.FailureCode);
+                    Trace.TraceWarning(UploadedRefreshDeferredTraceFormat, ex.FailureCode);
                 }
             }
             finally
@@ -209,11 +218,11 @@ namespace Model.Services
             await _refreshGate.WaitAsync().ConfigureAwait(false);
             try
             {
-                await RefreshActiveImagesAsync(0).ConfigureAwait(false);
+                await RefreshActiveImagesAsync(AllPlayersRefreshOwnerId).ConfigureAwait(false);
             }
             catch (ProfileImageOperationException ex)
             {
-                Trace.TraceWarning("Profile image refresh deferred: {0}", ex.FailureCode);
+                Trace.TraceWarning(BackgroundRefreshDeferredTraceFormat, ex.FailureCode);
             }
             finally
             {

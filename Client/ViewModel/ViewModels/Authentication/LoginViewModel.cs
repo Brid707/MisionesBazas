@@ -20,6 +20,8 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class LoginViewModel : ViewModelBase, IUserLoginCallback, IDisposable
     {
+        private const int AccountBanCountdownIntervalSeconds = 1;
+        private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";
         private const string LogLoginRejected = "Login rejected with WarningCode={WarningCode}.";
@@ -172,13 +174,14 @@ namespace ViewModel.ViewModels
                 if (accountBanNotice.ChatAccountBanType == ChatAccountBanType.Temporary)
                 {
                     _accountBanCountdownTimer = new Timer(OnAccountBanCountdownTick, null,
-                        TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+                        TimeSpan.FromSeconds(AccountBanCountdownIntervalSeconds),
+                        TimeSpan.FromSeconds(AccountBanCountdownIntervalSeconds));
                 }
             }
             else
             {
                 int loginWarningCode = MessageCode.InvalidCredentials;
-                if (rejectionReason == "ChatStorageUnavailable")
+                if (rejectionReason == ChatStorageUnavailableReason)
                 {
                     loginWarningCode = MessageCode.ChatStorageUnavailable;
                 }

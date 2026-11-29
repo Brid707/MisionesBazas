@@ -12,6 +12,7 @@ namespace Domain
     public static class MissionEvaluationRules
     {
         private const int FirstMissionTrickNumber = 1;
+        private const int RequiredSingleTrickWinCount = 1;
         private const int FirstSpecialCardRank = (int)SpecialCardSymbol.Diamond;
         /// <summary>
         /// Evaluates a completed trick, verifying captured objectives and evaluating active special mission rules.
@@ -253,13 +254,13 @@ namespace Domain
                 result = MissionEvaluationResult.Fail(updatedObjectives,
                     MissionFailureReasons.Mission33WonWithSpecialCard);
             }
-            else if (selectedParticipantWonTrickCount > 1)
+            else if (selectedParticipantWonTrickCount > RequiredSingleTrickWinCount)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
                     MissionFailureReasons.Mission33WonMultipleTricks);
             }
             else if (context.CurrentTrickNumber == context.TotalTricksInMission &&
-                selectedParticipantWonTrickCount != 1)
+                selectedParticipantWonTrickCount != RequiredSingleTrickWinCount)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
                     MissionFailureReasons.Mission33DidNotWinExactlyOneTrick);
@@ -271,7 +272,8 @@ namespace Domain
             List<MissionObjective> updatedObjectives)
         {
             MissionEvaluationResult result = null;
-            if (context.CurrentTrickNumber == 1 && context.WinningPlay.Seat != context.CaptainSeat)
+            if (context.CurrentTrickNumber == FirstMissionTrickNumber &&
+                context.WinningPlay.Seat != context.CaptainSeat)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
                     MissionFailureReasons.Mission34CaptainDidNotWinFirstTrick);

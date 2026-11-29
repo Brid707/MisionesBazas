@@ -14,6 +14,23 @@ namespace Infrastructure.Moderation
     /// <summary>Prepares bilingual filters and atomically stores their validated source expressions.</summary>
     public sealed class ChatModerationCatalogBackup : IChatModerationCatalogBackup
     {
+        private const string BackupRootElementName = "catalogBackup";
+        private const string VersionAttributeName = "version";
+        private const string SupportedBackupVersion = "1";
+        private const string BackupExtensionSeparator = ".";
+        private const string GuidFormatSpecifier = "N";
+        private const string PendingBackupExtension = ".tmp";
+        private const string BackupNewLineChars = "\r\n";
+        private const int CatalogCultureElementDepth = 1;
+        private const string UnavailableFilterMessage =
+            "An unavailable filter cannot replace a validated catalog backup.";
+        private const string InvalidBackupFormatMessage = "The validated catalog backup format is invalid.";
+        private const string UnexpectedBackupContentMessage = "Unexpected catalog backup content.";
+        private const string MissingSupportedCulturesMessage =
+            "The validated backup must contain both supported cultures.";
+        private const string InvalidOrRepeatedCultureMessage =
+            "The validated backup contains an invalid or repeated culture.";
+
         private readonly string _validatedBackupPath;
 
         public ChatModerationCatalogBackup(string validatedBackupPath)
@@ -44,11 +61,12 @@ namespace Infrastructure.Moderation
         {
             if (!moderationPreparation.IsChatSendingAvailable)
             {
-                throw new ArgumentException("An unavailable filter cannot replace a validated catalog backup.");
+                throw new ArgumentException(UnavailableFilterMessage);
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(_validatedBackupPath));
-            string pendingBackupPath = _validatedBackupPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            string pendingBackupPath = _validatedBackupPath + BackupExtensionSeparator +
+                Guid.NewGuid().ToString(GuidFormatSpecifier) + PendingBackupExtension;
             WriteBackup(pendingBackupPath, moderationPreparation.Expressions);
             // Replacement preserves the previous complete version if publication fails.
             if (File.Exists(_validatedBackupPath))
@@ -74,9 +92,10 @@ namespace Infrastructure.Moderation
         private static void ReadBackup(XmlReader catalogReader, ChatCatalogReadState catalogState)
         {
             catalogReader.MoveToContent();
-            if (catalogReader.Name != "catalogBackup" || catalogReader.GetAttribute("version") != "1")
+            if (catalogReader.Name != BackupRootElementName ||
+                catalogReader.GetAttribute(VersionAttributeName) != SupportedBackupVersion)
             {
-                throw new InvalidDataException("The validated catalog backup format is invalid.");
+                throw new InvalidDataException(InvalidBackupFormatMessage);
             }
 
             HashSet<string> loadedCultures = new HashSet<string>();
@@ -89,24 +108,26 @@ namespace Infrastructure.Moderation
                 else if (catalogReader.NodeType != XmlNodeType.EndElement &&
                     catalogReader.NodeType != XmlNodeType.Whitespace)
                 {
-                    throw new InvalidDataException("Unexpected catalog backup content.");
+                    throw new InvalidDataException(UnexpectedBackupContentMessage);
                 }
             }
 
-            if (loadedCultures.Count != 2)
+            if (loadedCultures.Count != ChatCatalogXmlReader.SupportedCultures.Length)
             {
-                throw new InvalidDataException("The validated backup must contain both supported cultures.");
+                throw new InvalidDataException(MissingSupportedCulturesMessage);
             }
         }
 
         private static void ReadBackupCulture(XmlReader catalogReader, ChatCatalogReadState catalogState,
             HashSet<string> loadedCultures)
         {
-            string cultureName = catalogReader.GetAttribute("culture");
-            if (catalogReader.Depth != 1 || (cultureName != "es-MX" && cultureName != "en-US") ||
+            string cultureName = catalogReader.GetAttribute(ChatCatalogXmlReader.CultureAttributeName);
+            bool isSupportedCulture = cultureName == ChatCatalogXmlReader.SpanishMexicoCulture ||
+                cultureName == ChatCatalogXmlReader.EnglishUnitedStatesCulture;
+            if (catalogReader.Depth != CatalogCultureElementDepth || !isSupportedCulture ||
                 !loadedCultures.Add(cultureName))
             {
-                throw new InvalidDataException("The validated backup contains an invalid or repeated culture.");
+                throw new InvalidDataException(InvalidOrRepeatedCultureMessage);
             }
 
             using (XmlReader cultureReader = catalogReader.ReadSubtree())
@@ -122,13 +143,13 @@ namespace Infrastructure.Moderation
             {
                 Encoding = new UTF8Encoding(false),
                 Indent = true,
-                NewLineChars = "\r\n"
+                NewLineChars = BackupNewLineChars
             };
             using (XmlWriter catalogWriter = XmlWriter.Create(backupPath, backupWriterSettings))
             {
-                catalogWriter.WriteStartElement("catalogBackup");
-                catalogWriter.WriteAttributeString("version", "1");
-                foreach (string cultureName in new[] { "es-MX", "en-US" })
+                catalogWriter.WriteStartElement(BackupRootElementName);
+                catalogWriter.WriteAttributeString(VersionAttributeName, SupportedBackupVersion);
+                foreach (string cultureName in ChatCatalogXmlReader.SupportedCultures)
                 {
                     WriteCulture(catalogWriter, cultureName, prohibitedChatExpressions);
                 }
@@ -140,14 +161,15 @@ namespace Infrastructure.Moderation
         private static void WriteCulture(XmlWriter catalogWriter, string cultureName,
             IReadOnlyCollection<ProhibitedChatExpression> prohibitedChatExpressions)
         {
-            catalogWriter.WriteStartElement("catalog");
-            catalogWriter.WriteAttributeString("culture", cultureName);
+            catalogWriter.WriteStartElement(ChatCatalogXmlReader.CatalogElementName);
+            catalogWriter.WriteAttributeString(ChatCatalogXmlReader.CultureAttributeName, cultureName);
             foreach (ProhibitedChatExpression expression in
                 prohibitedChatExpressions.Where(expression => expression.ExpressionCultureName == cultureName))
             {
-                catalogWriter.WriteStartElement("expression");
-                catalogWriter.WriteAttributeString("category", expression.InfractionCategory.ToString());
-                catalogWriter.WriteAttributeString("matchObfuscation",
+                catalogWriter.WriteStartElement(ChatCatalogXmlReader.ExpressionElementName);
+                catalogWriter.WriteAttributeString(ChatCatalogXmlReader.CategoryAttributeName,
+                    expression.InfractionCategory.ToString());
+                catalogWriter.WriteAttributeString(ChatCatalogXmlReader.MatchObfuscationAttributeName,
                     XmlConvert.ToString(expression.CanMatchObfuscatedLetters));
                 catalogWriter.WriteString(expression.ExpressionText);
                 catalogWriter.WriteEndElement();

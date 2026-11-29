@@ -18,13 +18,12 @@ namespace View.Views
             InitializeComponent();
 
             LobbyViewModel viewModel = new LobbyViewModel(
-                ClientLoggingRuntime.CreateNavigationLogging<LobbyViewModel>(),
+                ClientLoggingRuntime.CreateUiServices<LobbyViewModel>(),
                 LobbySession.Current,
                 new ChatModerationPresenter());
             Loaded += (_, __) =>
                 viewModel.ConfigureProfileImages(((App)System.Windows.Application.Current).ProfileImages);
             DataContext = viewModel;
-            viewModel.CurrentPlayerKicked += OnCurrentPlayerKicked;
             Unloaded += OnLobbyUnloaded;
         }
         private void OnPlayerActionsButtonClick(object sender, System.Windows.RoutedEventArgs e)
@@ -36,18 +35,10 @@ namespace View.Views
             }
         }
 
-        private void OnCurrentPlayerKicked(object sender, System.EventArgs e)
-        {
-            System.Windows.MessageBox.Show(Properties.Langs.Resources.Lobby_KickedNotice,
-                Properties.Langs.Resources.Lobby_PlayerActions,
-                System.Windows.MessageBoxButton.OK);
-        }
-
         private void OnLobbyUnloaded(object sender, System.Windows.RoutedEventArgs e)
         {
             if (DataContext is LobbyViewModel lobbyViewModel)
             {
-                lobbyViewModel.CurrentPlayerKicked -= OnCurrentPlayerKicked;
                 lobbyViewModel.Dispose();
             }
         }

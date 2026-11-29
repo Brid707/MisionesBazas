@@ -16,6 +16,11 @@ namespace ViewModel.ViewModels
     {
         private const int MissionThirtyThreeNumber = 33;
         private const int MissionFortyOneNumber = 41;
+        private const string MissionPreparationErrorPrefix = "MissionPreparation_Error_";
+        private const string MissionPreparationStagePrefix = "MissionPreparation_Stage_";
+        private const string SelectSingleTrickWinnerKey = "MissionPreparation_Label_SelectSingleTrickWinner";
+        private const string SelectFirstAndLastWinnerKey = "MissionPreparation_Label_SelectFirstAndLastWinner";
+        private const string MissionPreparationResponsePrefix = "MissionPreparation_Response_";
 
         private readonly string _lobbyCode;
         private readonly int _participantUserId;
@@ -182,7 +187,7 @@ namespace ViewModel.ViewModels
                 }
                 catch (FaultException<MissionPreparationFault> ex)
                 {
-                    feedback = "MissionPreparation_Error_" + ex.Detail.FailureReason;
+                    feedback = MissionPreparationErrorPrefix + ex.Detail.FailureReason;
                     if (ex.Detail.FailureReason != MissionPreparationFailureReason.OperationUnavailable)
                     {
                         ClearPendingPreparation();
@@ -227,17 +232,17 @@ namespace ViewModel.ViewModels
 
         private string GetSpecialPreparationFeedbackKey()
         {
-            string key = "MissionPreparation_Stage_" + PreparationStage;
+            string key = MissionPreparationStagePrefix + PreparationStage;
             if (PreparationStage == MissionPreparationStage.RoleSelection)
             {
                 int mission = _snapshotProvider()?.MissionPreparation?.MissionNumber ?? 0;
                 if (mission == MissionThirtyThreeNumber)
                 {
-                    key = "MissionPreparation_Label_SelectSingleTrickWinner";
+                    key = SelectSingleTrickWinnerKey;
                 }
                 if (mission == MissionFortyOneNumber)
                 {
-                    key = "MissionPreparation_Label_SelectFirstAndLastWinner";
+                    key = SelectFirstAndLastWinnerKey;
                 }
             }
             return key;
@@ -261,7 +266,7 @@ namespace ViewModel.ViewModels
             foreach (BlindObjectiveParticipantSnapshot response in preparation?.BlindObjectiveResponses ??
                 Array.Empty<BlindObjectiveParticipantSnapshot>())
             {
-                string responseKey = "MissionPreparation_Response_" + response.Response;
+                string responseKey = MissionPreparationResponsePrefix + response.Response;
                 BlindObjectiveResponseDescriptions.Add(new BlindObjectiveResponseViewModel(
                     _participantNameResolver(response.ParticipantUserId), responseKey));
             }

@@ -10,6 +10,9 @@ namespace Application.Models
     /// <summary>Owns server-only hands and decisions; never serialize or return this object.</summary>
     public sealed class MatchState
     {
+        private const long InitialMatchStateVersion = 1;
+        private const int InitialTrickNumber = 1;
+
         public Domain.MissionAttemptState MissionAttempt { get; private set; }
         public Domain.MissionEvaluationResult LastMissionEvaluation { get; private set; }
 
@@ -29,14 +32,14 @@ namespace Application.Models
         public Guid LobbyInstanceId { get; set; }
         public int TargetMissionCount { get; init; }
         public Guid MatchId { get; } = Guid.NewGuid();
-        public long MatchStateVersion { get; set; } = 1;
+        public long MatchStateVersion { get; set; } = InitialMatchStateVersion;
         public int[] ParticipantUserIds { get; set; }
         public List<int>[] PlayerHandCardIdsBySeat { get; set; }
         public List<int>[] WonCardIdsBySeat { get; set; }
         public int[] WonTrickCountsBySeat { get; set; }
         public int CurrentTurnPlayerSeat { get; set; }
         public int MissionCaptainSeat { get; set; }
-        public int CurrentTrickNumber { get; set; } = 1;
+        public int CurrentTrickNumber { get; set; } = InitialTrickNumber;
         public int MaximumMissionTrickCount { get; set; }
         public bool IsDealCompleted { get; set; }
         public List<MatchCardPlay> CurrentTrickCardPlays { get; } = new List<MatchCardPlay>();
@@ -185,7 +188,7 @@ namespace Application.Models
             MaximumMissionTrickCount = preparedAttempt.MaximumMissionTrickCount;
             MissionCaptainSeat = preparedAttempt.MissionAttempt.CaptainSeat;
             CurrentTurnPlayerSeat = MissionCaptainSeat;
-            CurrentTrickNumber = 1;
+            CurrentTrickNumber = InitialTrickNumber;
             LastTrickWinnerUserId = 0;
             LastEvaluatedTrickNumber = 0;
             LastMissionEvaluation = null;

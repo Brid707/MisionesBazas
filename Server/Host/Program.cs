@@ -25,8 +25,21 @@ namespace Host
     internal static class Program
     {
         private const int Port = 8090;
+        private const string ServerCultureName = "en-US";
         private const string LogsDirectoryName = "Logs";
         private const string ServerLogFileName = "ServerTrickTakingMissions.log";
+        private const string ModerationCatalogBackupsDirectoryName = "ModerationCatalogBackups";
+        private const string ValidatedCatalogFileName = "ValidatedCatalog.xml";
+        private const string ModerationCatalogsDirectoryName = "ModerationCatalogs";
+        private const string ServerRunningBanner = "TrickTakingMissions Server is running.";
+        private const string UserLoginEndpointBanner = "TCP Endpoint: net.tcp://localhost:8090/UserLoginService";
+        private const string LobbyEndpointBanner = "TCP Endpoint: net.tcp://localhost:8090/LobbyService";
+        private const string AccountManagementEndpointBanner =
+            "TCP Endpoint: net.tcp://localhost:8090/AccountManagementService";
+        private const string FriendshipEndpointBanner = "TCP Endpoint: net.tcp://localhost:8090/FriendshipService";
+        private const string FriendsRequestEndpointBanner =
+            "TCP Endpoint: net.tcp://localhost:8090/FriendsRequestService";
+        private const string ExitPromptMessage = "Press [Enter] to terminate the server.";
         private const string ServerStartedTemplate =
             "TrickTakingMissions server started and is listening on TCP port {Port}.";
         private const string ServerStoppedTemplate =
@@ -43,7 +56,7 @@ namespace Host
         /// </summary>
         private static void Main()
         {
-            CultureInfo serverCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo serverCulture = CultureInfo.GetCultureInfo(ServerCultureName);
             CultureInfo.DefaultThreadCurrentCulture = serverCulture;
             CultureInfo.DefaultThreadCurrentUICulture = serverCulture;
 
@@ -78,12 +91,12 @@ namespace Host
                     loggerFactory.CreateLogger<AccountAccessPolicy>());
                 var catalogBackup = new ChatModerationCatalogBackup(
                     Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-                        "ModerationCatalogBackups", "ValidatedCatalog.xml"));
+                        ModerationCatalogBackupsDirectoryName, ValidatedCatalogFileName));
                 ChatModerationStartup moderationStartup = new ChatModerationStartup(
                     catalogBackup,
                     loggerFactory.CreateLogger<ChatModerationStartup>());
                 ChatModerationPreparation moderationPreparation = moderationStartup.PrepareChatModeration(
-                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ModerationCatalogs"));
+                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ModerationCatalogsDirectoryName));
                 var lobbyChatMessageUseCase = new LobbyChatMessageUseCase(
                     moderationPreparation,
                     chatInfractionRepository,
@@ -112,13 +125,13 @@ namespace Host
 
                 hostLogger.Information(ServerStartedTemplate, Port);
 
-                Console.WriteLine("TrickTakingMissions Server is running.");
-                Console.WriteLine("TCP Endpoint: net.tcp://localhost:8090/UserLoginService");
-                Console.WriteLine("TCP Endpoint: net.tcp://localhost:8090/LobbyService");
-                Console.WriteLine("TCP Endpoint: net.tcp://localhost:8090/AccountManagementService");
-                Console.WriteLine("TCP Endpoint: net.tcp://localhost:8090/FriendshipService");
-                Console.WriteLine("TCP Endpoint: net.tcp://localhost:8090/FriendsRequestService");
-                Console.WriteLine("Press [Enter] to terminate the server.");
+                Console.WriteLine(ServerRunningBanner);
+                Console.WriteLine(UserLoginEndpointBanner);
+                Console.WriteLine(LobbyEndpointBanner);
+                Console.WriteLine(AccountManagementEndpointBanner);
+                Console.WriteLine(FriendshipEndpointBanner);
+                Console.WriteLine(FriendsRequestEndpointBanner);
+                Console.WriteLine(ExitPromptMessage);
                 Console.ReadLine();
 
                 playerProfileHost.Close();

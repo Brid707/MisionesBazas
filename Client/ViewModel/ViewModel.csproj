@@ -87,6 +87,7 @@
     <Compile Include="ViewModels\Menu\HowToPlayViewModel.cs" />
     <Compile Include="ViewModels\Lobby\LobbyPlayerItemViewModel.cs" />
     <Compile Include="ViewModels\Lobby\LobbyViewModel.cs" />
+    <Compile Include="ViewModels\MainWindowViewModel.cs" />
     <Compile Include="ViewModels\Authentication\LoginViewModel.cs" />
     <Compile Include="ViewModels\Friends\ManageFriendRequestViewModel.cs" />
     <Compile Include="ViewModels\Profile\ProfileViewModel.cs" />

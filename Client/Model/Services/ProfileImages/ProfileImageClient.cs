@@ -15,6 +15,9 @@ namespace Model.Services
     [CallbackBehavior(UseSynchronizationContext = false, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class ProfileImageClient : IProfileImageClient, IProfileImageServiceCallback
     {
+        private const int CloseTimeoutSeconds = 2;
+        private const int OpenTimeoutSeconds = 5;
+        private const int SendTimeoutSeconds = 10;
         private const string ConnectionFailedLogTemplate = "Profile image connection failed: {ExceptionType}.";
         private const string ConnectionTimedOutLogTemplate = "Profile image connection timed out: {ExceptionType}.";
 
@@ -107,9 +110,9 @@ namespace Model.Services
                 {
                     MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
                     MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                    CloseTimeout = TimeSpan.FromSeconds(2),
-                    OpenTimeout = TimeSpan.FromSeconds(5),
-                    SendTimeout = TimeSpan.FromSeconds(10)
+                    CloseTimeout = TimeSpan.FromSeconds(CloseTimeoutSeconds),
+                    OpenTimeout = TimeSpan.FromSeconds(OpenTimeoutSeconds),
+                    SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds)
                 };
                 binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
                 _channelFactory = new DuplexChannelFactory<IProfileImageService>(new InstanceContext(this),

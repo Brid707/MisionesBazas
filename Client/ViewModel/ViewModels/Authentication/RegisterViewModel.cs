@@ -19,6 +19,8 @@ namespace ViewModel.ViewModels
     public sealed class RegisterViewModel : ViewModelBase
     {
         private const int MinimumPasswordLength = 8;
+        private const char EmailAtSymbol = '@';
+        private const char EmailDomainSeparator = '.';
         private const string SpecialCharacterPattern = @"[^a-zA-Z0-9]";
         private const string NumberPattern = @"[0-9]";
         private const string LogRegistrationRejected = "Account registration rejected with ErrorCode={ErrorCode}.";
@@ -261,14 +263,14 @@ namespace ViewModel.ViewModels
             if (!string.IsNullOrWhiteSpace(email))
             {
                 string sanitizedEmail = email.Trim();
-                int atIndex = sanitizedEmail.IndexOf('@');
-                int dotIndex = sanitizedEmail.LastIndexOf('.');
+                int atIndex = sanitizedEmail.IndexOf(EmailAtSymbol);
+                int dotIndex = sanitizedEmail.LastIndexOf(EmailDomainSeparator);
 
                 isEmailValid = atIndex > 0
                     && dotIndex > atIndex + 1
                     && dotIndex < sanitizedEmail.Length - 1
                     && !sanitizedEmail.Contains(" ")
-                    && sanitizedEmail.IndexOf('@') == sanitizedEmail.LastIndexOf('@');
+                    && sanitizedEmail.IndexOf(EmailAtSymbol) == sanitizedEmail.LastIndexOf(EmailAtSymbol);
             }
 
             return isEmailValid;

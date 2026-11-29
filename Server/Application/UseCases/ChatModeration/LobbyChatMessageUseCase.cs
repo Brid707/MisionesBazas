@@ -13,6 +13,7 @@ namespace Application
     /// <summary>Moderates both languages and persists the sanction decision before permitting publication.</summary>
     public sealed class LobbyChatMessageUseCase : ILobbyChatMessageUseCase
     {
+        private const string MessageDigestSeparator = "\n";
         private const string ChatModerationMatchingTimeoutTemplate =
             "Chat moderation exceeded regex matching budget for user {UserId} in lobby {LobbyCode}. Failure " +
             "type {FailureType}.";
@@ -145,8 +146,8 @@ namespace Application
             byte[] chatMessageDigest;
             using (SHA256 chatMessageHasher = SHA256.Create())
             {
-                string chatMessageIdentityText = chatMessageSubmission.LobbyCode.Trim().ToUpperInvariant() + "\n" +
-                    chatMessageSubmission.OriginalChatMessageText;
+                string chatMessageIdentityText = chatMessageSubmission.LobbyCode.Trim().ToUpperInvariant() +
+                    MessageDigestSeparator + chatMessageSubmission.OriginalChatMessageText;
                 chatMessageDigest = chatMessageHasher.ComputeHash(Encoding.UTF8.GetBytes(chatMessageIdentityText));
             }
 

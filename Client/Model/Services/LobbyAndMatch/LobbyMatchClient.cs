@@ -10,6 +10,8 @@ namespace Model.Services
 {
     public sealed class LobbyMatchClient : IMatchClient, IDisposable
     {
+        private const int MaximumConcurrentMatchRequests = 1;
+        private const string MatchUnavailableFaultMessage = "MatchUnavailable";
         private const string MatchCommunicationFaultTemplate =
             "WCF communication fault during match operation for lobby {LobbyCode}.";
         private const string MatchTimeoutTemplate =
@@ -18,7 +20,8 @@ namespace Model.Services
         private readonly Func<LobbyServiceClient> _clientAccessor;
         private readonly Action _ensureClientIsOpen;
         private readonly ILoggerService _logger;
-        private readonly SemaphoreSlim _matchRequestGate = new SemaphoreSlim(1, 1);
+        private readonly SemaphoreSlim _matchRequestGate =
+            new SemaphoreSlim(MaximumConcurrentMatchRequests, MaximumConcurrentMatchRequests);
         private readonly object _matchPresenceGate = new object();
 
         private string _registeredMatchLobbyCode;
@@ -208,7 +211,7 @@ namespace Model.Services
                 PreserveGuestCredential(entryDecision);
                 if (!entryDecision.IsSuccess)
                 {
-                    throw new FaultException("MatchUnavailable");
+                    throw new FaultException(MatchUnavailableFaultMessage);
                 }
                 _registeredMatchLobbyCode = lobbyCode;
             }

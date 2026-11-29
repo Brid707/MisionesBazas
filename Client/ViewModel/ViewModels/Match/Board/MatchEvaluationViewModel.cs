@@ -5,6 +5,18 @@ namespace ViewModel.ViewModels
 {
     public sealed class MatchEvaluationViewModel : ViewModelBase
     {
+        private const string MissionEvaluationInProgressKey = "MissionEvaluation_Label_InProgress";
+        private const string MissionEvaluationSucceededKey = "MissionEvaluation_Label_Succeeded";
+        private const string MissionEvaluationErrorPrefix = "MissionEvaluation_Error_";
+        private const string MatchAccessUnavailableKey = "Match_AccessUnavailable";
+        private const string MissionDraftRequestLimitKey = "MissionDraft_Error_RequestLimitReached";
+        private const string MissionEvaluationUnavailableCode = "MissionEvaluationUnavailable";
+        private const string MissionEvaluationUnavailableKey = "MissionEvaluation_Error_Unavailable";
+        private const string MissionRetryPreparationUnavailableCode = "MissionRetryPreparationUnavailable";
+        private const string MissionRetryPreparationUnavailableKey = "MissionRetry_Error_PreparationUnavailable";
+        private const string RadioErrorPrefix = "Radio_Error_";
+        private const string MissionPreparationUnavailableKey = "MissionPreparation_Error_OperationUnavailable";
+
         private MissionAttemptEvaluationStatus? _status;
         private string _failureReason;
         private bool _isPreparationComplete;
@@ -21,14 +33,14 @@ namespace ViewModel.ViewModels
         {
             get
             {
-                string feedbackResourceKey = "MissionEvaluation_Label_InProgress";
+                string feedbackResourceKey = MissionEvaluationInProgressKey;
                 if (IsMissionAttemptSucceeded)
                 {
-                    feedbackResourceKey = "MissionEvaluation_Label_Succeeded";
+                    feedbackResourceKey = MissionEvaluationSucceededKey;
                 }
                 else if (IsMissionAttemptFailed)
                 {
-                    feedbackResourceKey = "MissionEvaluation_Error_" + _failureReason;
+                    feedbackResourceKey = MissionEvaluationErrorPrefix + _failureReason;
                 }
                 return feedbackResourceKey;
             }
@@ -47,28 +59,28 @@ namespace ViewModel.ViewModels
         public string GetMatchFaultFeedback(MatchAccessFault matchAccessFault, bool hasPendingRadio,
             bool hasPendingPreparation)
         {
-            string feedbackResourceKey = "Match_AccessUnavailable";
+            string feedbackResourceKey = MatchAccessUnavailableKey;
             if (matchAccessFault?.FailureCode == nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached))
             {
-                feedbackResourceKey = "MissionDraft_Error_RequestLimitReached";
+                feedbackResourceKey = MissionDraftRequestLimitKey;
             }
-            else if (matchAccessFault?.FailureCode == "MissionEvaluationUnavailable")
+            else if (matchAccessFault?.FailureCode == MissionEvaluationUnavailableCode)
             {
-                feedbackResourceKey = "MissionEvaluation_Error_Unavailable";
+                feedbackResourceKey = MissionEvaluationUnavailableKey;
             }
-            if (matchAccessFault?.FailureCode == "MissionRetryPreparationUnavailable")
+            if (matchAccessFault?.FailureCode == MissionRetryPreparationUnavailableCode)
             {
-                feedbackResourceKey = "MissionRetry_Error_PreparationUnavailable";
+                feedbackResourceKey = MissionRetryPreparationUnavailableKey;
             }
             if (hasPendingRadio &&
                 (matchAccessFault?.FailureCode == nameof(RadioCommunicationFailureReason.OperationUnavailable) ||
                     matchAccessFault?.FailureCode == nameof(RadioCommunicationFailureReason.RequestLimitReached)))
             {
-                feedbackResourceKey = "Radio_Error_" + matchAccessFault.FailureCode;
+                feedbackResourceKey = RadioErrorPrefix + matchAccessFault.FailureCode;
             }
             if (hasPendingPreparation)
             {
-                feedbackResourceKey = "MissionPreparation_Error_OperationUnavailable";
+                feedbackResourceKey = MissionPreparationUnavailableKey;
             }
             return feedbackResourceKey;
         }

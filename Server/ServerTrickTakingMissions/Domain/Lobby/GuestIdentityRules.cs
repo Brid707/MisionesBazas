@@ -10,6 +10,7 @@ namespace Domain
         public const string GuestUsernamePrefix = "Guest_";
 
         private const int SuffixModulus = 10000;
+        private const string SuffixFormat = "D4";
 
         /// <summary>
         /// Determines whether the given user identifier represents a temporary guest player.
@@ -30,7 +31,7 @@ namespace Domain
         {
             int suffix = Math.Abs(userId) % SuffixModulus;
 
-            return GuestUsernamePrefix + suffix.ToString("D4");
+            return GuestUsernamePrefix + suffix.ToString(SuffixFormat);
         }
     }
 }

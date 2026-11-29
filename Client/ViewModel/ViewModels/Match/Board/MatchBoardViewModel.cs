@@ -23,6 +23,24 @@ namespace ViewModel.ViewModels
     public sealed class MatchBoardViewModel : ViewModelBase, IDisposable
     {
         private const int CompletedTrickDisplayMilliseconds = 2500;
+        private const int MatchRefreshIntervalSeconds = 2;
+        private const int InitialTrickNumber = 1;
+        private const int LeftTableSeatIndex = 1;
+        private const int OppositeOrRightTableSeatIndex = 2;
+        private const int RightTableSeatIndex = 3;
+        private const int ThreePlayerTableCount = 3;
+        private const string TrickProgressFormat = "{0}/{1}";
+        private const string MatchConnectingKey = "Match_Connecting";
+        private const string MatchAccessUnavailableKey = "Match_AccessUnavailable";
+        private const string MatchConnectionLostKey = "Match_ConnectionLost";
+        private const string MatchConfirmingKey = "Match_Confirming";
+        private const string MatchFeedbackPrefix = "Match_";
+        private const string MatchWaitingTurnKey = "Match_WaitingTurn";
+        private const string MatchYourTurnKey = "Match_YourTurn";
+        private const string MatchDealCompletedKey = "Match_DealCompleted";
+        private const string MissionDraftSelectOrPassKey = "MissionDraft_Label_SelectOrPass";
+        private const string MatchCommunicationActiveKey = "Match_Notice_CommunicationActive";
+        private const string MatchDepartureVotingKey = "Match_Departure_VotingFeedback";
         private const string LogMatchSynchronizationFailed =
             "Match synchronization failed for LobbyCode={LobbyCode} (FeedbackKey={FeedbackKey}," +
             " ExceptionType={ExceptionType}).";
@@ -39,7 +57,7 @@ namespace ViewModel.ViewModels
 
         private PlayerMatchSnapshot _confirmedMatchSnapshot;
         private CardPlaySubmission _pendingCardPlaySubmission;
-        private string _matchFeedbackResourceKey = "Match_Connecting";
+        private string _matchFeedbackResourceKey = MatchConnectingKey;
         private bool _isMatchConnected;
         private bool _isDisposed;
         private bool _isCompletedTrickDisplayActive;
@@ -152,7 +170,9 @@ namespace ViewModel.ViewModels
             _matchClient.MatchStateChanged += OnMatchStateChanged;
             _completedTrickDisplayTimer = new Timer(OnCompletedTrickDisplayElapsed, null,
                 Timeout.Infinite, Timeout.Infinite);
-            _matchRefreshTimer = new Timer(OnRefreshTimer, null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+            _matchRefreshTimer = new Timer(OnRefreshTimer, null,
+                TimeSpan.FromSeconds(MatchRefreshIntervalSeconds),
+                TimeSpan.FromSeconds(MatchRefreshIntervalSeconds));
         }
 
         public event EventHandler<MatchParticipantsChangedEventArgs> MatchParticipantsChanged;
@@ -176,7 +196,7 @@ namespace ViewModel.ViewModels
         public ICommand RetryPendingMatchRequestCommand { get; }
 
         public long MatchStateVersion => _confirmedMatchSnapshot?.MatchStateVersion ?? 0;
-        public int CurrentTrickNumber => _confirmedMatchSnapshot?.CurrentTrickNumber ?? 1;
+        public int CurrentTrickNumber => _confirmedMatchSnapshot?.CurrentTrickNumber ?? InitialTrickNumber;
         public int MaximumMissionTrickCount => _confirmedMatchSnapshot?.MaximumMissionTrickCount ?? 0;
         public int CurrentTurnPlayerUserId => _confirmedMatchSnapshot?.CurrentTurnPlayerUserId ?? 0;
         public int LastTrickWinnerUserId => _confirmedMatchSnapshot?.LastTrickWinnerUserId ?? 0;
@@ -184,7 +204,7 @@ namespace ViewModel.ViewModels
         public string CurrentTurnPlayerName => GetParticipantName(CurrentTurnPlayerUserId);
         public string LastTrickWinnerName => GetParticipantName(LastTrickWinnerUserId);
 
-        public string TrickProgressDisplay => string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
+        public string TrickProgressDisplay => string.Format(CultureInfo.InvariantCulture, TrickProgressFormat,
             CurrentTrickNumber, MaximumMissionTrickCount);
 
         public bool HasLastTrickWinner => LastTrickWinnerUserId != 0 && !string.IsNullOrEmpty(LastTrickWinnerName);
@@ -391,19 +411,19 @@ namespace ViewModel.ViewModels
                 {
                     string feedbackKey = Evaluation.GetMatchFaultFeedback(
                         ex.Detail, Radio.HasPendingRadio, SpecialPreparation.HasPendingPreparation);
-                    SetConnectionFailure(feedbackKey, ex);
+                    SetConnectionFailure(feedbackKey, ex.GetType().Name);
                 }
                 catch (FaultException ex)
                 {
-                    SetConnectionFailure("Match_AccessUnavailable", ex);
+                    SetConnectionFailure(MatchAccessUnavailableKey, ex.GetType().Name);
                 }
                 catch (CommunicationException ex)
                 {
-                    SetConnectionFailure("Match_ConnectionLost", ex);
+                    SetConnectionFailure(MatchConnectionLostKey, ex.GetType().Name);
                 }
                 catch (TimeoutException ex)
                 {
-                    SetConnectionFailure("Match_ConnectionLost", ex);
+                    SetConnectionFailure(MatchConnectionLostKey, ex.GetType().Name);
                 }
                 finally
                 {
@@ -444,13 +464,15 @@ namespace ViewModel.ViewModels
             }
             if (_pendingCardPlaySubmission != null)
             {
-                MatchFeedbackResourceKey = "Match_Confirming";
+                MatchFeedbackResourceKey = MatchConfirmingKey;
                 CardPlayDecision playDecision = await _matchClient.PlayCardAsync(
                     _pendingCardPlaySubmission, _participantUserId);
                 if (!_isDisposed && playDecision.CardPlaySubmissionId ==
                     _pendingCardPlaySubmission.CardPlaySubmissionId)
                 {
-                    rejectionResourceKey = playDecision.IsAccepted ? null : "Match_" + playDecision.RejectionReason;
+                    rejectionResourceKey = playDecision.IsAccepted
+                        ? null
+                        : MatchFeedbackPrefix + playDecision.RejectionReason;
                     _pendingCardPlaySubmission = null;
                 }
             }
@@ -602,7 +624,7 @@ namespace ViewModel.ViewModels
             else if (!isSameMatch)
             {
                 _isMatchConnected = false;
-                MatchFeedbackResourceKey = "Match_AccessUnavailable";
+                MatchFeedbackResourceKey = MatchAccessUnavailableKey;
             }
         }
 
@@ -682,18 +704,18 @@ namespace ViewModel.ViewModels
 
         private string GetActiveMatchFeedback()
         {
-            string feedbackResourceKey = "Match_WaitingTurn";
+            string feedbackResourceKey = MatchWaitingTurnKey;
             if (CurrentTurnPlayerUserId == _participantUserId)
             {
-                feedbackResourceKey = "Match_YourTurn";
+                feedbackResourceKey = MatchYourTurnKey;
             }
             if (_confirmedMatchSnapshot.IsDealCompleted)
             {
-                feedbackResourceKey = "Match_DealCompleted";
+                feedbackResourceKey = MatchDealCompletedKey;
             }
             if (IsObjectiveDraftVisible)
             {
-                feedbackResourceKey = "MissionDraft_Label_SelectOrPass";
+                feedbackResourceKey = MissionDraftSelectOrPassKey;
             }
             if (IsSpecialPreparationVisible)
             {
@@ -701,11 +723,11 @@ namespace ViewModel.ViewModels
             }
             if (IsCommunicationModeActive)
             {
-                feedbackResourceKey = "Match_Notice_CommunicationActive";
+                feedbackResourceKey = MatchCommunicationActiveKey;
             }
             if (IsDepartureVoteVisible)
             {
-                feedbackResourceKey = "Match_Departure_VotingFeedback";
+                feedbackResourceKey = MatchDepartureVotingKey;
             }
             return feedbackResourceKey;
         }
@@ -744,15 +766,17 @@ namespace ViewModel.ViewModels
         {
             int relativePlayerIndex = _seatedPlayers.FindIndex(player => player.IdUser == participantUserId);
             MatchTablePosition tablePosition = MatchTablePosition.Local;
-            if (relativePlayerIndex == 1)
+            if (relativePlayerIndex == LeftTableSeatIndex)
             {
                 tablePosition = MatchTablePosition.Left;
             }
-            else if (relativePlayerIndex == 2)
+            else if (relativePlayerIndex == OppositeOrRightTableSeatIndex)
             {
-                tablePosition = _seatedPlayers.Count == 3 ? MatchTablePosition.Right : MatchTablePosition.Top;
+                tablePosition = _seatedPlayers.Count == ThreePlayerTableCount
+                    ? MatchTablePosition.Right
+                    : MatchTablePosition.Top;
             }
-            else if (relativePlayerIndex == 3)
+            else if (relativePlayerIndex == RightTableSeatIndex)
             {
                 tablePosition = MatchTablePosition.Right;
             }
@@ -773,9 +797,9 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(ShouldShowLastCompletedTrick));
         }
 
-        private void SetConnectionFailure(string feedbackResourceKey, Exception ex)
+        private void SetConnectionFailure(string feedbackResourceKey, string exceptionTypeName)
         {
-            _logger.Warning(LogMatchSynchronizationFailed, _lobbyCode, feedbackResourceKey, ex.GetType().Name);
+            _logger.Warning(LogMatchSynchronizationFailed, _lobbyCode, feedbackResourceKey, exceptionTypeName);
             if (!_isDisposed)
             {
                 _isMatchConnected = false;

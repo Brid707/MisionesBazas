@@ -13,6 +13,8 @@ namespace TrickTakingMissions.Rules.Rules
     {
         private const int DisruptionTrickTwoThreshold = 2;
         private const int DisruptionTrickThreeThreshold = 3;
+        private const int SingleCardInSuitCount = 1;
+        private const int MultipleCardsTokenPositionsCount = 2;
 
         /// <summary>
         /// Validates whether a requested radio communication satisfies all timing, hand,
@@ -167,7 +169,7 @@ namespace TrickTakingMissions.Rules.Rules
                 context.HandCards.Where(card => card.Suit == context.CardToCommunicate.Suit).ToList();
             RadioCommunicationValidationResult validationResult;
 
-            if (cardsOfSameSuit.Count == 1)
+            if (cardsOfSameSuit.Count == SingleCardInSuitCount)
             {
                 if (context.SelectedPosition == RadioTokenPosition.Only)
                 {
@@ -214,13 +216,13 @@ namespace TrickTakingMissions.Rules.Rules
                 handCards.Where(card => card.Suit == candidateCard.Suit).ToList();
             IReadOnlyList<RadioTokenPosition> validPositions;
 
-            if (cardsOfSameSuit.Count == 1)
+            if (cardsOfSameSuit.Count == SingleCardInSuitCount)
             {
                 validPositions = new[] { RadioTokenPosition.Only };
             }
             else
             {
-                var positions = new List<RadioTokenPosition>(2);
+                var positions = new List<RadioTokenPosition>(MultipleCardsTokenPositionsCount);
                 int highestNumberInSuit = cardsOfSameSuit.Max(card => card.Number);
                 int lowestNumberInSuit = cardsOfSameSuit.Min(card => card.Number);
 

@@ -9,6 +9,8 @@ namespace Model.Security
     /// </summary>
     public static class PasswordHasher
     {
+        private const string HexadecimalByteFormat = "x2";
+
         /// <summary>
         /// Computes a hexadecimal SHA-256 hash string for the provided plain text.
         /// </summary>
@@ -27,7 +29,7 @@ namespace Model.Security
 
                     for (int byteIndex = 0; byteIndex < bytes.Length; byteIndex++)
                     {
-                        stringBuilder.Append(bytes[byteIndex].ToString("x2"));
+                        stringBuilder.Append(bytes[byteIndex].ToString(HexadecimalByteFormat));
                     }
 
                     hashResult = stringBuilder.ToString();

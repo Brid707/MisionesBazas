@@ -5,6 +5,8 @@ namespace ViewModel.ViewModels
 {
     public sealed class MissionObjectiveViewModel
     {
+        private const string ObjectiveStatusPrefix = "MissionEvaluation_Objective_";
+
         public MissionObjectiveViewModel(MissionObjectiveSnapshot objective)
         {
             MissionObjectiveId = objective.MissionObjectiveId;
@@ -26,6 +28,6 @@ namespace ViewModel.ViewModels
 
         public bool IsFailed => Status == MissionObjectiveStatus.Failed;
 
-        public string ObjectiveStatusResourceKey => "MissionEvaluation_Objective_" + Status;
+        public string ObjectiveStatusResourceKey => ObjectiveStatusPrefix + Status;
     }
 }

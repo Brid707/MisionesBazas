@@ -26,6 +26,13 @@ namespace ViewModel.ViewModels
         private const int DefaultTargetMissions = 50;
         private const int DefaultStartingTrick = 1;
         private const int DefaultTricksPerMission = 9;
+        private const int ThreePlayerMatchCount = 3;
+        private const int FourPlayerMatchCount = 4;
+        private const int BottomSeatIndex = 0;
+        private const int LeftSeatIndex = 1;
+        private const int ThirdSeatIndex = 2;
+        private const int FourthSeatIndex = 3;
+        private const string ProgressDisplayFormat = "{0}/{1}";
         private const string LogOpenHowToPlayDialogError = "Error opening HowToPlay dialog from match view.";
         private const string LogLeaveMatchFailed =
             "Failed to notify server when leaving match in LobbyCode={LobbyCode} ({ExceptionType}).";
@@ -103,7 +110,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string MissionProgressDisplay => string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
+        public string MissionProgressDisplay => string.Format(CultureInfo.InvariantCulture, ProgressDisplayFormat,
             CurrentMissionNumber, TargetMissionCount);
 
         public int CurrentTrickNumber
@@ -130,7 +137,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string TrickProgressDisplay => string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
+        public string TrickProgressDisplay => string.Format(CultureInfo.InvariantCulture, ProgressDisplayFormat,
             CurrentTrickNumber, TotalTricksCount);
 
         public LobbyPlayerItemViewModel BottomPlayer
@@ -269,14 +276,14 @@ namespace ViewModel.ViewModels
                 }
             }
 
-            BottomPlayer = orderedItems.ElementAtOrDefault(0);
-            LeftPlayer = orderedItems.ElementAtOrDefault(1);
-            TopPlayer = orderedItems.Count == 4
-                ? orderedItems.ElementAtOrDefault(2)
+            BottomPlayer = orderedItems.ElementAtOrDefault(BottomSeatIndex);
+            LeftPlayer = orderedItems.ElementAtOrDefault(LeftSeatIndex);
+            TopPlayer = orderedItems.Count == FourPlayerMatchCount
+                ? orderedItems.ElementAtOrDefault(ThirdSeatIndex)
                 : null;
-            RightPlayer = orderedItems.Count == 3
-                ? orderedItems.ElementAtOrDefault(2)
-                : orderedItems.ElementAtOrDefault(3);
+            RightPlayer = orderedItems.Count == ThreePlayerMatchCount
+                ? orderedItems.ElementAtOrDefault(ThirdSeatIndex)
+                : orderedItems.ElementAtOrDefault(FourthSeatIndex);
         }
 
         private int FindLocalPlayerIndex(IList<LobbyPlayer> lobbyPlayers)

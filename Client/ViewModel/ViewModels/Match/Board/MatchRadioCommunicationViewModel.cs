@@ -17,6 +17,8 @@ namespace ViewModel.ViewModels
 {
     public sealed class MatchRadioCommunicationViewModel : ViewModelBase
     {
+        private const string RadioErrorPrefix = "Radio_Error_";
+
         private static readonly IReadOnlyDictionary<RadioTokenPosition, RadioCommunicationMarker>
             RadioMarkersByPosition = new Dictionary<RadioTokenPosition, RadioCommunicationMarker>
             {
@@ -259,7 +261,7 @@ namespace ViewModel.ViewModels
                 }
                 catch (FaultException<RadioCommunicationFault> ex)
                 {
-                    feedback = "Radio_Error_" + ex.Detail.FailureReason;
+                    feedback = RadioErrorPrefix + ex.Detail.FailureReason;
                     if (ex.Detail.FailureReason != RadioCommunicationFailureReason.OperationUnavailable)
                     {
                         _pendingRadioSubmission = null;

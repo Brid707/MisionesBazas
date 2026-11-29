@@ -9,6 +9,11 @@ namespace View.Services
     /// <summary>Formats localized moderation notices using positional resource placeholders.</summary>
     public static class ChatModerationTextFormatter
     {
+        private const string ChatResourcePrefix = "Chat_";
+        private const string PermanentAccountBanResourceKey = "Chat_PermanentAccountBan";
+        private const string TemporaryBanExpiredResourceKey = "Chat_TemporaryBanExpired";
+        private const string GeneralShortDateTimeFormat = "g";
+
         public static string FormatSubmissionFeedback(LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome)
         {
             string localizedChatFeedback = string.Empty;
@@ -17,7 +22,7 @@ namespace View.Services
                 if (chatMessageSubmissionOutcome.ChatMessageRejectionReason != ChatMessageRejectionReason.None)
                 {
                     localizedChatFeedback = GetChatResource(
-                        "Chat_" + chatMessageSubmissionOutcome.ChatMessageRejectionReason);
+                        ChatResourcePrefix + chatMessageSubmissionOutcome.ChatMessageRejectionReason);
                 }
                 else if (chatMessageSubmissionOutcome.ChatInfractionNotice?.CurrentMessageInfractionPoints > 0)
                 {
@@ -30,11 +35,11 @@ namespace View.Services
 
         public static string FormatAccountBan(ChatAccountBanNotice chatAccountBanNotice)
         {
-            string localizedAccountBanNotice = GetChatResource("Chat_PermanentAccountBan");
+            string localizedAccountBanNotice = GetChatResource(PermanentAccountBanResourceKey);
             if (chatAccountBanNotice.ChatAccountBanType == ChatAccountBanType.Temporary)
             {
                 string localBanEndText = chatAccountBanNotice.ChatAccountBanEndsAtUtc?.ToLocalTime()
-                    .ToString("g", CultureInfo.CurrentCulture) ?? string.Empty;
+                    .ToString(GeneralShortDateTimeFormat, CultureInfo.CurrentCulture) ?? string.Empty;
                 TimeSpan remainingBanDuration = chatAccountBanNotice.ChatAccountBanEndsAtUtc.GetValueOrDefault() -
                     chatAccountBanNotice.EvaluatedAtUtc;
                 localizedAccountBanNotice = string.Format(CultureInfo.CurrentCulture,
@@ -47,7 +52,7 @@ namespace View.Services
 
         private static string FormatRemainingBanDuration(TimeSpan remainingBanDuration)
         {
-            string remainingBanText = GetChatResource("Chat_TemporaryBanExpired");
+            string remainingBanText = GetChatResource(TemporaryBanExpiredResourceKey);
             if (remainingBanDuration > TimeSpan.Zero)
             {
                 remainingBanText = string.Format(CultureInfo.CurrentCulture, Resources.Chat_RemainingBanDuration,

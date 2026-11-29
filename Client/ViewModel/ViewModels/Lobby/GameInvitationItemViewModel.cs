@@ -10,6 +10,8 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class GameInvitationItemViewModel : ViewModelBase
     {
+        private const string PlayersCountFormat = "{0}/{1}";
+
         public GameInvitationItemViewModel(GameInvitationDetails invitationDetails)
         {
             if (invitationDetails == null)
@@ -23,7 +25,7 @@ namespace ViewModel.ViewModels
             TargetMissionCount = invitationDetails.TargetMissionCount;
             CurrentPlayerCount = invitationDetails.CurrentPlayerCount;
             PlayerLimit = invitationDetails.PlayerLimit;
-            PlayersCountDisplay = string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
+            PlayersCountDisplay = string.Format(CultureInfo.InvariantCulture, PlayersCountFormat,
                 CurrentPlayerCount, PlayerLimit);
         }
 

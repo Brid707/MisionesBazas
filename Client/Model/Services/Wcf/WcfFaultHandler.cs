@@ -32,36 +32,51 @@ namespace Model.Services
                 throw new ArgumentNullException(nameof(connectionErrorNotifier));
         }
 
-        public void ReportFault(Exception exception, string operationName)
+        public void ReportFault(CommunicationException exception, string operationName)
         {
             if (exception == null)
             {
                 throw new ArgumentNullException(nameof(exception));
             }
 
-            AuthenticationErrorType errorType = ResolveErrorType(exception);
+            AuthenticationErrorType errorType = ResolveCommunicationErrorType(exception);
             string logTemplate = FaultLogTemplates[errorType];
             _logger.Error(exception, logTemplate, operationName);
             _connectionErrorNotifier(errorType);
         }
 
-        public void ReportFaultAndClose(Exception exception, string operationName, ICommunicationObject channel)
+        public void ReportFault(TimeoutException exception, string operationName)
+        {
+            if (exception == null)
+            {
+                throw new ArgumentNullException(nameof(exception));
+            }
+
+            _logger.Error(exception, TimeoutLogTemplate, operationName);
+            _connectionErrorNotifier(AuthenticationErrorType.Timeout);
+        }
+
+        public void ReportFaultAndClose(CommunicationException exception, string operationName,
+            ICommunicationObject channel)
         {
             GameChannelCloser.CloseChannel(channel, _logger);
             ReportFault(exception, operationName);
         }
 
-        private static AuthenticationErrorType ResolveErrorType(Exception exception)
+        public void ReportFaultAndClose(TimeoutException exception, string operationName,
+            ICommunicationObject channel)
+        {
+            GameChannelCloser.CloseChannel(channel, _logger);
+            ReportFault(exception, operationName);
+        }
+
+        private static AuthenticationErrorType ResolveCommunicationErrorType(CommunicationException exception)
         {
             AuthenticationErrorType errorType = AuthenticationErrorType.CommunicationError;
 
             if (exception is EndpointNotFoundException)
             {
                 errorType = AuthenticationErrorType.ConnectionFailed;
-            }
-            else if (exception is TimeoutException)
-            {
-                errorType = AuthenticationErrorType.Timeout;
             }
 
             return errorType;

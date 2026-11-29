@@ -10,6 +10,27 @@ namespace Domain
     public sealed class ChatMessageModerator
     {
         private const string ObfuscationSeparatorPattern = @"[\s._*\-]{0,2}";
+        private const string WordBoundaryPrefixPattern = @"(?<![\p{L}\p{N}])";
+        private const string WordBoundarySuffixPattern = @"(?![\p{L}\p{N}])";
+        private const string WhitespacePattern = @"\s+";
+        private const string ApostropheVariantsPattern = "['\u2019\u2018\u02BC]";
+        private const string RepeatedLetterQuantifierPattern = "{1,3}";
+        private const string ObfuscatedLetterAPattern = "[a@4]";
+        private const string ObfuscatedLetterEPattern = "[e3]";
+        private const string ObfuscatedLetterIPattern = "[i1!]";
+        private const string ObfuscatedLetterOPattern = "[o0]";
+        private const string ObfuscatedLetterSPattern = "[s$5]";
+        private const string ObfuscatedLetterTPattern = "[t7]";
+        private const string CensoredMaskToken = "***";
+        private const char ApostropheCharacter = '\'';
+        private const char LetterA = 'a';
+        private const char LetterE = 'e';
+        private const char LetterI = 'i';
+        private const char LetterO = 'o';
+        private const char LetterS = 's';
+        private const char LetterT = 't';
+        private const string ProcessingBudgetExceededMessage =
+            "The chat moderation operation exceeded its processing budget.";
         private const int MaximumRegexMatchMilliseconds = 50;
         private const int MaximumPreparationMilliseconds = 2000;
         private const int MaximumMessageModerationMilliseconds = 100;
@@ -68,7 +89,7 @@ namespace Domain
         {
             if (operationTimer.ElapsedMilliseconds > maximumElapsedMilliseconds)
             {
-                throw new TimeoutException("The chat moderation operation exceeded its processing budget.");
+                throw new TimeoutException(ProcessingBudgetExceededMessage);
             }
         }
 
@@ -85,8 +106,8 @@ namespace Domain
 
             string expressionSeparator = prohibitedChatExpression.CanMatchObfuscatedLetters
                 ? ObfuscationSeparatorPattern : string.Empty;
-            return @"(?<![\p{L}\p{N}])" + string.Join(expressionSeparator, expressionLetterPatterns) +
-                @"(?![\p{L}\p{N}])";
+            return WordBoundaryPrefixPattern + string.Join(expressionSeparator, expressionLetterPatterns) +
+                WordBoundarySuffixPattern;
         }
 
         private static string GetCharacterPattern(char expressionCharacter, bool canMatchObfuscatedLetters)
@@ -94,15 +115,16 @@ namespace Domain
             string characterPattern = Regex.Escape(expressionCharacter.ToString());
             if (char.IsWhiteSpace(expressionCharacter))
             {
-                characterPattern = @"\s+";
+                characterPattern = WhitespacePattern;
             }
-            else if (expressionCharacter == '\'')
+            else if (expressionCharacter == ApostropheCharacter)
             {
-                characterPattern = "['\u2019\u2018\u02BC]";
+                characterPattern = ApostropheVariantsPattern;
             }
             else if (canMatchObfuscatedLetters && char.IsLetter(expressionCharacter))
             {
-                characterPattern = GetObfuscatedLetterPattern(expressionCharacter) + "{1,3}";
+                characterPattern = GetObfuscatedLetterPattern(expressionCharacter) +
+                    RepeatedLetterQuantifierPattern;
             }
 
             return characterPattern;
@@ -113,12 +135,12 @@ namespace Domain
             string characterPattern;
             switch (expressionCharacter)
             {
-                case 'a': characterPattern = "[a@4]"; break;
-                case 'e': characterPattern = "[e3]"; break;
-                case 'i': characterPattern = "[i1!]"; break;
-                case 'o': characterPattern = "[o0]"; break;
-                case 's': characterPattern = "[s$5]"; break;
-                case 't': characterPattern = "[t7]"; break;
+                case LetterA: characterPattern = ObfuscatedLetterAPattern; break;
+                case LetterE: characterPattern = ObfuscatedLetterEPattern; break;
+                case LetterI: characterPattern = ObfuscatedLetterIPattern; break;
+                case LetterO: characterPattern = ObfuscatedLetterOPattern; break;
+                case LetterS: characterPattern = ObfuscatedLetterSPattern; break;
+                case LetterT: characterPattern = ObfuscatedLetterTPattern; break;
                 default: characterPattern = Regex.Escape(expressionCharacter.ToString()); break;
             }
 
@@ -148,7 +170,7 @@ namespace Domain
                 bool isCurrentCharacterCensored = censoredOriginalCharacters[originalCharacterIndex];
                 if (isCurrentCharacterCensored && !wasPreviousCharacterCensored)
                 {
-                    censoredChatMessageText.Append("***");
+                    censoredChatMessageText.Append(CensoredMaskToken);
                 }
                 else if (!isCurrentCharacterCensored)
                 {

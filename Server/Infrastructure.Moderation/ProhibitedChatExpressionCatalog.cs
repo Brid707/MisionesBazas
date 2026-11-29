@@ -10,14 +10,17 @@ namespace Infrastructure.Moderation
     /// <summary>Loads both bounded XML catalogs once without retaining an XML document tree.</summary>
     public sealed class ProhibitedChatExpressionCatalog : IProhibitedChatExpressionCatalog
     {
+        private const string CatalogFilePrefix = "ProhibitedChatExpressions.";
+        private const string CatalogFileExtension = ".xml";
+
         private readonly IReadOnlyCollection<ProhibitedChatExpression> _prohibitedChatExpressions;
 
         /// <summary>Validates both supported cultures before exposing any catalog expressions.</summary>
         public ProhibitedChatExpressionCatalog(string moderationCatalogDirectory)
         {
             ChatCatalogReadState catalogState = new ChatCatalogReadState();
-            LoadCulture(moderationCatalogDirectory, "es-MX", catalogState);
-            LoadCulture(moderationCatalogDirectory, "en-US", catalogState);
+            LoadCulture(moderationCatalogDirectory, ChatCatalogXmlReader.SpanishMexicoCulture, catalogState);
+            LoadCulture(moderationCatalogDirectory, ChatCatalogXmlReader.EnglishUnitedStatesCulture, catalogState);
             _prohibitedChatExpressions = catalogState.Expressions;
             ChatCatalogXmlReader.ValidateCategories(_prohibitedChatExpressions);
         }
@@ -30,7 +33,7 @@ namespace Infrastructure.Moderation
 
         private static void LoadCulture(string directory, string cultureName, ChatCatalogReadState catalogState)
         {
-            string catalogPath = Path.Combine(directory, "ProhibitedChatExpressions." + cultureName + ".xml");
+            string catalogPath = Path.Combine(directory, CatalogFilePrefix + cultureName + CatalogFileExtension);
             using (XmlReader catalogReader = ChatCatalogXmlReader.OpenReader(catalogPath, false))
             {
                 ChatCatalogXmlReader.ReadCatalog(catalogReader, cultureName, catalogState);

@@ -16,6 +16,7 @@ namespace Application
     /// </summary>
     public sealed class LobbyUseCase : ILobbyUseCase
     {
+        private const int InitialLobbyStateVersion = 1;
         private const int ErrorCodeSuccess = 0;
         private const int ErrorCodeHostRequired = 106;
         private const int ErrorCodeKickedParticipantReentryDenied = 107;
@@ -463,7 +464,7 @@ namespace Application
                 PlayerLimit = sanitizedLimit,
                 Status = LobbyRoomRules.StatusWaiting,
                 IsPrivate = lobbyConfiguration.IsPrivate,
-                StateVersion = 1,
+                StateVersion = InitialLobbyStateVersion,
                 Players = new List<LobbyParticipantData> { hostParticipant }
             };
 

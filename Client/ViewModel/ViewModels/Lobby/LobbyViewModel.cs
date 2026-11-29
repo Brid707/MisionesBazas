@@ -34,6 +34,7 @@ namespace ViewModel.ViewModels
         private const string LogOpenSettingsDialogError = "Error opening lobby settings dialog.";
 
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly ILobbySession _lobbySession;
         private readonly ILobbyClient _lobbyClient;
@@ -52,16 +53,17 @@ namespace ViewModel.ViewModels
         private string _currentLobbyHostUsername;
         private int _lastConfirmedHostUserId;
 
-        public LobbyViewModel(ViewModelNavigationLogging navigationLogging, ILobbySession lobbySession,
+        public LobbyViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession,
             IChatModerationPresenter chatModerationPresenter)
         {
-            if (navigationLogging == null)
+            if (uiServices == null)
             {
-                throw new ArgumentNullException(nameof(navigationLogging));
+                throw new ArgumentNullException(nameof(uiServices));
             }
 
-            _navigationService = navigationLogging.NavigationService;
-            _logger = navigationLogging.Logger;
+            _navigationService = uiServices.NavigationService;
+            _dialogService = uiServices.DialogService;
+            _logger = uiServices.Logger;
             _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
             _lobbyClient = lobbySession.Client;
             _uiSyncContext = SynchronizationContext.Current;
@@ -79,15 +81,12 @@ namespace ViewModel.ViewModels
             StartGameCommand = new AsyncRelayCommand(ExecuteStartGameAsync, CanStartGame);
             ToggleReadyCommand = new AsyncRelayCommand(ExecuteToggleReadyAsync);
 
-            Chat = new LobbyChatViewModel(navigationLogging, lobbySession, chatModerationPresenter);
+            ViewModelNavigationLogging chatNavigationLogging = new ViewModelNavigationLogging(_navigationService,
+                _logger);
+            Chat = new LobbyChatViewModel(chatNavigationLogging, lobbySession, chatModerationPresenter);
             LoadInitialLobbyState();
             SubscribeToLobbyEvents();
         }
-
-        /// <summary>
-        /// Notifies the view that the local participant was removed by the host.
-        /// </summary>
-        public event EventHandler CurrentPlayerKicked;
 
         public bool CanEditCurrentLobby => _lobbySession.CurrentLobby?.HostUserId == _currentUserId &&
             !_hasLobbyConnectionFailure;
@@ -309,7 +308,7 @@ namespace ViewModel.ViewModels
                 _logger.Warning(LogCurrentPlayerKicked, _currentUserId, _lobbyCode);
                 UnsubscribeFromLobbyEvents();
                 _lobbySession.ClearLobby();
-                CurrentPlayerKicked?.Invoke(this, EventArgs.Empty);
+                _dialogService.ShowInformation(MessageCode.LobbyKickedNotice);
                 _navigationService.NavigateTo(ViewId.GameMenu);
             }
         }

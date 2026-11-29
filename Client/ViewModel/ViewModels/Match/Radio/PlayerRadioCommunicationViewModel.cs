@@ -5,6 +5,8 @@ namespace ViewModel.ViewModels
     /// <summary>Presents only the voluntarily revealed card and the server-approved public marker.</summary>
     public sealed class PlayerRadioCommunicationViewModel
     {
+        private const string RadioMarkerPrefix = "Radio_Marker_";
+
         public PlayerRadioCommunicationViewModel(PlayerRadioCommunicationSnapshot snapshot, string participantName)
         {
             ParticipantName = participantName;
@@ -17,6 +19,6 @@ namespace ViewModel.ViewModels
         public int CardId { get; }
         public RadioCommunicationMarker Marker { get; }
         public bool HasCommunicatedCardBeenPlayed { get; }
-        public string MarkerResourceKey => "Radio_Marker_" + Marker;
+        public string MarkerResourceKey => RadioMarkerPrefix + Marker;
     }
 }

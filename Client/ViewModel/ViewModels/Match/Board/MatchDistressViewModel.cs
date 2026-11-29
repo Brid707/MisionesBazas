@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -18,6 +19,18 @@ namespace ViewModel.ViewModels
 {
     public sealed class MatchDistressViewModel : ViewModelBase
     {
+        private const int DefaultDistressPlayerCount = 4;
+        private const int FirstTrickNumber = 1;
+        private const string DistressWaitingProgressFormat = "{0} / {1}";
+        private const string WaitingVotesResourceKey = "Match_Distress_WaitingVotes";
+        private const string WaitingUsageResourceKey = "Match_Distress_WaitingUsage";
+        private const string WaitingDirectionResourceKey = "Match_Distress_WaitingDirection";
+        private const string WaitingCardsResourceKey = "Match_Distress_WaitingCards";
+        private const string DirectionRightResourceKey = "Match_Distress_Direction_Right";
+        private const string DirectionLeftResourceKey = "Match_Distress_Direction_Left";
+        private const string DistressErrorPrefix = "Distress_Error_";
+        private const string DistressRejectedNoticeResourceKey = "Match_Distress_RejectedNotice";
+
         private readonly string _lobbyCode;
         private readonly int _participantUserId;
         private readonly IMatchClient _matchClient;
@@ -161,7 +174,7 @@ namespace ViewModel.ViewModels
         public int DistressCardsSubmittedCount => DistressSignal?.SubmittedParticipantUserIds?.Length ?? 0;
 
         public int DistressTotalPlayersCount => _seatedPlayers?.Count ??
-            (_snapshotProvider()?.ParticipantUserIds?.Length ?? 4);
+            (_snapshotProvider()?.ParticipantUserIds?.Length ?? DefaultDistressPlayerCount);
 
         public string DistressWaitingProgressText
         {
@@ -176,7 +189,8 @@ namespace ViewModel.ViewModels
                 {
                     currentCount = DistressDirectionVotesCount;
                 }
-                return $"{currentCount} / {DistressTotalPlayersCount}";
+                return string.Format(CultureInfo.InvariantCulture, DistressWaitingProgressFormat,
+                    currentCount, DistressTotalPlayersCount);
             }
         }
 
@@ -184,18 +198,18 @@ namespace ViewModel.ViewModels
         {
             get
             {
-                string resourceKey = "Match_Distress_WaitingVotes";
+                string resourceKey = WaitingVotesResourceKey;
                 if (CurrentDistressStep == DistressSignalPhase.VotingToUse)
                 {
-                    resourceKey = "Match_Distress_WaitingUsage";
+                    resourceKey = WaitingUsageResourceKey;
                 }
                 else if (CurrentDistressStep == DistressSignalPhase.VotingDirection)
                 {
-                    resourceKey = "Match_Distress_WaitingDirection";
+                    resourceKey = WaitingDirectionResourceKey;
                 }
                 else if (CurrentDistressStep == DistressSignalPhase.SelectingCard)
                 {
-                    resourceKey = "Match_Distress_WaitingCards";
+                    resourceKey = WaitingCardsResourceKey;
                 }
                 return resourceKey;
             }
@@ -203,8 +217,8 @@ namespace ViewModel.ViewModels
 
         public string DistressAgreedDirectionResourceKey =>
             DistressSignal?.AgreedDirection == DistressPassDirection.Right
-                ? "Match_Distress_Direction_Right"
-                : "Match_Distress_Direction_Left";
+                ? DirectionRightResourceKey
+                : DirectionLeftResourceKey;
 
         public bool IsDistressSignalDialogOpen
         {
@@ -263,7 +277,7 @@ namespace ViewModel.ViewModels
                     !_isMissionAttemptFinishedProvider();
 
                 bool isTrickOne = snapshot != null &&
-                    snapshot.CurrentTrickNumber <= 1 &&
+                    snapshot.CurrentTrickNumber <= FirstTrickNumber &&
                     (snapshot.CurrentTrickCardPlays == null ||
                      snapshot.CurrentTrickCardPlays.Length == 0);
 
@@ -428,7 +442,7 @@ namespace ViewModel.ViewModels
                 }
                 catch (FaultException<DistressSignalFault> ex)
                 {
-                    _setFeedbackAction("Distress_Error_" + ex.Detail.FailureReason);
+                    _setFeedbackAction(DistressErrorPrefix + ex.Detail.FailureReason);
                     await _synchronizeMatchAction();
                 }
             }
@@ -486,7 +500,7 @@ namespace ViewModel.ViewModels
                 if (distress != null && distress.HasBeenRejected && !_hasShownDistressRejectionNotice)
                 {
                     _hasShownDistressRejectionNotice = true;
-                    _setFeedbackAction("Match_Distress_RejectedNotice");
+                    _setFeedbackAction(DistressRejectedNoticeResourceKey);
                 }
             }
         }

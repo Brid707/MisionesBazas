@@ -11,6 +11,7 @@ namespace TrickTakingMissions.Rules.Rules
     public static class DeckRules
     {
         public const int TotalDeckSize = 40;
+        public const int MinimumCardId = FirstNormalCardId;
         private const int FirstNormalCardId = 1;
         private const int FirstSpecialCardId = 37;
         private const int MinimumNormalNumber = 1;

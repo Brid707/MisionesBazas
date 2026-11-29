@@ -9,6 +9,15 @@ namespace ViewModel.ViewModels
 {
     public sealed class MatchTransitionViewModel : ViewModelBase, IDisposable
     {
+        private const int CountdownTickIntervalMilliseconds = 250;
+        private const int DefaultAttemptNumber = 1;
+        private const double MillisecondsPerSecond = 1000.0;
+        private const string MissionProgressFormat = "{0}/{1}";
+        private const string TransitionStatusPrefix = "MissionTransition_Status_";
+        private const string TransitionConnectionUnavailableKey = "MissionTransition_Status_ConnectionUnavailable";
+        private const string TransitionAwaitingServerKey = "MissionTransition_Status_AwaitingServer";
+        private const string TransitionAdvanceCountingDownKey = "MissionTransition_Status_AdvanceCountingDown";
+
         private readonly Timer _missionTransitionCountdownTimer;
         private readonly SynchronizationContext _uiContext;
         private long _missionTransitionSnapshotTimestamp;
@@ -22,14 +31,14 @@ namespace ViewModel.ViewModels
         {
             _uiContext = uiContext;
             _missionTransitionCountdownTimer = new Timer(OnMissionTransitionCountdownTick, null, TimeSpan.Zero,
-                TimeSpan.FromMilliseconds(250));
+                TimeSpan.FromMilliseconds(CountdownTickIntervalMilliseconds));
         }
 
-        public int CurrentMissionAttemptNumber => _currentTransition?.AttemptNumber ?? 1;
+        public int CurrentMissionAttemptNumber => _currentTransition?.AttemptNumber ?? DefaultAttemptNumber;
 
         public string MissionProgressDisplay => _currentTransition == null
             ? string.Empty
-            : string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
+            : string.Format(CultureInfo.InvariantCulture, MissionProgressFormat,
                 _currentMissionNumber,
                 _currentTransition.TargetMissionCount);
 
@@ -44,9 +53,9 @@ namespace ViewModel.ViewModels
             get
             {
                 double elapsedMilliseconds = (Stopwatch.GetTimestamp() - _missionTransitionSnapshotTimestamp) *
-                    1000.0 / Stopwatch.Frequency;
+                    MillisecondsPerSecond / Stopwatch.Frequency;
                 return (int)Math.Ceiling(Math.Max(0,
-                    _missionTransitionRemainingMilliseconds - elapsedMilliseconds) / 1000.0);
+                    _missionTransitionRemainingMilliseconds - elapsedMilliseconds) / MillisecondsPerSecond);
             }
         }
 
@@ -60,20 +69,20 @@ namespace ViewModel.ViewModels
             {
                 MissionTransitionStatus status = _currentTransition?.Status ??
                     MissionTransitionStatus.Inactive;
-                string resourceKey = "MissionTransition_Status_" + status;
+                string resourceKey = TransitionStatusPrefix + status;
                 if (!_isMatchConnected)
                 {
-                    resourceKey = "MissionTransition_Status_ConnectionUnavailable";
+                    resourceKey = TransitionConnectionUnavailableKey;
                 }
                 else if ((status == MissionTransitionStatus.CountingDown ||
                     status == MissionTransitionStatus.PreparationFailed) && MissionTransitionRemainingSeconds == 0)
                 {
-                    resourceKey = "MissionTransition_Status_AwaitingServer";
+                    resourceKey = TransitionAwaitingServerKey;
                 }
                 else if (status == MissionTransitionStatus.CountingDown &&
                     _currentTransition?.Kind == MissionTransitionKind.AdvanceToNextMission)
                 {
-                    resourceKey = "MissionTransition_Status_AdvanceCountingDown";
+                    resourceKey = TransitionAdvanceCountingDownKey;
                 }
                 return resourceKey;
             }

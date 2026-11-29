@@ -12,6 +12,13 @@ namespace Infrastructure.ProfileImages
     /// </summary>
     public sealed class FileProfileImageStorage : IProfileImageStorage
     {
+        private const string PendingImageExtension = ".pending";
+        private const string ImageFilePrefix = "Avatar_Profile_";
+        private const string ImageFileExtension = ".png";
+        private const string GuidFormatSpecifier = "N";
+        private const string CleanupFailedLogTemplate = "Profile image cleanup failed for {ImageFile}.";
+        private const string CleanupDeniedLogTemplate = "Profile image cleanup was denied for {ImageFile}.";
+
         private readonly string _profileImagesDirectoryPath;
         private readonly ILoggerService _logger;
 
@@ -25,7 +32,7 @@ namespace Infrastructure.ProfileImages
         {
             Directory.CreateDirectory(_profileImagesDirectoryPath);
             string imagePath = GetImagePath(profileImageId);
-            string pendingImagePath = imagePath + ".pending";
+            string pendingImagePath = imagePath + PendingImageExtension;
             try
             {
                 using (var imageStream = new FileStream(pendingImagePath, FileMode.CreateNew,
@@ -83,18 +90,18 @@ namespace Infrastructure.ProfileImages
             }
             catch (IOException ex)
             {
-                _logger.Error(ex, "Profile image cleanup failed for {ImageFile}.", Path.GetFileName(imagePath));
+                _logger.Error(ex, CleanupFailedLogTemplate, Path.GetFileName(imagePath));
             }
             catch (UnauthorizedAccessException ex)
             {
-                _logger.Error(ex, "Profile image cleanup was denied for {ImageFile}.",
-                    Path.GetFileName(imagePath));
+                _logger.Error(ex, CleanupDeniedLogTemplate, Path.GetFileName(imagePath));
             }
         }
 
         private string GetImagePath(Guid profileImageId)
         {
-            return Path.Combine(_profileImagesDirectoryPath, "Avatar_Profile_" + profileImageId.ToString("N") + ".png");
+            return Path.Combine(_profileImagesDirectoryPath,
+                ImageFilePrefix + profileImageId.ToString(GuidFormatSpecifier) + ImageFileExtension);
         }
     }
 }

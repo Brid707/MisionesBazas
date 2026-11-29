@@ -12,25 +12,55 @@ namespace Infrastructure.Moderation
     /// <summary>Reads the catalog structure forward-only without retaining an XML document tree.</summary>
     internal static class ChatCatalogXmlReader
     {
+        internal const string SpanishMexicoCulture = "es-MX";
+        internal const string EnglishUnitedStatesCulture = "en-US";
+        internal const string CatalogElementName = "catalog";
+        internal const string CultureAttributeName = "culture";
+        internal const string ExpressionElementName = "expression";
+        internal const string CategoryAttributeName = "category";
+        internal const string MatchObfuscationAttributeName = "matchObfuscation";
+
         private const long MaximumCatalogCharacters = 262144;
         private const long MaximumCatalogFileBytes = 1048576;
+        private const int CombinedBackupBudgetMultiplier = 2;
+        private const string DefaultMatchObfuscationValue = "false";
+        private const string ProfanityCategoryName = "Profanity";
+        private const string ThreatCategoryName = "Threat";
+        private const string FileSizeBudgetExceededMessage = "The chat catalog exceeds its file size budget.";
+        private const string InvalidCatalogRootMessage = "The catalog root or culture is invalid.";
+        private const string MissingRequiredCategoriesMessage =
+            "Each chat catalog must include Profanity and Threat categories.";
+        private const string InvalidCatalogElementMessage = "Only expression elements are allowed inside a catalog.";
+        private const string UnexpectedCatalogContentMessage = "Unexpected content inside the chat catalog.";
+        private const string EmptyOrLongExpressionMessage =
+            "The chat expression is empty or exceeds its length limit.";
+        private const string NestedExpressionElementMessage =
+            "Nested elements are not allowed inside an expression.";
+        private const string ExpressionLengthExceededMessage = "The chat expression exceeds its length limit.";
+        private const string InvalidExpressionCategoryMessage =
+            "The expression category must be Profanity or Threat.";
+        private const string CatalogErrorFormat = "{0} Source: {1}; line {2}.";
+
+        internal static readonly string[] SupportedCultures = { SpanishMexicoCulture, EnglishUnitedStatesCulture };
 
         internal static XmlReader OpenReader(string catalogPath, bool isCombinedBackup)
         {
             long maximumCharacters = MaximumCatalogCharacters;
             if (isCombinedBackup)
             {
-                maximumCharacters *= 2;
+                maximumCharacters *= CombinedBackupBudgetMultiplier;
             }
 
-            long maximumFileBytes = isCombinedBackup ? MaximumCatalogFileBytes * 2 : MaximumCatalogFileBytes;
+            long maximumFileBytes = isCombinedBackup
+                ? MaximumCatalogFileBytes * CombinedBackupBudgetMultiplier
+                : MaximumCatalogFileBytes;
             FileStream catalogStream = new FileStream(catalogPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             XmlReader catalogReader = null;
             try
             {
                 if (catalogStream.Length > maximumFileBytes)
                 {
-                    throw new InvalidDataException("The chat catalog exceeds its file size budget.");
+                    throw new InvalidDataException(FileSizeBudgetExceededMessage);
                 }
 
                 catalogReader = XmlReader.Create(catalogStream, new XmlReaderSettings
@@ -58,9 +88,10 @@ namespace Infrastructure.Moderation
             ChatCatalogReadState catalogState)
         {
             catalogReader.MoveToContent();
-            if (catalogReader.Name != "catalog" || catalogReader.GetAttribute("culture") != expectedCulture)
+            if (catalogReader.Name != CatalogElementName ||
+                catalogReader.GetAttribute(CultureAttributeName) != expectedCulture)
             {
-                throw CatalogError(catalogReader, "The catalog root or culture is invalid.");
+                throw CatalogError(catalogReader, InvalidCatalogRootMessage);
             }
 
             int catalogDepth = catalogReader.Depth;
@@ -72,7 +103,7 @@ namespace Infrastructure.Moderation
 
         internal static void ValidateCategories(IReadOnlyCollection<ProhibitedChatExpression> expressions)
         {
-            foreach (string cultureName in new[] { "es-MX", "en-US" })
+            foreach (string cultureName in SupportedCultures)
             {
                 bool hasProfanity = expressions.Any(expression => expression.ExpressionCultureName == cultureName &&
                     expression.InfractionCategory == ChatInfractionCategory.Profanity);
@@ -80,7 +111,7 @@ namespace Infrastructure.Moderation
                     expression.InfractionCategory == ChatInfractionCategory.Threat);
                 if (!hasProfanity || !hasThreats)
                 {
-                    throw new InvalidDataException("Each chat catalog must include Profanity and Threat categories.");
+                    throw new InvalidDataException(MissingRequiredCategoriesMessage);
                 }
             }
         }
@@ -90,9 +121,9 @@ namespace Infrastructure.Moderation
         {
             if (catalogReader.NodeType == XmlNodeType.Element)
             {
-                if (catalogReader.Name != "expression")
+                if (catalogReader.Name != ExpressionElementName)
                 {
-                    throw CatalogError(catalogReader, "Only expression elements are allowed inside a catalog.");
+                    throw CatalogError(catalogReader, InvalidCatalogElementMessage);
                 }
 
                 catalogState.AddExpression(ReadExpression(catalogReader, cultureName));
@@ -100,14 +131,15 @@ namespace Infrastructure.Moderation
             else if (catalogReader.NodeType != XmlNodeType.EndElement &&
                 catalogReader.NodeType != XmlNodeType.Whitespace)
             {
-                throw CatalogError(catalogReader, "Unexpected content inside the chat catalog.");
+                throw CatalogError(catalogReader, UnexpectedCatalogContentMessage);
             }
         }
 
         private static ProhibitedChatExpression ReadExpression(XmlReader catalogReader, string cultureName)
         {
             ChatInfractionCategory infractionCategory = ReadCategory(catalogReader);
-            bool canMatchObfuscation = XmlConvert.ToBoolean(catalogReader.GetAttribute("matchObfuscation") ?? "false");
+            bool canMatchObfuscation = XmlConvert.ToBoolean(
+                catalogReader.GetAttribute(MatchObfuscationAttributeName) ?? DefaultMatchObfuscationValue);
             string expressionText;
             using (XmlReader expressionReader = catalogReader.ReadSubtree())
             {
@@ -118,7 +150,7 @@ namespace Infrastructure.Moderation
             if (expressionText.Length == 0 ||
                 expressionText.Length > ChatCatalogReadState.MaximumCatalogExpressionLength)
             {
-                throw CatalogError(catalogReader, "The chat expression is empty or exceeds its length limit.");
+                throw CatalogError(catalogReader, EmptyOrLongExpressionMessage);
             }
 
             return new ProhibitedChatExpression
@@ -143,7 +175,7 @@ namespace Infrastructure.Moderation
                 }
                 else if (expressionReader.NodeType == XmlNodeType.Element)
                 {
-                    throw CatalogError(expressionReader, "Nested elements are not allowed inside an expression.");
+                    throw CatalogError(expressionReader, NestedExpressionElementMessage);
                 }
             }
 
@@ -159,7 +191,7 @@ namespace Infrastructure.Moderation
             {
                 if (expressionText.Length + readCharacterCount > ChatCatalogReadState.MaximumCatalogExpressionLength)
                 {
-                    throw CatalogError(expressionReader, "The chat expression exceeds its length limit.");
+                    throw CatalogError(expressionReader, ExpressionLengthExceededMessage);
                 }
 
                 expressionText.Append(expressionTextBuffer, 0, readCharacterCount);
@@ -171,11 +203,11 @@ namespace Infrastructure.Moderation
         private static ChatInfractionCategory ReadCategory(XmlReader catalogReader)
         {
             ChatInfractionCategory infractionCategory;
-            switch (catalogReader.GetAttribute("category"))
+            switch (catalogReader.GetAttribute(CategoryAttributeName))
             {
-                case "Profanity": infractionCategory = ChatInfractionCategory.Profanity; break;
-                case "Threat": infractionCategory = ChatInfractionCategory.Threat; break;
-                default: throw CatalogError(catalogReader, "The expression category must be Profanity or Threat.");
+                case ProfanityCategoryName: infractionCategory = ChatInfractionCategory.Profanity; break;
+                case ThreatCategoryName: infractionCategory = ChatInfractionCategory.Threat; break;
+                default: throw CatalogError(catalogReader, InvalidExpressionCategoryMessage);
             }
 
             return infractionCategory;
@@ -185,7 +217,7 @@ namespace Infrastructure.Moderation
         {
             IXmlLineInfo location = catalogReader as IXmlLineInfo;
             return new InvalidDataException(string.Format(CultureInfo.InvariantCulture,
-                "{0} Source: {1}; line {2}.",
+                CatalogErrorFormat,
                 new object[] { validationFailureReason, catalogReader.BaseURI, location?.LineNumber ?? 0 }));
         }
     }

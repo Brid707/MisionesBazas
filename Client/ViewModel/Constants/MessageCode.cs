@@ -42,6 +42,7 @@
         public const int MatchConfirmExit = 1037;
         public const int MatchReturnedToLobbyByDeparture = 1038;
         public const int MatchReturnedToLobbyByVote = 1039;
+        public const int LobbyKickedNotice = 1040;
 
         // Social and friend request codes (1050 - 1069)
         public const int EmptyFriendUsername = 1050;

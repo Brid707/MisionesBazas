@@ -15,6 +15,10 @@ namespace Infrastructure.ProfileImages
     /// </summary>
     public sealed class ProfileImageProcessor : IProfileImageProcessor
     {
+        private const float CenteringDivisor = 2f;
+        private const int OrientationPropertyId = 274;
+        private const int DefaultExifOrientation = 1;
+
         public byte[] NormalizeProfileImage(byte[] selectedProfileImageBytes)
         {
             if (selectedProfileImageBytes == null || selectedProfileImageBytes.Length == 0 ||
@@ -58,8 +62,8 @@ namespace Infrastructure.ProfileImages
                     (float)outputSize / sourceImage.Height);
                 float imageWidth = sourceImage.Width * imageScale;
                 float imageHeight = sourceImage.Height * imageScale;
-                graphics.DrawImage(sourceImage, (outputSize - imageWidth) / 2, (outputSize - imageHeight) / 2,
-                    imageWidth, imageHeight);
+                graphics.DrawImage(sourceImage, (outputSize - imageWidth) / CenteringDivisor,
+                    (outputSize - imageHeight) / CenteringDivisor, imageWidth, imageHeight);
                 targetImage.Save(targetStream, ImageFormat.Png);
                 normalizedImage = targetStream.ToArray();
             }
@@ -72,11 +76,10 @@ namespace Infrastructure.ProfileImages
 
         private static void ApplyExifOrientation(Image sourceImage)
         {
-            const int OrientationPropertyId = 274;
             if (Array.IndexOf(sourceImage.PropertyIdList, OrientationPropertyId) >= 0)
             {
                 byte[] orientationBytes = sourceImage.GetPropertyItem(OrientationPropertyId).Value;
-                int orientation = orientationBytes.Length > 0 ? orientationBytes[0] : 1;
+                int orientation = orientationBytes.Length > 0 ? orientationBytes[0] : DefaultExifOrientation;
                 RotateFlipType[] orientations =
                 {
                     RotateFlipType.RotateNoneFlipNone, RotateFlipType.RotateNoneFlipNone,

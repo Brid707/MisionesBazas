@@ -43,14 +43,11 @@ namespace View.Views
         public void ShowInitialView()
         {
             ContentFrame.Content = null;
-            ContentFrame.Visibility = Visibility.Collapsed;
-            MainBorder.Visibility = Visibility.Visible;
+            _viewModel?.ShowInitialStep();
         }
 
         private void OnEmailSubmitted(string email)
         {
-            MainBorder.Visibility = Visibility.Collapsed;
-            ContentFrame.Visibility = Visibility.Visible;
             ContentFrame.Navigate(new RecoverPasswordPage(email));
         }
     }

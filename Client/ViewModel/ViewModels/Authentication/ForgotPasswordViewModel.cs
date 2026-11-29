@@ -13,6 +13,7 @@ namespace ViewModel.ViewModels
     {
         private readonly IDialogService _dialogService;
         private string _email;
+        private bool _isRecoveryStepVisible;
 
         /// <summary>
         /// Occurs when the dialog requests to close.
@@ -46,6 +47,15 @@ namespace ViewModel.ViewModels
         }
 
         /// <summary>
+        /// Gets a value indicating whether the password recovery step view is active.
+        /// </summary>
+        public bool IsRecoveryStepVisible
+        {
+            get => _isRecoveryStepVisible;
+            private set => SetProperty(ref _isRecoveryStepVisible, value);
+        }
+
+        /// <summary>
         /// Gets the command that dismisses the recovery dialog.
         /// </summary>
         public ICommand CloseCommand { get; }
@@ -54,6 +64,14 @@ namespace ViewModel.ViewModels
         /// Gets the command that validates the entered email and initiates code dispatch.
         /// </summary>
         public ICommand SendCommand { get; }
+
+        /// <summary>
+        /// Restores the initial email submission step visibility.
+        /// </summary>
+        public void ShowInitialStep()
+        {
+            IsRecoveryStepVisible = false;
+        }
 
         private void ExecuteClose()
         {
@@ -70,6 +88,7 @@ namespace ViewModel.ViewModels
             }
             else
             {
+                IsRecoveryStepVisible = true;
                 EmailSubmitted?.Invoke(trimmedEmail);
             }
         }

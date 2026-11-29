@@ -14,6 +14,9 @@ namespace Application.UseCases
     /// </summary>
     public sealed class ProfileImageUseCase
     {
+        private const int AccountUpdateLockStripeCount = 64;
+        private const int MaximumConcurrentUploadSlots = 2;
+        private const int ImmediateSlotWaitMilliseconds = 0;
         private const string ProfileImageUpdatedSuccessfullyTemplate =
             "Profile image updated successfully for user {UserId} with image ID {ProfileImageId}.";
         private const string ProfileImageServiceBusyTemplate =
@@ -25,8 +28,10 @@ namespace Application.UseCases
         private readonly IProfileImageStorage _profileImageStorage;
         private readonly IPlayerProfileRepository _playerProfileRepository;
         private readonly ILoggerService _logger;
-        private readonly object[] _accountUpdateLocks = Enumerable.Range(0, 64).Select(_ => new object()).ToArray();
-        private readonly SemaphoreSlim _uploadSlots = new SemaphoreSlim(2, 2);
+        private readonly object[] _accountUpdateLocks =
+            Enumerable.Range(0, AccountUpdateLockStripeCount).Select(_ => new object()).ToArray();
+        private readonly SemaphoreSlim _uploadSlots =
+            new SemaphoreSlim(MaximumConcurrentUploadSlots, MaximumConcurrentUploadSlots);
 
         public ProfileImageUseCase(IProfileImageProcessor profileImageProcessor,
             IProfileImageStorage profileImageStorage, IPlayerProfileRepository playerProfileRepository,
@@ -44,7 +49,7 @@ namespace Application.UseCases
             {
                 throw new ProfileImageException(ProfileImageFailureCodes.AuthenticationRequired);
             }
-            if (!_uploadSlots.Wait(0))
+            if (!_uploadSlots.Wait(ImmediateSlotWaitMilliseconds))
             {
                 _logger.Warning(ProfileImageServiceBusyTemplate, authenticatedAccountUserId);
                 throw new ProfileImageException(ProfileImageFailureCodes.ImageServiceBusy);
