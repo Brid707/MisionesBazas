@@ -79,15 +79,33 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Security\PasswordHasher.cs" />
     <Compile Include="Services\Wcf\GameChannelCloser.cs" />
+    <Compile Include="Services\Account\AccountRegistrationResult.cs" />
+    <Compile Include="Services\Account\AuthenticationErrorType.cs" />
+    <Compile Include="Services\Account\ConnectionErrorEventArgs.cs" />
     <Compile Include="Services\Account\IAccountManagementClient.cs" />
+    <Compile Include="Services\Account\IAccountManagementServiceChannel.cs" />
+    <Compile Include="Services\Account\LoginCompletedEventArgs.cs" />
+    <Compile Include="Services\Account\OperationResultContract.cs" />
+    <Compile Include="Services\Account\UserRegisterContract.cs" />
     <Compile Include="Services\Account\AccountManagementClient.cs" />
     <Compile Include="Services\Account\AuthenticationClient.cs" />
+    <Compile Include="Services\Friendship\FriendRemovedEventArgs.cs" />
+    <Compile Include="Services\Friendship\FriendRequestReceivedEventArgs.cs" />
+    <Compile Include="Services\Friendship\FriendStatusChangedEventArgs.cs" />
+    <Compile Include="Services\Friendship\GameInvitationReceivedEventArgs.cs" />
     <Compile Include="Services\Friendship\IFriendshipClient.cs" />
     <Compile Include="Services\Friendship\FriendshipClient.cs" />
     <Compile Include="Services\Friendship\IFriendsRequestClient.cs" />
     <Compile Include="Services\Friendship\FriendsRequestClient.cs" />
+    <Compile Include="Services\LobbyAndMatch\GameStartedEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\ILobbyClient.cs" />
     <Compile Include="Services\LobbyAndMatch\LobbyClient.cs" />
+    <Compile Include="Services\LobbyAndMatch\LobbyDisbandedEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\LobbyMessageEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\LobbyPlayerEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\MatchStateChangedEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\PlayerLeftEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\PlayerReadinessChangedEventArgs.cs" />
     <Compile Include="Services\Wcf\WcfFaultHandler.cs" />
     <Compile Include="Session\IFriendshipSession.cs" />
     <Compile Include="Session\FriendshipSession.cs" />
@@ -222,6 +240,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Services\ProfileImages\IProfileImageCache.cs" />
+    <Compile Include="Services\ProfileImages\ProfileImageChangedEventArgs.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj">

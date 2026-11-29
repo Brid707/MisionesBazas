@@ -85,7 +85,9 @@ namespace Domain
         /// <param name="handsBySeat">The read-only collection of player hands indexed by seat.</param>
         /// <returns>The seat index holding Heart 9.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="handsBySeat"/> is null.</exception>
-        /// <exception cref="InvalidOperationException">Thrown when Heart 9 is not present in any dealt hand.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when Heart 9 is not present in any dealt hand.
+        /// </exception>
         public static byte GetHeartNineOwnerSeat(IReadOnlyList<IReadOnlyList<Card>> handsBySeat)
         {
             if (handsBySeat == null)
@@ -129,7 +131,9 @@ namespace Domain
         /// <param name="heartNineOwnerSeat">The seat index of the player holding Heart 9.</param>
         /// <param name="playerCount">The total number of seated participants.</param>
         /// <returns>The seat index of the target Heart cards winner.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="playerCount"/> is less than or equal to zero.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// Thrown when <paramref name="playerCount"/> is less than or equal to zero.
+        /// </exception>
         public static byte GetTargetHeartWinnerSeat(byte heartNineOwnerSeat, int playerCount)
         {
             if (playerCount <= 0)

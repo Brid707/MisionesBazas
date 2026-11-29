@@ -12,6 +12,7 @@ namespace View.Converters
     {
         private const string ProfileImageResourcePrefix = "Profile_Image_";
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             string feedback = string.Empty;
@@ -24,6 +25,7 @@ namespace View.Converters
             return feedback;
         }
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

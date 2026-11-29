@@ -12,23 +12,23 @@ namespace Model.Services
     {
         event EventHandler<LobbyStateChangedEventArgs> LobbyStateChanged;
 
-        event Action<LobbyPlayer> PlayerJoined;
+        event EventHandler<LobbyPlayerEventArgs> PlayerJoined;
 
-        event Action<int, string> PlayerLeft;
+        event EventHandler<PlayerLeftEventArgs> PlayerLeft;
 
-        event Action<int, bool> PlayerReadyStatusChanged;
+        event EventHandler<PlayerReadinessChangedEventArgs> PlayerReadyStatusChanged;
 
-        event Action<LobbyMessage> ChatMessageReceived;
+        event EventHandler<LobbyMessageEventArgs> ChatMessageReceived;
 
         event EventHandler<ChatAccountBanAppliedEventArgs> ChatAccountBanApplied;
 
-        event Action<int> GameStarted;
+        event EventHandler<GameStartedEventArgs> GameStarted;
 
-        event Action<string> LobbyDisbanded;
+        event EventHandler<LobbyDisbandedEventArgs> LobbyDisbanded;
 
         event EventHandler<MatchReturnedToLobbyEventArgs> MatchReturnedToLobby;
 
-        event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         Task<LobbyResult> CreateLobbyAsync(int hostUserId, LobbySettings lobbySettings);
 

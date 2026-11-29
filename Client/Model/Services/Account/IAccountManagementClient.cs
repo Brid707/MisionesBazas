@@ -4,18 +4,6 @@ using System.Threading.Tasks;
 namespace Model.Services
 {
     /// <summary>
-    /// Encapsulates the result of an account registration attempt returned to the client model.
-    /// </summary>
-    public sealed class AccountRegistrationResult
-    {
-        public bool IsSuccess { get; set; }
-
-        public int ErrorCode { get; set; }
-
-        public string Message { get; set; }
-    }
-
-    /// <summary>
     /// Service client contract for dispatching user registration requests across WCF.
     /// </summary>
     public interface IAccountManagementClient : IDisposable
@@ -23,7 +11,7 @@ namespace Model.Services
         /// <summary>
         /// Occurs when a network or communication fault prevents completing the request.
         /// </summary>
-        event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         /// <summary>
         /// Dispatches a user registration request to the server asynchronously.

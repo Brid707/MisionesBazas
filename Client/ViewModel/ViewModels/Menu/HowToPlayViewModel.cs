@@ -12,7 +12,7 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the dialog requests to close.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="HowToPlayViewModel"/> class.
@@ -29,7 +29,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
     }
 }

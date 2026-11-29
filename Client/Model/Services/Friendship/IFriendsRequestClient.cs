@@ -10,7 +10,7 @@ namespace Model.Services
     /// </summary>
     public interface IFriendsRequestClient : IDisposable
     {
-        event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         Task<IList<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId);
 

@@ -51,7 +51,7 @@ namespace Infrastructure.ProfileImages
             }
             else
             {
-                ReadJpegDimensions(imageBytes, out imageWidth, out imageHeight);
+                (imageWidth, imageHeight) = ReadJpegDimensions(imageBytes);
             }
             ValidatePixelBudget(imageWidth, imageHeight);
         }
@@ -75,10 +75,10 @@ namespace Infrastructure.ProfileImages
             }
         }
 
-        private static void ReadJpegDimensions(byte[] imageBytes, out int imageWidth, out int imageHeight)
+        private static (int Width, int Height) ReadJpegDimensions(byte[] imageBytes)
         {
-            imageWidth = 0;
-            imageHeight = 0;
+            int imageWidth = 0;
+            int imageHeight = 0;
             if (imageBytes.Length < JpegMinimumHeaderLength || imageBytes[0] != JpegMarkerPrefix ||
                 imageBytes[1] != JpegStartOfImageMarker)
             {
@@ -100,6 +100,8 @@ namespace Infrastructure.ProfileImages
                 }
                 segmentPosition += segmentLength;
             }
+
+            return (imageWidth, imageHeight);
         }
 
         private static int ReadJpegMarker(byte[] imageBytes, ref int segmentPosition)

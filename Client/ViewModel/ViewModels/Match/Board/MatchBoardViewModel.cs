@@ -807,7 +807,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnMatchStateChanged(long matchStateVersion)
+        private void OnMatchStateChanged(object sender, MatchStateChangedEventArgs e)
         {
             DispatchSynchronization();
         }

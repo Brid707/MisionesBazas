@@ -1,8 +1,7 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Security.Cryptography;
-using System;
-
 using Application.Ports;
 
 namespace Services.Security

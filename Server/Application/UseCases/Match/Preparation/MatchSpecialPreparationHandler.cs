@@ -155,10 +155,12 @@ namespace Application.UseCases
                     commit = RecordBlindResponse(matchState, request, participantUserId);
                     break;
                 case MissionPreparationAction.IdentifyHeartNineOwner:
-                    commit = MatchFinalMissionPreparationHandler.IdentifyRequestedHeartNineOwner(matchState, request, participantUserId);
+                    commit = MatchFinalMissionPreparationHandler.IdentifyRequestedHeartNineOwner(
+                        matchState, request, participantUserId);
                     break;
                 case MissionPreparationAction.AssignTrickDistribution:
-                    commit = MatchFinalMissionPreparationHandler.AssignRequestedTrickDistribution(matchState, request, participantUserId);
+                    commit = MatchFinalMissionPreparationHandler.AssignRequestedTrickDistribution(
+                        matchState, request, participantUserId);
                     break;
                 default:
                     commit = RejectPreparation(request, MissionPreparationRejection.InvalidSubmission);

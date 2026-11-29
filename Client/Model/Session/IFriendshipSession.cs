@@ -8,7 +8,7 @@ namespace Model.Session
     /// </summary>
     public interface IFriendshipSession
     {
-        event Action FriendsListChanged;
+        event EventHandler FriendsListChanged;
 
         IFriendshipClient Client { get; }
 

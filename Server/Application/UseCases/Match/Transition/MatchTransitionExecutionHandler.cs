@@ -68,7 +68,8 @@ namespace Application.UseCases
                         transitionWork) && !matchState.HasStartedTransitionExecution)
                     {
                         matchState.MarkTransitionExecutionStarted();
-                        query = MatchTransitionSchedulingHandler.CreatePresenceQuery(transitionWork.LobbyCode, matchState);
+                        query = MatchTransitionSchedulingHandler.CreatePresenceQuery(
+                            transitionWork.LobbyCode, matchState);
                         preparationContext = new MissionAttemptPreparationContext
                         {
                             MissionNumber = transitionWork.DestinationMissionNumber,
@@ -189,7 +190,8 @@ namespace Application.UseCases
 
         private static bool IsCurrentTransitionReservation(MatchState matchState, MissionTransitionWork transitionWork)
         {
-            return MatchTransitionSchedulingHandler.CanScheduleMissionTransition(matchState) && matchState.MatchId == transitionWork.MatchId &&
+            return MatchTransitionSchedulingHandler.CanScheduleMissionTransition(matchState) &&
+                matchState.MatchId == transitionWork.MatchId &&
                 matchState.MissionAttempt.MissionAttemptId == transitionWork.MissionAttemptId &&
                 matchState.TransitionAction == transitionWork.TransitionAction &&
                 matchState.DestinationMissionNumber == transitionWork.DestinationMissionNumber &&

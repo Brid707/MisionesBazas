@@ -39,8 +39,10 @@ namespace Application.UseCases
                 MissionNumber = attempt.MissionNumber,
                 Stage = MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState),
                 MissionPreparationStageId = matchState.MissionPreparationStageId,
-                EligibleRoleParticipantUserIds = MatchSpecialPreparationSnapshotProjector.GetEligibleRoleParticipants(matchState, participantSeat),
-                CanRespondToBlindObjectives = MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState) ==
+                EligibleRoleParticipantUserIds =
+                    MatchSpecialPreparationSnapshotProjector.GetEligibleRoleParticipants(matchState, participantSeat),
+                CanRespondToBlindObjectives =
+                    MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState) ==
                     MissionPreparationStage.BlindResponses &&
                     participantSeat != matchState.MissionCaptainSeat &&
                     !matchState.BlindResponsesBySeat.ContainsKey((byte)participantSeat),
@@ -68,18 +70,28 @@ namespace Application.UseCases
             MatchState matchState, int participantSeat)
         {
             MissionAttemptState attempt = matchState.MissionAttempt;
-            snapshot.FirstAndLastTrickWinnerParticipantUserId = MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
-                attempt.RoleConfig?.FirstAndLastTrickWinnerSeat);
-            snapshot.FirstFourTricksWinnerParticipantUserId = MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
-                attempt.RoleConfig?.FirstFourTricksWinnerSeat);
-            snapshot.LastTrickWinnerParticipantUserId = MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
-                attempt.RoleConfig?.LastTrickWinnerSeat);
+            snapshot.FirstAndLastTrickWinnerParticipantUserId =
+                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
+                    matchState, attempt.RoleConfig?.FirstAndLastTrickWinnerSeat);
+            snapshot.FirstFourTricksWinnerParticipantUserId =
+                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
+                    matchState, attempt.RoleConfig?.FirstFourTricksWinnerSeat);
+            snapshot.LastTrickWinnerParticipantUserId =
+                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
+                    matchState, attempt.RoleConfig?.LastTrickWinnerSeat);
             snapshot.HeartNineOwnerParticipantUserId = attempt.RoleConfig?.HasIdentifiedHeartNineOwner == true
-                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState, attempt.RoleConfig.HeartNineOwnerSeat) : null;
-            snapshot.RequiredHeartCaptureParticipantUserId = attempt.RoleConfig?.HasIdentifiedHeartNineOwner == true
-                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState, MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(
-                    attempt.RoleConfig, attempt.PlayerCount)) : null;
-            snapshot.CanIdentifyHeartNineOwnership = MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState) ==
+                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
+                    matchState, attempt.RoleConfig.HeartNineOwnerSeat)
+                : null;
+            snapshot.RequiredHeartCaptureParticipantUserId =
+                attempt.RoleConfig?.HasIdentifiedHeartNineOwner == true
+                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
+                    matchState,
+                    MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(
+                        attempt.RoleConfig, attempt.PlayerCount))
+                : null;
+            snapshot.CanIdentifyHeartNineOwnership =
+                MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState) ==
                 MissionPreparationStage.HeartNineIdentification && attempt.RoleConfig?.HeartNineOwnerSeat ==
                     participantSeat;
         }

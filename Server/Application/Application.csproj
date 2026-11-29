@@ -249,6 +249,7 @@
     <Compile Include="Models\Match\Preparation\SpecialPreparationChange.cs" />
     <Compile Include="Models\Match\Preparation\PreparedTrickEvaluation.cs" />
     <Compile Include="Models\Match\State\MatchSpecialPreparationState.cs" />
+    <Compile Include="Models\Match\State\SpecialPreparationCommitContext.cs" />
     <Compile Include="UseCases\Match\Preparation\MatchSpecialPreparationHandler.cs" />
     <Compile Include="UseCases\Match\Preparation\MatchSpecialPreparationSnapshotProjector.cs" />
     <Compile Include="UseCases\Match\Radio\RadioCommunicationContextFactory.cs" />

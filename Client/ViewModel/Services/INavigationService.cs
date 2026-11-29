@@ -17,7 +17,7 @@ namespace ViewModel.Services
         void GoBack();
 
         /// <summary>
-        /// Displays a view as a modal dialog window identified by its integer constant from <see cref="Constants.ViewId"/>.
+        /// Displays a view as a modal dialog identified by its integer constant in <see cref="Constants.ViewId"/>.
         /// </summary>
         /// <param name="dialogId">The integer identifier of the target dialog.</param>
         void ShowDialog(int dialogId);

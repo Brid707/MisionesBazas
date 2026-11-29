@@ -234,7 +234,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnLobbyConnectionFailed(AuthenticationErrorType connectionFailure)
+        private void OnLobbyConnectionFailed(object sender, ConnectionErrorEventArgs e)
         {
             DispatchToUiThread(MarkLobbyConnectionFailure);
         }
@@ -278,7 +278,7 @@ namespace ViewModel.ViewModels
             client.GameStarted -= OnServerGameStarted;
         }
 
-        private void OnServerGameStarted(int gameId)
+        private void OnServerGameStarted(object sender, GameStartedEventArgs e)
         {
             DispatchToUiThread(HandleGameStarted);
         }
@@ -293,9 +293,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnServerPlayerLeft(int participantUserId, string departureReason)
+        private void OnServerPlayerLeft(object sender, PlayerLeftEventArgs e)
         {
-            if (participantUserId == _currentUserId && departureReason == PlayerKickedReason)
+            if (e.ParticipantUserId == _currentUserId && e.DepartureReason == PlayerKickedReason)
             {
                 DispatchToUiThread(HandleCurrentPlayerKick);
             }
@@ -328,11 +328,11 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnServerLobbyDisbanded(string reason)
+        private void OnServerLobbyDisbanded(object sender, LobbyDisbandedEventArgs e)
         {
             DispatchToUiThread(() =>
             {
-                _logger.Information(LogLobbyDisbanded, _lobbyCode, reason);
+                _logger.Information(LogLobbyDisbanded, _lobbyCode, e.Reason);
                 UnsubscribeFromLobbyEvents();
                 _lobbySession.ClearLobby();
                 _navigationService.NavigateTo(ViewId.GameMenu);

@@ -25,7 +25,8 @@ namespace Domain
         {
             MissionObjectiveEvaluationRules.ValidateEvaluationContext(context);
             var updatedObjectives = new List<MissionObjective>(context.CurrentObjectives);
-            MissionEvaluationResult missionEvaluation = MissionObjectiveEvaluationRules.EvaluateObjectivesInTrick(context, updatedObjectives);
+            MissionEvaluationResult missionEvaluation =
+                MissionObjectiveEvaluationRules.EvaluateObjectivesInTrick(context, updatedObjectives);
             if (missionEvaluation == null)
             {
                 missionEvaluation = EvaluateSpecialRule(context, updatedObjectives);

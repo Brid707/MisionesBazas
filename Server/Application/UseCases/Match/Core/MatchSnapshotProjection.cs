@@ -33,7 +33,8 @@ namespace Application.UseCases
                 MissionTransition = transition,
                 RadioCommunications = MatchRadioCommunicationSnapshotProjector.CreateRadioCommunications(matchState),
                 RadioMode = MatchRadioCommunicationSnapshotProjector.GetRadioMode(matchState),
-                OwnRadioAvailability = MatchRadioCommunicationSnapshotProjector.CreateRadioAvailability(matchState, participantSeat),
+                OwnRadioAvailability =
+                    MatchRadioCommunicationSnapshotProjector.CreateRadioAvailability(matchState, participantSeat),
                 MissionConditionProgress = new MissionConditionProgressSnapshot
                 {
                     TricksWonWithNormalOneCount = matchState.TrickStatistics.TricksWonWithNormalOneCount,
@@ -42,7 +43,8 @@ namespace Application.UseCases
                 },
                 MissionRetry = MatchMissionRetrySnapshotProjector.CreateMissionRetry(transition),
                 MissionEvaluation = MatchEvaluationSnapshotProjector.CreateMissionEvaluation(matchState),
-                MissionPreparation = MatchObjectiveDraftSnapshotProjector.CreateMissionPreparation(matchState, participantSeat),
+                MissionPreparation =
+                    MatchObjectiveDraftSnapshotProjector.CreateMissionPreparation(matchState, participantSeat),
                 DistressSignal = CreateDistressSignalSnapshot(matchState),
                 DepartureResolution = CreateDepartureResolutionSnapshot(matchState)
             };

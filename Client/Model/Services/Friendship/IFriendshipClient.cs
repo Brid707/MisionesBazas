@@ -10,15 +10,15 @@ namespace Model.Services
     /// </summary>
     public interface IFriendshipClient : IDisposable
     {
-        event Action<FriendRequest> FriendRequestReceived;
+        event EventHandler<FriendRequestReceivedEventArgs> FriendRequestReceived;
 
-        event Action<int, bool> FriendStatusChanged;
+        event EventHandler<FriendStatusChangedEventArgs> FriendStatusChanged;
 
-        event Action<int> FriendRemoved;
+        event EventHandler<FriendRemovedEventArgs> FriendRemoved;
 
-        event Action<GameInvitation> GameInvitationReceived;
+        event EventHandler<GameInvitationReceivedEventArgs> GameInvitationReceived;
 
-        event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         Task SubscribeSocialEventsAsync(int userId);
 

@@ -6,27 +6,6 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 namespace Model.Services
 {
     /// <summary>
-    /// Specifies the categorization of communication or connection errors encountered during authentication.
-    /// </summary>
-    public enum AuthenticationErrorType
-    {
-        /// <summary>
-        /// Indicates that the remote server endpoint could not be found or reached.
-        /// </summary>
-        ConnectionFailed,
-
-        /// <summary>
-        /// Indicates that the authentication request timed out waiting for a server response.
-        /// </summary>
-        Timeout,
-
-        /// <summary>
-        /// Indicates that a general communication fault occurred while contacting the server.
-        /// </summary>
-        CommunicationError
-    }
-
-    /// <summary>
     /// Manages client-side WCF communication and handles duplex authentication callbacks.
     /// </summary>
     public sealed class AuthenticationClient : IUserLoginCallback, IDisposable
@@ -55,12 +34,12 @@ namespace Model.Services
         /// <summary>
         /// Occurs when an authentication request completes on the server.
         /// </summary>
-        public event Action<bool, string, User> LoginCompleted;
+        public event EventHandler<LoginCompletedEventArgs> LoginCompleted;
 
         /// <summary>
         /// Occurs when a network or communication fault prevents completing the request.
         /// </summary>
-        public event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         /// <summary>
         /// Sends an asynchronous user login request to the authentication service.
@@ -102,7 +81,7 @@ namespace Model.Services
         /// <param name="user">The authenticated user profile data, or null if login failed.</param>
         public void LoginResult(bool isSuccessful, string message, User user)
         {
-            LoginCompleted?.Invoke(isSuccessful, message, user);
+            LoginCompleted?.Invoke(this, new LoginCompletedEventArgs(isSuccessful, message, user));
         }
 
         /// <summary>
@@ -163,7 +142,7 @@ namespace Model.Services
 
         private void RaiseConnectionError(AuthenticationErrorType errorType)
         {
-            ConnectionErrorOccurred?.Invoke(errorType);
+            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
     }
 }

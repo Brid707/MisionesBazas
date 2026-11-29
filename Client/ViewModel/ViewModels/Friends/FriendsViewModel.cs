@@ -227,14 +227,14 @@ namespace ViewModel.ViewModels
             _friendshipSession.FriendsListChanged += OnSessionFriendsListChanged;
         }
 
-        private void OnSessionFriendsListChanged()
+        private void OnSessionFriendsListChanged(object sender, EventArgs e)
         {
             _ = LoadFriendsListAsync();
         }
 
-        private void OnServerFriendStatusChanged(int friendUserId, bool isOnline)
+        private void OnServerFriendStatusChanged(object sender, FriendStatusChangedEventArgs e)
         {
-            FriendItemViewModel statusSnapshot = new FriendItemViewModel(friendUserId, string.Empty, isOnline);
+            FriendItemViewModel statusSnapshot = new FriendItemViewModel(e.FriendUserId, string.Empty, e.IsOnline);
 
             if (_uiSyncContext != null && SynchronizationContext.Current != _uiSyncContext)
             {
@@ -272,8 +272,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnServerFriendRemoved(int friendUserId)
+        private void OnServerFriendRemoved(object sender, FriendRemovedEventArgs e)
         {
+            int friendUserId = e.RemovedByUserId;
             if (_uiSyncContext != null && SynchronizationContext.Current != _uiSyncContext)
             {
                 _uiSyncContext.Post(RemoveFriendFromListCallback, friendUserId);
@@ -303,8 +304,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnServerGameInvitationReceived(GameInvitation gameInvitation)
+        private void OnServerGameInvitationReceived(object sender, GameInvitationReceivedEventArgs e)
         {
+            GameInvitation gameInvitation = e.Invitation;
             if (gameInvitation != null)
             {
                 GameInvitationItemViewModel invitationItem = new GameInvitationItemViewModel(new GameInvitationDetails

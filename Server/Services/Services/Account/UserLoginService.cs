@@ -65,24 +65,31 @@ namespace Services.Services
 
         private void NotifyLoginStorageFailure(string email)
         {
-            SafeNotifyLoginResult(email, false, MessageStorageUnavailable, null);
+            var payload = new LoginNotificationPayload
+            {
+                Email = email,
+                IsLoginSuccessful = false,
+                ResponseMessage = MessageStorageUnavailable,
+                User = null
+            };
+            SafeNotifyLoginResult(payload);
         }
 
-        private void SafeNotifyLoginResult(string email, bool isLoginSuccessful, string responseMessage, User user)
+        private void SafeNotifyLoginResult(LoginNotificationPayload payload)
         {
             try
             {
                 OperationContext.Current?
                     .GetCallbackChannel<IUserLoginCallback>()?
-                    .LoginResult(isLoginSuccessful, responseMessage, user);
+                    .LoginResult(payload.IsLoginSuccessful, payload.ResponseMessage, payload.User);
             }
             catch (CommunicationException)
             {
-                _logger.Warning(LoginCallbackCommunicationFailureTemplate, email);
+                _logger.Warning(LoginCallbackCommunicationFailureTemplate, payload.Email);
             }
             catch (TimeoutException)
             {
-                _logger.Warning(LoginCallbackTimeoutFailureTemplate, email);
+                _logger.Warning(LoginCallbackTimeoutFailureTemplate, payload.Email);
             }
         }
 
@@ -140,7 +147,22 @@ namespace Services.Services
                 }
             }
 
-            SafeNotifyLoginResult(email, isLoginSuccessful, responseMessage, userDto);
+            var payload = new LoginNotificationPayload
+            {
+                Email = email,
+                IsLoginSuccessful = isLoginSuccessful,
+                ResponseMessage = responseMessage,
+                User = userDto
+            };
+            SafeNotifyLoginResult(payload);
+        }
+
+        private sealed class LoginNotificationPayload
+        {
+            public string Email { get; set; }
+            public bool IsLoginSuccessful { get; set; }
+            public string ResponseMessage { get; set; }
+            public User User { get; set; }
         }
     }
 }

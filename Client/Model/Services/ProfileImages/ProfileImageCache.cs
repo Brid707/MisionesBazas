@@ -40,7 +40,7 @@ namespace Model.Services
                 TimeSpan.FromSeconds(RefreshIntervalSeconds), TimeSpan.FromSeconds(RefreshIntervalSeconds));
         }
 
-        public event Action<int> ProfileImageChanged;
+        public event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
 
         public void RegisterPlayer(int profileOwnerUserId)
         {
@@ -189,12 +189,13 @@ namespace Model.Services
             }
             if (hasChanged)
             {
-                ProfileImageChanged?.Invoke(reference.ProfileOwnerUserId);
+                ProfileImageChanged?.Invoke(this, new ProfileImageChangedEventArgs(reference.ProfileOwnerUserId));
             }
         }
 
-        private void OnServerImageChanged(int profileOwnerUserId)
+        private void OnServerImageChanged(object sender, ProfileImageChangedEventArgs e)
         {
+            int profileOwnerUserId = e.ProfileOwnerUserId;
             lock (_entryLock)
             {
                 if (_entries.TryGetValue(profileOwnerUserId, out ProfileImageCacheEntry entry))

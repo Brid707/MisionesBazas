@@ -45,7 +45,9 @@ namespace Application.Ports
         /// <param name="user">The domain user account entity containing credentials and status.</param>
         /// <param name="displayName">The default display name assigned to the player's initial profile.</param>
         /// <returns>The generated unique identifier of the created user.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when a persistence access or constraint error occurs.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when a persistence access or constraint error occurs.
+        /// </exception>
         int CreateUser(UserAccount user, string displayName);
     }
 }

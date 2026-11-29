@@ -93,7 +93,7 @@ namespace Application
         public LobbyActionOutcome CreateLobby(int hostUserId, LobbyConfiguration lobbyConfiguration)
         {
             LobbyActionOutcome outcome;
-            UserAccount hostAccount = TryFindUser(hostUserId, out bool hasDatabaseError);
+            (UserAccount hostAccount, bool hasDatabaseError) = FindUserById(hostUserId);
 
             if (hasDatabaseError)
             {
@@ -530,7 +530,7 @@ namespace Application
         private LobbyActionOutcome TryAddParticipantToLobby(LobbyRoomData lobby, int userId)
         {
             LobbyActionOutcome outcome;
-            UserAccount userAccount = TryFindUser(userId, out bool hasDatabaseError);
+            (UserAccount userAccount, bool hasDatabaseError) = FindUserById(userId);
 
             if (hasDatabaseError)
             {
@@ -725,10 +725,10 @@ namespace Application
             return lobby.Players.FirstOrDefault(player => player.IdUser == userId);
         }
 
-        private UserAccount TryFindUser(int userId, out bool hasDatabaseError)
+        private (UserAccount Account, bool HasDatabaseError) FindUserById(int userId)
         {
             UserAccount account = null;
-            hasDatabaseError = false;
+            bool hasDatabaseError = false;
 
             if (userId > 0)
             {
@@ -751,7 +751,7 @@ namespace Application
                 };
             }
 
-            return account;
+            return (account, hasDatabaseError);
         }
 
         private string GenerateUniqueLobbyCode()

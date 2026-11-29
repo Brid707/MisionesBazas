@@ -34,9 +34,9 @@ namespace View.Views
         /// </summary>
         public string GameCode => _viewModel?.GameCode?.Trim() ?? string.Empty;
 
-        private void OnRequestClose(bool isConfirmed)
+        private void OnRequestClose(object sender, DialogResultEventArgs e)
         {
-            DialogResult = isConfirmed;
+            DialogResult = e.IsConfirmed;
             Close();
         }
     }

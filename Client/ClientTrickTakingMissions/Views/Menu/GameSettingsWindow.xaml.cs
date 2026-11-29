@@ -28,9 +28,9 @@ namespace View.Views
             DataContext = viewModel;
         }
 
-        private void OnRequestClose(bool isConfirmed)
+        private void OnRequestClose(object sender, DialogResultEventArgs e)
         {
-            DialogResult = isConfirmed;
+            DialogResult = e.IsConfirmed;
             Close();
         }
     }

@@ -97,8 +97,14 @@ namespace Application.Models
             int participantUserId, SpecialPreparationChange preparedChange)
         {
             long committedVersion = MatchStateVersion + 1;
-            MissionPreparationCommit commit = SpecialPreparationState.CommitSpecialPreparation(
-                request, participantUserId, preparedChange, committedVersion);
+            var commitContext = new SpecialPreparationCommitContext
+            {
+                Request = request,
+                ParticipantUserId = participantUserId,
+                PreparedChange = preparedChange,
+                CommittedVersion = committedVersion
+            };
+            MissionPreparationCommit commit = SpecialPreparationState.CommitSpecialPreparation(commitContext);
             MissionAttempt = preparedChange.UpdatedAttempt;
             MatchStateVersion = commit.CommittedMatchStateVersion;
             return commit;

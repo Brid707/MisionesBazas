@@ -16,6 +16,7 @@ namespace View.Converters
         private static readonly ConditionalWeakTable<byte[], BitmapImage> DecodedProfileImages =
             new ConditionalWeakTable<byte[], BitmapImage>();
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             BitmapImage image = null;
@@ -57,6 +58,7 @@ namespace View.Converters
             return image;
         }
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

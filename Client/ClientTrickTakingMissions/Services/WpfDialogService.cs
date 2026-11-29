@@ -140,7 +140,9 @@ namespace View.Services
         /// Displays a yes/no confirmation prompt mapped from an integer message code.
         /// </summary>
         /// <param name="messageCode">The integer identifier from <see cref="MessageCode"/>.</param>
-        /// <returns><see langword="true"/> when the user confirms the action; otherwise <see langword="false"/>.</returns>
+        /// <returns>
+        /// <see langword="true"/> when the user confirms the action; otherwise <see langword="false"/>.
+        /// </returns>
         public bool IsConfirmationAccepted(int messageCode)
         {
             string message = ResolveMessage(messageCode);

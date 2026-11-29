@@ -164,7 +164,6 @@
     <Compile Include="User.cs">
       <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="UserPartial.cs" />
     <Compile Include="Repository\UserRepository.cs" />
     <Compile Include="Repository\ChatInfractionRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

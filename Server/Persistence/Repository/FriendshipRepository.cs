@@ -1,6 +1,3 @@
-using Application.Models.Friendship;
-using Application.Ports;
-using Persistence.Entities;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -10,6 +7,9 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Application.Models.Friendship;
+using Application.Ports;
+using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Persistence.Repository

@@ -17,28 +17,29 @@ namespace Application.Models
         public Dictionary<int, MatchActionRequestBudget> PreparationBudgetsByParticipant { get; } =
             new Dictionary<int, MatchActionRequestBudget>();
 
-        public MissionPreparationCommit CommitSpecialPreparation(MissionPreparationRequest request,
-            int participantUserId, SpecialPreparationChange preparedChange, long committedVersion)
+        public MissionPreparationCommit CommitSpecialPreparation(SpecialPreparationCommitContext context)
         {
             var commit = new MissionPreparationCommit
             {
-                MissionPreparationSubmissionId = request.MissionPreparationSubmissionId,
-                CommittedMatchStateVersion = committedVersion,
+                MissionPreparationSubmissionId = context.Request.MissionPreparationSubmissionId,
+                CommittedMatchStateVersion = context.CommittedVersion,
                 HasStateChanged = true
             };
             var retained = new ProcessedMissionPreparation
             {
-                ParticipantUserId = participantUserId,
-                Request = request,
+                ParticipantUserId = context.ParticipantUserId,
+                Request = context.Request,
                 Commit = commit
             };
-            Guid nextStageId = preparedChange.HasStageChanged ? Guid.NewGuid() : MissionPreparationStageId;
-            ProcessedPreparationSubmissions.Add(request.MissionPreparationSubmissionId, retained);
-            BlindResponsesBySeat = preparedChange.ResponsesBySeat;
-            if (preparedChange.HasStageChanged)
+            Guid nextStageId = context.PreparedChange.HasStageChanged
+                ? Guid.NewGuid()
+                : MissionPreparationStageId;
+            ProcessedPreparationSubmissions.Add(context.Request.MissionPreparationSubmissionId, retained);
+            BlindResponsesBySeat = context.PreparedChange.ResponsesBySeat;
+            if (context.PreparedChange.HasStageChanged)
             {
                 MissionPreparationStageId = nextStageId;
-                PreparationStageOpenedVersion = committedVersion;
+                PreparationStageOpenedVersion = context.CommittedVersion;
             }
             return commit;
         }

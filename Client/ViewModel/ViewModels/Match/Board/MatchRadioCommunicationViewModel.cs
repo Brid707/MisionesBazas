@@ -79,7 +79,8 @@ namespace ViewModel.ViewModels
             RadioCommunications = new ObservableCollection<PlayerRadioCommunicationViewModel>();
 
             SubmitRadioCommunicationCommand = new AsyncRelayCommand(SubmitRadioCommunicationAsync, CanSubmitRadio);
-            ToggleCommunicationModeCommand = new RelayCommand(ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
+            ToggleCommunicationModeCommand = new RelayCommand(
+                ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
         }
 
         public ObservableCollection<RadioMarkerOptionViewModel> AvailableRadioMarkers { get; }

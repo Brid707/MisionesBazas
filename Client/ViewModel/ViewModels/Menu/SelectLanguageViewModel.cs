@@ -18,7 +18,7 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the dialog requests to be closed following a selection or cancel action.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SelectLanguageViewModel"/> class with the language service.
@@ -51,18 +51,18 @@ namespace ViewModel.ViewModels
         private void ExecuteSelectSpanish()
         {
             _languageService.ChangeLanguage(SpanishCultureCode);
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
         private void ExecuteSelectEnglish()
         {
             _languageService.ChangeLanguage(EnglishCultureCode);
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
     }
 }

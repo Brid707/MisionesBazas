@@ -22,7 +22,8 @@ namespace Application.UseCases
         private const string ProfileImageServiceBusyTemplate =
             "Profile image upload rejected for user {UserId}: image processing service is busy.";
         private const string ProfileImageReplacementPersistenceFailureTemplate =
-            "Profile image replacement aborted for user {UserId} due to database failure; cleaned up orphaned image {ProfileImageId}.";
+            "Profile image replacement aborted for user {UserId} due to database failure; " +
+            "cleaned up orphaned image {ProfileImageId}.";
 
         private readonly IProfileImageProcessor _profileImageProcessor;
         private readonly IProfileImageStorage _profileImageStorage;

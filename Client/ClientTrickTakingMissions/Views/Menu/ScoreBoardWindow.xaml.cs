@@ -31,7 +31,7 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.RequestClose += () => this.Close();
+                _viewModel.RequestClose += (sender, e) => Close();
             }
         }
     }

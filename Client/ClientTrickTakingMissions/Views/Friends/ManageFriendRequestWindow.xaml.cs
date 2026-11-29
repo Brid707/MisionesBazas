@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using Model.Session;
 using View.Services;
@@ -27,7 +28,7 @@ namespace View.Views
             DataContext = viewModel;
         }
 
-        private void OnRequestClose()
+        private void OnRequestClose(object sender, EventArgs e)
         {
             Close();
         }

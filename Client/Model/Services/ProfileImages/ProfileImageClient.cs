@@ -32,7 +32,7 @@ namespace Model.Services
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public event Action<int> ProfileImageChanged;
+        public event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
 
         public Task<PlayerProfileImageReference[]> GetPlayerProfileImagesAsync(int[] profileOwnerUserIds)
         {
@@ -65,7 +65,7 @@ namespace Model.Services
 
         public void OnPlayerProfileImageChanged(int profileOwnerUserId)
         {
-            ProfileImageChanged?.Invoke(profileOwnerUserId);
+            ProfileImageChanged?.Invoke(this, new ProfileImageChangedEventArgs(profileOwnerUserId));
         }
 
         private Task<T> ExecuteAsync<T>(Func<IProfileImageService, T> operation)

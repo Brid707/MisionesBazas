@@ -41,31 +41,31 @@ namespace Model.Services
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
             _matchClient = new LobbyMatchClient(() => _client, EnsureClientIsOpen, _logger);
-            _matchClient.MatchStateChanged += version => MatchStateChanged?.Invoke(version);
+            _matchClient.MatchStateChanged += (sender, e) => MatchStateChanged?.Invoke(this, e);
             InitializeClient();
         }
 
         public event EventHandler<LobbyStateChangedEventArgs> LobbyStateChanged;
 
-        public event Action<LobbyPlayer> PlayerJoined;
+        public event EventHandler<LobbyPlayerEventArgs> PlayerJoined;
 
-        public event Action<int, string> PlayerLeft;
+        public event EventHandler<PlayerLeftEventArgs> PlayerLeft;
 
-        public event Action<int, bool> PlayerReadyStatusChanged;
+        public event EventHandler<PlayerReadinessChangedEventArgs> PlayerReadyStatusChanged;
 
-        public event Action<LobbyMessage> ChatMessageReceived;
+        public event EventHandler<LobbyMessageEventArgs> ChatMessageReceived;
 
         public event EventHandler<ChatAccountBanAppliedEventArgs> ChatAccountBanApplied;
 
-        public event Action<int> GameStarted;
+        public event EventHandler<GameStartedEventArgs> GameStarted;
 
-        public event Action<string> LobbyDisbanded;
+        public event EventHandler<LobbyDisbandedEventArgs> LobbyDisbanded;
 
         public event EventHandler<MatchReturnedToLobbyEventArgs> MatchReturnedToLobby;
 
-        public event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
-        public event Action<long> MatchStateChanged;
+        public event EventHandler<MatchStateChangedEventArgs> MatchStateChanged;
 
         /// <summary>
         /// Sends an asynchronous request to create a new lobby room on the server.
@@ -325,32 +325,32 @@ namespace Model.Services
 
         public void OnPlayerJoinedLobby(LobbyPlayer player)
         {
-            PlayerJoined?.Invoke(player);
+            PlayerJoined?.Invoke(this, new LobbyPlayerEventArgs(player));
         }
 
         public void OnPlayerLeftLobby(int userId, string reason)
         {
-            PlayerLeft?.Invoke(userId, reason);
+            PlayerLeft?.Invoke(this, new PlayerLeftEventArgs(userId, reason));
         }
 
         public void OnPlayerReadyStatusChanged(int userId, bool isReady)
         {
-            PlayerReadyStatusChanged?.Invoke(userId, isReady);
+            PlayerReadyStatusChanged?.Invoke(this, new PlayerReadinessChangedEventArgs(userId, isReady));
         }
 
         public void OnReceiveLobbyChatMessage(LobbyMessage message)
         {
-            ChatMessageReceived?.Invoke(message);
+            ChatMessageReceived?.Invoke(this, new LobbyMessageEventArgs(message));
         }
 
         public void OnGameStarting(int gameId)
         {
-            GameStarted?.Invoke(gameId);
+            GameStarted?.Invoke(this, new GameStartedEventArgs(gameId));
         }
 
         public void OnLobbyDisbanded(string reason)
         {
-            LobbyDisbanded?.Invoke(reason);
+            LobbyDisbanded?.Invoke(this, new LobbyDisbandedEventArgs(reason));
         }
 
         public void OnMatchReturnedToLobby(Lobby lobby, int departedUserId)
@@ -378,7 +378,7 @@ namespace Model.Services
             if (!_isLobbyClientDisposed)
             {
                 _logger.Warning(ChannelDisconnectedTemplate);
-                ConnectionErrorOccurred?.Invoke(AuthenticationErrorType.CommunicationError);
+                RaiseConnectionError(AuthenticationErrorType.CommunicationError);
             }
         }
 
@@ -441,7 +441,7 @@ namespace Model.Services
 
         private void RaiseConnectionError(AuthenticationErrorType errorType)
         {
-            ConnectionErrorOccurred?.Invoke(errorType);
+            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
 
         public void OnMatchStateChanged(long matchStateVersion)

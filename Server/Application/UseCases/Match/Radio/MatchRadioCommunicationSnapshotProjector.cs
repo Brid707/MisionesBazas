@@ -30,7 +30,8 @@ namespace Application.UseCases
                 { CommunicationRuleType.DisruptionUntilTrick3, RadioCommunicationMode.DisruptionUntilTrick3 }
             };
 
-        private static readonly IReadOnlyDictionary<RadioCommunicationRejection, RadioCommunicationFailureReason> RadioAvailabilityFailures =
+        private static readonly IReadOnlyDictionary<RadioCommunicationRejection, RadioCommunicationFailureReason>
+            RadioAvailabilityFailures =
             new Dictionary<RadioCommunicationRejection, RadioCommunicationFailureReason>
             {
                 { RadioCommunicationRejection.None, RadioCommunicationFailureReason.None },

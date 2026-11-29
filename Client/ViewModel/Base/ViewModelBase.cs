@@ -13,7 +13,9 @@ namespace ViewModel.Base
         /// <summary>
         /// Raises the PropertyChanged event for the specified property name.
         /// </summary>
-        /// <param name="propertyName">The name of the property that changed. Automatically supplied by [CallerMemberName].</param>
+        /// <param name="propertyName">
+        /// The name of the property that changed. Automatically supplied by [CallerMemberName].
+        /// </param>
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

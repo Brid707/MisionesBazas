@@ -30,7 +30,7 @@ namespace Model.Services
             InitializeClient();
         }
 
-        public event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         public async Task<IList<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId)
         {
@@ -226,7 +226,7 @@ namespace Model.Services
 
         private void RaiseConnectionError(AuthenticationErrorType errorType)
         {
-            ConnectionErrorOccurred?.Invoke(errorType);
+            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
     }
 }

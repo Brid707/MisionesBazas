@@ -128,6 +128,7 @@
     <Compile Include="Mapping\MatchGameplayMapper.cs" />
 <Compile Include="Contracts\Match\IMatchService.cs" />
     <Compile Include="Contracts\Account\IAccountManagementService.cs" />
+    <Compile Include="Contracts\Account\IUserLoginCallback.cs" />
     <Compile Include="Contracts\Account\IUserLoginService.cs" />
     <Compile Include="DataContracts\Friends\Friend.cs" />
     <Compile Include="DataContracts\Friends\FriendRequest.cs" />
@@ -141,6 +142,7 @@
     <Compile Include="DataContracts\Account\User.cs" />
     <Compile Include="DataContracts\Account\UserRegister.cs" />
     <Compile Include="Services\ChannelDisconnectObserver.cs" />
+    <Compile Include="Services\Friends\FriendStatusNotification.cs" />
     <Compile Include="Services\Friends\FriendshipService.cs" />
     <Compile Include="Services\Friends\FriendsRequestService.cs" />
     <Compile Include="Services\Lobby\LobbyService.cs" />

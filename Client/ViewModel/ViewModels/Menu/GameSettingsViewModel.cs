@@ -25,7 +25,8 @@ namespace ViewModel.ViewModels
         private const int MaximumMissionCount = 50;
         private const int DefaultMissionCount = 5;
         private const string LogLobbyOperationUnavailable = "Lobby operation {Operation} failed: service unavailable.";
-        private const string LogLobbyOperationRejected = "Lobby operation {Operation} rejected with ErrorCode={ErrorCode}.";
+        private const string LogLobbyOperationRejected =
+            "Lobby operation {Operation} rejected with ErrorCode={ErrorCode}.";
         private const string OperationCreateLobby = "CreateLobby";
         private const string OperationUpdateLobbySettings = "UpdateLobbySettings";
 
@@ -59,7 +60,7 @@ namespace ViewModel.ViewModels
             ConfirmCommand = new AsyncRelayCommand(ExecuteConfirmAsync);
         }
 
-        public event Action<bool> RequestClose;
+        public event EventHandler<DialogResultEventArgs> RequestClose;
 
         public List<int> AvailablePlayerCounts { get; }
 
@@ -99,7 +100,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke(false);
+            RequestClose?.Invoke(this, new DialogResultEventArgs(false));
         }
 
         private async Task ExecuteConfirmAsync()
@@ -143,7 +144,7 @@ namespace ViewModel.ViewModels
             if (configurationUpdate?.IsSuccess == true && configurationUpdate.Lobby != null)
             {
                 _lobbySession.SetLobby(configurationUpdate.Lobby);
-                RequestClose?.Invoke(true);
+                RequestClose?.Invoke(this, new DialogResultEventArgs(true));
             }
             else
             {
@@ -195,7 +196,7 @@ namespace ViewModel.ViewModels
             else
             {
                 _lobbySession.SetLobby(result.Lobby);
-                RequestClose?.Invoke(true);
+                RequestClose?.Invoke(this, new DialogResultEventArgs(true));
             }
         }
     }

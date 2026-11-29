@@ -1,7 +1,7 @@
 namespace ViewModel.Services
 {
     /// <summary>
-    /// Service interface to decouple UI messages from ViewModels using integer codes from <see cref="Constants.MessageCode"/>.
+    /// Service interface to decouple UI messages from ViewModels using codes from <see cref="Constants.MessageCode"/>.
     /// </summary>
     public interface IDialogService
     {

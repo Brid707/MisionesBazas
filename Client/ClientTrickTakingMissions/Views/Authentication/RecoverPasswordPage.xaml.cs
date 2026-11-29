@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using View.Services;
@@ -25,7 +26,8 @@ namespace View.Views
         /// </summary>
         /// <param name="email">The email address of the account being recovered.</param>
         public RecoverPasswordPage(string email)
-            : this(new RecoverPasswordViewModel(ClientLoggingRuntime.CreateUiServices<RecoverPasswordViewModel>(), email))
+            : this(new RecoverPasswordViewModel(
+                ClientLoggingRuntime.CreateUiServices<RecoverPasswordViewModel>(), email))
         {
         }
 
@@ -47,7 +49,7 @@ namespace View.Views
             }
         }
 
-        private void OnRequestBack()
+        private void OnRequestBack(object sender, EventArgs e)
         {
             ForgotPasswordWindow parent = Window.GetWindow(this) as ForgotPasswordWindow;
             if (parent != null)
@@ -60,7 +62,7 @@ namespace View.Views
             }
         }
 
-        private void OnRequestClose()
+        private void OnRequestClose(object sender, EventArgs e)
         {
             Window.GetWindow(this)?.Close();
         }

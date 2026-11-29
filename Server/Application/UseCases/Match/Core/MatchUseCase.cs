@@ -154,22 +154,26 @@ namespace Application.UseCases
             return _distressSignalHandler.SubmitDistressSignal(request, participantUserId);
         }
 
-        public ObjectiveDraftDecision ProcessObjectiveDraftAction(ObjectiveDraftSubmission submission, int participantUserId)
+        public ObjectiveDraftDecision ProcessObjectiveDraftAction(ObjectiveDraftSubmission submission,
+            int participantUserId)
         {
             return _objectiveDraftHandler.ProcessObjectiveDraftAction(submission, participantUserId);
         }
 
-        public RadioCommunicationCommit SubmitRadioCommunication(RadioCommunicationRequest request, int participantUserId)
+        public RadioCommunicationCommit SubmitRadioCommunication(RadioCommunicationRequest request,
+            int participantUserId)
         {
             return _radioCommunicationHandler.SubmitRadioCommunication(request, participantUserId);
         }
 
-        public MissionPreparationCommit ProcessMissionPreparation(MissionPreparationRequest request, int participantUserId)
+        public MissionPreparationCommit ProcessMissionPreparation(MissionPreparationRequest request,
+            int participantUserId)
         {
             return _specialPreparationHandler.ProcessMissionPreparation(request, participantUserId);
         }
 
-        public MissionRetryConfirmation ConfirmMissionRetry(MissionRetryRequest missionRetryRequest, int participantUserId)
+        public MissionRetryConfirmation ConfirmMissionRetry(MissionRetryRequest missionRetryRequest,
+            int participantUserId)
         {
             return _missionRetryHandler.ConfirmMissionRetry(missionRetryRequest, participantUserId);
         }
@@ -182,7 +186,8 @@ namespace Application.UseCases
         public MissionTransitionExecutionResult ReleaseMissionTransitionReservation(
             MissionTransitionWork transitionWork, bool hasPreparationFailed)
         {
-            return _transitionExecutionHandler.ReleaseMissionTransitionReservation(transitionWork, hasPreparationFailed);
+            return _transitionExecutionHandler.ReleaseMissionTransitionReservation(
+                transitionWork, hasPreparationFailed);
         }
 
         public MissionTransitionExecutionResult ExecuteScheduledMissionTransition(
@@ -202,7 +207,8 @@ namespace Application.UseCases
             return _departureHandler.SubmitDepartureResolutionVote(request, participantUserId);
         }
 
-        internal static MissionRoleAssignmentContext CreateRoleContext(MatchState matchState, int actorSeat, int targetSeat)
+        internal static MissionRoleAssignmentContext CreateRoleContext(MatchState matchState, int actorSeat,
+            int targetSeat)
         {
             return MatchSpecialPreparationHandler.CreateRoleContext(matchState, actorSeat, targetSeat);
         }

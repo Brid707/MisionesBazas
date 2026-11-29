@@ -226,9 +226,9 @@ namespace ViewModel.ViewModels
             };
         }
 
-        private void OnLobbyChatMessageReceived(LobbyMessage publishedChatMessage)
+        private void OnLobbyChatMessageReceived(object sender, LobbyMessageEventArgs e)
         {
-            DispatchChatUiAction(() => AppendPublishedChatMessage(publishedChatMessage));
+            DispatchChatUiAction(() => AppendPublishedChatMessage(e.Message));
         }
 
         private void AppendPublishedChatMessage(LobbyMessage publishedChatMessage)

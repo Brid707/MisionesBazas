@@ -1,12 +1,12 @@
-using Application.Models.Friendship;
-using Application.Ports;
-using Services.Contracts.Friendship;
-using Services.DataContracts.Friendship;
-using Services.DataContracts;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ServiceModel;
+using Application.Models.Friendship;
+using Application.Ports;
+using Services.Contracts.Friendship;
+using Services.DataContracts;
+using Services.DataContracts.Friendship;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Services.Services
@@ -144,12 +144,14 @@ namespace Services.Services
             }
         }
 
-        internal static void NotifySingleFriendStatus(int targetSubscriberUserId, int friendUserId, bool isOnline,
+        internal static void NotifySingleFriendStatus(FriendStatusNotification notification,
             ILoggerService logger = null)
         {
-            if (OnlineSubscribers.TryGetValue(targetSubscriberUserId, out IFriendshipServiceCallback callback))
+            if (notification != null &&
+                OnlineSubscribers.TryGetValue(notification.TargetSubscriberUserId,
+                    out IFriendshipServiceCallback callback))
             {
-                TrySendStatusChangedCallback(targetSubscriberUserId, callback, friendUserId, isOnline, logger);
+                TrySendStatusChangedCallback(notification, callback, logger);
             }
         }
 
@@ -190,7 +192,13 @@ namespace Services.Services
 
             foreach (FriendSummaryData friend in friends)
             {
-                NotifySingleFriendStatus(friend.IdUser, userId, isOnline, _logger);
+                var statusNotification = new FriendStatusNotification
+                {
+                    TargetSubscriberUserId = friend.IdUser,
+                    FriendUserId = userId,
+                    IsOnline = isOnline
+                };
+                NotifySingleFriendStatus(statusNotification, _logger);
             }
         }
 
@@ -228,14 +236,16 @@ namespace Services.Services
             return userId > 0;
         }
 
-        private static void TrySendStatusChangedCallback(int targetSubscriberUserId,
-            IFriendshipServiceCallback callback, int friendUserId, bool isOnline, ILoggerService logger)
+        private static void TrySendStatusChangedCallback(FriendStatusNotification notification,
+            IFriendshipServiceCallback callback, ILoggerService logger)
         {
+            int targetSubscriberUserId = notification.TargetSubscriberUserId;
+
             try
             {
                 if (IsCallbackChannelOpen(callback))
                 {
-                    callback.OnFriendStatusChanged(friendUserId, isOnline);
+                    callback.OnFriendStatusChanged(notification.FriendUserId, notification.IsOnline);
                 }
                 else
                 {

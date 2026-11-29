@@ -36,7 +36,7 @@ namespace ViewModel.ViewModels
         private string _username;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="SendFriendRequestViewModel"/> class using default session state.
+        /// Initializes a new instance of <see cref="SendFriendRequestViewModel"/> using default session state.
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         public SendFriendRequestViewModel(ViewModelUiServices uiServices)

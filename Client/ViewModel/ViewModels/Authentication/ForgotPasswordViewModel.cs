@@ -18,12 +18,12 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the dialog requests to close.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Occurs when a valid email address is submitted to proceed to verification code entry.
         /// </summary>
-        public event Action<string> EmailSubmitted;
+        public event EventHandler<EmailSubmittedEventArgs> EmailSubmitted;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ForgotPasswordViewModel"/> class.
@@ -75,7 +75,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
         private void ExecuteSend()
@@ -89,7 +89,7 @@ namespace ViewModel.ViewModels
             else
             {
                 IsRecoveryStepVisible = true;
-                EmailSubmitted?.Invoke(trimmedEmail);
+                EmailSubmitted?.Invoke(this, new EmailSubmittedEventArgs(trimmedEmail));
             }
         }
     }

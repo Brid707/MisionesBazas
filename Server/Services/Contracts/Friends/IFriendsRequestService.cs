@@ -1,11 +1,11 @@
-using Services.DataContracts.Friendship;
-using Services.DataContracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
 using System.Text;
 using System.Threading.Tasks;
+using Services.DataContracts;
+using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship
 {

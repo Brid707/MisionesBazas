@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Domain;
 using Application.Models;
+using Domain;
 using TrickTakingMissions.Rules.Enums;
 
 namespace Application.UseCases

@@ -110,7 +110,8 @@ namespace Domain
             };
         }
 
-        public static MissionEvaluationResult InProgress(IReadOnlyList<MissionObjective> objectives, string message = null)
+        public static MissionEvaluationResult InProgress(IReadOnlyList<MissionObjective> objectives,
+            string message = null)
         {
             return new MissionEvaluationResult
             {

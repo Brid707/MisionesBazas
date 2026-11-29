@@ -66,7 +66,9 @@ namespace Domain
         /// Validates that the password hash represents a valid 64-character hexadecimal SHA-256 digest.
         /// </summary>
         /// <param name="passwordHash">The hexadecimal hash string to evaluate.</param>
-        /// <returns>True if the hash is non-empty and contains exactly 64 hexadecimal characters; otherwise, false.</returns>
+        /// <returns>
+        /// True if the hash is non-empty and contains 64 hexadecimal characters; otherwise, false.
+        /// </returns>
         public static bool IsPasswordHashValid(string passwordHash)
         {
             bool isValid = false;

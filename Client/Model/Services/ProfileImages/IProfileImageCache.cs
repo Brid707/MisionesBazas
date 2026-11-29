@@ -8,7 +8,7 @@ namespace Model.Services
     /// </summary>
     public interface IProfileImageCache : IDisposable
     {
-        event Action<int> ProfileImageChanged;
+        event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
         void RegisterPlayer(int profileOwnerUserId);
         void UnregisterPlayer(int profileOwnerUserId);
         Task<byte[]> LoadProfileImageAsync(int profileOwnerUserId);

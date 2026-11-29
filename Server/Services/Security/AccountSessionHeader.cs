@@ -1,5 +1,5 @@
-using System.ServiceModel.Channels;
 using System.ServiceModel;
+using System.ServiceModel.Channels;
 
 
 namespace Services.Security

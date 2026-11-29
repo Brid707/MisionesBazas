@@ -3,7 +3,7 @@ using TrickTakingMissions.Rules.Enums;
 namespace Domain
 {
     /// <summary>
-    /// Represents an active objective card in a mission attempt, including its visibility, assigned seat, and completion status.
+    /// Represents an active objective card in a mission attempt, including visibility, seat, and completion state.
     /// </summary>
     public sealed record MissionObjective
     {

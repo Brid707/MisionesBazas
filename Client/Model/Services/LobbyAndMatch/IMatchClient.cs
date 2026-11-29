@@ -15,7 +15,7 @@ namespace Model.Services
             MissionRoleAssignmentSubmission submission, int participantUserId);
         Task<MissionPreparationConfirmation> RespondToBlindObjectivesAsync(
             BlindObjectiveResponseSubmission submission, int participantUserId);
-        event Action<long> MatchStateChanged;
+        event EventHandler<MatchStateChangedEventArgs> MatchStateChanged;
         Task<RadioCommunicationConfirmation> SubmitRadioCommunicationAsync(
             RadioCommunicationSubmission submission, int participantUserId);
         Task<MissionObjectiveDraftDecision> ProcessObjectiveDraftActionAsync(

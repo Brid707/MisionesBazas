@@ -86,16 +86,17 @@ namespace Services.Services
 
         private void DeliverPendingNotifications(object _)
         {
-            int profileOwnerUserId;
-            while (HasDequeuedPendingProfileImageOwner(out profileOwnerUserId))
+            (bool hasPendingOwner, int profileOwnerUserId) = DequeuePendingProfileImageOwner();
+            while (hasPendingOwner)
             {
                 NotifyAllSubscribers(profileOwnerUserId);
+                (hasPendingOwner, profileOwnerUserId) = DequeuePendingProfileImageOwner();
             }
         }
 
-        private bool HasDequeuedPendingProfileImageOwner(out int profileOwnerUserId)
+        private (bool HasPendingOwner, int ProfileOwnerUserId) DequeuePendingProfileImageOwner()
         {
-            profileOwnerUserId = 0;
+            int profileOwnerUserId = 0;
             bool hasPendingOwner;
             lock (_subscriptionLock)
             {
@@ -110,7 +111,7 @@ namespace Services.Services
                     _isDeliveryRunning = false;
                 }
             }
-            return hasPendingOwner;
+            return (hasPendingOwner, profileOwnerUserId);
         }
 
         private void NotifyAllSubscribers(int profileOwnerUserId)

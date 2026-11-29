@@ -37,11 +37,11 @@ namespace Model.Services
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public event Action<long> MatchStateChanged;
+        public event EventHandler<MatchStateChangedEventArgs> MatchStateChanged;
 
         public void NotifyMatchStateChanged(long matchStateVersion)
         {
-            MatchStateChanged?.Invoke(matchStateVersion);
+            MatchStateChanged?.Invoke(this, new MatchStateChangedEventArgs(matchStateVersion));
         }
 
         public bool IsMatchParticipantConnected(Guid matchId, int missionAttemptId)

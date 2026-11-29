@@ -1,12 +1,12 @@
-using Application.Models.Friendship;
-using Application.Ports;
-using Services.Contracts.Friendship;
-using Services.DataContracts.Friendship;
-using Services.DataContracts;
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using Application.Models.Friendship;
+using Application.Ports;
+using Services.Contracts.Friendship;
+using Services.DataContracts;
+using Services.DataContracts.Friendship;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Services.Services
@@ -49,7 +49,13 @@ namespace Services.Services
             if (friendshipActionOutcome.IsSuccess)
             {
                 bool isReceiverOnline = FriendshipService.IsUserOnline(receiverUserId);
-                FriendshipService.NotifySingleFriendStatus(senderUserId, receiverUserId, isReceiverOnline, _logger);
+                var statusNotification = new FriendStatusNotification
+                {
+                    TargetSubscriberUserId = senderUserId,
+                    FriendUserId = receiverUserId,
+                    IsOnline = isReceiverOnline
+                };
+                FriendshipService.NotifySingleFriendStatus(statusNotification, _logger);
             }
 
             return MapToOperationResult(friendshipActionOutcome);

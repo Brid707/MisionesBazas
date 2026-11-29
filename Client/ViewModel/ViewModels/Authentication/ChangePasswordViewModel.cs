@@ -23,7 +23,7 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the dialog requests to close.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangePasswordViewModel"/> class.
@@ -67,7 +67,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
         private void ExecuteConfirm()
@@ -78,7 +78,7 @@ namespace ViewModel.ViewModels
             if (IsPasswordValid(password, confirm))
             {
                 // TODO: Dispatch updated password to WCF service once password update contract is available.
-                RequestClose?.Invoke();
+                RequestClose?.Invoke(this, EventArgs.Empty);
             }
         }
 

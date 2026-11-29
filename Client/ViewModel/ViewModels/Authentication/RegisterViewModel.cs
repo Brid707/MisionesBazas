@@ -39,10 +39,10 @@ namespace ViewModel.ViewModels
         private bool _isLoading;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RegisterViewModel"/> class with injected UI services and WCF client.
+        /// Initializes a new instance of <see cref="RegisterViewModel"/> with injected UI services and WCF client.
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
-        /// <param name="accountManagementClient">Client service managing communication with the account management service.</param>
+        /// <param name="accountManagementClient">Client service managing account registration requests.</param>
         public RegisterViewModel(
             ViewModelUiServices uiServices,
             IAccountManagementClient accountManagementClient)
@@ -55,7 +55,8 @@ namespace ViewModel.ViewModels
             _navigationService = uiServices.NavigationService;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
-            _accountManagementClient = accountManagementClient ?? throw new ArgumentNullException(nameof(accountManagementClient));
+            _accountManagementClient = accountManagementClient ??
+                throw new ArgumentNullException(nameof(accountManagementClient));
 
             _accountManagementClient.ConnectionErrorOccurred += OnConnectionErrorOccurred;
 
@@ -141,7 +142,15 @@ namespace ViewModel.ViewModels
             string password = Password ?? string.Empty;
             string passwordConfirm = PasswordConfirm ?? string.Empty;
 
-            if (IsRegistrationDataValid(email, username, password, passwordConfirm))
+            RegistrationInput registrationInput = new RegistrationInput
+            {
+                Email = email,
+                Username = username,
+                Password = password,
+                PasswordConfirm = passwordConfirm
+            };
+
+            if (IsRegistrationDataValid(registrationInput))
             {
                 IsLoading = true;
 
@@ -195,8 +204,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnConnectionErrorOccurred(AuthenticationErrorType errorType)
+        private void OnConnectionErrorOccurred(object sender, ConnectionErrorEventArgs e)
         {
+            AuthenticationErrorType errorType = e.ErrorType;
             _logger.Error(LogRegistrationConnectionError, errorType);
 
             switch (errorType)
@@ -216,35 +226,35 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private bool IsRegistrationDataValid(string email, string username, string password, string passwordConfirm)
+        private bool IsRegistrationDataValid(RegistrationInput registrationInput)
         {
             bool isValid = false;
 
-            if (string.IsNullOrWhiteSpace(email))
+            if (string.IsNullOrWhiteSpace(registrationInput.Email))
             {
                 _dialogService.ShowWarning(MessageCode.RegisterEmptyEmail);
             }
-            else if (string.IsNullOrWhiteSpace(username))
+            else if (string.IsNullOrWhiteSpace(registrationInput.Username))
             {
                 _dialogService.ShowWarning(MessageCode.RegisterEmptyUsername);
             }
-            else if (string.IsNullOrEmpty(password))
+            else if (string.IsNullOrEmpty(registrationInput.Password))
             {
                 _dialogService.ShowWarning(MessageCode.RegisterEmptyPassword);
             }
-            else if (string.IsNullOrEmpty(passwordConfirm))
+            else if (string.IsNullOrEmpty(registrationInput.PasswordConfirm))
             {
                 _dialogService.ShowWarning(MessageCode.RegisterEmptyPasswordConfirmation);
             }
-            else if (!IsValidEmailFormat(email))
+            else if (!IsValidEmailFormat(registrationInput.Email))
             {
                 _dialogService.ShowWarning(MessageCode.RegisterInvalidEmail);
             }
-            else if (!IsPasswordComplexityMet(password))
+            else if (!IsPasswordComplexityMet(registrationInput.Password))
             {
                 // Warning is dispatched inside IsPasswordComplexityMet
             }
-            else if (!password.Equals(passwordConfirm, StringComparison.Ordinal))
+            else if (!registrationInput.Password.Equals(registrationInput.PasswordConfirm, StringComparison.Ordinal))
             {
                 _dialogService.ShowWarning(MessageCode.RegisterPasswordMismatch);
             }
@@ -254,6 +264,14 @@ namespace ViewModel.ViewModels
             }
 
             return isValid;
+        }
+
+        private sealed class RegistrationInput
+        {
+            public string Email { get; set; }
+            public string Username { get; set; }
+            public string Password { get; set; }
+            public string PasswordConfirm { get; set; }
         }
 
         private bool IsValidEmailFormat(string email)

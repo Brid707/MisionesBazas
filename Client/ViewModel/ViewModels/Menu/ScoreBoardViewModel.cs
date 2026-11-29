@@ -6,27 +6,6 @@ using ViewModel.Base;
 namespace ViewModel.ViewModels
 {
     /// <summary>
-    /// Represents a single player entry in the leaderboard ranking.
-    /// </summary>
-    public sealed class UserRankingItem
-    {
-        /// <summary>
-        /// Gets or sets the ranking position.
-        /// </summary>
-        public int Position { get; set; }
-
-        /// <summary>
-        /// Gets or sets the display username of the player.
-        /// </summary>
-        public string Username { get; set; }
-
-        /// <summary>
-        /// Gets or sets the total accumulated experience points.
-        /// </summary>
-        public int TotalXP { get; set; }
-    }
-
-    /// <summary>
     /// ViewModel for managing leaderboard ranking display and statistics.
     /// </summary>
     public sealed class ScoreBoardViewModel : ViewModelBase
@@ -44,7 +23,7 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the scoreboard requests to close.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScoreBoardViewModel"/> class.
@@ -93,7 +72,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
     }
 }

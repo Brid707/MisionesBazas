@@ -25,15 +25,15 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the view requests returning to the initial email input step.
         /// </summary>
-        public event Action RequestBack;
+        public event EventHandler RequestBack;
 
         /// <summary>
         /// Occurs when the dialog requests to close entirely.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RecoverPasswordViewModel"/> class with the required UI services.
+        /// Initializes a new instance of the <see cref="RecoverPasswordViewModel"/> class.
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         public RecoverPasswordViewModel(ViewModelUiServices uiServices)
@@ -42,7 +42,7 @@ namespace ViewModel.ViewModels
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RecoverPasswordViewModel"/> class with the required UI services and email.
+        /// Initializes a new instance of the <see cref="RecoverPasswordViewModel"/> class with an email.
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         /// <param name="email">The email address of the account being recovered.</param>
@@ -124,12 +124,12 @@ namespace ViewModel.ViewModels
 
         private void ExecuteBack()
         {
-            RequestBack?.Invoke();
+            RequestBack?.Invoke(this, EventArgs.Empty);
         }
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
         private void ExecuteResendCode()

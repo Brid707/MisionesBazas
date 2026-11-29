@@ -33,9 +33,9 @@ namespace ViewModel.ViewModels
             private set => SetProperty(ref _profileImageBytes, value);
         }
 
-        private void OnImageChanged(int profileOwnerUserId)
+        private void OnImageChanged(object sender, ProfileImageChangedEventArgs e)
         {
-            if (profileOwnerUserId == _profileOwnerUserId && !_isDisposed)
+            if (e.ProfileOwnerUserId == _profileOwnerUserId && !_isDisposed)
             {
                 _ = LoadImageAsync();
             }

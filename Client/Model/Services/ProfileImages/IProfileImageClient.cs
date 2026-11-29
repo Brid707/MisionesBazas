@@ -9,7 +9,7 @@ namespace Model.Services
     /// </summary>
     public interface IProfileImageClient : IDisposable
     {
-        event Action<int> ProfileImageChanged;
+        event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
         Task<PlayerProfileImageReference[]> GetPlayerProfileImagesAsync(int[] profileOwnerUserIds);
         Task<ProfileImageContent> GetProfileImageAsync(Guid profileImageId);
         Task<PlayerProfileImageReference> ChangeOwnProfileImageAsync(byte[] selectedProfileImageBytes);

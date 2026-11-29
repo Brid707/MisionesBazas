@@ -39,9 +39,9 @@ namespace Domain
         /// <param name="votesBySeat">The resolution option voted by each remaining connected player.</param>
         /// <param name="remainingPlayerCount">The number of remaining connected players.</param>
         /// <returns>
-        /// <see cref="DisconnectionResolutionOption.RestartMissionWithThreePlayers"/> if all remaining players voted to continue;
-        /// <see cref="DisconnectionResolutionOption.ReturnToLobby"/> if any player voted to return to lobby or if fewer than 3 players remain;
-        /// otherwise, <see cref="DisconnectionResolutionOption.None"/> while votes are still pending.
+        /// <see cref="DisconnectionResolutionOption.RestartMissionWithThreePlayers"/> if remaining players
+        /// voted to continue; <see cref="DisconnectionResolutionOption.ReturnToLobby"/> if any player voted to
+        /// return or if fewer than 3 players remain; otherwise <see cref="DisconnectionResolutionOption.None"/>.
         /// </returns>
         public static DisconnectionResolutionOption ResolveRemainingPlayersDecision(
             IReadOnlyDictionary<byte, DisconnectionResolutionOption> votesBySeat,

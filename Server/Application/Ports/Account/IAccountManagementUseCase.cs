@@ -13,7 +13,9 @@ namespace Application.Ports
         /// <param name="username">The requested unique username.</param>
         /// <param name="email">The email address of the new user.</param>
         /// <param name="passwordHash">The pre-hashed password credential.</param>
-        /// <returns>A <see cref="UserRegistrationOutcome"/> summarizing the result of the registration attempt.</returns>
+        /// <returns>
+        /// A <see cref="UserRegistrationOutcome"/> summarizing the result of the registration attempt.
+        /// </returns>
         UserRegistrationOutcome RegisterUser(string username, string email, string passwordHash);
     }
 }

@@ -66,7 +66,8 @@ namespace Application.UseCases
         private const string PlayerUnblockedSuccessfullyTemplate =
             "Player {TargetUserId} was unblocked by user {BlockerUserId}.";
         private const string FriendshipActionPersistenceFailureTemplate =
-            "Friendship action '{Action}' between users {SourceUserId} and {TargetUserId} aborted due to database failure.";
+            "Friendship action '{Action}' between users {SourceUserId} and {TargetUserId} " +
+            "aborted due to database failure.";
         private const string SendFriendRequestPersistenceFailureTemplate =
             "Send friend request from user {SenderUserId} to '{TargetUsername}' aborted due to database failure.";
         private const string FriendshipQueryPersistenceFailureTemplate =
@@ -150,7 +151,8 @@ namespace Application.UseCases
                 }
                 catch (InvalidOperationException)
                 {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionBlock, blockerUserId, targetUserId);
+                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionBlock, blockerUserId,
+                        targetUserId);
                     friendshipActionOutcome = CreateFriendshipActionOutcome(false,
                         ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
                 }
@@ -279,7 +281,8 @@ namespace Application.UseCases
                 }
                 catch (InvalidOperationException)
                 {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionReject, senderUserId, receiverUserId);
+                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionReject, senderUserId,
+                        receiverUserId);
                     friendshipActionOutcome = CreateFriendshipActionOutcome(false,
                         ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
                 }
@@ -369,7 +372,8 @@ namespace Application.UseCases
                 }
                 catch (InvalidOperationException)
                 {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionUnblock, blockerUserId, targetUserId);
+                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionUnblock, blockerUserId,
+                        targetUserId);
                     friendshipActionOutcome = CreateFriendshipActionOutcome(false,
                         ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
                 }

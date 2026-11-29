@@ -1,5 +1,7 @@
+using System;
 using System.Windows;
 using View.Services;
+using ViewModel.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -32,7 +34,7 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.RequestClose += () => this.Close();
+                _viewModel.RequestClose += (sender, e) => Close();
                 _viewModel.EmailSubmitted += OnEmailSubmitted;
             }
         }
@@ -46,9 +48,9 @@ namespace View.Views
             _viewModel?.ShowInitialStep();
         }
 
-        private void OnEmailSubmitted(string email)
+        private void OnEmailSubmitted(object sender, EmailSubmittedEventArgs e)
         {
-            ContentFrame.Navigate(new RecoverPasswordPage(email));
+            ContentFrame.Navigate(new RecoverPasswordPage(e.Email));
         }
     }
 }

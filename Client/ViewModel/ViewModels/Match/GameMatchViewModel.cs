@@ -423,7 +423,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OnServerLobbyDisbanded(string reason)
+        private void OnServerLobbyDisbanded(object sender, LobbyDisbandedEventArgs e)
         {
             DispatchToUiThread(HandleLobbyDisbanded);
         }

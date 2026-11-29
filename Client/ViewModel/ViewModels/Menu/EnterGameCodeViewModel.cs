@@ -19,7 +19,8 @@ namespace ViewModel.ViewModels
         private const int ServerErrorCodeLobbyFull = 104;
         private const int ServerErrorCodeKickedParticipantReentryDenied = 107;
         private const string LogJoinLobbyUnavailable = "Could not join LobbyCode={LobbyCode}: service unavailable.";
-        private const string LogJoinLobbyRejected = "Joining LobbyCode={LobbyCode} rejected with ErrorCode={ErrorCode}.";
+        private const string LogJoinLobbyRejected =
+            "Joining LobbyCode={LobbyCode} rejected with ErrorCode={ErrorCode}.";
 
         private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
@@ -37,7 +38,7 @@ namespace ViewModel.ViewModels
             JoinCommand = new AsyncRelayCommand(ExecuteJoinAsync);
         }
 
-        public event Action<bool> RequestClose;
+        public event EventHandler<DialogResultEventArgs> RequestClose;
 
         public string GameCode
         {
@@ -51,7 +52,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke(false);
+            RequestClose?.Invoke(this, new DialogResultEventArgs(false));
         }
 
         private async Task ExecuteJoinAsync()
@@ -107,7 +108,7 @@ namespace ViewModel.ViewModels
             else
             {
                 _lobbySession.SetLobby(result.Lobby);
-                RequestClose?.Invoke(true);
+                RequestClose?.Invoke(this, new DialogResultEventArgs(true));
             }
         }
     }

@@ -26,6 +26,7 @@ namespace View.Converters
                 { MissionObjectiveToken.Omega, "Omega" }
             };
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             string tokenPath = null;
@@ -38,6 +39,7 @@ namespace View.Converters
             return tokenPath;
         }
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return Binding.DoNothing;

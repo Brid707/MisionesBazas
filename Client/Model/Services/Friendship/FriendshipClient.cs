@@ -32,15 +32,15 @@ namespace Model.Services
             InitializeClient();
         }
 
-        public event Action<FriendRequest> FriendRequestReceived;
+        public event EventHandler<FriendRequestReceivedEventArgs> FriendRequestReceived;
 
-        public event Action<int, bool> FriendStatusChanged;
+        public event EventHandler<FriendStatusChangedEventArgs> FriendStatusChanged;
 
-        public event Action<int> FriendRemoved;
+        public event EventHandler<FriendRemovedEventArgs> FriendRemoved;
 
-        public event Action<GameInvitation> GameInvitationReceived;
+        public event EventHandler<GameInvitationReceivedEventArgs> GameInvitationReceived;
 
-        public event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         public async Task SubscribeSocialEventsAsync(int userId)
         {
@@ -212,22 +212,22 @@ namespace Model.Services
 
         public void OnReceiveFriendRequest(FriendRequest friendRequest)
         {
-            FriendRequestReceived?.Invoke(friendRequest);
+            FriendRequestReceived?.Invoke(this, new FriendRequestReceivedEventArgs(friendRequest));
         }
 
         public void OnFriendStatusChanged(int friendUserId, bool isOnline)
         {
-            FriendStatusChanged?.Invoke(friendUserId, isOnline);
+            FriendStatusChanged?.Invoke(this, new FriendStatusChangedEventArgs(friendUserId, isOnline));
         }
 
         public void OnFriendRemoved(int friendUserId)
         {
-            FriendRemoved?.Invoke(friendUserId);
+            FriendRemoved?.Invoke(this, new FriendRemovedEventArgs(friendUserId));
         }
 
         public void OnReceiveGameInvitation(GameInvitation gameInvitation)
         {
-            GameInvitationReceived?.Invoke(gameInvitation);
+            GameInvitationReceived?.Invoke(this, new GameInvitationReceivedEventArgs(gameInvitation));
         }
 
         public void Dispose()
@@ -264,7 +264,7 @@ namespace Model.Services
 
         private void RaiseConnectionError(AuthenticationErrorType errorType)
         {
-            ConnectionErrorOccurred?.Invoke(errorType);
+            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
     }
 }

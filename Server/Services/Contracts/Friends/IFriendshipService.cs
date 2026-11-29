@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.ServiceModel;
-using Services.DataContracts.Friendship;
 using Services.DataContracts;
+using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship
 {

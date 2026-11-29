@@ -79,7 +79,7 @@ namespace Model.Session
             }
         }
 
-        public event Action FriendsListChanged;
+        public event EventHandler FriendsListChanged;
 
         public void ConfigureLogging(ILoggerFactory loggerFactory)
         {
@@ -97,7 +97,7 @@ namespace Model.Session
 
         public void NotifyFriendsListChanged()
         {
-            FriendsListChanged?.Invoke();
+            FriendsListChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void ClearSession()

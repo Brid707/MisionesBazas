@@ -24,6 +24,7 @@ namespace Host.DependencyInjection
             _instanceProvider = instanceProvider;
         }
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WCF interface (IServiceBehavior).
         public void AddBindingParameters(ServiceDescription serviceDescription, ServiceHostBase serviceHostBase,
             Collection<ServiceEndpoint> endpoints, BindingParameterCollection bindingParameters)
         {

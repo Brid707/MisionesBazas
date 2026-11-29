@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.IFriendsRequestService;
+using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
@@ -21,9 +22,12 @@ namespace ViewModel.ViewModels
     {
         private const string OperationAcceptRequest = "Accept";
         private const string OperationRejectRequest = "Reject";
-        private const string LogLoadPendingRequestsUnavailable = "Could not load pending friend requests for UserId={UserId}: server returned null.";
-        private const string LogFriendRequestDecisionUnavailable = "Friend request operation {Operation} for SenderUserId={SenderUserId} failed: service unavailable.";
-        private const string LogFriendRequestDecisionRejected = "Friend request operation {Operation} for SenderUserId={SenderUserId} rejected with ErrorCode={ErrorCode}.";
+        private const string LogLoadPendingRequestsUnavailable =
+            "Could not load pending friend requests for UserId={UserId}: server returned null.";
+        private const string LogFriendRequestDecisionUnavailable =
+            "Friend request operation {Operation} for SenderUserId={SenderUserId} failed: service unavailable.";
+        private const string LogFriendRequestDecisionRejected =
+            "Friend request operation {Operation} for SenderUserId={SenderUserId} rejected with ErrorCode={ErrorCode}.";
 
         private readonly IFriendshipSession _friendshipSession;
         private readonly IDialogService _dialogService;
@@ -32,7 +36,7 @@ namespace ViewModel.ViewModels
         private bool _hasPendingRequests;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ManageFriendRequestViewModel"/> class using default session state.
+        /// Initializes a new instance of the <see cref="ManageFriendRequestViewModel"/> class.
         /// </summary>
         /// <param name="logger">Structured logger for recording social operation failures.</param>
         public ManageFriendRequestViewModel(ILoggerService logger)
@@ -41,7 +45,7 @@ namespace ViewModel.ViewModels
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ManageFriendRequestViewModel"/> class without an optional dialog service.
+        /// Initializes a new instance without an optional dialog service.
         /// </summary>
         /// <param name="friendshipSession">Active social session providing friend request services.</param>
         /// <param name="logger">Structured logger for recording social operation failures.</param>
@@ -51,7 +55,7 @@ namespace ViewModel.ViewModels
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ManageFriendRequestViewModel"/> class with explicit dependencies.
+        /// Initializes a new instance of <see cref="ManageFriendRequestViewModel"/> with explicit dependencies.
         /// </summary>
         /// <param name="friendshipSession">Active social session providing friend request services.</param>
         /// <param name="dialogService">Optional dialog service for displaying error alerts.</param>
@@ -81,7 +85,7 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the dialog window requests to close.
         /// </summary>
-        public event Action RequestClose;
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Gets the observable collection of pending incoming friend requests.
@@ -172,8 +176,9 @@ namespace ViewModel.ViewModels
             HasPendingRequests = PendingRequests.Count > 0;
         }
 
-        private void OnServerFriendRequestReceived(Model.IFriendShipService.FriendRequest incomingRequest)
+        private void OnServerFriendRequestReceived(object sender, FriendRequestReceivedEventArgs e)
         {
+            Model.IFriendShipService.FriendRequest incomingRequest = e.FriendRequest;
             if (incomingRequest != null)
             {
                 FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
@@ -226,7 +231,7 @@ namespace ViewModel.ViewModels
         private void ExecuteClose()
         {
             _friendshipSession.Client.FriendRequestReceived -= OnServerFriendRequestReceived;
-            RequestClose?.Invoke();
+            RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
         private async Task ExecuteAcceptRequestAsync(object parameter)

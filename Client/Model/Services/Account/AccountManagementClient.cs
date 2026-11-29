@@ -1,50 +1,11 @@
 using System;
 using System.Configuration;
-using System.Runtime.Serialization;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
 {
-    [DataContract(Name = "UserRegister",
-        Namespace = "http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    internal sealed class UserRegisterContract
-    {
-        [DataMember]
-        public string Username { get; set; }
-
-        [DataMember]
-        public string Email { get; set; }
-
-        [DataMember]
-        public string PasswordHash { get; set; }
-    }
-
-    [DataContract(Name = "OperationResult",
-        Namespace = "http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    internal class OperationResultContract
-    {
-        [DataMember]
-        public bool IsSuccess { get; set; }
-
-        [DataMember]
-        public string Message { get; set; }
-
-        [DataMember]
-        public int ErrorCode { get; set; }
-    }
-
-    [ServiceContract(Name = "IAccountManagementService", Namespace = "http://tempuri.org/")]
-    internal interface IAccountManagementServiceChannel : IClientChannel
-    {
-        [OperationContract(Action = "http://tempuri.org/IAccountManagementService/RegisterUser", ReplyAction = "http://tempuri.org/IAccountManagementService/RegisterUserResponse")]
-        OperationResultContract RegisterUser(UserRegisterContract user);
-
-        [OperationContract(Action = "http://tempuri.org/IAccountManagementService/RegisterUser", ReplyAction = "http://tempuri.org/IAccountManagementService/RegisterUserResponse")]
-        Task<OperationResultContract> RegisterUserAsync(UserRegisterContract user);
-    }
-
     /// <summary>
     /// Manages client-side WCF communication for user account registration operations.
     /// Strictly complies with rules 16.3.1 (no using on WCF clients) and 16.3.2 (GameChannelCloser).
@@ -54,7 +15,8 @@ namespace Model.Services
         private const string EndpointConfigurationName = "NetTcpBinding_IAccountManagementService";
         private const string DefaultEndpointAddress = "net.tcp://localhost:8090/AccountManagementService";
         private const string FallbackEndpointLogTemplate =
-            "Configured account management endpoint failed to load ({ExceptionType}); falling back to default NetTcp endpoint.";
+            "Configured account management endpoint failed to load ({ExceptionType}); " +
+            "falling back to default NetTcp endpoint.";
         private const string RegisterUserOperationName = "RegisterUserAsync";
 
         private readonly ILoggerService _logger;
@@ -73,10 +35,11 @@ namespace Model.Services
         }
 
         /// <inheritdoc />
-        public event Action<AuthenticationErrorType> ConnectionErrorOccurred;
+        public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         /// <inheritdoc />
-        public async Task<AccountRegistrationResult> RegisterUserAsync(string username, string email, string passwordHash)
+        public async Task<AccountRegistrationResult> RegisterUserAsync(string username, string email,
+            string passwordHash)
         {
             AccountRegistrationResult registrationResult = null;
             IAccountManagementServiceChannel channel = null;
@@ -179,7 +142,7 @@ namespace Model.Services
 
         private void RaiseConnectionError(AuthenticationErrorType errorType)
         {
-            ConnectionErrorOccurred?.Invoke(errorType);
+            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
     }
 }

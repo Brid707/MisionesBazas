@@ -5,7 +5,7 @@ using System.Linq;
 namespace Domain
 {
     /// <summary>
-    /// Governs sequential mission progression and unanimous player voting for transitioning between attempts and missions.
+    /// Governs sequential mission progression and unanimous player voting for transitions.
     /// </summary>
     public static class MissionProgressionRules
     {
@@ -77,7 +77,9 @@ namespace Domain
         /// </summary>
         /// <param name="currentMissionNumber">The current mission number.</param>
         /// <param name="targetMissionCount">The target mission threshold.</param>
-        /// <returns>The next mission number if advancing is valid; otherwise, the unchanged current mission number.</returns>
+        /// <returns>
+        /// The next mission number if advancing is valid; otherwise, the unchanged current mission number.
+        /// </returns>
         public static int AdvanceToNextMission(int currentMissionNumber, int targetMissionCount)
         {
             int nextMission = CanAdvanceToNextMission(currentMissionNumber, targetMissionCount)

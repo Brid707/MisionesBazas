@@ -126,7 +126,8 @@ namespace Persistence.Repository
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, ReadProfileMetadataEntityFailureTemplate, profileOwnerUserIds != null ? profileOwnerUserIds.Length : 0);
+                _logger.Error(ex, ReadProfileMetadataEntityFailureTemplate,
+                    profileOwnerUserIds != null ? profileOwnerUserIds.Length : 0);
                 throw new InvalidOperationException(ReadProfileMetadataFailureMessage, ex);
             }
             return profileImages;
@@ -186,8 +187,9 @@ namespace Persistence.Repository
         private static Guid ParseProfileImageId(string storedImageName)
         {
             Guid profileImageId = Guid.Empty;
-            bool hasExpectedShape = storedImageName != null && storedImageName.StartsWith(ProfileImageFilePrefix,
-                StringComparison.Ordinal) && storedImageName.EndsWith(ProfileImageFileExtension, StringComparison.Ordinal);
+            bool hasExpectedShape = storedImageName != null &&
+                storedImageName.StartsWith(ProfileImageFilePrefix, StringComparison.Ordinal) &&
+                storedImageName.EndsWith(ProfileImageFileExtension, StringComparison.Ordinal);
             if (hasExpectedShape)
             {
                 string imageIdentifier = storedImageName.Substring(ProfileImageFilePrefix.Length,

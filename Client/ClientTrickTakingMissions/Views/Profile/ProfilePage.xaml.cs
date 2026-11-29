@@ -1,7 +1,7 @@
 using System.Windows.Controls;
 using Model.Services;
-using ViewModel.Models;
 using View.Services;
+using ViewModel.Models;
 using ViewModel.ViewModels;
 
 namespace View.Views

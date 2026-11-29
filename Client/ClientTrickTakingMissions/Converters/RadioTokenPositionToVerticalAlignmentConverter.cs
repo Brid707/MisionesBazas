@@ -11,6 +11,7 @@ namespace View.Converters
     /// </summary>
     public sealed class RadioTokenPositionToVerticalAlignmentConverter : IValueConverter
     {
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             VerticalAlignment resolvedAlignment = VerticalAlignment.Center;
@@ -34,6 +35,7 @@ namespace View.Converters
             return resolvedAlignment;
         }
 
+        // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return Binding.DoNothing;
