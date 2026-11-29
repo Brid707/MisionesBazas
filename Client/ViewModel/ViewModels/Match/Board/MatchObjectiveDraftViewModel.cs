@@ -7,6 +7,7 @@ using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
 using ViewModel.Base;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -27,35 +28,25 @@ namespace ViewModel.ViewModels
         private MissionObjectiveDraftSubmission _pendingObjectiveDraftSubmission;
         private Guid _lastSelectionFreeCycleSubmissionId;
 
-        public MatchObjectiveDraftViewModel(
-            string lobbyCode,
-            int participantUserId,
-            IMatchClient matchClient,
-            Func<PlayerMatchSnapshot> snapshotProvider,
-            Func<long> matchStateVersionProvider,
-            Func<bool> canSubmitMatchRequestProvider,
-            Func<bool> isSpecialPreparationVisibleProvider,
-            Func<int, string> participantNameResolver,
-            Func<Task> synchronizeMatchAction,
-            List<LobbyPlayerItemViewModel> seatedPlayers,
-            Func<bool> isDisposedProvider)
+        public MatchObjectiveDraftViewModel(MatchObjectiveDraftContext context)
         {
-            _lobbyCode = lobbyCode;
-            _participantUserId = participantUserId;
-            _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
-            _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ??
-                throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
-                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _isSpecialPreparationVisibleProvider = isSpecialPreparationVisibleProvider ??
-                throw new ArgumentNullException(nameof(isSpecialPreparationVisibleProvider));
-            _participantNameResolver = participantNameResolver ??
-                throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ??
-                throw new ArgumentNullException(nameof(synchronizeMatchAction));
-            _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
-            _isDisposedProvider = isDisposedProvider ?? throw new ArgumentNullException(nameof(isDisposedProvider));
+            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            MatchBoardSharedContext shared = context.Shared;
+            _lobbyCode = shared.BoardContext.LobbyCode;
+            _participantUserId = shared.BoardContext.ParticipantUserId;
+            _matchClient = shared.BoardContext.MatchClient;
+            _snapshotProvider = shared.SnapshotProvider;
+            _matchStateVersionProvider = shared.MatchStateVersionProvider;
+            _canSubmitMatchRequestProvider = shared.CanSubmitMatchRequestProvider;
+            _participantNameResolver = shared.ParticipantNameResolver;
+            _synchronizeMatchAction = shared.SynchronizeMatchAction;
+            _seatedPlayers = shared.SeatedPlayers;
+            _isSpecialPreparationVisibleProvider = context.IsSpecialPreparationVisibleProvider;
+            _isDisposedProvider = context.IsDisposedProvider;
 
             UnassignedMissionObjectives = new ObservableCollection<MissionObjectiveViewModel>();
             SelectMissionObjectiveCommand = new AsyncRelayCommand(

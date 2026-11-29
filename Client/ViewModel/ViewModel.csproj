@@ -60,9 +60,17 @@
     <Compile Include="Services\IDialogService.cs" />
     <Compile Include="Services\ILanguageService.cs" />
     <Compile Include="Services\INavigationService.cs" />
+    <Compile Include="Models\Friends\FriendRequestDetails.cs" />
+    <Compile Include="Models\Lobby\GameInvitationDetails.cs" />
     <Compile Include="Services\MatchBoardContext.cs" />
+    <Compile Include="Services\MatchBoardSharedContext.cs" />
     <Compile Include="Services\MatchDepartureResolutionContext.cs" />
+    <Compile Include="Services\MatchDistressContext.cs" />
+    <Compile Include="Services\MatchFinalPreparationContext.cs" />
+    <Compile Include="Services\MatchObjectiveDraftContext.cs" />
     <Compile Include="Services\MatchParticipantsChangedEventArgs.cs" />
+    <Compile Include="Services\MatchRadioCommunicationContext.cs" />
+    <Compile Include="Services\MatchSpecialPreparationContext.cs" />
     <Compile Include="Services\ViewModelNavigationLogging.cs" />
     <Compile Include="Services\ViewModelUiServices.cs" />
     <Compile Include="ViewModels\Authentication\ChangePasswordViewModel.cs" />

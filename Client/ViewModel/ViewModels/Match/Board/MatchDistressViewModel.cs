@@ -12,6 +12,7 @@ using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -37,43 +38,28 @@ namespace ViewModel.ViewModels
         private int _selectedDistressCardId;
         private bool _hasShownDistressRejectionNotice;
 
-        public MatchDistressViewModel(
-            string lobbyCode,
-            int participantUserId,
-            IMatchClient matchClient,
-            Func<PlayerMatchSnapshot> snapshotProvider,
-            Func<long> matchStateVersionProvider,
-            Func<bool> canSubmitMatchRequestProvider,
-            Func<bool> isDisposedProvider,
-            Func<bool> isMatchConnectedProvider,
-            Func<bool> isMissionPreparationCompleteProvider,
-            Func<bool> isMissionAttemptFinishedProvider,
-            Func<int, string> participantNameResolver,
-            Func<Task> synchronizeMatchAction,
-            List<LobbyPlayerItemViewModel> seatedPlayers,
-            Action<string> setFeedbackAction)
+        public MatchDistressViewModel(MatchDistressContext context)
         {
-            _lobbyCode = lobbyCode;
-            _participantUserId = participantUserId;
-            _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
-            _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ??
-                throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
-                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _isDisposedProvider = isDisposedProvider ?? throw new ArgumentNullException(nameof(isDisposedProvider));
-            _isMatchConnectedProvider = isMatchConnectedProvider ??
-                throw new ArgumentNullException(nameof(isMatchConnectedProvider));
-            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ??
-                throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
-            _isMissionAttemptFinishedProvider = isMissionAttemptFinishedProvider ??
-                throw new ArgumentNullException(nameof(isMissionAttemptFinishedProvider));
-            _participantNameResolver = participantNameResolver ??
-                throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ??
-                throw new ArgumentNullException(nameof(synchronizeMatchAction));
-            _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
-            _setFeedbackAction = setFeedbackAction ?? throw new ArgumentNullException(nameof(setFeedbackAction));
+            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            MatchBoardSharedContext shared = context.Shared;
+            _lobbyCode = shared.BoardContext.LobbyCode;
+            _participantUserId = shared.BoardContext.ParticipantUserId;
+            _matchClient = shared.BoardContext.MatchClient;
+            _snapshotProvider = shared.SnapshotProvider;
+            _matchStateVersionProvider = shared.MatchStateVersionProvider;
+            _canSubmitMatchRequestProvider = shared.CanSubmitMatchRequestProvider;
+            _participantNameResolver = shared.ParticipantNameResolver;
+            _synchronizeMatchAction = shared.SynchronizeMatchAction;
+            _seatedPlayers = shared.SeatedPlayers;
+            _isDisposedProvider = context.IsDisposedProvider;
+            _isMatchConnectedProvider = context.IsMatchConnectedProvider;
+            _isMissionPreparationCompleteProvider = context.IsMissionPreparationCompleteProvider;
+            _isMissionAttemptFinishedProvider = context.IsMissionAttemptFinishedProvider;
+            _setFeedbackAction = context.SetFeedbackAction;
 
             EligibleDistressCardIds = new ObservableCollection<int>();
             InitializeDistressSignalCommands();

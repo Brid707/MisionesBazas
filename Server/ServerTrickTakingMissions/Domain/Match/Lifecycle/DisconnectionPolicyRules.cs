@@ -47,27 +47,22 @@ namespace Domain
             IReadOnlyDictionary<byte, DisconnectionResolutionOption> votesBySeat,
             int remainingPlayerCount)
         {
-            if (ShouldReturnToLobbyImmediately(remainingPlayerCount))
+            DisconnectionResolutionOption decision = DisconnectionResolutionOption.None;
+            bool hasReturnToLobbyVote = votesBySeat != null &&
+                votesBySeat.Values.Any(vote => vote == DisconnectionResolutionOption.ReturnToLobby);
+
+            if (ShouldReturnToLobbyImmediately(remainingPlayerCount) || hasReturnToLobbyVote)
             {
-                return DisconnectionResolutionOption.ReturnToLobby;
+                decision = DisconnectionResolutionOption.ReturnToLobby;
+            }
+            else if (votesBySeat != null && votesBySeat.Count == remainingPlayerCount &&
+                votesBySeat.Values.All(vote =>
+                    vote == DisconnectionResolutionOption.RestartMissionWithThreePlayers))
+            {
+                decision = DisconnectionResolutionOption.RestartMissionWithThreePlayers;
             }
 
-            if (votesBySeat is null || votesBySeat.Count == 0)
-            {
-                return DisconnectionResolutionOption.None;
-            }
-
-            if (votesBySeat.Values.Any(vote => vote == DisconnectionResolutionOption.ReturnToLobby))
-            {
-                return DisconnectionResolutionOption.ReturnToLobby;
-            }
-
-            bool areAllVotesRestart = votesBySeat.Count == remainingPlayerCount && votesBySeat.Values.All(vote =>
-                                   vote == DisconnectionResolutionOption.RestartMissionWithThreePlayers);
-
-            return areAllVotesRestart
-                ? DisconnectionResolutionOption.RestartMissionWithThreePlayers
-                : DisconnectionResolutionOption.None;
+            return decision;
         }
     }
 }

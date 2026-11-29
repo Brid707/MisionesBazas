@@ -144,29 +144,37 @@ namespace Application.UseCases
             MatchState matchState = _matchStateStore.FindMatch(transitionWork.LobbyCode);
             if (matchState != null)
             {
-                lock (matchState)
+                result = ReleaseReservationUnderLock(matchState, transitionWork, hasPreparationFailed);
+            }
+            return result;
+        }
+
+        private MissionTransitionExecutionResult ReleaseReservationUnderLock(MatchState matchState,
+            MissionTransitionWork transitionWork, bool hasPreparationFailed)
+        {
+            var result = new MissionTransitionExecutionResult { LobbyCode = transitionWork.LobbyCode };
+            lock (matchState)
+            {
+                if (IsCurrentTransitionReservation(matchState, transitionWork))
                 {
-                    if (IsCurrentTransitionReservation(matchState, transitionWork))
+                    MatchParticipantPresence presence = _participantPresence.ReadPresence(
+                        MatchTransitionSchedulingHandler.CreatePresenceQuery(transitionWork.LobbyCode, matchState));
+                    MissionTransitionScheduleStatus status = hasPreparationFailed
+                        ? MissionTransitionScheduleStatus.PreparationFailed
+                        : MissionTransitionScheduleStatus.CountingDown;
+                    long deadline = _matchClock.GetTimestampMilliseconds() +
+                        MissionTransitionPolicy.PreparationBackoffMilliseconds;
+                    if (presence.MissingParticipantUserIds.Length > 0)
                     {
-                        MatchParticipantPresence presence = _participantPresence.ReadPresence(
-                            MatchTransitionSchedulingHandler.CreatePresenceQuery(transitionWork.LobbyCode, matchState));
-                        MissionTransitionScheduleStatus status = hasPreparationFailed
-                            ? MissionTransitionScheduleStatus.PreparationFailed
-                            : MissionTransitionScheduleStatus.CountingDown;
-                        long deadline = _matchClock.GetTimestampMilliseconds() +
-                            MissionTransitionPolicy.PreparationBackoffMilliseconds;
-                        if (presence.MissingParticipantUserIds.Length > 0)
-                        {
-                            status = MissionTransitionScheduleStatus.WaitingForParticipants;
-                            deadline = 0;
-                        }
-                        matchState.SetMissionTransitionSchedule(status, presence, deadline);
-                        result = result with
-                        {
-                            HasStateChanged = true,
-                            CommittedMatchStateVersion = matchState.MatchStateVersion
-                        };
+                        status = MissionTransitionScheduleStatus.WaitingForParticipants;
+                        deadline = 0;
                     }
+                    matchState.SetMissionTransitionSchedule(status, presence, deadline);
+                    result = result with
+                    {
+                        HasStateChanged = true,
+                        CommittedMatchStateVersion = matchState.MatchStateVersion
+                    };
                 }
             }
             return result;

@@ -9,6 +9,7 @@ using Model.Services;
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -35,36 +36,25 @@ namespace ViewModel.ViewModels
         private HeartNineIdentificationSubmission _pendingHeartIdentification;
         private MissionTrickDistributionSubmission _pendingTrickDistribution;
 
-        public MatchFinalPreparationViewModel(
-            string lobbyCode,
-            int participantUserId,
-            IMatchClient matchClient,
-            Func<PlayerMatchSnapshot> snapshotProvider,
-            Func<long> matchStateVersionProvider,
-            Func<bool> canSubmitMatchRequestProvider,
-            Func<MissionPreparationStage> stageProvider,
-            Func<bool> isMissionPreparationCompleteProvider,
-            ObservableCollection<LobbyPlayerItemViewModel> eligibleRoleParticipants,
-            Func<int, string> participantNameResolver,
-            Func<Task> synchronizeMatchAction)
+        public MatchFinalPreparationViewModel(MatchFinalPreparationContext context)
         {
-            _lobbyCode = lobbyCode;
-            _participantUserId = participantUserId;
-            _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
-            _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ??
-                throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
-                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _stageProvider = stageProvider ?? throw new ArgumentNullException(nameof(stageProvider));
-            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ??
-                throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
-            _eligibleRoleParticipants = eligibleRoleParticipants ??
-                throw new ArgumentNullException(nameof(eligibleRoleParticipants));
-            _participantNameResolver = participantNameResolver ??
-                throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ??
-                throw new ArgumentNullException(nameof(synchronizeMatchAction));
+            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            MatchBoardSharedContext shared = context.Shared;
+            _lobbyCode = shared.BoardContext.LobbyCode;
+            _participantUserId = shared.BoardContext.ParticipantUserId;
+            _matchClient = shared.BoardContext.MatchClient;
+            _snapshotProvider = shared.SnapshotProvider;
+            _matchStateVersionProvider = shared.MatchStateVersionProvider;
+            _canSubmitMatchRequestProvider = shared.CanSubmitMatchRequestProvider;
+            _participantNameResolver = shared.ParticipantNameResolver;
+            _synchronizeMatchAction = shared.SynchronizeMatchAction;
+            _stageProvider = context.StageProvider;
+            _isMissionPreparationCompleteProvider = context.IsMissionPreparationCompleteProvider;
+            _eligibleRoleParticipants = context.EligibleRoleParticipants;
 
             ConfirmedMissionRoles = new ObservableCollection<PublicMissionRoleViewModel>();
             IdentifyHeartNineOwnerCommand = new AsyncRelayCommand(

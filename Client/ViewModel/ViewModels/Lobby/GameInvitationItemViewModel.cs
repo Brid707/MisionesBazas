@@ -1,5 +1,7 @@
+using System;
 using System.Globalization;
 using ViewModel.Base;
+using ViewModel.Models;
 
 namespace ViewModel.ViewModels
 {
@@ -8,17 +10,21 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class GameInvitationItemViewModel : ViewModelBase
     {
-        public GameInvitationItemViewModel(int senderUserId, string senderUsername, string lobbyCode,
-            byte targetMissionCount, int currentPlayerCount, byte playerLimit)
+        public GameInvitationItemViewModel(GameInvitationDetails invitationDetails)
         {
-            SenderUserId = senderUserId;
-            SenderUsername = senderUsername ?? string.Empty;
-            LobbyCode = lobbyCode ?? string.Empty;
-            TargetMissionCount = targetMissionCount;
-            CurrentPlayerCount = currentPlayerCount;
-            PlayerLimit = playerLimit;
+            if (invitationDetails == null)
+            {
+                throw new ArgumentNullException(nameof(invitationDetails));
+            }
+
+            SenderUserId = invitationDetails.SenderUserId;
+            SenderUsername = invitationDetails.SenderUsername ?? string.Empty;
+            LobbyCode = invitationDetails.LobbyCode ?? string.Empty;
+            TargetMissionCount = invitationDetails.TargetMissionCount;
+            CurrentPlayerCount = invitationDetails.CurrentPlayerCount;
+            PlayerLimit = invitationDetails.PlayerLimit;
             PlayersCountDisplay = string.Format(CultureInfo.InvariantCulture, "{0}/{1}",
-                currentPlayerCount, playerLimit);
+                CurrentPlayerCount, PlayerLimit);
         }
 
         public int SenderUserId { get; }

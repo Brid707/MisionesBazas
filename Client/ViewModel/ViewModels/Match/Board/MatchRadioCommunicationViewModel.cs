@@ -11,6 +11,7 @@ using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -47,56 +48,36 @@ namespace ViewModel.ViewModels
         private RadioMarkerOptionViewModel _selectedRadioMarker;
         private bool _isCommunicationModeActive;
 
-        public MatchRadioCommunicationViewModel(
-            string lobbyCode,
-            int participantUserId,
-            IMatchClient matchClient,
-            Func<PlayerMatchSnapshot> snapshotProvider,
-            Func<long> matchStateVersionProvider,
-            Func<bool> canSubmitMatchRequestProvider,
-            Func<bool> isMatchInPlayableStateProvider,
-            Func<bool> isDistressSignalInProgressProvider,
-            Func<bool> isMissionAttemptFinishedProvider,
-            Func<bool> isMissionPreparationCompleteProvider,
-            Func<bool> hasLocalPlayerCommunicatedProvider,
-            ObservableCollection<HandCardViewModel> ownHandCards,
-            List<LobbyPlayerItemViewModel> seatedPlayers,
-            Func<int, string> participantNameResolver,
-            Func<Task> synchronizeMatchAction,
-            Action onFeedbackChanged)
+        public MatchRadioCommunicationViewModel(MatchRadioCommunicationContext context)
         {
-            _lobbyCode = lobbyCode;
-            _participantUserId = participantUserId;
-            _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
-            _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ??
-                throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
-                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _isMatchInPlayableStateProvider = isMatchInPlayableStateProvider ??
-                throw new ArgumentNullException(nameof(isMatchInPlayableStateProvider));
-            _isDistressSignalInProgressProvider = isDistressSignalInProgressProvider ??
-                throw new ArgumentNullException(nameof(isDistressSignalInProgressProvider));
-            _isMissionAttemptFinishedProvider = isMissionAttemptFinishedProvider ??
-                throw new ArgumentNullException(nameof(isMissionAttemptFinishedProvider));
-            _isMissionPreparationCompleteProvider = isMissionPreparationCompleteProvider ??
-                throw new ArgumentNullException(nameof(isMissionPreparationCompleteProvider));
-            _hasLocalPlayerCommunicatedProvider = hasLocalPlayerCommunicatedProvider ??
-                throw new ArgumentNullException(nameof(hasLocalPlayerCommunicatedProvider));
-            _ownHandCards = ownHandCards ?? throw new ArgumentNullException(nameof(ownHandCards));
-            _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
-            _participantNameResolver = participantNameResolver ??
-                throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ??
-                throw new ArgumentNullException(nameof(synchronizeMatchAction));
-            _onFeedbackChanged = onFeedbackChanged ?? throw new ArgumentNullException(nameof(onFeedbackChanged));
+            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            MatchBoardSharedContext shared = context.Shared;
+            _lobbyCode = shared.BoardContext.LobbyCode;
+            _participantUserId = shared.BoardContext.ParticipantUserId;
+            _matchClient = shared.BoardContext.MatchClient;
+            _snapshotProvider = shared.SnapshotProvider;
+            _matchStateVersionProvider = shared.MatchStateVersionProvider;
+            _canSubmitMatchRequestProvider = shared.CanSubmitMatchRequestProvider;
+            _participantNameResolver = shared.ParticipantNameResolver;
+            _synchronizeMatchAction = shared.SynchronizeMatchAction;
+            _seatedPlayers = shared.SeatedPlayers;
+            _isMatchInPlayableStateProvider = context.IsMatchInPlayableStateProvider;
+            _isDistressSignalInProgressProvider = context.IsDistressSignalInProgressProvider;
+            _isMissionAttemptFinishedProvider = context.IsMissionAttemptFinishedProvider;
+            _isMissionPreparationCompleteProvider = context.IsMissionPreparationCompleteProvider;
+            _hasLocalPlayerCommunicatedProvider = context.HasLocalPlayerCommunicatedProvider;
+            _ownHandCards = context.OwnHandCards;
+            _onFeedbackChanged = context.OnFeedbackChanged;
 
             AvailableRadioMarkers = new ObservableCollection<RadioMarkerOptionViewModel>();
             RadioCommunications = new ObservableCollection<PlayerRadioCommunicationViewModel>();
 
             SubmitRadioCommunicationCommand = new AsyncRelayCommand(SubmitRadioCommunicationAsync, CanSubmitRadio);
-            ToggleCommunicationModeCommand = new RelayCommand(
-                ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
+            ToggleCommunicationModeCommand = new RelayCommand(ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
         }
 
         public ObservableCollection<RadioMarkerOptionViewModel> AvailableRadioMarkers { get; }
@@ -309,9 +290,18 @@ namespace ViewModel.ViewModels
 
         public void ApplyRadioSnapshot(PlayerMatchSnapshot snapshot)
         {
+            ReplaceRadioCommunications(snapshot);
+            UpdateLocalHandRadioIndicators(snapshot);
+            UpdateSeatedPlayerCommunications(snapshot);
+            NotifyRadioStateChanged();
+        }
+
+        private void ReplaceRadioCommunications(PlayerMatchSnapshot snapshot)
+        {
             RadioCommunications.Clear();
-            foreach (PlayerRadioCommunicationSnapshot communication in snapshot.RadioCommunications ??
-                Array.Empty<PlayerRadioCommunicationSnapshot>())
+            PlayerRadioCommunicationSnapshot[] communications =
+                snapshot.RadioCommunications ?? Array.Empty<PlayerRadioCommunicationSnapshot>();
+            foreach (PlayerRadioCommunicationSnapshot communication in communications)
             {
                 RadioCommunications.Add(new PlayerRadioCommunicationViewModel(communication,
                     _participantNameResolver(communication.ParticipantUserId)));
@@ -321,9 +311,14 @@ namespace ViewModel.ViewModels
                 SelectedRadioCard = null;
             }
             RefreshRadioMarkerChoices();
+        }
 
-            PlayerRadioCommunicationSnapshot localCommunication = snapshot.RadioCommunications?
-                .FirstOrDefault(communication => communication.ParticipantUserId == _participantUserId);
+        private void UpdateLocalHandRadioIndicators(PlayerMatchSnapshot snapshot)
+        {
+            PlayerRadioCommunicationSnapshot localCommunication = snapshot.RadioCommunications == null
+                ? null
+                : snapshot.RadioCommunications.FirstOrDefault(communication =>
+                communication.ParticipantUserId == _participantUserId);
 
             foreach (HandCardViewModel handCard in _ownHandCards)
             {
@@ -335,9 +330,10 @@ namespace ViewModel.ViewModels
                     ? MapMarkerToPosition(localCommunication.Marker)
                     : RadioTokenPosition.Highest;
             }
+        }
 
-            UpdateSeatedPlayerCommunications(snapshot);
-
+        private void NotifyRadioStateChanged()
+        {
             if (!CanCommunicate && IsCommunicationModeActive)
             {
                 IsCommunicationModeActive = false;
@@ -347,7 +343,10 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(CanChooseRadioCard));
             OnPropertyChanged(nameof(CanCommunicate));
             OnPropertyChanged(nameof(IsCommunicationModeActive));
-            (ToggleCommunicationModeCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            if (ToggleCommunicationModeCommand is RelayCommand toggleCommand)
+            {
+                toggleCommand.RaiseCanExecuteChanged();
+            }
         }
 
         private static RadioTokenPosition MapMarkerToPosition(RadioCommunicationMarker marker)

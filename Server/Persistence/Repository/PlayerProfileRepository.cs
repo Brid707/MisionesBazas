@@ -139,25 +139,10 @@ namespace Persistence.Repository
             {
                 using (var context = new TrickTakingMissionsBDEntities())
                 {
-                    PlayerProfile profile = context.PlayerProfile.Find(authenticatedAccountUserId);
-                    if (profile == null)
-                    {
-                        User account = context.User.Find(authenticatedAccountUserId);
-                        if (account == null)
-                        {
-                            _logger.Warning(ProfileOwnerNotFoundWarningTemplate, authenticatedAccountUserId);
-                            throw new InvalidOperationException(ProfileOwnerNotFoundMessage);
-                        }
-                        profile = new PlayerProfile
-                        {
-                            IdUser = authenticatedAccountUserId,
-                            DisplayName = account.Username,
-                            CreatedAt = DateTime.UtcNow
-                        };
-                        context.PlayerProfile.Add(profile);
-                    }
+                    PlayerProfile profile = GetOrCreateProfile(context, authenticatedAccountUserId);
                     previousImageId = ParseProfileImageId(profile.AvatarPath);
-                    profile.AvatarPath = ProfileImageFilePrefix + profileImageId.ToString(GuidFormatN) + ProfileImageFileExtension;
+                    profile.AvatarPath = ProfileImageFilePrefix + profileImageId.ToString(GuidFormatN) +
+                        ProfileImageFileExtension;
                     profile.UpdatedAt = DateTime.UtcNow;
                     context.SaveChanges();
                 }
@@ -173,6 +158,29 @@ namespace Persistence.Repository
                 throw new InvalidOperationException(SaveProfileMetadataFailureMessage, ex);
             }
             return previousImageId;
+        }
+
+        private PlayerProfile GetOrCreateProfile(TrickTakingMissionsBDEntities context,
+            int authenticatedAccountUserId)
+        {
+            PlayerProfile profile = context.PlayerProfile.Find(authenticatedAccountUserId);
+            if (profile == null)
+            {
+                User account = context.User.Find(authenticatedAccountUserId);
+                if (account == null)
+                {
+                    _logger.Warning(ProfileOwnerNotFoundWarningTemplate, authenticatedAccountUserId);
+                    throw new InvalidOperationException(ProfileOwnerNotFoundMessage);
+                }
+                profile = new PlayerProfile
+                {
+                    IdUser = authenticatedAccountUserId,
+                    DisplayName = account.Username,
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.PlayerProfile.Add(profile);
+            }
+            return profile;
         }
 
         private static Guid ParseProfileImageId(string storedImageName)

@@ -53,17 +53,18 @@ namespace Model.Services
 
         private static AuthenticationErrorType ResolveErrorType(Exception exception)
         {
+            AuthenticationErrorType errorType = AuthenticationErrorType.CommunicationError;
+
             if (exception is EndpointNotFoundException)
             {
-                return AuthenticationErrorType.ConnectionFailed;
+                errorType = AuthenticationErrorType.ConnectionFailed;
             }
-
-            if (exception is TimeoutException)
+            else if (exception is TimeoutException)
             {
-                return AuthenticationErrorType.Timeout;
+                errorType = AuthenticationErrorType.Timeout;
             }
 
-            return AuthenticationErrorType.CommunicationError;
+            return errorType;
         }
     }
 }

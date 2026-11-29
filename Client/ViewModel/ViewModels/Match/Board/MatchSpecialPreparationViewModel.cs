@@ -8,6 +8,7 @@ using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
 using ViewModel.Base;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -32,32 +33,24 @@ namespace ViewModel.ViewModels
         private LobbyPlayerItemViewModel _selectedRoleParticipant;
         private bool _isSpecialPreparationPanelOpen;
 
-        public MatchSpecialPreparationViewModel(
-            string lobbyCode,
-            int participantUserId,
-            IMatchClient matchClient,
-            Func<PlayerMatchSnapshot> snapshotProvider,
-            Func<long> matchStateVersionProvider,
-            Func<bool> canSubmitMatchRequestProvider,
-            Func<int, string> participantNameResolver,
-            Func<Task> synchronizeMatchAction,
-            List<LobbyPlayerItemViewModel> seatedPlayers,
-            MatchFinalPreparationViewModel finalPreparation)
+        public MatchSpecialPreparationViewModel(MatchSpecialPreparationContext context)
         {
-            _lobbyCode = lobbyCode;
-            _participantUserId = participantUserId;
-            _matchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
-            _snapshotProvider = snapshotProvider ?? throw new ArgumentNullException(nameof(snapshotProvider));
-            _matchStateVersionProvider = matchStateVersionProvider ??
-                throw new ArgumentNullException(nameof(matchStateVersionProvider));
-            _canSubmitMatchRequestProvider = canSubmitMatchRequestProvider ??
-                throw new ArgumentNullException(nameof(canSubmitMatchRequestProvider));
-            _participantNameResolver = participantNameResolver ??
-                throw new ArgumentNullException(nameof(participantNameResolver));
-            _synchronizeMatchAction = synchronizeMatchAction ??
-                throw new ArgumentNullException(nameof(synchronizeMatchAction));
-            _seatedPlayers = seatedPlayers ?? throw new ArgumentNullException(nameof(seatedPlayers));
-            _finalPreparation = finalPreparation ?? throw new ArgumentNullException(nameof(finalPreparation));
+            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            MatchBoardSharedContext shared = context.Shared;
+            _lobbyCode = shared.BoardContext.LobbyCode;
+            _participantUserId = shared.BoardContext.ParticipantUserId;
+            _matchClient = shared.BoardContext.MatchClient;
+            _snapshotProvider = shared.SnapshotProvider;
+            _matchStateVersionProvider = shared.MatchStateVersionProvider;
+            _canSubmitMatchRequestProvider = shared.CanSubmitMatchRequestProvider;
+            _participantNameResolver = shared.ParticipantNameResolver;
+            _synchronizeMatchAction = shared.SynchronizeMatchAction;
+            _seatedPlayers = shared.SeatedPlayers;
+            _finalPreparation = context.FinalPreparation;
 
             EligibleRoleParticipants = new ObservableCollection<LobbyPlayerItemViewModel>();
             BlindObjectiveResponseDescriptions = new ObservableCollection<BlindObjectiveResponseViewModel>();

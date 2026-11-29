@@ -10,6 +10,7 @@ using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -168,31 +169,34 @@ namespace ViewModel.ViewModels
 
             if (IsValidUserId(currentUserId))
             {
-                IList<Friend> friendsFromServer =await 
+                IList<Friend> friendsFromServer = await
                     _friendshipSession.Client.GetFriendsListByUserIdAsync(currentUserId);
+                PopulateFriendsList(friendsFromServer, currentUserId);
+                ApplyFriendsFilter();
+            }
+        }
 
-                _allFriends.Clear();
+        private void PopulateFriendsList(IList<Friend> friendsFromServer, int currentUserId)
+        {
+            _allFriends.Clear();
 
-                if (friendsFromServer != null)
+            if (friendsFromServer != null)
+            {
+                foreach (Friend friend in friendsFromServer)
                 {
-                    foreach (Friend friend in friendsFromServer)
+                    if (friend != null)
                     {
-                        if (friend != null)
-                        {
-                            FriendItemViewModel item = new FriendItemViewModel(
-                                friend.UserId,
-                                friend.Username,
-                                friend.IsOnline);
-                            _allFriends.Add(item);
-                        }
+                        FriendItemViewModel item = new FriendItemViewModel(
+                            friend.UserId,
+                            friend.Username,
+                            friend.IsOnline);
+                        _allFriends.Add(item);
                     }
                 }
-                else
-                {
-                    _logger.Warning(LogLoadFriendsUnavailable, currentUserId);
-                }
-
-                ApplyFriendsFilter();
+            }
+            else
+            {
+                _logger.Warning(LogLoadFriendsUnavailable, currentUserId);
             }
         }
 
@@ -303,13 +307,15 @@ namespace ViewModel.ViewModels
         {
             if (gameInvitation != null)
             {
-                GameInvitationItemViewModel invitationItem = new GameInvitationItemViewModel(
-                    gameInvitation.SenderUserId,
-                    gameInvitation.SenderUsername,
-                    gameInvitation.LobbyCode,
-                    gameInvitation.TargetMissionCount,
-                    gameInvitation.CurrentPlayerCount,
-                    gameInvitation.PlayerLimit);
+                GameInvitationItemViewModel invitationItem = new GameInvitationItemViewModel(new GameInvitationDetails
+                {
+                    SenderUserId = gameInvitation.SenderUserId,
+                    SenderUsername = gameInvitation.SenderUsername,
+                    LobbyCode = gameInvitation.LobbyCode,
+                    TargetMissionCount = gameInvitation.TargetMissionCount,
+                    CurrentPlayerCount = gameInvitation.CurrentPlayerCount,
+                    PlayerLimit = gameInvitation.PlayerLimit
+                });
 
                 if (_uiSyncContext != null && SynchronizationContext.Current != _uiSyncContext)
                 {

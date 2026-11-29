@@ -34,20 +34,27 @@ namespace View.Services
 
         public static ILoggerService CreateLogger<TCaller>()
         {
+            ILoggerService logger = null;
+
             lock (SyncRoot)
             {
                 if (_loggerFactory != null)
                 {
-                    return _loggerFactory.CreateLogger<TCaller>();
+                    logger = _loggerFactory.CreateLogger<TCaller>();
                 }
             }
 
-            if (DesignerProperties.GetIsInDesignMode(DesignModeProbe))
+            if (logger == null && DesignerProperties.GetIsInDesignMode(DesignModeProbe))
             {
-                return NullLoggerService.Instance;
+                logger = NullLoggerService.Instance;
             }
 
-            throw new InvalidOperationException(RuntimeNotInitializedMessage);
+            if (logger == null)
+            {
+                throw new InvalidOperationException(RuntimeNotInitializedMessage);
+            }
+
+            return logger;
         }
 
         public static ViewModelUiServices CreateUiServices<TCaller>()

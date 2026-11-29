@@ -67,44 +67,60 @@ namespace ViewModel.ViewModels
             Evaluation = new MatchEvaluationViewModel();
             Transition = new MatchTransitionViewModel(_uiContext);
 
-            ObjectiveDraft = new MatchObjectiveDraftViewModel(
-                _lobbyCode, _participantUserId, _matchClient,
-                () => _confirmedMatchSnapshot, () => MatchStateVersion,
-                CanSubmitMatchRequest, () => IsSpecialPreparationVisible,
-                GetParticipantName, SynchronizeMatchAsync, _seatedPlayers,
-                () => _isDisposed);
+            MatchBoardSharedContext sharedContext = new MatchBoardSharedContext
+            {
+                BoardContext = context,
+                SnapshotProvider = () => _confirmedMatchSnapshot,
+                MatchStateVersionProvider = () => MatchStateVersion,
+                CanSubmitMatchRequestProvider = CanSubmitMatchRequest,
+                ParticipantNameResolver = GetParticipantName,
+                SynchronizeMatchAction = SynchronizeMatchAsync,
+                SeatedPlayers = _seatedPlayers
+            };
 
-            FinalPreparation = new MatchFinalPreparationViewModel(
-                _lobbyCode, _participantUserId, _matchClient,
-                () => _confirmedMatchSnapshot, () => MatchStateVersion,
-                CanSubmitMatchRequest,
-                () => _confirmedMatchSnapshot?.MissionPreparation?.Stage ?? MissionPreparationStage.None,
-                () => IsMissionPreparationComplete,
-                new ObservableCollection<LobbyPlayerItemViewModel>(),
-                GetParticipantName, SynchronizeMatchAsync);
+            ObjectiveDraft = new MatchObjectiveDraftViewModel(new MatchObjectiveDraftContext
+            {
+                Shared = sharedContext,
+                IsSpecialPreparationVisibleProvider = () => IsSpecialPreparationVisible,
+                IsDisposedProvider = () => _isDisposed
+            });
 
-            SpecialPreparation = new MatchSpecialPreparationViewModel(
-                _lobbyCode, _participantUserId, _matchClient,
-                () => _confirmedMatchSnapshot, () => MatchStateVersion,
-                CanSubmitMatchRequest, GetParticipantName, SynchronizeMatchAsync,
-                _seatedPlayers, FinalPreparation);
+            FinalPreparation = new MatchFinalPreparationViewModel(new MatchFinalPreparationContext
+            {
+                Shared = sharedContext,
+                StageProvider = () => _confirmedMatchSnapshot?.MissionPreparation?.Stage ??
+                    MissionPreparationStage.None,
+                IsMissionPreparationCompleteProvider = () => IsMissionPreparationComplete,
+                EligibleRoleParticipants = new ObservableCollection<LobbyPlayerItemViewModel>()
+            });
 
-            Radio = new MatchRadioCommunicationViewModel(
-                _lobbyCode, _participantUserId, _matchClient,
-                () => _confirmedMatchSnapshot, () => MatchStateVersion,
-                CanSubmitMatchRequest, () => IsMatchInPlayableState,
-                () => IsDistressSignalInProgress, () => IsMissionAttemptFinished,
-                () => IsMissionPreparationComplete, () => HasLocalPlayerCommunicated,
-                OwnHandCards, _seatedPlayers, GetParticipantName, SynchronizeMatchAsync,
-                () => MatchFeedbackResourceKey = GetCurrentMatchFeedback());
+            SpecialPreparation = new MatchSpecialPreparationViewModel(new MatchSpecialPreparationContext
+            {
+                Shared = sharedContext,
+                FinalPreparation = FinalPreparation
+            });
 
-            Distress = new MatchDistressViewModel(
-                _lobbyCode, _participantUserId, _matchClient,
-                () => _confirmedMatchSnapshot, () => MatchStateVersion,
-                CanSubmitMatchRequest, () => _isDisposed, () => _isMatchConnected,
-                () => IsMissionPreparationComplete, () => IsMissionAttemptFinished,
-                GetParticipantName, SynchronizeMatchAsync, _seatedPlayers,
-                key => MatchFeedbackResourceKey = key);
+            Radio = new MatchRadioCommunicationViewModel(new MatchRadioCommunicationContext
+            {
+                Shared = sharedContext,
+                IsMatchInPlayableStateProvider = () => IsMatchInPlayableState,
+                IsDistressSignalInProgressProvider = () => IsDistressSignalInProgress,
+                IsMissionAttemptFinishedProvider = () => IsMissionAttemptFinished,
+                IsMissionPreparationCompleteProvider = () => IsMissionPreparationComplete,
+                HasLocalPlayerCommunicatedProvider = () => HasLocalPlayerCommunicated,
+                OwnHandCards = OwnHandCards,
+                OnFeedbackChanged = () => MatchFeedbackResourceKey = GetCurrentMatchFeedback()
+            });
+
+            Distress = new MatchDistressViewModel(new MatchDistressContext
+            {
+                Shared = sharedContext,
+                IsDisposedProvider = () => _isDisposed,
+                IsMatchConnectedProvider = () => _isMatchConnected,
+                IsMissionPreparationCompleteProvider = () => IsMissionPreparationComplete,
+                IsMissionAttemptFinishedProvider = () => IsMissionAttemptFinished,
+                SetFeedbackAction = key => MatchFeedbackResourceKey = key
+            });
 
             DepartureResolution = new MatchDepartureResolutionViewModel(new MatchDepartureResolutionContext
             {

@@ -148,23 +148,27 @@ namespace ViewModel.ViewModels
                     string passwordHash = PasswordHasher.ComputeSha256Hash(password);
                     AccountRegistrationResult result = await _accountManagementClient.RegisterUserAsync(username,
                         email, passwordHash);
-
-                    if (result != null)
-                    {
-                        if (result.IsSuccess)
-                        {
-                            _dialogService.ShowInformation(MessageCode.RegisterSuccess);
-                            _navigationService.NavigateTo(ViewId.LoginPage);
-                        }
-                        else
-                        {
-                            HandleRegistrationFailure(result.ErrorCode);
-                        }
-                    }
+                    ProcessRegistrationResult(result);
                 }
                 finally
                 {
                     IsLoading = false;
+                }
+            }
+        }
+
+        private void ProcessRegistrationResult(AccountRegistrationResult result)
+        {
+            if (result != null)
+            {
+                if (result.IsSuccess)
+                {
+                    _dialogService.ShowInformation(MessageCode.RegisterSuccess);
+                    _navigationService.NavigateTo(ViewId.LoginPage);
+                }
+                else
+                {
+                    HandleRegistrationFailure(result.ErrorCode);
                 }
             }
         }

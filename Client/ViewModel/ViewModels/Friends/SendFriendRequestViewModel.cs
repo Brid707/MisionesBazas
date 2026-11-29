@@ -8,6 +8,7 @@ using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -109,29 +110,35 @@ namespace ViewModel.ViewModels
             {
                 IList<FriendRequest> requestsFromServer =
                     await _friendshipSession.RequestClient.GetSentFriendRequestByUserIdAsync(currentUserId);
+                PopulateSentRequests(requestsFromServer, currentUserId);
+            }
+        }
 
-                SentRequests.Clear();
+        private void PopulateSentRequests(IList<FriendRequest> requestsFromServer, int currentUserId)
+        {
+            SentRequests.Clear();
 
-                if (requestsFromServer != null)
+            if (requestsFromServer != null)
+            {
+                foreach (FriendRequest request in requestsFromServer)
                 {
-                    foreach (FriendRequest request in requestsFromServer)
+                    if (request != null)
                     {
-                        if (request != null)
+                        FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
                         {
-                            FriendRequestItemViewModel item = new FriendRequestItemViewModel(
-                                request.SenderUserId,
-                                request.SenderUsername,
-                                request.ReceiverUserId,
-                                request.ReceiverUsername,
-                                request.RequestedAt);
-                            SentRequests.Add(item);
-                        }
+                            SenderUserId = request.SenderUserId,
+                            SenderUsername = request.SenderUsername,
+                            ReceiverUserId = request.ReceiverUserId,
+                            ReceiverUsername = request.ReceiverUsername,
+                            RequestedAt = request.RequestedAt
+                        });
+                        SentRequests.Add(item);
                     }
                 }
-                else
-                {
-                    _logger.Warning(LogLoadSentRequestsUnavailable, currentUserId);
-                }
+            }
+            else
+            {
+                _logger.Warning(LogLoadSentRequestsUnavailable, currentUserId);
             }
         }
 

@@ -220,38 +220,52 @@ namespace Application
 
             if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
             {
-                lock (lobby)
-                {
-                    bool isRequestedByHost = lobby.HostUserId == hostUserId;
-                    if (isRequestedByHost && lobby.Status == LobbyRoomRules.StatusInGame)
-                    {
-                        canStart = true;
-                    }
-                    bool isEveryPlayerReady = lobby.Players.All(player => player.IsReady || player.IsHost);
+                canStart = TryTransitionLobbyToGameUnderLock(lobby, hostUserId);
+            }
 
-                    if (isRequestedByHost &&
-                        LobbyRoomRules.CanLaunchMatch(lobby.Players.Count, isEveryPlayerReady, lobby.Status))
-                    {
-                        if (Match == null)
-                        {
-                            throw new InvalidOperationException(MatchNotConfiguredMessage);
-                        }
-                        Match.StartMatch(new MatchStartContext
-                        {
-                            LobbyCode = lobby.LobbyCode,
-                            LobbyInstanceId = lobby.LobbyInstanceId,
-                            ParticipantUserIds = lobby.Players.Select(player => player.IdUser).ToArray(),
-                            TargetMissionCount = lobby.TargetMissionCount
-                        });
-                        lobby.Status = LobbyRoomRules.StatusInGame;
-                        lobby.StateVersion++;
-                        _logger.Information(LobbyTransitionedToGameTemplate, lobby.LobbyCode, lobby.Players.Count);
-                        canStart = true;
-                    }
+            return canStart;
+        }
+
+        private bool TryTransitionLobbyToGameUnderLock(LobbyRoomData lobby, int hostUserId)
+        {
+            bool canStart = false;
+
+            lock (lobby)
+            {
+                bool isRequestedByHost = lobby.HostUserId == hostUserId;
+                if (isRequestedByHost && lobby.Status == LobbyRoomRules.StatusInGame)
+                {
+                    canStart = true;
+                }
+                bool isEveryPlayerReady = lobby.Players.All(player => player.IsReady || player.IsHost);
+
+                if (isRequestedByHost &&
+                    LobbyRoomRules.CanLaunchMatch(lobby.Players.Count, isEveryPlayerReady, lobby.Status))
+                {
+                    LaunchLobbyMatch(lobby);
+                    canStart = true;
                 }
             }
 
             return canStart;
+        }
+
+        private void LaunchLobbyMatch(LobbyRoomData lobby)
+        {
+            if (Match == null)
+            {
+                throw new InvalidOperationException(MatchNotConfiguredMessage);
+            }
+            Match.StartMatch(new MatchStartContext
+            {
+                LobbyCode = lobby.LobbyCode,
+                LobbyInstanceId = lobby.LobbyInstanceId,
+                ParticipantUserIds = lobby.Players.Select(player => player.IdUser).ToArray(),
+                TargetMissionCount = lobby.TargetMissionCount
+            });
+            lobby.Status = LobbyRoomRules.StatusInGame;
+            lobby.StateVersion++;
+            _logger.Information(LobbyTransitionedToGameTemplate, lobby.LobbyCode, lobby.Players.Count);
         }
 
         public LobbyActionOutcome ReturnLobbyToWaitingState(string lobbyCode)

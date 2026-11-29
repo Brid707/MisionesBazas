@@ -52,24 +52,27 @@ namespace View.Views
 
                 if (!string.IsNullOrWhiteSpace(lobbyCode))
                 {
-                    Task.Run(async () =>
-                    {
-                        try
-                        {
-                            await LobbySession.Current.Client.LeaveLobbyAsync(lobbyCode, userId);
-                        }
-                        catch (CommunicationException ex)
-                        {
-                            _logger.Warning(LogLeaveLobbyCommunicationFailure, lobbyCode, ex.GetType().Name);
-                        }
-                        catch (TimeoutException ex)
-                        {
-                            _logger.Warning(LogLeaveLobbyTimeout, lobbyCode, ex.GetType().Name);
-                        }
-                    }).Wait(TimeSpan.FromMilliseconds(GracefulDisconnectTimeoutMs));
+                    Task.Run(() => LeaveActiveLobbySafelyAsync(lobbyCode, userId))
+                        .Wait(TimeSpan.FromMilliseconds(GracefulDisconnectTimeoutMs));
                 }
 
                 LobbySession.Current.ClearLobby();
+            }
+        }
+
+        private async Task LeaveActiveLobbySafelyAsync(string lobbyCode, int userId)
+        {
+            try
+            {
+                await LobbySession.Current.Client.LeaveLobbyAsync(lobbyCode, userId);
+            }
+            catch (CommunicationException ex)
+            {
+                _logger.Warning(LogLeaveLobbyCommunicationFailure, lobbyCode, ex.GetType().Name);
+            }
+            catch (TimeoutException ex)
+            {
+                _logger.Warning(LogLeaveLobbyTimeout, lobbyCode, ex.GetType().Name);
             }
         }
     }

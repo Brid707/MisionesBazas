@@ -41,13 +41,18 @@ namespace Host.DependencyInjection
                 ChannelDispatcher channelDispatcher = channelDispatcherBase as ChannelDispatcher;
                 if (channelDispatcher != null)
                 {
-                    foreach (EndpointDispatcher endpointDispatcher in channelDispatcher.Endpoints)
-                    {
-                        if (!endpointDispatcher.IsSystemEndpoint)
-                        {
-                            endpointDispatcher.DispatchRuntime.InstanceProvider = _instanceProvider;
-                        }
-                    }
+                    ConfigureChannelEndpoints(channelDispatcher);
+                }
+            }
+        }
+
+        private void ConfigureChannelEndpoints(ChannelDispatcher channelDispatcher)
+        {
+            foreach (EndpointDispatcher endpointDispatcher in channelDispatcher.Endpoints)
+            {
+                if (!endpointDispatcher.IsSystemEndpoint)
+                {
+                    endpointDispatcher.DispatchRuntime.InstanceProvider = _instanceProvider;
                 }
             }
         }

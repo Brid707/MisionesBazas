@@ -1,5 +1,6 @@
 using System;
 using ViewModel.Base;
+using ViewModel.Models;
 
 namespace ViewModel.ViewModels
 {
@@ -8,14 +9,18 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class FriendRequestItemViewModel : ViewModelBase
     {
-        public FriendRequestItemViewModel(int senderUserId, string senderUsername, int receiverUserId,
-            string receiverUsername, DateTime requestedAt)
+        public FriendRequestItemViewModel(FriendRequestDetails requestDetails)
         {
-            SenderUserId = senderUserId;
-            SenderUsername = senderUsername ?? string.Empty;
-            ReceiverUserId = receiverUserId;
-            ReceiverUsername = receiverUsername ?? string.Empty;
-            RequestedAt = requestedAt;
+            if (requestDetails == null)
+            {
+                throw new ArgumentNullException(nameof(requestDetails));
+            }
+
+            SenderUserId = requestDetails.SenderUserId;
+            SenderUsername = requestDetails.SenderUsername ?? string.Empty;
+            ReceiverUserId = requestDetails.ReceiverUserId;
+            ReceiverUsername = requestDetails.ReceiverUsername ?? string.Empty;
+            RequestedAt = requestDetails.RequestedAt;
         }
 
         public int SenderUserId { get; }

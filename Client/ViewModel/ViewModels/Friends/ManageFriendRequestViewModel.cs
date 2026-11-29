@@ -9,6 +9,7 @@ using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -135,27 +136,7 @@ namespace ViewModel.ViewModels
             {
                 IList<FriendRequest> requestsFromServer =
                     await _friendshipSession.RequestClient.GetPendingFriendRequestByUserIdAsync(currentUserId);
-
-                PendingRequests.Clear();
-
-                if (requestsFromServer != null)
-                {
-                    foreach (FriendRequest request in requestsFromServer)
-                    {
-                        if (request != null)
-                        {
-                            FriendRequestItemViewModel item = new FriendRequestItemViewModel(
-                                request.SenderUserId,
-                                request.SenderUsername,
-                                request.ReceiverUserId,
-                                request.ReceiverUsername,
-                                request.RequestedAt);
-                            PendingRequests.Add(item);
-                        }
-                    }
-                }
-
-                HasPendingRequests = PendingRequests.Count > 0;
+                PopulatePendingRequests(requestsFromServer);
             }
             else
             {
@@ -165,16 +146,44 @@ namespace ViewModel.ViewModels
             }
         }
 
+        private void PopulatePendingRequests(IList<FriendRequest> requestsFromServer)
+        {
+            PendingRequests.Clear();
+
+            if (requestsFromServer != null)
+            {
+                foreach (FriendRequest request in requestsFromServer)
+                {
+                    if (request != null)
+                    {
+                        FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
+                        {
+                            SenderUserId = request.SenderUserId,
+                            SenderUsername = request.SenderUsername,
+                            ReceiverUserId = request.ReceiverUserId,
+                            ReceiverUsername = request.ReceiverUsername,
+                            RequestedAt = request.RequestedAt
+                        });
+                        PendingRequests.Add(item);
+                    }
+                }
+            }
+
+            HasPendingRequests = PendingRequests.Count > 0;
+        }
+
         private void OnServerFriendRequestReceived(Model.IFriendShipService.FriendRequest incomingRequest)
         {
             if (incomingRequest != null)
             {
-                FriendRequestItemViewModel item = new FriendRequestItemViewModel(
-                    incomingRequest.SenderUserId,
-                    incomingRequest.SenderUsername,
-                    incomingRequest.ReceiverUserId,
-                    incomingRequest.ReceiverUsername,
-                    incomingRequest.RequestedAt);
+                FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
+                {
+                    SenderUserId = incomingRequest.SenderUserId,
+                    SenderUsername = incomingRequest.SenderUsername,
+                    ReceiverUserId = incomingRequest.ReceiverUserId,
+                    ReceiverUsername = incomingRequest.ReceiverUsername,
+                    RequestedAt = incomingRequest.RequestedAt
+                });
 
                 if (_uiSyncContext != null && SynchronizationContext.Current != _uiSyncContext)
                 {
@@ -257,23 +266,27 @@ namespace ViewModel.ViewModels
             FriendRequestItemViewModel requestItem,
             string operationName)
         {
+            bool isDecisionApplied = false;
+
             if (result == null)
             {
                 _logger.Error(LogFriendRequestDecisionUnavailable, operationName, requestItem.SenderUserId);
                 _dialogService?.ShowError(MessageCode.ConnectionFailed);
-                return false;
             }
-
-            if (result.IsSuccess)
+            else if (result.IsSuccess)
             {
                 PendingRequests.Remove(requestItem);
                 HasPendingRequests = PendingRequests.Count > 0;
-                return true;
+                isDecisionApplied = true;
+            }
+            else
+            {
+                _logger.Warning(LogFriendRequestDecisionRejected, operationName,
+                    requestItem.SenderUserId, result.ErrorCode);
+                _dialogService?.ShowWarning(MessageCode.UnexpectedError);
             }
 
-            _logger.Warning(LogFriendRequestDecisionRejected, operationName, requestItem.SenderUserId, result.ErrorCode);
-            _dialogService?.ShowWarning(MessageCode.UnexpectedError);
-            return false;
+            return isDecisionApplied;
         }
 
         private static int GetAuthenticatedUserId()

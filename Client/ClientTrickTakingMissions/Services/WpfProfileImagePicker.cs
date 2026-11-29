@@ -40,22 +40,7 @@ namespace View.Services
             var profileImageSelection = new ProfileImageSelection();
             try
             {
-                using (var imageStream = new FileStream(selectedImagePath, FileMode.Open,
-                    FileAccess.Read, FileShare.Read))
-                using (var reader = new BinaryReader(imageStream))
-                {
-                    ProfileImageFeedback selectionFeedback = GetSelectionFeedback(imageStream.Length);
-                    if (selectionFeedback == ProfileImageFeedback.None)
-                    {
-                        byte[] selectedProfileImageBytes = reader.ReadBytes(ProfileImageLimits.MaximumUploadBytes + 1);
-                        selectionFeedback = GetSelectionFeedback(selectedProfileImageBytes.Length);
-                        if (selectionFeedback == ProfileImageFeedback.None)
-                        {
-                            profileImageSelection.SelectedProfileImageBytes = selectedProfileImageBytes;
-                        }
-                    }
-                    profileImageSelection.SelectionFeedback = selectionFeedback;
-                }
+                profileImageSelection = ReadProfileImageFromStream(selectedImagePath);
             }
             catch (IOException ex)
             {
@@ -64,6 +49,26 @@ namespace View.Services
             catch (UnauthorizedAccessException ex)
             {
                 throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageFileUnavailable, ex);
+            }
+            return profileImageSelection;
+        }
+
+        private static ProfileImageSelection ReadProfileImageFromStream(string selectedImagePath)
+        {
+            var profileImageSelection = new ProfileImageSelection();
+            using (var imageStream = new FileStream(selectedImagePath, FileMode.Open,
+                FileAccess.Read, FileShare.Read))
+            using (var reader = new BinaryReader(imageStream))
+            {
+                ProfileImageFeedback selectionFeedback = GetSelectionFeedback(imageStream.Length);
+                if (selectionFeedback == ProfileImageFeedback.None)
+                {
+                    byte[] selectedProfileImageBytes = reader.ReadBytes(ProfileImageLimits.MaximumUploadBytes + 1);
+                    selectionFeedback = GetSelectionFeedback(selectedProfileImageBytes.Length);
+                    profileImageSelection.SelectedProfileImageBytes =
+                        selectionFeedback == ProfileImageFeedback.None ? selectedProfileImageBytes : null;
+                }
+                profileImageSelection.SelectionFeedback = selectionFeedback;
             }
             return profileImageSelection;
         }

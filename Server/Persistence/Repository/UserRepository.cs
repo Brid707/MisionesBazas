@@ -197,12 +197,7 @@ namespace Persistence.Repository
                     if (!string.IsNullOrWhiteSpace(displayName) && !string.Equals(displayName, user.Username,
                         StringComparison.Ordinal))
                     {
-                        PlayerProfile profile = context.PlayerProfile.Find(userEntity.IdUser);
-                        if (profile != null)
-                        {
-                            profile.DisplayName = displayName;
-                            context.SaveChanges();
-                        }
+                        UpdateOptionalDisplayName(context, userEntity.IdUser, displayName);
                     }
 
                     createdUserId = userEntity.IdUser;
@@ -225,6 +220,17 @@ namespace Persistence.Repository
             }
 
             return createdUserId;
+        }
+
+        private static void UpdateOptionalDisplayName(TrickTakingMissionsBDEntities context, int userId,
+            string displayName)
+        {
+            PlayerProfile profile = context.PlayerProfile.Find(userId);
+            if (profile != null)
+            {
+                profile.DisplayName = displayName;
+                context.SaveChanges();
+            }
         }
 
         private static UserAccount MapToDomainModel(User entity)
