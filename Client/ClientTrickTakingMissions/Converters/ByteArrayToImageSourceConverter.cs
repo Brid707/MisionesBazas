@@ -13,7 +13,7 @@ namespace View.Converters
     /// </summary>
     public sealed class ByteArrayToImageSourceConverter : IValueConverter
     {
-        private static readonly ConditionalWeakTable<byte[], BitmapImage> _decodedProfileImages =
+        private static readonly ConditionalWeakTable<byte[], BitmapImage> DecodedProfileImages =
             new ConditionalWeakTable<byte[], BitmapImage>();
 
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -24,7 +24,7 @@ namespace View.Converters
             {
                 try
                 {
-                    image = _decodedProfileImages.GetValue(imageBytes, DecodeImage);
+                    image = DecodedProfileImages.GetValue(imageBytes, DecodeImage);
                 }
                 catch (NotSupportedException)
                 {

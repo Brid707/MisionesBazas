@@ -68,7 +68,7 @@ namespace Model.Services
         /// <param name="emailOrUsername">The email or username of the account to authenticate.</param>
         /// <param name="passwordHash">The SHA-256 hash of the password.</param>
         /// <returns>True if the request was successfully dispatched to the server; otherwise, false.</returns>
-        public bool SendLoginRequest(string emailOrUsername, string passwordHash)
+        public bool IsLoginRequestSent(string emailOrUsername, string passwordHash)
         {
             bool isRequestSent = false;
 
@@ -97,12 +97,12 @@ namespace Model.Services
         /// <summary>
         /// Callback method invoked by the server with the result of a login operation.
         /// </summary>
-        /// <param name="success">Indicates whether the authentication attempt succeeded.</param>
+        /// <param name="isSuccessful">Indicates whether the authentication attempt succeeded.</param>
         /// <param name="message">A descriptive response message regarding the login result.</param>
         /// <param name="user">The authenticated user profile data, or null if login failed.</param>
-        public void LoginResult(bool success, string message, User user)
+        public void LoginResult(bool isSuccessful, string message, User user)
         {
-            LoginCompleted?.Invoke(success, message, user);
+            LoginCompleted?.Invoke(isSuccessful, message, user);
         }
 
         /// <summary>

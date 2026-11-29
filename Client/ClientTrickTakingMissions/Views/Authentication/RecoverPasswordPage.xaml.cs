@@ -8,32 +8,32 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the password recovery confirmation view following the MVVM pattern.
     /// </summary>
-    public partial class RecoverPassword : Page
+    public partial class RecoverPasswordPage : Page
     {
         private readonly RecoverPasswordViewModel _viewModel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RecoverPassword"/> class.
+        /// Initializes a new instance of the <see cref="RecoverPasswordPage"/> class.
         /// </summary>
-        public RecoverPassword()
+        public RecoverPasswordPage()
             : this(string.Empty)
         {
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RecoverPassword"/> class with an email address.
+        /// Initializes a new instance of the <see cref="RecoverPasswordPage"/> class with an email address.
         /// </summary>
         /// <param name="email">The email address of the account being recovered.</param>
-        public RecoverPassword(string email)
+        public RecoverPasswordPage(string email)
             : this(new RecoverPasswordViewModel(ClientLoggingRuntime.CreateUiServices<RecoverPasswordViewModel>(), email))
         {
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RecoverPassword"/> class with an injected ViewModel.
+        /// Initializes a new instance of the <see cref="RecoverPasswordPage"/> class with an injected ViewModel.
         /// </summary>
         /// <param name="viewModel">The ViewModel instance to bind to this view.</param>
-        public RecoverPassword(RecoverPasswordViewModel viewModel)
+        public RecoverPasswordPage(RecoverPasswordViewModel viewModel)
         {
             InitializeComponent();
 
@@ -49,7 +49,7 @@ namespace View.Views
 
         private void OnRequestBack()
         {
-            ForgotPassword parent = Window.GetWindow(this) as ForgotPassword;
+            ForgotPasswordWindow parent = Window.GetWindow(this) as ForgotPasswordWindow;
             if (parent != null)
             {
                 parent.ShowInitialView();

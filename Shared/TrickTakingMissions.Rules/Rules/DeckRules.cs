@@ -17,7 +17,7 @@ namespace TrickTakingMissions.Rules.Rules
         private const int MaximumNormalNumber = 9;
         private const int SpecialCardNumber = 0;
 
-        private static readonly CardSuit[] _normalSuits =
+        private static readonly CardSuit[] NormalSuits =
         {
             CardSuit.Diamond,
             CardSuit.Club,
@@ -25,7 +25,7 @@ namespace TrickTakingMissions.Rules.Rules
             CardSuit.Spade
         };
 
-        private static readonly SpecialCardSymbol[] _specialSymbolsInCardIdOrder =
+        private static readonly SpecialCardSymbol[] SpecialSymbolsInCardIdOrder =
         {
             SpecialCardSymbol.Spade,
             SpecialCardSymbol.Heart,
@@ -34,7 +34,7 @@ namespace TrickTakingMissions.Rules.Rules
         };
 
         // Declared after the suit arrays because static initializers run in textual order.
-        private static readonly IReadOnlyList<Card> _standardDeck = CreateStandardDeck();
+        private static readonly IReadOnlyList<Card> StandardDeck = CreateStandardDeck();
 
         public static IReadOnlyList<Card> CreateStandardDeck()
         {
@@ -51,13 +51,13 @@ namespace TrickTakingMissions.Rules.Rules
                 throw new ArgumentOutOfRangeException(nameof(idCard));
             }
 
-            return _standardDeck[idCard - FirstNormalCardId];
+            return StandardDeck[idCard - FirstNormalCardId];
         }
 
         private static void AddNormalCards(List<Card> cards)
         {
             int nextCardId = FirstNormalCardId;
-            foreach (CardSuit suit in _normalSuits)
+            foreach (CardSuit suit in NormalSuits)
             {
                 for (int cardNumber = MinimumNormalNumber; cardNumber <= MaximumNormalNumber; cardNumber++)
                 {
@@ -76,7 +76,7 @@ namespace TrickTakingMissions.Rules.Rules
         private static void AddSpecialCards(List<Card> cards)
         {
             int nextCardId = FirstSpecialCardId;
-            foreach (SpecialCardSymbol specialSymbol in _specialSymbolsInCardIdOrder)
+            foreach (SpecialCardSymbol specialSymbol in SpecialSymbolsInCardIdOrder)
             {
                 cards.Add(new Card
                 {

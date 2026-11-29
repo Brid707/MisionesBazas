@@ -10,12 +10,12 @@ namespace View.Views
     /// Interaction logic for configuring match rules and game settings.
     /// Acts as a modal dialog that returns confirmation to the parent view.
     /// </summary>
-    public partial class GameSettings : Window
+    public partial class GameSettingsWindow : Window
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="GameSettings"/> class.
+        /// Initializes a new instance of the <see cref="GameSettingsWindow"/> class.
         /// </summary>
-        public GameSettings()
+        public GameSettingsWindow()
         {
             InitializeComponent();
 
@@ -28,9 +28,9 @@ namespace View.Views
             DataContext = viewModel;
         }
 
-        private void OnRequestClose(bool confirmed)
+        private void OnRequestClose(bool isConfirmed)
         {
-            DialogResult = confirmed;
+            DialogResult = isConfirmed;
             Close();
         }
     }

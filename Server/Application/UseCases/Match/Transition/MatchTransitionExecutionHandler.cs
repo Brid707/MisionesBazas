@@ -81,7 +81,7 @@ namespace Application.UseCases
             }
             var result = new MissionTransitionExecutionResult { LobbyCode = transitionWork.LobbyCode };
             if (query != null && !cancellationToken.IsCancellationRequested &&
-                _participantPresence.ConfirmPresence(query))
+                _participantPresence.IsPresenceConfirmed(query))
             {
                 PreparedMissionAttempt preparedAttempt = MissionAttemptPreparation.Prepare(preparationContext,
                     _missionDeckDealer);

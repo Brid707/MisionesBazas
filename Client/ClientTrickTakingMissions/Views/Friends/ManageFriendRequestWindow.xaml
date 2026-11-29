@@ -173,7 +173,7 @@
                     </ItemsControl>
 
                     <!-- Message when there are no requests -->
-                    <TextBlock x:Name="TxtNoRequests"
+                    <TextBlock x:Name="NoPendingRequestsTextBlock"
                                Text="{x:Static language:Resources.ManageFriendRequest_Label_NoPendingRequests}"
                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"

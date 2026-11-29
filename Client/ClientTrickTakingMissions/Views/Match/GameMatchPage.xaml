@@ -1,4 +1,4 @@
-<Page x:Class="View.Views.GameMatch"
+<Page x:Class="View.Views.GameMatchPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:converters="clr-namespace:View.Converters"
@@ -60,7 +60,7 @@
                                Converter={StaticResource CardImageConverter}}" />
                 </Border>
                 <Image Width="42" Height="42" Stretch="Uniform" HorizontalAlignment="Center"
-                       Source="/View;component/Assets/Images/Tokens/Indicators/Token_Interference.png"
+                       Source="/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Interference.png"
                        VerticalAlignment="{Binding CommunicatedTokenPosition,
                            Converter={StaticResource RadioTokenPositionConverter}}" />
             </Grid>
@@ -91,7 +91,7 @@
                                         ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
                         <Image x:Name="CaptainTokenImage" Width="42" Height="42"
                                HorizontalAlignment="Right" VerticalAlignment="Top" Stretch="Uniform"
-                               Source="/View;component/Assets/Images/Tokens/Indicators/Token_Captain.png"
+                               Source="/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Captain.png"
                                ToolTip="{Binding Source=Match_Captain, Converter={StaticResource MatchTextConverter}}"
                                Visibility="{Binding IsMissionCaptain,
                                    Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -233,7 +233,7 @@
                                 </ControlTemplate>
                             </Button.Template>
                             <Image Width="44" Height="44" Stretch="Uniform"
-                                   Source="/View;component/Assets/Images/Tokens/Indicators/Token_Distress.png">
+                                   Source="/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Distress.png">
                                 <Image.Style>
                                     <Style TargetType="Image">
                                         <Setter Property="Opacity" Value="1.0" />
@@ -289,11 +289,11 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" /><ColumnDefinition /><ColumnDefinition Width="300" />
                     </Grid.ColumnDefinitions>
-                    <ContentControl x:Name="LeftPlayerSeat" Grid.Column="0" Content="{Binding LeftPlayer}"
+                    <ContentControl x:Name="LeftPlayerSeatContentControl" Grid.Column="0" Content="{Binding LeftPlayer}"
                                     VerticalAlignment="Center" ContentTemplate="{StaticResource SidePlayerTemplate}" />
-                    <ContentControl x:Name="RightPlayerSeat" Grid.Column="2" Content="{Binding RightPlayer}"
+                    <ContentControl x:Name="RightPlayerSeatContentControl" Grid.Column="2" Content="{Binding RightPlayer}"
                                     VerticalAlignment="Center" ContentTemplate="{StaticResource SidePlayerTemplate}" />
-                    <StackPanel x:Name="TopPlayerSeat" Grid.Column="1" Orientation="Horizontal"
+                    <StackPanel x:Name="TopPlayerSeatPanel" Grid.Column="1" Orientation="Horizontal"
                                 HorizontalAlignment="Center" VerticalAlignment="Top"
                                 Visibility="{Binding HasTopPlayer,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -393,11 +393,11 @@
                                 </Button>
                             </Grid>
                         </Border>
-                        <ItemsControl x:Name="CurrentTrickTable" ItemsSource="{Binding CurrentTrickCardPlays}"
+                        <ItemsControl x:Name="CurrentTrickTableItemsControl" ItemsSource="{Binding CurrentTrickCardPlays}"
                                       ItemsPanel="{StaticResource TrickTablePanel}"
                                       ItemTemplate="{StaticResource PlayedCardTemplate}"
                                       ItemContainerStyle="{StaticResource PlayedCardPositionStyle}" />
-                        <ItemsControl x:Name="CompletedTrickTable" ItemsSource="{Binding LastCompletedTrickCardPlays}"
+                        <ItemsControl x:Name="CompletedTrickTableItemsControl" ItemsSource="{Binding LastCompletedTrickCardPlays}"
                                       ItemsPanel="{StaticResource TrickTablePanel}"
                                       ItemTemplate="{StaticResource PlayedCardTemplate}"
                                       ItemContainerStyle="{StaticResource PlayedCardPositionStyle}"
@@ -838,7 +838,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="248" />
                         </Grid.ColumnDefinitions>
-                        <ContentControl x:Name="LocalPlayerWonCards" Grid.Column="0" HorizontalAlignment="Left"
+                        <ContentControl x:Name="LocalPlayerWonCardsContentControl" Grid.Column="0" HorizontalAlignment="Left"
                                         VerticalAlignment="Bottom"
                                         Content="{Binding DataContext.BottomPlayer,
                                             RelativeSource={RelativeSource AncestorType=Page}}"
@@ -889,7 +889,7 @@
                                                 Visibility="{Binding IsCommunicated,
                                                     Converter={StaticResource BooleanToVisibilityConverter}}"
                                                 Source=
-"/View;component/Assets/Images/Tokens/Indicators/Token_Interference.png" />
+"/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Interference.png" />
                                         </Grid>
                                         <Button.Style>
                                             <Style TargetType="Button">
@@ -933,7 +933,7 @@
                                 <ControlTemplate TargetType="Button">
                                     <Image x:Name="TokenImage" Width="54" Height="54" Stretch="Uniform"
                                         Source=
-                                        "/View;component/Assets/Images/Tokens/Indicators/Token_Interference.png" />
+                                        "/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Interference.png" />
                                     <ControlTemplate.Triggers>
                                         <DataTrigger Binding="{Binding CanCommunicate}" Value="False">
                                             <Setter TargetName="TokenImage" Property="Opacity" Value="0.3" />

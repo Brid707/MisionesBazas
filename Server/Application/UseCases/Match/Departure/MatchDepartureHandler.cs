@@ -82,7 +82,7 @@ namespace Application.UseCases
 
             if (matchDepartureOutcome.IsProcessed && matchDepartureOutcome.ShouldRemoveMatch)
             {
-                _matchStateStore.RemoveMatch(lobbyCode);
+                _matchStateStore.HasRemovedMatch(lobbyCode);
             }
 
             if (matchDepartureOutcome.IsProcessed)
@@ -106,7 +106,7 @@ namespace Application.UseCases
 
             if (departureResolutionCommit.ResolutionStatus == MatchDepartureResolutionStatus.ReturnedToLobby)
             {
-                _matchStateStore.RemoveMatch(request.LobbyCode);
+                _matchStateStore.HasRemovedMatch(request.LobbyCode);
             }
 
             if (departureResolutionCommit.ResolutionStatus == MatchDepartureResolutionStatus.ReturnedToLobby ||
@@ -149,7 +149,7 @@ namespace Application.UseCases
                 matchDepartureOutcome = BuildTerminatedExitOutcome(
                     matchState, participantUserId, remainingParticipants.Length == 0);
             }
-            else if (DisconnectionPolicyRules.MustReturnToLobbyImmediately(remainingParticipants.Length))
+            else if (DisconnectionPolicyRules.ShouldReturnToLobbyImmediately(remainingParticipants.Length))
             {
                 matchState.DepartureState.Clear();
                 matchState.MatchStateVersion++;

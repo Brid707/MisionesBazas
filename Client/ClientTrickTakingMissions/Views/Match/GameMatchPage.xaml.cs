@@ -9,9 +9,9 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the game match board view.
     /// </summary>
-    public partial class GameMatch : Page
+    public partial class GameMatchPage : Page
     {
-        public GameMatch()
+        public GameMatchPage()
         {
             InitializeComponent();
 

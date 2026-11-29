@@ -45,7 +45,8 @@ namespace Application.UseCases
         {
             MatchState matchState = storedMatch.Value;
             MissionTransitionWork transitionWork = null;
-            if (CanScheduleMissionTransition(matchState) && MatchTransitionDestinationCalculator.ResolveMissionTransition(matchState))
+            if (CanScheduleMissionTransition(matchState) &&
+                MatchTransitionDestinationCalculator.ShouldContinueMissionTransition(matchState))
             {
                 MatchPresenceQuery query = CreatePresenceQuery(storedMatch.Key, matchState);
                 MatchParticipantPresence presence = _participantPresence.ReadPresence(query);

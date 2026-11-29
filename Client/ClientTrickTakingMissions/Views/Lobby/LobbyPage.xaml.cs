@@ -8,12 +8,12 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the game match lobby view.
     /// </summary>
-    public partial class Lobby : Page
+    public partial class LobbyPage : Page
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="Lobby"/> class.
+        /// Initializes a new instance of the <see cref="LobbyPage"/> class.
         /// </summary>
-        public Lobby()
+        public LobbyPage()
         {
             InitializeComponent();
 

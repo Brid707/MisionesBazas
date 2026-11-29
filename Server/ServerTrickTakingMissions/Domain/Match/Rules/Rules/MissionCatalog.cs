@@ -92,8 +92,8 @@ namespace Domain
         private const string Mission50Description = "One player must win the first four tricks, another the last " +
             "trick, and remaining players must win the rest. Commander assigns roles.";
 
-        private static readonly IReadOnlyDictionary<int, MissionDefinition> _missions = BuildCatalog();
-        private static readonly IReadOnlyList<MissionDefinition> _allMissions = BuildAllMissionsList(_missions);
+        private static readonly IReadOnlyDictionary<int, MissionDefinition> Missions = BuildCatalog();
+        private static readonly IReadOnlyList<MissionDefinition> AllMissions = BuildAllMissionsList(Missions);
 
         /// <summary>
         /// Retrieves the immutable mission definition for the specified mission number.
@@ -112,7 +112,7 @@ namespace Domain
                 throw new ArgumentOutOfRangeException(nameof(missionNumber));
             }
 
-            return _missions[missionNumber];
+            return Missions[missionNumber];
         }
 
         /// <summary>
@@ -121,7 +121,7 @@ namespace Domain
         /// <returns>An immutable list containing all 50 mission definitions.</returns>
         public static IReadOnlyList<MissionDefinition> GetAllMissions()
         {
-            return _allMissions;
+            return AllMissions;
         }
 
         private static IReadOnlyList<MissionDefinition> BuildAllMissionsList(IReadOnlyDictionary<int,

@@ -21,26 +21,26 @@ namespace View.Services
 
         private static readonly Dictionary<int, Func<Page>> PageFactories = new Dictionary<int, Func<Page>>
         {
-            { ViewId.HomeScreen, () => new HomeScreen() },
+            { ViewId.HomeScreen, () => new HomeScreenPage() },
             { ViewId.LoginPage, () => new LoginPage() },
             { ViewId.RegisterPage, () => new RegisterPage() },
-            { ViewId.GameMenu, () => new GameMenu() },
-            { ViewId.Lobby, () => new Lobby() },
-            { ViewId.Profile, () => new Profile() },
-            { ViewId.RecoverPassword, () => new RecoverPassword() },
+            { ViewId.GameMenu, () => new GameMenuPage() },
+            { ViewId.Lobby, () => new LobbyPage() },
+            { ViewId.Profile, () => new ProfilePage() },
+            { ViewId.RecoverPassword, () => new RecoverPasswordPage() },
             { ViewId.SendFriendRequest, () => new SendFriendRequestPage() },
-            { ViewId.GameMatch, () => new GameMatch() }
+            { ViewId.GameMatch, () => new GameMatchPage() }
         };
 
         private static readonly Dictionary<int, Func<Window>> DialogFactories = new Dictionary<int, Func<Window>>
         {
-            { ViewId.ForgotPasswordDialog, () => new ForgotPassword() },
-            { ViewId.ChangePasswordDialog, () => new ChangePassword() },
-            { ViewId.EnterGameCodeDialog, () => new EnterGameCode() },
-            { ViewId.GameSettingsDialog, () => new GameSettings() },
-            { ViewId.HowToPlayDialog, () => new HowToPlay() },
+            { ViewId.ForgotPasswordDialog, () => new ForgotPasswordWindow() },
+            { ViewId.ChangePasswordDialog, () => new ChangePasswordWindow() },
+            { ViewId.EnterGameCodeDialog, () => new EnterGameCodeWindow() },
+            { ViewId.GameSettingsDialog, () => new GameSettingsWindow() },
+            { ViewId.HowToPlayDialog, () => new HowToPlayWindow() },
             { ViewId.ManageFriendRequestDialog, () => new ManageFriendRequestWindow() },
-            { ViewId.ScoreBoardDialog, () => new ScoreBoard() },
+            { ViewId.ScoreBoardDialog, () => new ScoreBoardWindow() },
             { ViewId.SelectLanguageDialog, () => new SelectLanguageWindow() }
         };
 

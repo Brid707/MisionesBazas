@@ -7,7 +7,7 @@ namespace Application.UseCases
 {
     internal static class MatchTransitionDestinationCalculator
     {
-        internal static bool ResolveMissionTransition(MatchState matchState)
+        internal static bool ShouldContinueMissionTransition(MatchState matchState)
         {
             MissionTransitionScheduleStatus terminalStatus = MissionTransitionScheduleStatus.Inactive;
             bool hasSucceeded = matchState.MissionAttempt.Status == MissionAttemptStatus.Succeeded;

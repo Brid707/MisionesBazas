@@ -72,10 +72,10 @@ namespace Infrastructure.ProfileImages
 
         private static void ApplyExifOrientation(Image sourceImage)
         {
-            const int orientationPropertyId = 274;
-            if (Array.IndexOf(sourceImage.PropertyIdList, orientationPropertyId) >= 0)
+            const int OrientationPropertyId = 274;
+            if (Array.IndexOf(sourceImage.PropertyIdList, OrientationPropertyId) >= 0)
             {
-                byte[] orientationBytes = sourceImage.GetPropertyItem(orientationPropertyId).Value;
+                byte[] orientationBytes = sourceImage.GetPropertyItem(OrientationPropertyId).Value;
                 int orientation = orientationBytes.Length > 0 ? orientationBytes[0] : 1;
                 RotateFlipType[] orientations =
                 {

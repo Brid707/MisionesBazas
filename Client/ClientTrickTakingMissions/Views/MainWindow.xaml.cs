@@ -34,7 +34,7 @@ namespace View.Views
 
             try
             {
-                HomeScreen homePage = new HomeScreen();
+                HomeScreenPage homePage = new HomeScreenPage();
                 MainFrame.Navigate(homePage);
             }
             catch (InvalidOperationException ex)

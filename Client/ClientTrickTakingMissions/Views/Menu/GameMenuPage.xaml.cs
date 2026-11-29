@@ -8,14 +8,14 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the primary game menu view following the MVVM pattern.
     /// </summary>
-    public partial class GameMenu : Page
+    public partial class GameMenuPage : Page
     {
         private readonly GameMenuViewModel _viewModel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GameMenu"/> class with default UI services.
+        /// Initializes a new instance of the <see cref="GameMenuPage"/> class with default UI services.
         /// </summary>
-        public GameMenu()
+        public GameMenuPage()
             : this(new GameMenuViewModel(
                 new WpfNavigationService(),
                 LobbySession.Current,
@@ -24,10 +24,10 @@ namespace View.Views
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GameMenu"/> class with an injected ViewModel.
+        /// Initializes a new instance of the <see cref="GameMenuPage"/> class with an injected ViewModel.
         /// </summary>
         /// <param name="viewModel">The ViewModel instance to bind to this view.</param>
-        public GameMenu(GameMenuViewModel viewModel)
+        public GameMenuPage(GameMenuViewModel viewModel)
         {
             InitializeComponent();
 

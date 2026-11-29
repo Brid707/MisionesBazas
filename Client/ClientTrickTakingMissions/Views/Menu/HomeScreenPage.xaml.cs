@@ -7,14 +7,14 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the initial home screen view following the MVVM pattern.
     /// </summary>
-    public partial class HomeScreen : Page
+    public partial class HomeScreenPage : Page
     {
         private readonly HomeScreenViewModel _viewModel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="HomeScreen"/> class with default UI services.
+        /// Initializes a new instance of the <see cref="HomeScreenPage"/> class with default UI services.
         /// </summary>
-        public HomeScreen()
+        public HomeScreenPage()
             : this(new HomeScreenViewModel(
                 new WpfNavigationService(),
                 ClientLoggingRuntime.CreateLogger<HomeScreenViewModel>()))
@@ -22,10 +22,10 @@ namespace View.Views
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="HomeScreen"/> class with an injected ViewModel.
+        /// Initializes a new instance of the <see cref="HomeScreenPage"/> class with an injected ViewModel.
         /// </summary>
         /// <param name="viewModel">The ViewModel instance to bind to this view.</param>
-        public HomeScreen(HomeScreenViewModel viewModel)
+        public HomeScreenPage(HomeScreenViewModel viewModel)
         {
             InitializeComponent();
 

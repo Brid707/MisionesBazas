@@ -6,6 +6,6 @@ namespace Application.Ports
     public interface IMatchParticipantPresence
     {
         MatchParticipantPresence ReadPresence(MatchPresenceQuery query);
-        bool ConfirmPresence(MatchPresenceQuery query);
+        bool IsPresenceConfirmed(MatchPresenceQuery query);
     }
 }

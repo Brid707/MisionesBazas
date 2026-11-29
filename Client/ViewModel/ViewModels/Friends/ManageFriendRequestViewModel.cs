@@ -197,17 +197,17 @@ namespace ViewModel.ViewModels
 
         private void AddIncomingRequest(FriendRequestItemViewModel item)
         {
-            bool alreadyExists = false;
+            bool hasExistingRequest = false;
 
             foreach (FriendRequestItemViewModel existing in PendingRequests)
             {
                 if (existing.SenderUserId == item.SenderUserId)
                 {
-                    alreadyExists = true;
+                    hasExistingRequest = true;
                 }
             }
 
-            if (!alreadyExists)
+            if (!hasExistingRequest)
             {
                 PendingRequests.Add(item);
                 HasPendingRequests = PendingRequests.Count > 0;

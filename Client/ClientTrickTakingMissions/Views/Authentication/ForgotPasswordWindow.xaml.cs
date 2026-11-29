@@ -7,23 +7,23 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the forgot password window following the MVVM pattern.
     /// </summary>
-    public partial class ForgotPassword : Window
+    public partial class ForgotPasswordWindow : Window
     {
         private readonly ForgotPasswordViewModel _viewModel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ForgotPassword"/> class with default UI services.
+        /// Initializes a new instance of the <see cref="ForgotPasswordWindow"/> class with default UI services.
         /// </summary>
-        public ForgotPassword()
+        public ForgotPasswordWindow()
             : this(new ForgotPasswordViewModel(new WpfDialogService()))
         {
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ForgotPassword"/> class with an injected ViewModel.
+        /// Initializes a new instance of the <see cref="ForgotPasswordWindow"/> class with an injected ViewModel.
         /// </summary>
         /// <param name="viewModel">The ViewModel instance to bind to this view.</param>
-        public ForgotPassword(ForgotPasswordViewModel viewModel)
+        public ForgotPasswordWindow(ForgotPasswordViewModel viewModel)
         {
             InitializeComponent();
 
@@ -51,7 +51,7 @@ namespace View.Views
         {
             MainBorder.Visibility = Visibility.Collapsed;
             ContentFrame.Visibility = Visibility.Visible;
-            ContentFrame.Navigate(new RecoverPassword(email));
+            ContentFrame.Navigate(new RecoverPasswordPage(email));
         }
     }
 }

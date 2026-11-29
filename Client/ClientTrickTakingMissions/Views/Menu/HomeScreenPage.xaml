@@ -5,7 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:language="clr-namespace:View.Properties.Langs"
     xmlns:styles="clr-namespace:View.Styles"
-    x:Class="View.Views.HomeScreen"
+    x:Class="View.Views.HomeScreenPage"
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"

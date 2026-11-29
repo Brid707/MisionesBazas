@@ -6,7 +6,7 @@
     xmlns:views="clr-namespace:View.Views"
     xmlns:styles="clr-namespace:View.Styles"
     xmlns:language="clr-namespace:View.Properties.Langs"
-    x:Class="View.Views.GameMenu"
+    x:Class="View.Views.GameMenuPage"
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"

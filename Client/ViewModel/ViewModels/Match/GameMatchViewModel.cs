@@ -352,7 +352,7 @@ namespace ViewModel.ViewModels
         {
             bool isTerminationConfirmed = MatchBoard != null && MatchBoard.IsMatchTerminated;
 
-            if (isTerminationConfirmed || _dialogService.ShowConfirmation(MessageCode.MatchConfirmExit))
+            if (isTerminationConfirmed || _dialogService.IsConfirmationAccepted(MessageCode.MatchConfirmExit))
             {
                 await PerformMatchExitAsync();
             }

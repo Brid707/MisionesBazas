@@ -9,14 +9,14 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for entering an invitation game code to join a match.
     /// </summary>
-    public partial class EnterGameCode : Window
+    public partial class EnterGameCodeWindow : Window
     {
         private readonly EnterGameCodeViewModel _viewModel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="EnterGameCode"/> class.
+        /// Initializes a new instance of the <see cref="EnterGameCodeWindow"/> class.
         /// </summary>
-        public EnterGameCode()
+        public EnterGameCodeWindow()
         {
             InitializeComponent();
 
@@ -34,9 +34,9 @@ namespace View.Views
         /// </summary>
         public string GameCode => _viewModel?.GameCode?.Trim() ?? string.Empty;
 
-        private void OnRequestClose(bool confirmed)
+        private void OnRequestClose(bool isConfirmed)
         {
-            DialogResult = confirmed;
+            DialogResult = isConfirmed;
             Close();
         }
     }

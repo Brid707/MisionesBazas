@@ -10,7 +10,7 @@ namespace Model.Session
         private const int GuestIdMinimum = 1000;
         private const int GuestIdMaximum = 10000;
 
-        private static readonly object _lockObject = new object();
+        private static readonly object SyncRoot = new object();
         private static readonly Random RandomGenerator = new Random();
         private static UserSession _instance;
 
@@ -29,7 +29,7 @@ namespace Model.Session
             {
                 if (_instance == null)
                 {
-                    lock (_lockObject)
+                    lock (SyncRoot)
                     {
                         if (_instance == null)
                         {
@@ -75,7 +75,7 @@ namespace Model.Session
         /// <returns>The identifier of the active user or of the newly created guest.</returns>
         public int EnsureActiveUserId()
         {
-            lock (_lockObject)
+            lock (SyncRoot)
             {
                 if (_currentUser == null)
                 {

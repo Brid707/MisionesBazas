@@ -404,7 +404,7 @@ namespace Domain
             List<MissionObjective> updatedObjectives)
         {
             string failureReason = MissionFailureReasons.Mission50RolesUnassigned;
-            if (MissionSetupRules.ValidateRoleConfiguration(context.Definition, context.RoleConfig,
+            if (MissionSetupRules.IsRoleConfigurationValid(context.Definition, context.RoleConfig,
                 context.PlayerCount))
             {
                 failureReason = GetTrickDistributionFailure(context);
@@ -429,11 +429,11 @@ namespace Domain
             }
             if (failureReason == null && context.CurrentTrickNumber >= context.TotalTricksInMission - 1)
             {
-                bool haveRemainingParticipantsWon = Enumerable.Range(0, context.PlayerCount)
+                bool areRemainingParticipantsWinners = Enumerable.Range(0, context.PlayerCount)
                     .Where(seat => seat != context.RoleConfig.FirstFourTricksWinnerSeat &&
                         seat != context.RoleConfig.LastTrickWinnerSeat)
                     .All(seat => GetTricksWon(context.TotalTricksWonBySeat, seat) > 0);
-                if (!haveRemainingParticipantsWon)
+                if (!areRemainingParticipantsWinners)
                 {
                     failureReason = MissionFailureReasons.Mission50RemainingPlayerWonNoTrick;
                 }
@@ -465,15 +465,15 @@ namespace Domain
             MissionEvaluationResult result = EvaluateMission48PenultimateTrick(context, updatedObjectives);
             if (result == null)
             {
-                bool allObjectivesCompleted = updatedObjectives.All(o => o.Status == ObjectiveStatus.Completed);
+                bool areAllObjectivesCompleted = updatedObjectives.All(o => o.Status == ObjectiveStatus.Completed);
                 bool isLastTrick = context.CurrentTrickNumber == context.TotalTricksInMission;
-                if (!allObjectivesCompleted && isLastTrick)
+                if (!areAllObjectivesCompleted && isLastTrick)
                 {
                     MissionObjective firstPending = updatedObjectives.First(o => o.Status != ObjectiveStatus.Completed);
                     result = MissionObjectiveEvaluationRules.FailObjective(updatedObjectives, firstPending.CardId,
                         MissionFailureReasons.ObjectivesIncompleteAtMissionEnd);
                 }
-                else if (allObjectivesCompleted &&
+                else if (areAllObjectivesCompleted &&
                     (!HasOngoingSpecialRuleConstraints(context.Definition.SpecialRule) || isLastTrick))
                 {
                     result = MissionEvaluationResult.Success(updatedObjectives,

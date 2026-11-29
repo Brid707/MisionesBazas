@@ -51,7 +51,7 @@ namespace Host.Gameplay
             return matchState;
         }
 
-        public bool RemoveMatch(string lobbyCode)
+        public bool HasRemovedMatch(string lobbyCode)
         {
             bool isRemoved = false;
 

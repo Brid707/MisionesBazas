@@ -340,7 +340,7 @@ namespace ViewModel.ViewModels
         {
             DistressSignalSubmission submission = CreateDistressSubmission(
                 DistressSignalActionType.ProposeUsage, true);
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private bool CanExecuteVoteDistressUsage(object parameter)
@@ -353,14 +353,14 @@ namespace ViewModel.ViewModels
         {
             DistressSignalSubmission submission = CreateDistressSubmission(
                 DistressSignalActionType.VoteUsage, true);
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private async Task ExecuteVoteDistressUsageNoAsync(object parameter)
         {
             DistressSignalSubmission submission = CreateDistressSubmission(
                 DistressSignalActionType.VoteUsage, false);
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private bool CanExecuteVoteDistressDirection(object parameter)
@@ -374,7 +374,7 @@ namespace ViewModel.ViewModels
             DistressSignalSubmission submission = CreateDistressSubmission(
                 DistressSignalActionType.VoteDirection, true);
             submission.SelectedDirection = DistressPassDirection.Left;
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private async Task ExecuteVoteDistressDirectionRightAsync(object parameter)
@@ -382,7 +382,7 @@ namespace ViewModel.ViewModels
             DistressSignalSubmission submission = CreateDistressSubmission(
                 DistressSignalActionType.VoteDirection, true);
             submission.SelectedDirection = DistressPassDirection.Right;
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private bool CanExecuteConfirmDistressCard(object parameter)
@@ -396,7 +396,7 @@ namespace ViewModel.ViewModels
                 DistressSignalActionType.SubmitPassCard, true);
             submission.CardIdToPass = SelectedDistressCardId;
             submission.SelectedDirection = DistressSignal?.AgreedDirection ?? DistressPassDirection.Left;
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private bool CanExecuteCancelDistressProposal(object parameter)
@@ -408,7 +408,7 @@ namespace ViewModel.ViewModels
         {
             DistressSignalSubmission submission = CreateDistressSubmission(
                 DistressSignalActionType.CancelProposal, false);
-            await SendDistressSubmissionAsync(submission);
+            await IsDistressSubmissionSentAsync(submission);
         }
 
         private DistressSignalSubmission CreateDistressSubmission(
@@ -425,7 +425,7 @@ namespace ViewModel.ViewModels
             };
         }
 
-        private async Task<bool> SendDistressSubmissionAsync(DistressSignalSubmission submission)
+        private async Task<bool> IsDistressSubmissionSentAsync(DistressSignalSubmission submission)
         {
             bool isAccepted = false;
             if (_snapshotProvider() != null)

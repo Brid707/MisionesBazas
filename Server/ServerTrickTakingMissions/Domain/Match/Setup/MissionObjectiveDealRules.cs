@@ -97,7 +97,7 @@ namespace Domain
             for (int seatIndex = 0; seatIndex < handsBySeat.Count; seatIndex++)
             {
                 IReadOnlyList<Card> hand = handsBySeat[seatIndex];
-                if (hand != null && ContainsHeartNine(hand))
+                if (hand != null && HasHeartNine(hand))
                 {
                     heartNineOwnerSeat = seatIndex;
                     break;
@@ -112,7 +112,7 @@ namespace Domain
             return (byte)heartNineOwnerSeat;
         }
 
-        private static bool ContainsHeartNine(IReadOnlyList<Card> hand)
+        private static bool HasHeartNine(IReadOnlyList<Card> hand)
         {
             return hand.Any(IsHeartNine);
         }

@@ -54,6 +54,6 @@ namespace Model.Services
         Task<LobbyChatMessageSubmissionOutcome> SendLobbyChatMessageAsync(
             LobbyChatMessageSubmission chatMessageSubmission);
 
-        Task<bool> StartGameFromLobbyAsync(string lobbyCode, int hostUserId);
+        Task<bool> IsGameStartedFromLobbyAsync(string lobbyCode, int hostUserId);
     }
 }

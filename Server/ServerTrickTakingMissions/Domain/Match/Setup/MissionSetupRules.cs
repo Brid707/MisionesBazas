@@ -181,7 +181,7 @@ namespace Domain
         /// <param name="roleConfig">The role assignments chosen by the captain.</param>
         /// <param name="playerCount">The total number of seated participants.</param>
         /// <returns>True if the required roles are properly assigned within bounds; otherwise, false.</returns>
-        public static bool ValidateRoleConfiguration(MissionDefinition definition, MissionRoleConfiguration roleConfig,
+        public static bool IsRoleConfigurationValid(MissionDefinition definition, MissionRoleConfiguration roleConfig,
             int playerCount)
         {
             bool isValid = false;
@@ -209,7 +209,7 @@ namespace Domain
                         break;
 
                     case SpecialMissionRuleType.M50_SplitTrickWinsDistribution:
-                        isValid = ValidateSplitRoles(roleConfig, playerCount);
+                        isValid = AreSplitRolesValid(roleConfig, playerCount);
                         break;
 
                     default:
@@ -273,7 +273,7 @@ namespace Domain
             return seat.HasValue && seat.Value < playerCount;
         }
 
-        private static bool ValidateSplitRoles(MissionRoleConfiguration roleConfig, int playerCount)
+        private static bool AreSplitRolesValid(MissionRoleConfiguration roleConfig, int playerCount)
         {
             bool hasValidFirstFourSeat = IsValidSeatRole(roleConfig.FirstFourTricksWinnerSeat, playerCount);
             bool hasValidLastTrickSeat = IsValidSeatRole(roleConfig.LastTrickWinnerSeat, playerCount);

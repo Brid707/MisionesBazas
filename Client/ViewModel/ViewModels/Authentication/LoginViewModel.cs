@@ -124,14 +124,14 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Handles the authentication response dispatched by the login service callback.
         /// </summary>
-        /// <param name="success">Indicates whether credentials were authenticated successfully.</param>
+        /// <param name="isSuccessful">Indicates whether credentials were authenticated successfully.</param>
         /// <param name="message">The outcome message provided by the server.</param>
         /// <param name="user">The authenticated user profile, or null if login failed.</param>
-        public void LoginResult(bool success, string message, User user)
+        public void LoginResult(bool isSuccessful, string message, User user)
         {
             IsLoading = false;
 
-            if (success)
+            if (isSuccessful)
             {
                 if (user != null)
                 {

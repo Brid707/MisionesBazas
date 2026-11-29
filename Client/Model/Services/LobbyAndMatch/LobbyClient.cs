@@ -290,7 +290,7 @@ namespace Model.Services
             return chatMessageSubmissionOutcome;
         }
 
-        public async Task<bool> StartGameFromLobbyAsync(string lobbyCode, int hostUserId)
+        public async Task<bool> IsGameStartedFromLobbyAsync(string lobbyCode, int hostUserId)
         {
             bool isStartConfirmed = false;
             try

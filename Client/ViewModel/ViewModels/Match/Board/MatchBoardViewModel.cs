@@ -696,12 +696,12 @@ namespace ViewModel.ViewModels
 
         private void NotifyParticipantsChangedIfNeeded(PlayerMatchSnapshot playerSnapshot)
         {
-            bool haveParticipantsChanged = _seatedPlayers.Count > 0 &&
+            bool hasParticipantListChanged = _seatedPlayers.Count > 0 &&
                 playerSnapshot.ParticipantUserIds != null &&
                 (_seatedPlayers.Count != playerSnapshot.ParticipantUserIds.Length ||
                     _seatedPlayers.Any(player => !playerSnapshot.ParticipantUserIds.Contains(player.IdUser)));
 
-            if (haveParticipantsChanged)
+            if (hasParticipantListChanged)
             {
                 MatchParticipantsChanged?.Invoke(this,
                     new MatchParticipantsChangedEventArgs(playerSnapshot.ParticipantUserIds));

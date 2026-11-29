@@ -28,7 +28,7 @@ namespace Domain
         /// </summary>
         /// <param name="remainingConnectedPlayers">The number of connected players remaining in the match.</param>
         /// <returns>True if remaining players are fewer than the minimum of 3; otherwise, false.</returns>
-        public static bool MustReturnToLobbyImmediately(int remainingConnectedPlayers)
+        public static bool ShouldReturnToLobbyImmediately(int remainingConnectedPlayers)
         {
             return remainingConnectedPlayers < LobbyRoomRules.MinimumPlayerLimit;
         }
@@ -47,7 +47,7 @@ namespace Domain
             IReadOnlyDictionary<byte, DisconnectionResolutionOption> votesBySeat,
             int remainingPlayerCount)
         {
-            if (MustReturnToLobbyImmediately(remainingPlayerCount))
+            if (ShouldReturnToLobbyImmediately(remainingPlayerCount))
             {
                 return DisconnectionResolutionOption.ReturnToLobby;
             }
@@ -62,10 +62,10 @@ namespace Domain
                 return DisconnectionResolutionOption.ReturnToLobby;
             }
 
-            bool allVotedRestart = votesBySeat.Count == remainingPlayerCount && votesBySeat.Values.All(vote =>
+            bool areAllVotesRestart = votesBySeat.Count == remainingPlayerCount && votesBySeat.Values.All(vote =>
                                    vote == DisconnectionResolutionOption.RestartMissionWithThreePlayers);
 
-            return allVotedRestart
+            return areAllVotesRestart
                 ? DisconnectionResolutionOption.RestartMissionWithThreePlayers
                 : DisconnectionResolutionOption.None;
         }

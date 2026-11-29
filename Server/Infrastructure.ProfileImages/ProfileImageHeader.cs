@@ -8,7 +8,7 @@ namespace Infrastructure.ProfileImages
 {
     internal static class ProfileImageHeader
     {
-        private static readonly byte[] _pngSignature = { 137, 80, 78, 71, 13, 10, 26, 10 };
+        private static readonly byte[] PngSignature = { 137, 80, 78, 71, 13, 10, 26, 10 };
 
         internal static void ValidateDimensions(byte[] imageBytes)
         {
@@ -28,7 +28,7 @@ namespace Infrastructure.ProfileImages
 
         private static bool HasPngHeader(byte[] imageBytes)
         {
-            return imageBytes.Length >= 24 && imageBytes.Take(8).SequenceEqual(_pngSignature) &&
+            return imageBytes.Length >= 24 && imageBytes.Take(8).SequenceEqual(PngSignature) &&
                 Encoding.ASCII.GetString(imageBytes, 12, 4) == "IHDR";
         }
 

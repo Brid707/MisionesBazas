@@ -30,7 +30,7 @@ namespace View.Converters
             if (value is MissionObjectiveToken token && TokenFiles.TryGetValue(token, out string tokenFile))
             {
                 tokenPath = string.Format(CultureInfo.InvariantCulture,
-                    "/View;component/Assets/Images/Tokens/ObjectiveMarkers/Token_{0}.png", tokenFile);
+                    "/View;component/Assets/Images/Tokens/ObjectiveMarkers/Icon_Token_{0}.png", tokenFile);
             }
 
             return tokenPath;

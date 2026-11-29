@@ -125,7 +125,7 @@ namespace Services.Services
                 Stopwatch.Frequency * MissionTransitionPolicy.PresenceLeaseSeconds;
         }
 
-        public bool ConfirmPresence(MatchPresenceQuery query)
+        public bool IsPresenceConfirmed(MatchPresenceQuery query)
         {
             KeyValuePair<int, ILobbyCallback>[] callbacks;
             lock (RegistryGate)
@@ -136,7 +136,7 @@ namespace Services.Services
             bool hasAllResponses = callbacks.Length == query.ParticipantUserIds.Length;
             foreach (KeyValuePair<int, ILobbyCallback> entry in callbacks)
             {
-                bool hasResponse = ConfirmCallback(query, entry);
+                bool hasResponse = IsCallbackConfirmed(query, entry);
                 hasAllResponses = hasAllResponses && hasResponse;
             }
             MatchParticipantPresence currentPresence = ReadPresence(query);
@@ -144,7 +144,7 @@ namespace Services.Services
                 currentPresence.ConnectionVersion == query.ExpectedConnectionVersion;
         }
 
-        private bool ConfirmCallback(MatchPresenceQuery query, KeyValuePair<int, ILobbyCallback> entry)
+        private bool IsCallbackConfirmed(MatchPresenceQuery query, KeyValuePair<int, ILobbyCallback> entry)
         {
             bool hasResponse = false;
             IContextChannel channel = entry.Value as IContextChannel;

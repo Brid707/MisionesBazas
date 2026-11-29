@@ -140,7 +140,7 @@ namespace View.Services
         /// </summary>
         /// <param name="messageCode">The integer identifier from <see cref="MessageCode"/>.</param>
         /// <returns><see langword="true"/> when the user confirms the action; otherwise <see langword="false"/>.</returns>
-        public bool ShowConfirmation(int messageCode)
+        public bool IsConfirmationAccepted(int messageCode)
         {
             string message = ResolveMessage(messageCode);
             bool isConfirmed = false;

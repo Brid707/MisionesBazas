@@ -28,6 +28,6 @@ namespace ViewModel.Services
         /// </summary>
         /// <param name="messageCode">The integer identifier of the confirmation prompt to display.</param>
         /// <returns>True if the user confirmed the action; otherwise, false.</returns>
-        bool ShowConfirmation(int messageCode);
+        bool IsConfirmationAccepted(int messageCode);
     }
 }

@@ -6,23 +6,23 @@ namespace View.Views
     /// <summary>
     /// Interaction logic for the game rules and guide window following the MVVM pattern.
     /// </summary>
-    public partial class HowToPlay : Window
+    public partial class HowToPlayWindow : Window
     {
         private readonly HowToPlayViewModel _viewModel;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="HowToPlay"/> class with default ViewModel.
+        /// Initializes a new instance of the <see cref="HowToPlayWindow"/> class with default ViewModel.
         /// </summary>
-        public HowToPlay()
+        public HowToPlayWindow()
             : this(new HowToPlayViewModel())
         {
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="HowToPlay"/> class with an injected ViewModel.
+        /// Initializes a new instance of the <see cref="HowToPlayWindow"/> class with an injected ViewModel.
         /// </summary>
         /// <param name="viewModel">The ViewModel instance to bind to this dialog.</param>
-        public HowToPlay(HowToPlayViewModel viewModel)
+        public HowToPlayWindow(HowToPlayViewModel viewModel)
         {
             InitializeComponent();
 

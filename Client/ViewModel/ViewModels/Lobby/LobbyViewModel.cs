@@ -477,22 +477,22 @@ namespace ViewModel.ViewModels
             if (CanStartGame() && !string.IsNullOrWhiteSpace(_lobbyCode))
             {
                 HasLobbyStartFailure = false;
-                bool isStartConfirmed = await _lobbyClient.StartGameFromLobbyAsync(_lobbyCode, _currentUserId);
+                bool isStartConfirmed = await _lobbyClient.IsGameStartedFromLobbyAsync(_lobbyCode, _currentUserId);
                 HasLobbyStartFailure = !isStartConfirmed;
             }
         }
 
         private async Task ExecuteToggleReadyAsync()
         {
-            bool newReadyState = !IsReady;
-            UpdateParticipantReadyState(_currentUserId, newReadyState);
+            bool isNextReadyState = !IsReady;
+            UpdateParticipantReadyState(_currentUserId, isNextReadyState);
 
             if (!string.IsNullOrWhiteSpace(_lobbyCode))
             {
                 await _lobbyClient.SetPlayerReadyStatusAsync(
                     _lobbyCode,
                     _currentUserId,
-                    newReadyState);
+                    isNextReadyState);
             }
         }
     }

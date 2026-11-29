@@ -84,41 +84,41 @@
       <SubType>Designer</SubType>
     </Page>
     <Compile Include="Services\ChatModerationTextFormatter.cs" />
-    <Compile Include="Views\Authentication\ChangePassword.xaml.cs">
-      <DependentUpon>ChangePassword.xaml</DependentUpon>
+    <Compile Include="Views\Authentication\ChangePasswordWindow.xaml.cs">
+      <DependentUpon>ChangePasswordWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Menu\EnterGameCode.xaml.cs">
-      <DependentUpon>EnterGameCode.xaml</DependentUpon>
+    <Compile Include="Views\Menu\EnterGameCodeWindow.xaml.cs">
+      <DependentUpon>EnterGameCodeWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Authentication\ForgotPassword.xaml.cs">
-      <DependentUpon>ForgotPassword.xaml</DependentUpon>
+    <Compile Include="Views\Authentication\ForgotPasswordWindow.xaml.cs">
+      <DependentUpon>ForgotPasswordWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Menu\GameMenu.xaml.cs">
-      <DependentUpon>GameMenu.xaml</DependentUpon>
+    <Compile Include="Views\Menu\GameMenuPage.xaml.cs">
+      <DependentUpon>GameMenuPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Menu\GameSettings.xaml.cs">
-      <DependentUpon>GameSettings.xaml</DependentUpon>
+    <Compile Include="Views\Menu\GameSettingsWindow.xaml.cs">
+      <DependentUpon>GameSettingsWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Menu\HowToPlay.xaml.cs">
-      <DependentUpon>HowToPlay.xaml</DependentUpon>
+    <Compile Include="Views\Menu\HowToPlayWindow.xaml.cs">
+      <DependentUpon>HowToPlayWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Lobby\Lobby.xaml.cs">
-      <DependentUpon>Lobby.xaml</DependentUpon>
+    <Compile Include="Views\Lobby\LobbyPage.xaml.cs">
+      <DependentUpon>LobbyPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Authentication\LoginPage.xaml.cs">
       <DependentUpon>LoginPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Authentication\RecoverPassword.xaml.cs">
-      <DependentUpon>RecoverPassword.xaml</DependentUpon>
+    <Compile Include="Views\Authentication\RecoverPasswordPage.xaml.cs">
+      <DependentUpon>RecoverPasswordPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Authentication\RegisterPage.xaml.cs">
       <DependentUpon>RegisterPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Profile\Profile.xaml.cs">
-      <DependentUpon>Profile.xaml</DependentUpon>
+    <Compile Include="Views\Profile\ProfilePage.xaml.cs">
+      <DependentUpon>ProfilePage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Menu\ScoreBoard.xaml.cs">
-      <DependentUpon>ScoreBoard.xaml</DependentUpon>
+    <Compile Include="Views\Menu\ScoreBoardWindow.xaml.cs">
+      <DependentUpon>ScoreBoardWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Menu\SelectLanguageWindow.xaml.cs">
       <DependentUpon>SelectLanguageWindow.xaml</DependentUpon>
@@ -132,42 +132,42 @@
     <Compile Include="Views\Friends\FriendsView.xaml.cs">
       <DependentUpon>FriendsView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Match\GameMatch.xaml.cs">
-      <DependentUpon>GameMatch.xaml</DependentUpon>
+    <Compile Include="Views\Match\GameMatchPage.xaml.cs">
+      <DependentUpon>GameMatchPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Styles\FontTypography.cs" />
     <Compile Include="Services\ClientLoggingRuntime.cs" />
     <Compile Include="Services\WpfNavigationService.cs" />
     <Compile Include="Services\WpfDialogService.cs" />
     <Compile Include="Services\WpfLanguageService.cs" />
-    <Page Include="Views\Authentication\ChangePassword.xaml">
+    <Page Include="Views\Authentication\ChangePasswordWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Menu\EnterGameCode.xaml">
+    <Page Include="Views\Menu\EnterGameCodeWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Authentication\ForgotPassword.xaml">
+    <Page Include="Views\Authentication\ForgotPasswordWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Menu\GameMenu.xaml">
+    <Page Include="Views\Menu\GameMenuPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\Menu\GameSettings.xaml">
+    <Page Include="Views\Menu\GameSettingsWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Menu\HomeScreen.xaml">
+    <Page Include="Views\Menu\HomeScreenPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Menu\HowToPlay.xaml">
+    <Page Include="Views\Menu\HowToPlayWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Lobby\Lobby.xaml">
+    <Page Include="Views\Lobby\LobbyPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -182,27 +182,27 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Views\Menu\HomeScreen.xaml.cs">
-      <DependentUpon>HomeScreen.xaml</DependentUpon>
+    <Compile Include="Views\Menu\HomeScreenPage.xaml.cs">
+      <DependentUpon>HomeScreenPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="Views\Authentication\RecoverPassword.xaml">
+    <Page Include="Views\Authentication\RecoverPasswordPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Authentication\RegisterPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Menu\ScoreBoard.xaml">
+    <Page Include="Views\Menu\ScoreBoardWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Menu\SelectLanguageWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Profile\Profile.xaml">
+    <Page Include="Views\Profile\ProfilePage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -218,7 +218,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Match\GameMatch.xaml">
+    <Page Include="Views\Match\GameMatchPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -382,22 +382,22 @@
     <Resource Include="Assets\Images\ObjectiveCards\Card_Objective_Spade_Six.png" />
     <Resource Include="Assets\Images\ObjectiveCards\Card_Objective_Spade_Three.png" />
     <Resource Include="Assets\Images\ObjectiveCards\Card_Objective_Spade_Two.png" />
-    <Resource Include="Assets\Images\Tokens\Indicators\Token_Captain.png" />
-    <Resource Include="Assets\Images\Tokens\Indicators\Token_Disruption_Three.png" />
-    <Resource Include="Assets\Images\Tokens\Indicators\Token_Disruption_Two.png" />
-    <Resource Include="Assets\Images\Tokens\Indicators\Token_Distress.png" />
-    <Resource Include="Assets\Images\Tokens\Indicators\Token_Interference.png" />
-    <Resource Include="Assets\Images\Tokens\Indicators\Token_No_Wins.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Arrow_Four.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Arrow_One.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Arrow_Three.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Arrow_Two.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Omega.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Order_Five.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Order_Four.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Order_One.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Order_Three.png" />
-    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Token_Order_Two.png" />
+    <Resource Include="Assets\Images\Tokens\Indicators\Icon_Token_Captain.png" />
+    <Resource Include="Assets\Images\Tokens\Indicators\Icon_Token_Disruption_Three.png" />
+    <Resource Include="Assets\Images\Tokens\Indicators\Icon_Token_Disruption_Two.png" />
+    <Resource Include="Assets\Images\Tokens\Indicators\Icon_Token_Distress.png" />
+    <Resource Include="Assets\Images\Tokens\Indicators\Icon_Token_Interference.png" />
+    <Resource Include="Assets\Images\Tokens\Indicators\Icon_Token_No_Wins.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Arrow_Four.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Arrow_One.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Arrow_Three.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Arrow_Two.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Omega.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Order_Five.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Order_Four.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Order_One.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Order_Three.png" />
+    <Resource Include="Assets\Images\Tokens\ObjectiveMarkers\Icon_Token_Order_Two.png" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Converters\CardIdToImagePathConverter.cs" />
