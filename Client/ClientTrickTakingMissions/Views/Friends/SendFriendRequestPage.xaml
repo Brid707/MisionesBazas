@@ -7,7 +7,7 @@
       xmlns:styles="clr-namespace:View.Styles"
       mc:Ignorable="d"
       d:DesignHeight="600" d:DesignWidth="420"
-      Title="SendFriendRequestPage">
+      Title="{x:Static language:Resources.SendFriendRequest_Page_Title}">
 
     <Grid>
         <Grid.Background>
@@ -44,7 +44,7 @@
                     <Border Grid.Column="0" Width="44" Height="44" Background="{StaticResource BrushTransparent}" />
 
                     <TextBlock Grid.Column="1"
-                               Text="{x:Static language:Resources.SendFriendRequest_Title}"
+                               Text="{x:Static language:Resources.SendFriendRequest_Page_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
@@ -58,7 +58,7 @@
                             HorizontalAlignment="Right" VerticalAlignment="Top"
                             Background="{StaticResource BrushTransparent}"
                             BorderBrush="{StaticResource BrushTextDark}"
-                            BorderThickness="3" Cursor="Hand" Command="{Binding BackCommand}">
+                            BorderThickness="3" Cursor="Hand" Command="{Binding BackCommand, Mode=OneWay}">
                         <TextBlock Text="✕"
                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
@@ -68,7 +68,7 @@
                 </Grid>
 
                 <StackPanel Grid.Row="1" Margin="8,16,8,8">
-                    <TextBlock Text="{x:Static language:Resources.SendFriendRequest_Information}"
+                    <TextBlock Text="{x:Static language:Resources.SendFriendRequest_Label_Information}"
                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                                Foreground="{StaticResource BrushTextDark}"
@@ -81,17 +81,17 @@
                              FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                              BorderBrush="{StaticResource BrushTextDark}"
                              BorderThickness="3" Padding="8"
-                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                     <Button x:Name="SendButton"
-                            Content="{x:Static language:Resources.SendFriendRequest_SendButton}"
+                            Content="{x:Static language:Resources.SendFriendRequest_Button_Send}"
                             Width="120" Height="36" HorizontalAlignment="Right" Margin="0,12,0,0"
                             Background="{StaticResource BrushGoldAccent}"
                             Foreground="{StaticResource BrushTextDark}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                             BorderThickness="0"
-                            Command="{Binding SendCommand}" />
+                            Command="{Binding SendCommand, Mode=OneWay}" />
                 </StackPanel>
 
                 <Border Grid.Row="2"
@@ -105,7 +105,7 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0"
-                               Text="{x:Static language:Resources.SendFriendRequest_RequestsSent}"
+                               Text="{x:Static language:Resources.SendFriendRequest_Label_RequestsSent}"
                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                                Foreground="{StaticResource BrushTextDark}"
@@ -113,7 +113,7 @@
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="SentRequestsItemsControl"
-                                      ItemsSource="{Binding SentRequests}">
+                                      ItemsSource="{Binding SentRequests, Mode=OneWay}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border BorderBrush="{StaticResource BrushTextDark}"
@@ -136,7 +136,7 @@
                                             </Grid>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding ReceiverUsername}"
+                                                <TextBlock Text="{Binding ReceiverUsername, Mode=OneWay}"
                                                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                            Foreground="{StaticResource BrushTextDark}"
                                                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
@@ -150,9 +150,9 @@
                                                         BorderBrush="{StaticResource BrushTextDark}"
                                                         BorderThickness="3"
                                                         Cursor="Hand"
-                                                        Command="{Binding DataContext.CancelSentRequestCommand,
+                                                        Command="{Binding DataContext.CancelSentRequestCommand, Mode=OneWay,
                                                             RelativeSource={RelativeSource AncestorType=Page}}"
-                                                        CommandParameter="{Binding}" />
+                                                        CommandParameter="{Binding Mode=OneWay}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>

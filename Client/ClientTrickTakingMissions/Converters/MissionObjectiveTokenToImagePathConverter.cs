@@ -9,7 +9,7 @@ namespace View.Converters
     public sealed class MissionObjectiveTokenToImagePathConverter : IValueConverter
     {
         private const string TokenArtworkPathFormat =
-            "/View;component/Assets/Images/Tokens/ObjectiveMarkers/Icon_Token_{0}.png";
+            "/View;component/Assets/Images/Icons/Icon_Token_{0}.png";
 
         private static readonly IReadOnlyDictionary<MissionObjectiveToken, string> TokenFiles =
             new Dictionary<MissionObjectiveToken, string>

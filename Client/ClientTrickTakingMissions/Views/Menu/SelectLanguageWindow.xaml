@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
-        Title="{x:Static language:Resources.SelectLanguage_Title}" Height="220" Width="520"
+        Title="{x:Static language:Resources.SelectLanguage_Window_Title}" Height="220" Width="520"
         WindowStyle="None" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource BrushCompactDialogBackground}"
@@ -27,10 +27,10 @@
                     FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                     BorderThickness="2"
                     BorderBrush="{StaticResource BrushTextDark}"
-                    Command="{Binding CloseCommand}" />
+                    Command="{Binding CloseCommand, Mode=OneWay}" />
 
             <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,6,0,6">
-                <TextBlock Text="{x:Static language:Resources.SelectLanguage_Title}"
+                <TextBlock Text="{x:Static language:Resources.SelectLanguage_Window_Title}"
                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                            FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
                            Foreground="{StaticResource BrushGoldAccent}"
@@ -45,16 +45,16 @@
                         FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                         FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
                         FontWeight="SemiBold" Margin="0,0,12,0"
-                        Content="{x:Static language:Resources.SelectLanguage_SpanishButton}"
-                        Command="{Binding SelectSpanishCommand}" />
+                        Content="{x:Static language:Resources.SelectLanguage_Button_Spanish}"
+                        Command="{Binding SelectSpanishCommand, Mode=OneWay}" />
                 <Button x:Name="EnglishButton" Width="200" Height="64"
                         Background="{StaticResource BrushGoldAccent}"
                         Foreground="{StaticResource BrushDarkText}"
                         FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                         FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
                         FontWeight="SemiBold" Margin="12,0,0,0"
-                        Content="{x:Static language:Resources.SelectLanguage_EnglishButton}"
-                        Command="{Binding SelectEnglishCommand}" />
+                        Content="{x:Static language:Resources.SelectLanguage_Button_English}"
+                        Command="{Binding SelectEnglishCommand, Mode=OneWay}" />
             </StackPanel>
         </Grid>
     </Border>

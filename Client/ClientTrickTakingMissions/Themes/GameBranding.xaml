@@ -21,7 +21,7 @@
             <Setter.Value>
                 <DataTemplate>
                     <Grid Height="95">
-                        <TextBlock Text="{Binding}" Style="{StaticResource GameTitleTextStyle}"/>
+                        <TextBlock Text="{Binding Mode=OneWay}" Style="{StaticResource GameTitleTextStyle}"/>
                         <Image
                             Width="120"
                             Height="120"

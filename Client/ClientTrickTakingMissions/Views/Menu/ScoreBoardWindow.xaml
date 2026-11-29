@@ -6,7 +6,7 @@
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="ScoreBoard" Height="380" Width="780"
+        Title="{x:Static language:Resources.ScoreBoard_Window_Title}" Height="380" Width="780"
         WindowStyle="None" AllowsTransparency="True" Background="{StaticResource BrushTransparent}"
         WindowStartupLocation="CenterOwner">
 
@@ -62,7 +62,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="1"
-                               Text="{x:Static language:Resources.ScoreBoard_Title}"
+                               Text="{x:Static language:Resources.ScoreBoard_Window_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
@@ -74,7 +74,7 @@
                             Background="{StaticResource BrushBurgundyDark}"
                             BorderBrush="{StaticResource BrushTextDark}"
                             BorderThickness="2"
-                            Command="{Binding CloseCommand}">
+                            Command="{Binding CloseCommand, Mode=OneWay}">
                         <TextBlock Text="✕"
                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
@@ -86,7 +86,7 @@
 
                 <StackPanel Grid.Row="1" Margin="0,12,0,0" HorizontalAlignment="Center" Width="740">
                     <DataGrid x:Name="ScoresDataGrid"
-                              ItemsSource="{Binding Rankings}"
+                              ItemsSource="{Binding Rankings, Mode=OneWay}"
                               AutoGenerateColumns="False"
                               HeadersVisibility="Column"
                               IsReadOnly="True"
@@ -107,11 +107,11 @@
                               ColumnHeaderStyle="{StaticResource HeaderStyle}">
 
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{x:Static language:Resources.ScoreBoard_Position}"
-                                                Binding="{Binding Position}" Width="84"
+                            <DataGridTextColumn Header="{x:Static language:Resources.ScoreBoard_Label_Position}"
+                                                Binding="{Binding Position, Mode=OneWay}" Width="84"
                                                 ElementStyle="{StaticResource CenteredCellStyle}" />
 
-                            <DataGridTemplateColumn Header="{x:Static language:Resources.ScoreBoard_PlayerProfile}"
+                            <DataGridTemplateColumn Header="{x:Static language:Resources.ScoreBoard_Label_PlayerProfile}"
                                                     Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -120,7 +120,7 @@
                                                      Fill="{StaticResource BrushTextDark}"
                                                      Stroke="{StaticResource BrushTextLight}"
                                                      StrokeThickness="6" />
-                                            <TextBlock Text="{Binding Username}" VerticalAlignment="Center"
+                                            <TextBlock Text="{Binding Username, Mode=OneWay}" VerticalAlignment="Center"
                                                        Margin="8,0"
                                                        FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                        Foreground="{StaticResource BrushTextDark}"
@@ -130,8 +130,8 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTextColumn Header="{x:Static language:Resources.ScoreBoard_Experience}"
-                                                Binding="{Binding TotalXP}" Width="180"
+                            <DataGridTextColumn Header="{x:Static language:Resources.ScoreBoard_Label_Experience}"
+                                                Binding="{Binding TotalXP, Mode=OneWay}" Width="180"
                                                 ElementStyle="{StaticResource CenteredCellStyle}" />
                         </DataGrid.Columns>
                     </DataGrid>

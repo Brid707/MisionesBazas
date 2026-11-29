@@ -26,8 +26,8 @@
                         Background="{StaticResource BrushTransparent}"
                         BorderThickness="0"
                         Cursor="Hand"
-                        Command="{Binding FilterFriendsCommand}"
-                        ToolTip="{x:Static language:Resources.GameMenu_Friends}">
+                        Command="{Binding FilterFriendsCommand, Mode=OneWay}"
+                        ToolTip="{x:Static language:Resources.GameMenu_Button_Friends}">
                     <Canvas Width="70" Height="50">
                         <Ellipse Canvas.Left="16" Canvas.Top="0" Width="22" Height="22"
                                  Stroke="{StaticResource BrushTextDark}"
@@ -59,8 +59,8 @@
                             Background="{StaticResource BrushTransparent}"
                             BorderThickness="0"
                             Cursor="Hand"
-                            Command="{Binding OpenManageFriendRequestsCommand}"
-                            ToolTip="{x:Static language:Resources.GameMenu_Messages}">
+                            Command="{Binding OpenManageFriendRequestsCommand, Mode=OneWay}"
+                            ToolTip="{x:Static language:Resources.GameMenu_Button_Messages}">
                         <Canvas Width="48" Height="36">
                             <Rectangle Width="46" Height="32" Canvas.Left="1" Canvas.Top="2"
                                        Stroke="{StaticResource BrushTextDark}"
@@ -77,8 +77,8 @@
                             Background="{StaticResource BrushTransparent}"
                             BorderThickness="0"
                             Cursor="Hand"
-                            Command="{Binding AddFriendCommand}"
-                            ToolTip="{x:Static language:Resources.GameMenu_AddFriend}">
+                            Command="{Binding AddFriendCommand, Mode=OneWay}"
+                            ToolTip="{x:Static language:Resources.GameMenu_Button_AddFriend}">
                         <Canvas Width="48" Height="36">
                             <Ellipse Canvas.Left="12" Canvas.Top="0" Width="16" Height="16"
                                      Stroke="{StaticResource BrushTextDark}"
@@ -102,7 +102,7 @@
             <!-- Dynamic Incoming Game Invitations -->
             <ItemsControl x:Name="GameInvitationsItemsControl"
                           Grid.Row="2"
-                          ItemsSource="{Binding GameInvitations}">
+                          ItemsSource="{Binding GameInvitations, Mode=OneWay}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border BorderBrush="{StaticResource BrushTextDark}"
@@ -116,18 +116,18 @@
                                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}">
                                     <Run Text="{Binding SenderUsername, Mode=OneWay}" />
                                     <Run Text=" " />
-                                    <Run Text="{x:Static language:Resources.FriendsBar_GameInvitation}" />
+                                    <Run Text="{x:Static language:Resources.FriendsBar_Label_GameInvitation}" />
                                 </TextBlock>
 
                                 <TextBlock Foreground="{StaticResource BrushTextDark}"
                                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
                                            Margin="0,4,0,10">
-                                    <Run Text="{x:Static language:Resources.FriendsBar_Missions}" />
+                                    <Run Text="{x:Static language:Resources.FriendsBar_Label_Missions}" />
                                     <Run Text=" " />
                                     <Run Text="{Binding TargetMissionCount, Mode=OneWay}" />
                                     <Run Text="   " />
-                                    <Run Text="{x:Static language:Resources.FriendsBar_Players}" />
+                                    <Run Text="{x:Static language:Resources.FriendsBar_Label_Players}" />
                                     <Run Text=" " />
                                     <Run Text="{Binding PlayersCountDisplay, Mode=OneWay}" />
                                 </TextBlock>
@@ -145,9 +145,9 @@
                                             BorderThickness="0"
                                             Cursor="Hand"
                                             ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Accept}"
-                                            Command="{Binding DataContext.AcceptGameInvitationCommand,
+                                            Command="{Binding DataContext.AcceptGameInvitationCommand, Mode=OneWay,
                                                 RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">
+                                            CommandParameter="{Binding Mode=OneWay}">
                                         <Grid Width="36" Height="36">
                                             <Ellipse Stroke="{StaticResource BrushTextDark}"
                                                      StrokeThickness="3" Fill="{StaticResource BrushTransparent}" />
@@ -169,9 +169,9 @@
                                             BorderThickness="0"
                                             Cursor="Hand"
                                             ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Reject}"
-                                            Command="{Binding DataContext.RejectGameInvitationCommand,
+                                            Command="{Binding DataContext.RejectGameInvitationCommand, Mode=OneWay,
                                                 RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">
+                                            CommandParameter="{Binding Mode=OneWay}">
                                         <Grid Width="36" Height="36">
                                             <Ellipse Stroke="{StaticResource BrushTextDark}"
                                                      StrokeThickness="3" Fill="{StaticResource BrushTransparent}" />
@@ -195,7 +195,7 @@
             <Grid Grid.Row="3">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl x:Name="FriendsItemsControl"
-                                  ItemsSource="{Binding Friends}"
+                                  ItemsSource="{Binding Friends, Mode=OneWay}"
                                   Margin="10">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -204,7 +204,7 @@
                                         Padding="8"
                                         Margin="0,0,0,8">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Username}"
+                                        <TextBlock Text="{Binding Username, Mode=OneWay}"
                                                    Foreground="{StaticResource BrushTextLight}"
                                                    FontWeight="Bold"
                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
@@ -215,13 +215,13 @@
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Text"
-                                                            Value="{x:Static language:Resources.FriendsBar_Online}" />
+                                                            Value="{x:Static language:Resources.FriendsBar_Status_Online}" />
                                                     <Setter Property="Foreground"
                                                             Value="{StaticResource BrushOnlineStatusText}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                                                        <DataTrigger Binding="{Binding IsOnline, Mode=OneWay}" Value="False">
                                                             <Setter Property="Text"
-                                                                    Value="{x:Static language:Resources.FriendsBar_Offline}" />
+                                                                    Value="{x:Static language:Resources.FriendsBar_Status_Offline}" />
                                                             <Setter Property="Foreground"
                                                                     Value="{StaticResource BrushLightBodyText}" />
                                                         </DataTrigger>
@@ -230,37 +230,37 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <WrapPanel Orientation="Horizontal">
-                                            <Button Content="{x:Static language:Resources.FriendsBar_ViewProfile}"
+                                            <Button Content="{x:Static language:Resources.FriendsBar_Button_ViewProfile}"
                                                     Background="{StaticResource BrushGoldAccent}"
                                                     Foreground="{StaticResource BrushTextDark}"
                                                     FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                     FontSize="{x:Static styles:FontTypography.MicroFontSize}"
                                                     Padding="6,2"
                                                     Margin="0,0,4,4"
-                                                    Command="{Binding DataContext.ViewProfileCommand,
+                                                    Command="{Binding DataContext.ViewProfileCommand, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}" />
-                                            <Button Content="{x:Static language:Resources.FriendsBar_DeleteFriend}"
+                                                    CommandParameter="{Binding Mode=OneWay}" />
+                                            <Button Content="{x:Static language:Resources.FriendsBar_Button_DeleteFriend}"
                                                     Background="{StaticResource BrushDeleteButtonBackground}"
                                                     Foreground="{StaticResource BrushTextLight}"
                                                     FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                     FontSize="{x:Static styles:FontTypography.MicroFontSize}"
                                                     Padding="6,2"
                                                     Margin="0,0,4,4"
-                                                    Command="{Binding DataContext.DeleteFriendCommand,
+                                                    Command="{Binding DataContext.DeleteFriendCommand, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}" />
-                                            <Button Content="{x:Static language:Resources.FriendsBar_InviteButton}"
+                                                    CommandParameter="{Binding Mode=OneWay}" />
+                                            <Button Content="{x:Static language:Resources.FriendsBar_Button_Invite}"
                                                     Background="{StaticResource BrushInviteButtonBackground}"
                                                     Foreground="{StaticResource BrushTextLight}"
                                                     FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                     FontSize="{x:Static styles:FontTypography.MicroFontSize}"
                                                     Padding="6,2"
                                                     Margin="0,0,4,4"
-                                                    Command="{Binding DataContext.InviteFriendCommand,
+                                                    Command="{Binding DataContext.InviteFriendCommand, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Visibility="{Binding InviteButtonVisibility,
+                                                    CommandParameter="{Binding Mode=OneWay}"
+                                                    Visibility="{Binding InviteButtonVisibility, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                         </WrapPanel>
                                     </StackPanel>

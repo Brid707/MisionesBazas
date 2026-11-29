@@ -10,7 +10,7 @@
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"
-    Title="GameMenu">
+    Title="{x:Static language:Resources.GameMenu_Page_Title}">
     <Grid Background="{StaticResource BrushBurgundySurface}">
         <Viewbox Stretch="Uniform">
             <Grid Width="1365" Height="768" Background="{StaticResource BrushBurgundySurface}">
@@ -37,17 +37,17 @@
                             Background="{StaticResource BrushTransparent}"
                             BorderThickness="0"
                             Cursor="Hand"
-                            Command="{Binding ProfileCommand}"
-                            ToolTip="{x:Static language:Resources.GameMenu_Profile}">
+                            Command="{Binding ProfileCommand, Mode=OneWay}"
+                            ToolTip="{x:Static language:Resources.GameMenu_Button_Profile}">
                             <ContentControl
-                                Content="{Binding CurrentPlayerProfileImage}"
+                                Content="{Binding CurrentPlayerProfileImage, Mode=OneWay}"
                                 Width="56"
                                 Height="56"
                                 ContentTemplate="{StaticResource ProfileAvatarTemplate}"/>
                         </Button>
                         <TextBlock
                             x:Name="UsernameTextBlock"
-                            Text="{Binding Username}"
+                            Text="{Binding Username, Mode=OneWay}"
                             Foreground="{StaticResource BrushTextLight}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
@@ -65,7 +65,7 @@
                         Background="{StaticResource BrushTransparent}"
                         BorderThickness="0"
                         Cursor="Hand"
-                        Command="{Binding ScoreBoardCommand}"
+                        Command="{Binding ScoreBoardCommand, Mode=OneWay}"
                         ToolTip="{x:Static language:Resources.GameMenu_Tooltip_ScoreBoard}">
                         <TextBlock
                             Text="🏆"
@@ -83,7 +83,7 @@
                         <StackPanel HorizontalAlignment="Center" Width="440">
                             <Button
                                 x:Name="CreateRoomButton"
-                                Content="{x:Static language:Resources.GameMenu_CreateRoom}"
+                                Content="{x:Static language:Resources.GameMenu_Button_CreateRoom}"
                                 Width="440"
                                 Height="72"
                                 Background="{StaticResource BrushGoldAccent}"
@@ -93,10 +93,10 @@
                                 FontWeight="SemiBold"
                                 BorderThickness="0"
                                 Margin="0,0,0,24"
-                                Command="{Binding CreateRoomCommand}"/>
+                                Command="{Binding CreateRoomCommand, Mode=OneWay}"/>
                             <Button
                                 x:Name="JoinLobbyButton"
-                                Content="{x:Static language:Resources.GameMenu_JoinLobby}"
+                                Content="{x:Static language:Resources.GameMenu_Button_JoinLobby}"
                                 Width="440"
                                 Height="72"
                                 Background="{StaticResource BrushGoldAccent}"
@@ -106,10 +106,10 @@
                                 FontWeight="SemiBold"
                                 BorderThickness="0"
                                 Margin="0,0,0,24"
-                                Command="{Binding JoinLobbyCommand}"/>
+                                Command="{Binding JoinLobbyCommand, Mode=OneWay}"/>
                             <Button
                                 x:Name="HowToPlayButton"
-                                Content="{x:Static language:Resources.GameMenu_HowToPlay}"
+                                Content="{x:Static language:Resources.GameMenu_Button_HowToPlay}"
                                 Width="440"
                                 Height="72"
                                 Background="{StaticResource BrushGoldAccent}"
@@ -118,10 +118,10 @@
                                 FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
                                 FontWeight="SemiBold"
                                 BorderThickness="0"
-                                Command="{Binding HowToPlayCommand}"/>
+                                Command="{Binding HowToPlayCommand, Mode=OneWay}"/>
                             <Button
                                 x:Name="SignOutButton"
-                                Content="{x:Static language:Resources.GameMenu_SignOut}"
+                                Content="{x:Static language:Resources.GameMenu_Button_SignOut}"
                                 Width="440"
                                 Height="72"
                                 Background="{StaticResource BrushDanger}"
@@ -131,7 +131,7 @@
                                 FontWeight="SemiBold"
                                 BorderThickness="2"
                                 Margin="0,24,0,0"
-                                Command="{Binding SignOutCommand}"/>
+                                Command="{Binding SignOutCommand, Mode=OneWay}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>

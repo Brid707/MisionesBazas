@@ -9,7 +9,7 @@
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"
-    Title="LoginPage">
+    Title="{x:Static language:Resources.Login_Page_Title}">
     <Grid Background="{StaticResource BrushTextDark}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
@@ -51,11 +51,11 @@
                         VerticalAlignment="Top"
                         FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                         FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                        Command="{Binding BackCommand}"/>
+                        Command="{Binding BackCommand, Mode=OneWay}"/>
                     <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
                         <TextBlock
                             x:Name="LoginTitleTextBlock"
-                            Text="{x:Static language:Resources.Login_LoginTitle}"
+                            Text="{x:Static language:Resources.Login_Section_Title}"
                             Foreground="{StaticResource BrushTextLight}"
                             FontFamily="{x:Static styles:FontTypography.AuthenticationHeadingFontFamily}"
                             FontSize="{x:Static styles:FontTypography.AuthenticationHeadingFontSize}"
@@ -63,7 +63,7 @@
                             TextAlignment="Center"
                             Margin="0,0,0,18"/>
                         <TextBlock
-                            Text="{x:Static language:Resources.Login_Email}"
+                            Text="{x:Static language:Resources.Login_Label_Email}"
                             Foreground="{StaticResource BrushTextLight}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
@@ -72,13 +72,13 @@
                             Style="{StaticResource AuthInputStyle}"
                             x:Name="EmailTextBox"
                             Height="56"
-                            Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
+                            Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                             Padding="12"
                             Margin="0,0,0,12"/>
                         <TextBlock
-                            Text="{x:Static language:Resources.Login_Password}"
+                            Text="{x:Static language:Resources.Login_Label_Password}"
                             Foreground="{StaticResource BrushTextLight}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
@@ -93,7 +93,7 @@
                             Margin="0,0,0,8"
                             PasswordChanged="PasswordBox_PasswordChanged"/>
                         <TextBlock
-                            Text="{Binding AccountBanFeedbackText}"
+                            Text="{Binding AccountBanFeedbackText, Mode=OneWay}"
                             TextWrapping="Wrap"
                             Margin="0,0,0,12"
                             Foreground="{StaticResource BrushGoldAccent}"
@@ -101,7 +101,7 @@
                         <Button
                             x:Name="LoginButton"
                             Style="{StaticResource AuthSubmitButtonStyle}"
-                            Content="{x:Static language:Resources.Login_Enter}"
+                            Content="{x:Static language:Resources.Login_Button_Enter}"
                             Height="64"
                             Width="220"
                             Background="{StaticResource BrushSubmitButtonBackground}"
@@ -109,10 +109,10 @@
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
                             FontWeight="Bold"
-                            Command="{Binding LoginCommand}"/>
+                            Command="{Binding LoginCommand, Mode=OneWay}"/>
                         <Button
                             x:Name="ForgotPasswordButton"
-                            Content="{x:Static language:Resources.Login_ForgotPassword}"
+                            Content="{x:Static language:Resources.Login_Button_ForgotPassword}"
                             Height="32"
                             Width="220"
                             Background="{StaticResource BrushTransparent}"
@@ -122,7 +122,7 @@
                             BorderThickness="0"
                             HorizontalAlignment="Center"
                             Margin="0,8,0,0"
-                            Command="{Binding ForgotPasswordCommand}"/>
+                            Command="{Binding ForgotPasswordCommand, Mode=OneWay}"/>
                     </StackPanel>
                 </Grid>
                 <Border

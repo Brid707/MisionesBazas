@@ -20,8 +20,8 @@ namespace View.Services
         {
             var picker = new OpenFileDialog
             {
-                Title = Properties.Langs.Resources.Profile_SelectImage,
-                Filter = Properties.Langs.Resources.Profile_ImageFileFilter,
+                Title = Properties.Langs.Resources.Profile_Dialog_SelectImage,
+                Filter = Properties.Langs.Resources.Profile_Filter_ImageFile,
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
                 RestoreDirectory = true,
                 CheckFileExists = true,

@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:View.Views"
         xmlns:language="clr-namespace:View.Properties.Langs"
         mc:Ignorable="d"
-        Title="{x:Static language:Resources.MainWindow_Title}" Height="768" Width="1365">
+        Title="{x:Static language:Resources.MainWindow_Window_Title}" Height="768" Width="1365">
     <Grid>
         <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden" />
     </Grid>

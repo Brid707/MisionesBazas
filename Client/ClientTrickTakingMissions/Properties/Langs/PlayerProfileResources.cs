@@ -6,24 +6,24 @@ namespace View.Properties.Langs
     public static class PlayerProfileResources
     {
         private const string DefaultCultureTag = "es-MX";
-        private const string ProfileUnavailableKey = "Profile_Unavailable";
-        private const string ProfileSaveChangesKey = "Profile_SaveChanges";
-        private const string ProfileCancelEditingKey = "Profile_CancelEditing";
-        private const string ProfileRetryLoadKey = "Profile_RetryLoad";
+        private const string ProfileUnavailableKey = "Profile_Label_Unavailable";
+        private const string ProfileSaveChangesKey = "Profile_Button_SaveChanges";
+        private const string ProfileCancelEditingKey = "Profile_Button_CancelEditing";
+        private const string ProfileRetryLoadKey = "Profile_Button_RetryLoad";
 
         public static XmlLanguage InterfaceLanguage =>
             XmlLanguage.GetLanguage(Resources.Culture?.IetfLanguageTag ?? DefaultCultureTag);
 
-        public static string Profile_Unavailable =>
+        public static string Profile_Label_Unavailable =>
             Resources.ResourceManager.GetString(ProfileUnavailableKey, Resources.Culture);
 
-        public static string Profile_SaveChanges =>
+        public static string Profile_Button_SaveChanges =>
             Resources.ResourceManager.GetString(ProfileSaveChangesKey, Resources.Culture);
 
-        public static string Profile_CancelEditing =>
+        public static string Profile_Button_CancelEditing =>
             Resources.ResourceManager.GetString(ProfileCancelEditingKey, Resources.Culture);
 
-        public static string Profile_RetryLoad =>
+        public static string Profile_Button_RetryLoad =>
             Resources.ResourceManager.GetString(ProfileRetryLoadKey, Resources.Culture);
     }
 }

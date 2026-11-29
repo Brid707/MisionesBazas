@@ -19,60 +19,66 @@ namespace View.Services
 
         private static readonly Dictionary<int, string> ResourceKeys = new Dictionary<int, string>
         {
-            { MessageCode.LobbyKickedParticipantReentryDenied, "Lobby_KickedParticipantReentryDenied" },
-            { MessageCode.LobbyKickedNotice, nameof(View.Properties.Langs.Resources.Lobby_KickedNotice) },
-            { MessageCode.LobbyHostRequired, "Lobby_HostRequired" },
-            { MessageCode.LobbyConfigurationInvalid, "Lobby_ConfigurationInvalid" },
-            { MessageCode.LobbyMatchInProgress, "Lobby_MatchInProgress" },
-            { MessageCode.MatchConfirmExit, "Match_ConfirmExit" },
-            { MessageCode.MatchReturnedToLobbyByDeparture, "Match_ReturnedToLobbyByDeparture" },
-            { MessageCode.MatchReturnedToLobbyByVote, "Match_ReturnedToLobbyByVote" },
-            { MessageCode.RegisterEmailPermanentlyBlocked, "Register_EmailPermanentlyBlocked" },
-            { MessageCode.EmptyEmail, nameof(View.Properties.Langs.Resources.Login_EmptyEmail) },
-            { MessageCode.EmptyPassword, nameof(View.Properties.Langs.Resources.Login_EmptyPassword) },
-            { MessageCode.ChatStorageUnavailable, "Account_StorageUnavailable" },
-            { MessageCode.ChatAccountBanned, "Chat_AccountBanned" },
-            { MessageCode.InvalidCredentials, nameof(View.Properties.Langs.Resources.Login_InvalidCredentials) },
-            { MessageCode.RegisterInvalidEmail, nameof(View.Properties.Langs.Resources.Register_InvalidEmail) },
-            { MessageCode.RegisterEmptyEmail, nameof(View.Properties.Langs.Resources.Register_EmptyEmail) },
-            { MessageCode.RegisterEmptyUsername, nameof(View.Properties.Langs.Resources.Register_EmptyUsername) },
-            { MessageCode.RegisterEmptyPassword, nameof(View.Properties.Langs.Resources.Register_EmptyPassword) },
+            { MessageCode.LobbyKickedParticipantReentryDenied, "Lobby_Error_KickedParticipantReentryDenied" },
+            { MessageCode.LobbyKickedNotice, nameof(View.Properties.Langs.Resources.Lobby_Message_KickedNotice) },
+            { MessageCode.LobbyHostRequired, "Lobby_Error_HostRequired" },
+            { MessageCode.LobbyConfigurationInvalid, "Lobby_Error_ConfigurationInvalid" },
+            { MessageCode.LobbyMatchInProgress, "Lobby_Error_MatchInProgress" },
+            { MessageCode.MatchConfirmExit, "Match_Dialog_ConfirmExit" },
+            { MessageCode.MatchReturnedToLobbyByDeparture, "Match_Message_ReturnedToLobbyByDeparture" },
+            { MessageCode.MatchReturnedToLobbyByVote, "Match_Message_ReturnedToLobbyByVote" },
+            { MessageCode.RegisterEmailPermanentlyBlocked, "Register_Error_EmailPermanentlyBlocked" },
+            { MessageCode.EmptyEmail, nameof(View.Properties.Langs.Resources.Login_Error_EmptyEmail) },
+            { MessageCode.EmptyPassword, nameof(View.Properties.Langs.Resources.Login_Error_EmptyPassword) },
+            { MessageCode.ChatStorageUnavailable, "Account_Error_StorageUnavailable" },
+            { MessageCode.ChatAccountBanned, "Chat_Error_AccountBanned" },
+            { MessageCode.InvalidCredentials, nameof(View.Properties.Langs.Resources.Login_Error_InvalidCredentials) },
+            { MessageCode.RegisterInvalidEmail, nameof(View.Properties.Langs.Resources.Register_Error_InvalidEmail) },
+            { MessageCode.RegisterEmptyEmail, nameof(View.Properties.Langs.Resources.Register_Error_EmptyEmail) },
+            { MessageCode.RegisterEmptyUsername, nameof(View.Properties.Langs.Resources.Register_Error_EmptyUsername) },
+            { MessageCode.RegisterEmptyPassword, nameof(View.Properties.Langs.Resources.Register_Error_EmptyPassword) },
             {
                 MessageCode.RegisterEmptyPasswordConfirmation,
-                nameof(View.Properties.Langs.Resources.Register_EmptyPasswordConfirmation)
+                nameof(View.Properties.Langs.Resources.Register_Error_EmptyPasswordConfirmation)
             },
             {
                 MessageCode.RegisterPasswordMismatch,
-                nameof(View.Properties.Langs.Resources.Register_PasswordMismatch)
+                nameof(View.Properties.Langs.Resources.Register_Error_PasswordMismatch)
             },
             {
                 MessageCode.RegisterPasswordRuleLength,
-                nameof(View.Properties.Langs.Resources.Register_PasswordRuleLength)
+                nameof(View.Properties.Langs.Resources.Register_Error_PasswordRuleLength)
             },
             {
                 MessageCode.RegisterPasswordRuleSpecialChar,
-                nameof(View.Properties.Langs.Resources.Register_PasswordRuleSpecialChar)
+                nameof(View.Properties.Langs.Resources.Register_Error_PasswordRuleSpecialChar)
             },
             {
                 MessageCode.RegisterPasswordRuleNumber,
-                nameof(View.Properties.Langs.Resources.Register_PasswordRuleNumber)
+                nameof(View.Properties.Langs.Resources.Register_Error_PasswordRuleNumber)
             },
             {
                 MessageCode.RegisterEmailAlreadyRegistered,
-                nameof(View.Properties.Langs.Resources.Register_EmailAlreadyRegistered)
+                nameof(View.Properties.Langs.Resources.Register_Error_EmailAlreadyRegistered)
             },
             {
                 MessageCode.RegisterUsernameAlreadyRegistered,
-                nameof(View.Properties.Langs.Resources.Register_UsernameAlreadyRegistered)
+                nameof(View.Properties.Langs.Resources.Register_Error_UsernameAlreadyRegistered)
             },
-            { MessageCode.RegisterSuccess, nameof(View.Properties.Langs.Resources.Register_Success) },
-            { MessageCode.EnterGameCodeEmptyCode, nameof(View.Properties.Langs.Resources.EnterGameCode_EmptyCode) },
-            { MessageCode.EnterGameCodeInvalidCode, nameof(View.Properties.Langs.Resources.EnterGameCode_InvalidCode) },
+            { MessageCode.RegisterSuccess, nameof(View.Properties.Langs.Resources.Register_Message_Success) },
+            {
+                MessageCode.EnterGameCodeEmptyCode,
+                nameof(View.Properties.Langs.Resources.EnterGameCode_Error_EmptyCode)
+            },
+            {
+                MessageCode.EnterGameCodeInvalidCode,
+                nameof(View.Properties.Langs.Resources.EnterGameCode_Error_InvalidCode)
+            },
             {
                 MessageCode.EnterGameCodeLobbyAlreadyFull,
-                nameof(View.Properties.Langs.Resources.EnterGameCode_LobbyAlreadyFull)
+                nameof(View.Properties.Langs.Resources.EnterGameCode_Error_LobbyAlreadyFull)
             },
-            { MessageCode.EmptyFriendUsername, nameof(View.Properties.Langs.Resources.Register_EmptyUsername) },
+            { MessageCode.EmptyFriendUsername, nameof(View.Properties.Langs.Resources.Register_Error_EmptyUsername) },
             { MessageCode.ConnectionFailed, nameof(View.Properties.Langs.Resources.Common_Error_ConnectionFailed) },
             { MessageCode.RequestTimeout, nameof(View.Properties.Langs.Resources.Common_Error_Timeout) },
             { MessageCode.CommunicationError, nameof(View.Properties.Langs.Resources.Common_Error_Communication) },
@@ -101,7 +107,7 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 MessageBox.Show(message,
-                    View.Properties.Langs.Resources.MainWindow_Title,
+                    View.Properties.Langs.Resources.MainWindow_Window_Title,
                     MessageBoxButton.OK, MessageBoxImage.Information);
             });
         }
@@ -116,7 +122,7 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 MessageBox.Show(message,
-                    View.Properties.Langs.Resources.MainWindow_Title,
+                    View.Properties.Langs.Resources.MainWindow_Window_Title,
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             });
         }
@@ -131,7 +137,7 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 MessageBox.Show(message,
-                    View.Properties.Langs.Resources.MainWindow_Title,
+                    View.Properties.Langs.Resources.MainWindow_Window_Title,
                     MessageBoxButton.OK, MessageBoxImage.Error);
             });
         }
@@ -152,7 +158,7 @@ namespace View.Services
             {
                 isConfirmed = Application.Current.Dispatcher.Invoke(() =>
                     MessageBox.Show(message,
-                        View.Properties.Langs.Resources.MainWindow_Title,
+                        View.Properties.Langs.Resources.MainWindow_Window_Title,
                         MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
             }
 

@@ -26,7 +26,7 @@
             <Grid Width="128" Height="128">
                 <Ellipse Fill="{StaticResource BrushTextDark}" />
                 <Image Width="128" Height="128" Stretch="Uniform"
-                       Source="{Binding ProfileImageBytes, Converter={StaticResource ByteArrayToImageSourceConverter},
+                       Source="{Binding ProfileImageBytes, Mode=OneWay, Converter={StaticResource ByteArrayToImageSourceConverter},
                            TargetNullValue={StaticResource DefaultProfileAvatarImage},
                            FallbackValue={StaticResource DefaultProfileAvatarImage}}">
                     <Image.Clip>

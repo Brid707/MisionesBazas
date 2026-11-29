@@ -10,15 +10,15 @@ namespace ViewModel.ViewModels
     /// <summary>Owns profile load/edit state while retaining drafts after database or network failures.</summary>
     public sealed class ProfileBiographyViewModel : ViewModelBase
     {
-        private const string ProfileFeedbackPrefix = "Profile_";
-        private const string ProfileNotLoadedKey = "Profile_NotLoaded";
-        private const string ProfileGuestReadOnlyKey = "Profile_GuestReadOnly";
-        private const string ProfileLoadingKey = "Profile_Loading";
-        private const string ProfileStatisticsPendingKey = "Profile_StatisticsPending";
-        private const string ProfileSaveSucceededKey = "Profile_SaveSucceeded";
-        private const string ProfileDraftPreservedKey = "Profile_DraftPreserved";
-        private const string ProfileSaveUnconfirmedKey = "Profile_SaveUnconfirmed";
-        private const string ProfileSavingKey = "Profile_Saving";
+        private const string ProfileFeedbackPrefix = "Profile_Error_";
+        private const string ProfileNotLoadedKey = "Profile_Status_NotLoaded";
+        private const string ProfileGuestReadOnlyKey = "Profile_Message_GuestReadOnly";
+        private const string ProfileLoadingKey = "Profile_Status_Loading";
+        private const string ProfileStatisticsPendingKey = "Profile_Status_StatisticsPending";
+        private const string ProfileSaveSucceededKey = "Profile_Message_SaveSucceeded";
+        private const string ProfileDraftPreservedKey = "Profile_Message_DraftPreserved";
+        private const string ProfileSaveUnconfirmedKey = "Profile_Error_SaveUnconfirmed";
+        private const string ProfileSavingKey = "Profile_Status_Saving";
 
         private readonly IPlayerProfileClient _profileClient;
         private readonly string _accountSessionToken;

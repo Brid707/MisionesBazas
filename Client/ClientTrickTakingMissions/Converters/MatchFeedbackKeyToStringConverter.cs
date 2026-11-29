@@ -7,7 +7,7 @@ namespace View.Converters
     /// <summary>Resolves match feedback resource keys in the selected interface language.</summary>
     public sealed class MatchFeedbackKeyToStringConverter : IValueConverter
     {
-        private const string DefaultMatchFeedbackKey = "Match_Connecting";
+        private const string DefaultMatchFeedbackKey = "Match_Status_Connecting";
 
         // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

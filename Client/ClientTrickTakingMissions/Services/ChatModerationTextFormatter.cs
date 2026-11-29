@@ -9,9 +9,9 @@ namespace View.Services
     /// <summary>Formats localized moderation notices using positional resource placeholders.</summary>
     public static class ChatModerationTextFormatter
     {
-        private const string ChatResourcePrefix = "Chat_";
-        private const string PermanentAccountBanResourceKey = "Chat_PermanentAccountBan";
-        private const string TemporaryBanExpiredResourceKey = "Chat_TemporaryBanExpired";
+        private const string ChatResourcePrefix = "Chat_Error_";
+        private const string PermanentAccountBanResourceKey = "Chat_Message_PermanentAccountBan";
+        private const string TemporaryBanExpiredResourceKey = "Chat_Message_TemporaryBanExpired";
         private const string GeneralShortDateTimeFormat = "g";
 
         public static string FormatSubmissionFeedback(LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome)
@@ -43,7 +43,7 @@ namespace View.Services
                 TimeSpan remainingBanDuration = chatAccountBanNotice.ChatAccountBanEndsAtUtc.GetValueOrDefault() -
                     chatAccountBanNotice.EvaluatedAtUtc;
                 localizedAccountBanNotice = string.Format(CultureInfo.CurrentCulture,
-                    Resources.Chat_TemporaryAccountBan,
+                    Resources.Chat_Message_TemporaryAccountBan,
                     new object[] { localBanEndText, FormatRemainingBanDuration(remainingBanDuration) });
             }
 
@@ -55,7 +55,7 @@ namespace View.Services
             string remainingBanText = GetChatResource(TemporaryBanExpiredResourceKey);
             if (remainingBanDuration > TimeSpan.Zero)
             {
-                remainingBanText = string.Format(CultureInfo.CurrentCulture, Resources.Chat_RemainingBanDuration,
+                remainingBanText = string.Format(CultureInfo.CurrentCulture, Resources.Chat_Label_RemainingBanDuration,
                     new object[]
                     {
                         remainingBanDuration.Days,
@@ -70,7 +70,7 @@ namespace View.Services
 
         private static string FormatInfractionNotice(ChatInfractionNotice chatInfractionNotice)
         {
-            return string.Format(CultureInfo.CurrentCulture, Resources.Chat_InfractionWarning,
+            return string.Format(CultureInfo.CurrentCulture, Resources.Chat_Message_InfractionWarning,
                 new object[]
                 {
                     chatInfractionNotice.AccumulatedChatInfractionPoints,

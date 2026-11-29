@@ -117,330 +117,330 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="MainWindow_Title" xml:space="preserve">
+  <data name="MainWindow_Window_Title" xml:space="preserve">
     <value>Misiones Bazas</value>
   </data>
-  <data name="HomeScreen_Title" xml:space="preserve">
+  <data name="HomeScreen_Page_Title" xml:space="preserve">
     <value>Misiones Bazas</value>
   </data>
-  <data name="HomeScreen_LanguageButton" xml:space="preserve">
+  <data name="HomeScreen_Button_Language" xml:space="preserve">
     <value>Idioma</value>
   </data>
-  <data name="HomeScreen_SignUpButton" xml:space="preserve">
+  <data name="HomeScreen_Button_SignUp" xml:space="preserve">
     <value>Registrarse</value>
   </data>
-  <data name="HomeScreen_LoginButton" xml:space="preserve">
+  <data name="HomeScreen_Button_Login" xml:space="preserve">
     <value>Iniciar sesión</value>
   </data>
-  <data name="HomeScreen_GuestButton" xml:space="preserve">
+  <data name="HomeScreen_Button_Guest" xml:space="preserve">
     <value>Entrar como invitado</value>
   </data>
-  <data name="SelectLanguage_Title" xml:space="preserve">
+  <data name="SelectLanguage_Window_Title" xml:space="preserve">
     <value>Seleccionar idioma</value>
   </data>
-  <data name="SelectLanguage_SpanishButton" xml:space="preserve">
+  <data name="SelectLanguage_Button_Spanish" xml:space="preserve">
     <value>Español</value>
   </data>
-  <data name="SelectLanguage_EnglishButton" xml:space="preserve">
+  <data name="SelectLanguage_Button_English" xml:space="preserve">
     <value>Inglés</value>
   </data>
-  <data name="Register_Title" xml:space="preserve">
+  <data name="Register_Page_Title" xml:space="preserve">
     <value>Registrarse</value>
   </data>
-  <data name="Register_Restrictions" xml:space="preserve">
+  <data name="Register_Label_Restrictions" xml:space="preserve">
     <value>* La contraseña debe tener al menos 8 caracteres
 * La contraseña debe tener al menos un caracter especial
 * La contraseña debe tener al menos un número</value>
   </data>
-  <data name="Register_Email" xml:space="preserve">
+  <data name="Register_Label_Email" xml:space="preserve">
     <value>Correo</value>
   </data>
-  <data name="Register_Username" xml:space="preserve">
+  <data name="Register_Label_Username" xml:space="preserve">
     <value>Usuario</value>
   </data>
-  <data name="Register_Password" xml:space="preserve">
+  <data name="Register_Label_Password" xml:space="preserve">
     <value>Contraseña</value>
   </data>
-  <data name="Register_ConfirmPassword" xml:space="preserve">
+  <data name="Register_Label_ConfirmPassword" xml:space="preserve">
     <value>Escriba nuevamente la contraseña</value>
   </data>
-  <data name="Register_SubmitButton" xml:space="preserve">
+  <data name="Register_Button_Submit" xml:space="preserve">
     <value>ENTRAR</value>
   </data>
-  <data name="Register_EmptyEmail" xml:space="preserve">
+  <data name="Register_Error_EmptyEmail" xml:space="preserve">
     <value>* Debes ingresar un correo</value>
   </data>
-  <data name="Register_EmptyUsername" xml:space="preserve">
+  <data name="Register_Error_EmptyUsername" xml:space="preserve">
     <value>* Debes ingresar un usuario</value>
   </data>
-  <data name="Register_EmptyPassword" xml:space="preserve">
+  <data name="Register_Error_EmptyPassword" xml:space="preserve">
     <value>* Debes ingresar una contraseña</value>
   </data>
-  <data name="Register_EmptyPasswordConfirmation" xml:space="preserve">
+  <data name="Register_Error_EmptyPasswordConfirmation" xml:space="preserve">
     <value>* Debes ingresar de nuevo la contraseña</value>
   </data>
-  <data name="Register_PasswordMismatch" xml:space="preserve">
+  <data name="Register_Error_PasswordMismatch" xml:space="preserve">
     <value>* Las contraseñas no coinciden</value>
   </data>
-  <data name="Register_Success" xml:space="preserve">
+  <data name="Register_Message_Success" xml:space="preserve">
     <value>Registro completado exitosamente.</value>
   </data>
-  <data name="Register_InvalidEmail" xml:space="preserve">
+  <data name="Register_Error_InvalidEmail" xml:space="preserve">
     <value>* Ingresa un correo valido</value>
   </data>
-  <data name="Register_EmailAlreadyRegistered" xml:space="preserve">
+  <data name="Register_Error_EmailAlreadyRegistered" xml:space="preserve">
     <value>* El correo ya se encuentra registrado, ingrese otro</value>
   </data>
-  <data name="Register_UsernameAlreadyRegistered" xml:space="preserve">
+  <data name="Register_Error_UsernameAlreadyRegistered" xml:space="preserve">
     <value>* El nombre de usuario ya se encuentra registrado, ingrese otro</value>
   </data>
-  <data name="Register_PasswordRuleLength" xml:space="preserve">
+  <data name="Register_Error_PasswordRuleLength" xml:space="preserve">
     <value>* La contraseña debe tener al menos 8 caracteres</value>
   </data>
-  <data name="Register_PasswordRuleSpecialChar" xml:space="preserve">
+  <data name="Register_Error_PasswordRuleSpecialChar" xml:space="preserve">
     <value>* La contraseña debe tener al menos un caracter especial</value>
   </data>
-  <data name="Register_PasswordRuleNumber" xml:space="preserve">
+  <data name="Register_Error_PasswordRuleNumber" xml:space="preserve">
     <value>* La contraseña debe tener al menos un número</value>
   </data>
-  <data name="Login_Title" xml:space="preserve">
+  <data name="Login_Page_Title" xml:space="preserve">
     <value>Misiones Bazas</value>
   </data>
-  <data name="Login_LoginTitle" xml:space="preserve">
+  <data name="Login_Section_Title" xml:space="preserve">
     <value>Iniciar sesión</value>
   </data>
-  <data name="Login_Email" xml:space="preserve">
+  <data name="Login_Label_Email" xml:space="preserve">
     <value>Correo</value>
   </data>
-  <data name="Login_Password" xml:space="preserve">
+  <data name="Login_Label_Password" xml:space="preserve">
     <value>Contraseña</value>
   </data>
-  <data name="Login_Enter" xml:space="preserve">
+  <data name="Login_Button_Enter" xml:space="preserve">
     <value>Entrar</value>
   </data>
-  <data name="Login_ForgotPassword" xml:space="preserve">
+  <data name="Login_Button_ForgotPassword" xml:space="preserve">
     <value>¿Olvidó su contraseña?</value>
   </data>
-  <data name="Login_EmptyEmail" xml:space="preserve">
+  <data name="Login_Error_EmptyEmail" xml:space="preserve">
     <value>* Debes ingresar un correo</value>
   </data>
-  <data name="Login_EmptyPassword" xml:space="preserve">
+  <data name="Login_Error_EmptyPassword" xml:space="preserve">
     <value>* Debes ingresar una contraseña</value>
   </data>
-  <data name="Login_InvalidCredentials" xml:space="preserve">
+  <data name="Login_Error_InvalidCredentials" xml:space="preserve">
     <value>* El correo y/o la contraseña no coinciden</value>
   </data>
-  <data name="GameMenu_Title" xml:space="preserve">
+  <data name="GameMenu_Page_Title" xml:space="preserve">
     <value>Misiones Bazas</value>
   </data>
-  <data name="GameMenu_CreateRoom" xml:space="preserve">
+  <data name="GameMenu_Button_CreateRoom" xml:space="preserve">
     <value>Crear sala</value>
   </data>
-  <data name="GameMenu_JoinLobby" xml:space="preserve">
+  <data name="GameMenu_Button_JoinLobby" xml:space="preserve">
     <value>Unirse a sala</value>
   </data>
-  <data name="GameMenu_HowToPlay" xml:space="preserve">
+  <data name="GameMenu_Button_HowToPlay" xml:space="preserve">
     <value>Cómo jugar</value>
   </data>
-  <data name="GameMenu_Profile" xml:space="preserve">
+  <data name="GameMenu_Button_Profile" xml:space="preserve">
     <value>Perfil</value>
   </data>
-  <data name="GameMenu_Friends" xml:space="preserve">
+  <data name="GameMenu_Button_Friends" xml:space="preserve">
     <value>Amigos</value>
   </data>
-  <data name="GameMenu_Messages" xml:space="preserve">
+  <data name="GameMenu_Button_Messages" xml:space="preserve">
     <value>Mensajes</value>
   </data>
-  <data name="GameMenu_AddFriend" xml:space="preserve">
+  <data name="GameMenu_Button_AddFriend" xml:space="preserve">
     <value>Añadir amigo</value>
   </data>
-  <data name="FriendsBar_Online" xml:space="preserve">
+  <data name="FriendsBar_Status_Online" xml:space="preserve">
     <value>En línea</value>
   </data>
-  <data name="FriendsBar_Offline" xml:space="preserve">
+  <data name="FriendsBar_Status_Offline" xml:space="preserve">
     <value>Desconectado</value>
   </data>
-  <data name="FriendsBar_DeleteFriend" xml:space="preserve">
+  <data name="FriendsBar_Button_DeleteFriend" xml:space="preserve">
     <value>Eliminar amigo</value>
   </data>
-  <data name="FriendsBar_ViewProfile" xml:space="preserve">
+  <data name="FriendsBar_Button_ViewProfile" xml:space="preserve">
     <value>Ver perfil</value>
   </data>
-  <data name="FriendsBar_GameInvitation" xml:space="preserve">
+  <data name="FriendsBar_Label_GameInvitation" xml:space="preserve">
     <value>te invitó a una partida</value>
   </data>
-  <data name="FriendsBar_GameInformation" xml:space="preserve">
+  <data name="FriendsBar_Label_GameInformation" xml:space="preserve">
     <value>Misiones: x Jugadores y/z</value>
   </data>
-  <data name="Profile_AccountCreation" xml:space="preserve">
+  <data name="Profile_Label_AccountCreation" xml:space="preserve">
     <value>Creado desde:</value>
   </data>
-  <data name="Profile_Date" xml:space="preserve">
+  <data name="Profile_Label_DatePlaceholder" xml:space="preserve">
     <value>20/09/2026</value>
   </data>
-  <data name="Profile_Missions" xml:space="preserve">
+  <data name="Profile_Label_Missions" xml:space="preserve">
     <value>Misiones completadas:</value>
   </data>
-  <data name="Profile_Biography" xml:space="preserve">
+  <data name="Profile_Label_Biography" xml:space="preserve">
     <value>Biografía:</value>
   </data>
-  <data name="Profile_Email" xml:space="preserve">
+  <data name="Profile_Label_Email" xml:space="preserve">
     <value>Correo:</value>
   </data>
-  <data name="ForgotPassword_Title" xml:space="preserve">
+  <data name="ForgotPassword_Window_Title" xml:space="preserve">
     <value>Olvidó su contraseña</value>
   </data>
-  <data name="ForgotPassword_Information" xml:space="preserve">
+  <data name="ForgotPassword_Label_Information" xml:space="preserve">
     <value>Ingrese su correo para cambiar su contraseña</value>
   </data>
-  <data name="ForgotPassword_Button" xml:space="preserve">
+  <data name="ForgotPassword_Button_SendEmail" xml:space="preserve">
     <value>Enviar correo</value>
   </data>
-  <data name="RecoverPassword_Title" xml:space="preserve">
+  <data name="RecoverPassword_Page_Title" xml:space="preserve">
     <value>Recuperar contraseña</value>
   </data>
-  <data name="RecoverPassword_EmailSend" xml:space="preserve">
+  <data name="RecoverPassword_Message_EmailSent" xml:space="preserve">
     <value>Se envío un correo a tu cuenta para cambiar la contraseña</value>
   </data>
-  <data name="RecoverPassword_ResendCode" xml:space="preserve">
+  <data name="RecoverPassword_Button_ResendCode" xml:space="preserve">
     <value>Reenviar código</value>
   </data>
-  <data name="RecoverPassword_Information" xml:space="preserve">
+  <data name="RecoverPassword_Label_Information" xml:space="preserve">
     <value>Ingresa el código que llegó a tu correo:</value>
   </data>
-  <data name="RecoverPassword_ConfirmButton" xml:space="preserve">
+  <data name="RecoverPassword_Button_Confirm" xml:space="preserve">
     <value>Confirmar</value>
   </data>
-  <data name="ChangePassword_Title" xml:space="preserve">
+  <data name="ChangePassword_Window_Title" xml:space="preserve">
     <value>Cambiar contraseña</value>
   </data>
-  <data name="ChangePassword_Information" xml:space="preserve">
+  <data name="ChangePassword_Label_Information" xml:space="preserve">
     <value>Ingresa tu nueva contraseña:</value>
   </data>
-  <data name="ChangePassword_PasswordField" xml:space="preserve">
+  <data name="ChangePassword_Label_PasswordField" xml:space="preserve">
     <value>Contraseña</value>
   </data>
-  <data name="ChangePassword_ConfirmPasswordField" xml:space="preserve">
+  <data name="ChangePassword_Label_ConfirmPasswordField" xml:space="preserve">
     <value>Escriba nuevamente la contraseña</value>
   </data>
-  <data name="ChangePassword_ConfirmButton" xml:space="preserve">
+  <data name="ChangePassword_Button_Confirm" xml:space="preserve">
     <value>Confirmar</value>
   </data>
-  <data name="ScoreBoard_Title" xml:space="preserve">
+  <data name="ScoreBoard_Window_Title" xml:space="preserve">
     <value>Tabla de puntuaciones: Mayor número de experiencia</value>
   </data>
-  <data name="ScoreBoard_Position" xml:space="preserve">
+  <data name="ScoreBoard_Label_Position" xml:space="preserve">
     <value>Puesto</value>
   </data>
-  <data name="ScoreBoard_Experience" xml:space="preserve">
+  <data name="ScoreBoard_Label_Experience" xml:space="preserve">
     <value>Total de experiencia</value>
   </data>
-  <data name="ScoreBoard_PlayerProfile" xml:space="preserve">
+  <data name="ScoreBoard_Label_PlayerProfile" xml:space="preserve">
     <value>Perfil del jugador</value>
   </data>
-  <data name="GameMenu_SignOut" xml:space="preserve">
+  <data name="GameMenu_Button_SignOut" xml:space="preserve">
     <value>Salir</value>
   </data>
-  <data name="EnterGameCode_Title" xml:space="preserve">
+  <data name="EnterGameCode_Window_Title" xml:space="preserve">
     <value>Ingresa el código para ingresar a partida</value>
   </data>
-  <data name="EnterGameCode_JoinButton" xml:space="preserve">
+  <data name="EnterGameCode_Button_Join" xml:space="preserve">
     <value>Entrar</value>
   </data>
-  <data name="EnterGameCode_EmptyCode" xml:space="preserve">
+  <data name="EnterGameCode_Error_EmptyCode" xml:space="preserve">
     <value>Debes ingresar un código</value>
   </data>
-  <data name="EnterGameCode_InvalidCode" xml:space="preserve">
+  <data name="EnterGameCode_Error_InvalidCode" xml:space="preserve">
     <value>Código no asociado a ninguna sala existente</value>
   </data>
-  <data name="EnterGameCode_LobbyAlreadyFull" xml:space="preserve">
+  <data name="EnterGameCode_Error_LobbyAlreadyFull" xml:space="preserve">
     <value>Lo sentimos no puedes unirte a la sala porque está llena</value>
   </data>
-  <data name="GameMenuCode_KickedOut" xml:space="preserve">
+  <data name="EnterGameCode_Error_KickedOut" xml:space="preserve">
     <value>Lo sentimos no puedes unirte a la sala porque te expulsaron</value>
   </data>
-  <data name="GameSettings_Title" xml:space="preserve">
+  <data name="GameSettings_Window_Title" xml:space="preserve">
     <value>Configuración de la partida</value>
   </data>
-  <data name="GameSettings_NumberPlayers" xml:space="preserve">
+  <data name="GameSettings_Label_NumberPlayers" xml:space="preserve">
     <value>Cantidad de jugadores:</value>
   </data>
-  <data name="GameSettings_Missions" xml:space="preserve">
+  <data name="GameSettings_Label_Missions" xml:space="preserve">
     <value>Número de misiones:</value>
   </data>
-  <data name="GameSettings_Privacy" xml:space="preserve">
+  <data name="GameSettings_Label_Privacy" xml:space="preserve">
     <value>Privacidad de la sala:</value>
   </data>
-  <data name="GameSettings_PrivateRButton" xml:space="preserve">
+  <data name="GameSettings_RadioButton_Private" xml:space="preserve">
     <value>Privada (solo con invitación  o código)</value>
   </data>
-  <data name="GameSettings_PublicRButton" xml:space="preserve">
+  <data name="GameSettings_RadioButton_Public" xml:space="preserve">
     <value>Pública (los amigos pueden unirse)</value>
   </data>
-  <data name="GameSettings_ConfirmButton" xml:space="preserve">
+  <data name="GameSettings_Button_Confirm" xml:space="preserve">
     <value>Confirmar</value>
   </data>
-  <data name="Lobby_Title1" xml:space="preserve">
+  <data name="Lobby_BannerFirst_Title" xml:space="preserve">
     <value>Misiones </value>
   </data>
-  <data name="Lobby_Missions" xml:space="preserve">
+  <data name="Lobby_Label_Missions" xml:space="preserve">
     <value>Número de misiones:</value>
   </data>
-  <data name="Lobby_Code" xml:space="preserve">
+  <data name="Lobby_Label_Code" xml:space="preserve">
     <value>Código:</value>
   </data>
-  <data name="Lobby_SettingsButton" xml:space="preserve">
+  <data name="Lobby_Button_Settings" xml:space="preserve">
     <value>Configuración</value>
   </data>
-  <data name="Lobby_NotReadyButton" xml:space="preserve">
+  <data name="Lobby_Button_NotReady" xml:space="preserve">
     <value>No Listo</value>
   </data>
-  <data name="Lobby_Title2" xml:space="preserve">
+  <data name="Lobby_BannerSecond_Title" xml:space="preserve">
     <value>Bazas</value>
   </data>
-  <data name="Lobby_ReadyButton" xml:space="preserve">
+  <data name="Lobby_Button_Ready" xml:space="preserve">
     <value>Listo</value>
   </data>
-  <data name="SendFriendRequest_Title" xml:space="preserve">
+  <data name="SendFriendRequest_Page_Title" xml:space="preserve">
     <value>Enviar solicitud de amistad</value>
   </data>
-  <data name="SendFriendRequest_Information" xml:space="preserve">
+  <data name="SendFriendRequest_Label_Information" xml:space="preserve">
     <value>Ingresa el usuario para enviar la solicitud:</value>
   </data>
-  <data name="SendFriendRequest_SendButton" xml:space="preserve">
+  <data name="SendFriendRequest_Button_Send" xml:space="preserve">
     <value>Enviar</value>
   </data>
-  <data name="SendFriendRequest_RequestsSent" xml:space="preserve">
+  <data name="SendFriendRequest_Label_RequestsSent" xml:space="preserve">
     <value>Solicitudes de amistad enviadas:</value>
   </data>
-  <data name="ManageFriendRequest_Title" xml:space="preserve">
+  <data name="ManageFriendRequest_Window_Title" xml:space="preserve">
     <value>Solicitudes de amistad</value>
   </data>
-  <data name="HowToPlay_Title" xml:space="preserve">
+  <data name="HowToPlay_Window_Title" xml:space="preserve">
     <value>Cómo jugar</value>
   </data>
-  <data name="HowToPlay_RuleA" xml:space="preserve">
+  <data name="HowToPlay_RuleA_Label" xml:space="preserve">
     <value>El primer turno iniciará el capitán seleccionando una carta de su mano.</value>
   </data>
-  <data name="HowToPlay_RuleB" xml:space="preserve">
+  <data name="HowToPlay_RuleB_Label" xml:space="preserve">
     <value>Después el jugador siguiente en dirección de las manecillas del reloj deberá jugar una carta del mismo color (si la tiene), una carta de otro color si no tiene del mismo color jugado o una carta de rey en cualquier momento.</value>
   </data>
-  <data name="HowToPlay_RuleC" xml:space="preserve">
+  <data name="HowToPlay_RuleC_Label" xml:space="preserve">
     <value>Se repetirá el paso b hasta que se llegue al último jugador.</value>
   </data>
-  <data name="HowToPlay_RuleD" xml:space="preserve">
+  <data name="HowToPlay_RuleD_Label" xml:space="preserve">
     <value>El jugador que haya jugado la carta con el número más alto del color tirado inicialmente será quien gane el truco.</value>
   </data>
   <data name="HowToPlay_RuleD_Sub1" xml:space="preserve">
     <value>Las cartas de rey ganan a cualquier otra carta que no sea de rey. Estas solo perderán ante otra carta de rey según la jerarquía (espadas -&gt; corazones -&gt; tréboles -&gt; diamantes).</value>
   </data>
-  <data name="HowToPlay_RuleE" xml:space="preserve">
+  <data name="HowToPlay_RuleE_Label" xml:space="preserve">
     <value>Las cartas ganadas por el jugador se moverán a su lado y no podrán volver a jugarse.</value>
   </data>
-  <data name="HowToPlay_RuleF" xml:space="preserve">
+  <data name="HowToPlay_RuleF_Label" xml:space="preserve">
     <value>El número de trucos jugados son iguales a la cantidad de cartas que tiene cada jugador (para 3 jugadores se juegan 13 trucos). A excepción de que se cumplan todos los objetivos o se falle uno, si esto pasa podrá pasar a la siguiente misión o reiniciar la respectivamente.</value>
   </data>
-  <data name="HowToPlay_RuleG" xml:space="preserve">
+  <data name="HowToPlay_RuleG_Label" xml:space="preserve">
     <value>Las fichas de comunicación permiten que los jugadores revelen una carta de su mano colocando la ficha sobre su carta. Las fichas no pueden ser colocadas si no se cumple una de las condiciones que se describirán. Según donde se coloque significará:</value>
   </data>
   <data name="HowToPlay_RuleG_Sub1" xml:space="preserve">
@@ -481,67 +481,67 @@
   <data name="ManageFriendRequest_Label_NoPendingRequests" xml:space="preserve">
     <value>No hay solicitudes de amistad pendientes</value>
   </data>
-  <data name="FriendsBar_InviteButton" xml:space="preserve">
+  <data name="FriendsBar_Button_Invite" xml:space="preserve">
     <value>Invitar</value>
   </data>
-  <data name="FriendsBar_Missions" xml:space="preserve">
+  <data name="FriendsBar_Label_Missions" xml:space="preserve">
     <value>Misiones:</value>
   </data>
-  <data name="FriendsBar_Players" xml:space="preserve">
+  <data name="FriendsBar_Label_Players" xml:space="preserve">
     <value>Jugadores:</value>
   </data>
-  <data name="Chat_Title" xml:space="preserve"><value>MENSAJES</value></data>
-  <data name="Chat_Send" xml:space="preserve"><value>Enviar</value></data>
-  <data name="Chat_MessageInput" xml:space="preserve"><value>Mensaje para enviar al chat</value></data>
-  <data name="Chat_RegisteredAccountsOnly" xml:space="preserve"><value>El chat está disponible solo para cuentas registradas.</value></data>
-  <data name="Chat_AccountBanned" xml:space="preserve"><value>Tu cuenta está bloqueada por infracciones del chat.</value></data>
-  <data name="Chat_InfractionWarning" xml:space="preserve"><value>Acumulas {0} de {1} puntos por infracciones del chat. Te faltan {2} puntos para bloquear tu cuenta.</value></data>
-  <data name="Chat_TemporaryAccountBan" xml:space="preserve"><value>Tu cuenta está bloqueada durante una semana, hasta {0}. {1}</value></data>
-  <data name="Chat_PermanentAccountBan" xml:space="preserve"><value>Tu cuenta fue bloqueada permanentemente por infracciones del chat.</value></data>
-  <data name="Chat_InvalidChatMessage" xml:space="preserve"><value>Escribe un mensaje de hasta 500 caracteres.</value></data>
-  <data name="Chat_ChatAuthenticationRequired" xml:space="preserve"><value>Inicia sesión nuevamente para utilizar el chat.</value></data>
-  <data name="Chat_ChatParticipantNotInLobby" xml:space="preserve"><value>Ya no formas parte de esta sala.</value></data>
-  <data name="Chat_ChatStorageUnavailable" xml:space="preserve"><value>No se pudo confirmar el envío. Reintenta el mismo mensaje.</value></data>
-  <data name="Chat_ChatModerationUnavailable" xml:space="preserve"><value>El chat no está disponible en este momento. Puedes seguir jugando.</value></data>
-  <data name="Chat_ChatDeliveryUnknown" xml:space="preserve"><value>No se pudo confirmar el envío. Al reintentar el mismo texto no se duplicarán los puntos.</value></data>
-  <data name="Chat_ConflictingChatMessageIdentifier" xml:space="preserve"><value>El identificador del envío ya corresponde a otro mensaje.</value></data>
-  <data name="Chat_ChatAccountBanned" xml:space="preserve"><value>Tu cuenta está bloqueada por infracciones del chat.</value></data>
-  <data name="Lobby_HostRequired" xml:space="preserve"><value>Solo el anfitrión actual puede cambiar la configuración.</value></data>
-  <data name="Lobby_ConfigurationInvalid" xml:space="preserve"><value>La configuración no es válida. La capacidad debe admitir a los jugadores presentes.</value></data>
-  <data name="Lobby_MatchInProgress" xml:space="preserve"><value>La partida ya comenzó; no puedes cambiar la configuración.</value></data>
-  <data name="Lobby_ConnectionLost" xml:space="preserve"><value>Se perdió la comunicación con el servidor. Revisa tu conexión e intenta volver a entrar.</value></data>
-  <data name="Lobby_HostChanged" xml:space="preserve"><value>Nuevo anfitrión: </value></data>
-  <data name="Lobby_PlayerLimit" xml:space="preserve"><value>Máximo de jugadores: </value></data>
-  <data name="Register_EmailPermanentlyBlocked" xml:space="preserve"><value>Este correo está bloqueado permanentemente y no puede usarse para registrar otra cuenta.</value></data>
-  <data name="Chat_RemainingBanDuration" xml:space="preserve"><value>Tiempo restante: {0} d, {1} h, {2} min, {3} s.</value></data>
-  <data name="Chat_TemporaryBanExpired" xml:space="preserve"><value>El bloqueo temporal terminó. Puedes intentar iniciar sesión nuevamente.</value></data>
-  <data name="Account_StorageUnavailable" xml:space="preserve"><value>No se pudo consultar la base de datos de cuentas. Inténtalo cuando se restablezca el servicio.</value></data>
-  <data name="Lobby_PlayerActions" xml:space="preserve"><value>Opciones del jugador</value></data>
-  <data name="Lobby_KickPlayer" xml:space="preserve"><value>Expulsar</value></data>
-  <data name="Lobby_KickedNotice" xml:space="preserve"><value>El anfitrión te expulsó de la sala.</value></data>
-  <data name="Lobby_KickedParticipantReentryDenied" xml:space="preserve"><value>Fuiste expulsado de esta sala. Solo una nueva invitación autorizada por el anfitrión puede restablecer tu acceso.</value></data>
-  <data name="Lobby_StartGameButton" xml:space="preserve"><value>Iniciar partida</value></data>
-  <data name="GameMatch_Mission" xml:space="preserve"><value>Misión</value></data>
-  <data name="GameMatch_Trick" xml:space="preserve"><value>Baza</value></data>
-  <data name="Profile_Title" xml:space="preserve">
+  <data name="Chat_Section_Title" xml:space="preserve"><value>MENSAJES</value></data>
+  <data name="Chat_Button_Send" xml:space="preserve"><value>Enviar</value></data>
+  <data name="Chat_Label_MessageInput" xml:space="preserve"><value>Mensaje para enviar al chat</value></data>
+  <data name="Chat_Label_RegisteredAccountsOnly" xml:space="preserve"><value>El chat está disponible solo para cuentas registradas.</value></data>
+  <data name="Chat_Error_AccountBanned" xml:space="preserve"><value>Tu cuenta está bloqueada por infracciones del chat.</value></data>
+  <data name="Chat_Message_InfractionWarning" xml:space="preserve"><value>Acumulas {0} de {1} puntos por infracciones del chat. Te faltan {2} puntos para bloquear tu cuenta.</value></data>
+  <data name="Chat_Message_TemporaryAccountBan" xml:space="preserve"><value>Tu cuenta está bloqueada durante una semana, hasta {0}. {1}</value></data>
+  <data name="Chat_Message_PermanentAccountBan" xml:space="preserve"><value>Tu cuenta fue bloqueada permanentemente por infracciones del chat.</value></data>
+  <data name="Chat_Error_InvalidChatMessage" xml:space="preserve"><value>Escribe un mensaje de hasta 500 caracteres.</value></data>
+  <data name="Chat_Error_ChatAuthenticationRequired" xml:space="preserve"><value>Inicia sesión nuevamente para utilizar el chat.</value></data>
+  <data name="Chat_Error_ChatParticipantNotInLobby" xml:space="preserve"><value>Ya no formas parte de esta sala.</value></data>
+  <data name="Chat_Error_ChatStorageUnavailable" xml:space="preserve"><value>No se pudo confirmar el envío. Reintenta el mismo mensaje.</value></data>
+  <data name="Chat_Error_ChatModerationUnavailable" xml:space="preserve"><value>El chat no está disponible en este momento. Puedes seguir jugando.</value></data>
+  <data name="Chat_Error_ChatDeliveryUnknown" xml:space="preserve"><value>No se pudo confirmar el envío. Al reintentar el mismo texto no se duplicarán los puntos.</value></data>
+  <data name="Chat_Error_ConflictingChatMessageIdentifier" xml:space="preserve"><value>El identificador del envío ya corresponde a otro mensaje.</value></data>
+  <data name="Chat_Error_ChatAccountBanned" xml:space="preserve"><value>Tu cuenta está bloqueada por infracciones del chat.</value></data>
+  <data name="Lobby_Error_HostRequired" xml:space="preserve"><value>Solo el anfitrión actual puede cambiar la configuración.</value></data>
+  <data name="Lobby_Error_ConfigurationInvalid" xml:space="preserve"><value>La configuración no es válida. La capacidad debe admitir a los jugadores presentes.</value></data>
+  <data name="Lobby_Error_MatchInProgress" xml:space="preserve"><value>La partida ya comenzó; no puedes cambiar la configuración.</value></data>
+  <data name="Lobby_Error_ConnectionLost" xml:space="preserve"><value>Se perdió la comunicación con el servidor. Revisa tu conexión e intenta volver a entrar.</value></data>
+  <data name="Lobby_Message_HostChanged" xml:space="preserve"><value>Nuevo anfitrión: </value></data>
+  <data name="Lobby_Label_PlayerLimit" xml:space="preserve"><value>Máximo de jugadores: </value></data>
+  <data name="Register_Error_EmailPermanentlyBlocked" xml:space="preserve"><value>Este correo está bloqueado permanentemente y no puede usarse para registrar otra cuenta.</value></data>
+  <data name="Chat_Label_RemainingBanDuration" xml:space="preserve"><value>Tiempo restante: {0} d, {1} h, {2} min, {3} s.</value></data>
+  <data name="Chat_Message_TemporaryBanExpired" xml:space="preserve"><value>El bloqueo temporal terminó. Puedes intentar iniciar sesión nuevamente.</value></data>
+  <data name="Account_Error_StorageUnavailable" xml:space="preserve"><value>No se pudo consultar la base de datos de cuentas. Inténtalo cuando se restablezca el servicio.</value></data>
+  <data name="Lobby_Menu_PlayerActions" xml:space="preserve"><value>Opciones del jugador</value></data>
+  <data name="Lobby_Button_KickPlayer" xml:space="preserve"><value>Expulsar</value></data>
+  <data name="Lobby_Message_KickedNotice" xml:space="preserve"><value>El anfitrión te expulsó de la sala.</value></data>
+  <data name="Lobby_Error_KickedParticipantReentryDenied" xml:space="preserve"><value>Fuiste expulsado de esta sala. Solo una nueva invitación autorizada por el anfitrión puede restablecer tu acceso.</value></data>
+  <data name="Lobby_Button_StartGame" xml:space="preserve"><value>Iniciar partida</value></data>
+  <data name="GameMatch_Label_Mission" xml:space="preserve"><value>Misión</value></data>
+  <data name="GameMatch_Label_Trick" xml:space="preserve"><value>Baza</value></data>
+  <data name="Profile_Page_Title" xml:space="preserve">
     <value>MI PERFIL</value>
   </data>
-  <data name="Profile_ChangePhoto" xml:space="preserve">
+  <data name="Profile_Label_ChangePhoto" xml:space="preserve">
     <value>Cambiar foto</value>
   </data>
-  <data name="Profile_EditBiography" xml:space="preserve">
+  <data name="Profile_Button_EditBiography" xml:space="preserve">
     <value>Editar</value>
   </data>
-  <data name="Profile_EmptyBiography" xml:space="preserve">
+  <data name="Profile_Label_EmptyBiography" xml:space="preserve">
     <value>Aún no has agregado una biografía.</value>
   </data>
-  <data name="Profile_EditingPending" xml:space="preserve">
+  <data name="Profile_Message_EditingPending" xml:space="preserve">
     <value>La edición del perfil estará disponible en una próxima etapa.</value>
   </data>
-  <data name="Profile_SelectImage" xml:space="preserve">
+  <data name="Profile_Dialog_SelectImage" xml:space="preserve">
     <value>Seleccionar foto de perfil</value>
   </data>
-  <data name="Profile_ImageFileFilter" xml:space="preserve">
+  <data name="Profile_Filter_ImageFile" xml:space="preserve">
     <value>Imágenes PNG o JPEG|*.png;*.jpg;*.jpeg</value>
   </data>
   <data name="Profile_Image_Uploading" xml:space="preserve">
@@ -577,37 +577,37 @@
   <data name="Profile_Image_OperationFailed" xml:space="preserve">
     <value>No pudimos procesar la foto. Inténtalo de nuevo.</value>
   </data>
-  <data name="Match_Connecting" xml:space="preserve"><value>Conectando con la partida…</value></data>
-  <data name="Match_YourTurn" xml:space="preserve"><value>Es tu turno. Selecciona una carta.</value></data>
-  <data name="Match_WaitingTurn" xml:space="preserve"><value>Esperando el turno de otro jugador.</value></data>
-  <data name="Match_Confirming" xml:space="preserve"><value>Confirmando tu jugada…</value></data>
-  <data name="Match_ConnectionLost" xml:space="preserve"><value>Sin conexión. Tu jugada pendiente se confirmará al reconectar.</value></data>
-  <data name="Match_AccessUnavailable" xml:space="preserve"><value>No se pudo acceder a la partida. Revisa tu sesión y la conexión del servidor.</value></data>
-  <data name="Match_DealCompleted" xml:space="preserve"><value>Reparto finalizado. No hay más bazas en este intento.</value></data>
-  <data name="Match_MatchUnavailable" xml:space="preserve"><value>La partida ya no está disponible.</value></data>
-  <data name="Match_ParticipantNotAllowed" xml:space="preserve"><value>No tienes acceso a esta partida.</value></data>
-  <data name="Match_InvalidSubmission" xml:space="preserve"><value>La solicitud de jugada no es válida.</value></data>
-  <data name="Match_SubmissionIdentityReused" xml:space="preserve"><value>El identificador de la jugada no coincide con la solicitud original.</value></data>
-  <data name="Match_StaleMatchState" xml:space="preserve"><value>La mesa cambió. Se actualizó tu mano; selecciona de nuevo.</value></data>
-  <data name="Match_NotPlayerTurn" xml:space="preserve"><value>Todavía no es tu turno.</value></data>
-  <data name="Match_CardNotInHand" xml:space="preserve"><value>Esa carta no está en tu mano actual.</value></data>
-  <data name="Match_MustFollowLeadSuit" xml:space="preserve"><value>Debes seguir el palo de salida si tienes una carta de ese palo.</value></data>
-  <data name="Match_SubmissionCapacityReached" xml:space="preserve"><value>No se pueden procesar más solicitudes en esta partida.</value></data>
-  <data name="Match_Retry" xml:space="preserve"><value>Confirmar solicitud pendiente</value></data>
-  <data name="Match_CurrentTrick" xml:space="preserve"><value>Baza actual</value></data>
-  <data name="Match_LastTrick" xml:space="preserve"><value>Última baza completada</value></data>
-  <data name="Match_OwnHand" xml:space="preserve"><value>Tu mano</value></data>
-  <data name="Match_TurnPlayer" xml:space="preserve"><value>Turno:</value></data>
-  <data name="Match_TrickWinner" xml:space="preserve"><value>Ganador de la última baza:</value></data>
-  <data name="Match_StartFailed" xml:space="preserve"><value>No se pudo iniciar la partida. Inténtalo nuevamente.</value></data>
-  <data name="Match_WonTricksCount" xml:space="preserve"><value>Bazas ganadas:</value></data>
-  <data name="Match_Captain" xml:space="preserve"><value>Capitán de la misión</value></data>
+  <data name="Match_Status_Connecting" xml:space="preserve"><value>Conectando con la partida…</value></data>
+  <data name="Match_Status_YourTurn" xml:space="preserve"><value>Es tu turno. Selecciona una carta.</value></data>
+  <data name="Match_Status_WaitingTurn" xml:space="preserve"><value>Esperando el turno de otro jugador.</value></data>
+  <data name="Match_Status_Confirming" xml:space="preserve"><value>Confirmando tu jugada…</value></data>
+  <data name="Match_Error_ConnectionLost" xml:space="preserve"><value>Sin conexión. Tu jugada pendiente se confirmará al reconectar.</value></data>
+  <data name="Match_Error_AccessUnavailable" xml:space="preserve"><value>No se pudo acceder a la partida. Revisa tu sesión y la conexión del servidor.</value></data>
+  <data name="Match_Status_DealCompleted" xml:space="preserve"><value>Reparto finalizado. No hay más bazas en este intento.</value></data>
+  <data name="Match_Error_MatchUnavailable" xml:space="preserve"><value>La partida ya no está disponible.</value></data>
+  <data name="Match_Error_ParticipantNotAllowed" xml:space="preserve"><value>No tienes acceso a esta partida.</value></data>
+  <data name="Match_Error_InvalidSubmission" xml:space="preserve"><value>La solicitud de jugada no es válida.</value></data>
+  <data name="Match_Error_SubmissionIdentityReused" xml:space="preserve"><value>El identificador de la jugada no coincide con la solicitud original.</value></data>
+  <data name="Match_Error_StaleMatchState" xml:space="preserve"><value>La mesa cambió. Se actualizó tu mano; selecciona de nuevo.</value></data>
+  <data name="Match_Error_NotPlayerTurn" xml:space="preserve"><value>Todavía no es tu turno.</value></data>
+  <data name="Match_Error_CardNotInHand" xml:space="preserve"><value>Esa carta no está en tu mano actual.</value></data>
+  <data name="Match_Error_MustFollowLeadSuit" xml:space="preserve"><value>Debes seguir el palo de salida si tienes una carta de ese palo.</value></data>
+  <data name="Match_Error_SubmissionCapacityReached" xml:space="preserve"><value>No se pueden procesar más solicitudes en esta partida.</value></data>
+  <data name="Match_Button_Retry" xml:space="preserve"><value>Confirmar solicitud pendiente</value></data>
+  <data name="Match_Label_CurrentTrick" xml:space="preserve"><value>Baza actual</value></data>
+  <data name="Match_Label_LastTrick" xml:space="preserve"><value>Última baza completada</value></data>
+  <data name="Match_Label_OwnHand" xml:space="preserve"><value>Tu mano</value></data>
+  <data name="Match_Label_TurnPlayer" xml:space="preserve"><value>Turno:</value></data>
+  <data name="Match_Label_TrickWinner" xml:space="preserve"><value>Ganador de la última baza:</value></data>
+  <data name="Match_Error_StartFailed" xml:space="preserve"><value>No se pudo iniciar la partida. Inténtalo nuevamente.</value></data>
+  <data name="Match_Label_WonTricksCount" xml:space="preserve"><value>Bazas ganadas:</value></data>
+  <data name="Match_Tooltip_Captain" xml:space="preserve"><value>Capitán de la misión</value></data>
   <data name="MissionDraft_Title_Preparation" xml:space="preserve"><value>Selecciona los objetivos</value></data>
   <data name="MissionDraft_Button_Select" xml:space="preserve"><value>Seleccionar objetivo</value></data>
   <data name="MissionDraft_Button_Pass" xml:space="preserve"><value>Pasar</value></data>
   <data name="MissionDraft_Label_SelectOrPass" xml:space="preserve"><value>Preparación: espera tu turno para seleccionar un objetivo o pasar.</value></data>
   <data name="MissionDraft_Label_SelectionFreeCycle" xml:space="preserve"><value>Todos pasaron. La selección continúa por turnos.</value></data>
-  <data name="Match_MissionPreparationRequired" xml:space="preserve"><value>Primero deben asignarse los objetivos.</value></data>
+  <data name="Match_Error_MissionPreparationRequired" xml:space="preserve"><value>Primero deben asignarse los objetivos.</value></data>
   <data name="MissionDraft_Error_None" xml:space="preserve"><value>No se confirmó la acción.</value></data>
   <data name="MissionDraft_Error_MatchUnavailable" xml:space="preserve"><value>La partida no está disponible.</value></data>
   <data name="MissionDraft_Error_ParticipantNotAllowed" xml:space="preserve"><value>No puedes acceder a esta partida.</value></data>
@@ -637,7 +637,7 @@
   <data name="MissionEvaluation_Error_Mission48PendingNonOmegaBeforeLastTrick" xml:space="preserve"><value>Misión fallida: quedaron otros objetivos pendientes antes de la última baza.</value></data>
   <data name="MissionEvaluation_Error_SpecialMissionConstraint" xml:space="preserve"><value>Misión fallida: no se cumplió una restricción de la misión.</value></data>
   <data name="MissionEvaluation_Error_Unavailable" xml:space="preserve"><value>No pudimos confirmar la baza. Inténtalo de nuevo; tu solicitud sigue pendiente.</value></data>
-  <data name="Match_MissionAttemptFinished" xml:space="preserve"><value>Este intento de misión terminó. Ya no se pueden jugar cartas.</value></data>
+  <data name="Match_Error_MissionAttemptFinished" xml:space="preserve"><value>Este intento de misión terminó. Ya no se pueden jugar cartas.</value></data>
   <data name="MissionRetry_Button_Ready" xml:space="preserve"><value>Listo para reintentar</value></data>
   <data name="MissionRetry_Button_WaitingParticipants" xml:space="preserve"><value>Esperando a todos</value></data>
   <data name="MissionRetry_Label_ReadyParticipants" xml:space="preserve"><value>Jugadores listos:</value></data>
@@ -653,7 +653,7 @@
   <data name="MissionRetry_Error_RequestLimitReached" xml:space="preserve"><value>Espera un momento antes de volver a confirmar.</value></data>
   <data name="MissionRetry_Error_AttemptLimitReached" xml:space="preserve"><value>No se pueden crear más intentos en esta partida.</value></data>
   <data name="MissionRetry_Error_PreparationUnavailable" xml:space="preserve"><value>No se pudo preparar el nuevo intento. Tu confirmación sigue pendiente. Inténtalo de nuevo.</value></data>
-  <data name="Match_WrongMissionAttempt" xml:space="preserve"><value>La jugada pertenece a otro intento. Se actualizó tu mano.</value></data>
+  <data name="Match_Error_WrongMissionAttempt" xml:space="preserve"><value>La jugada pertenece a otro intento. Se actualizó tu mano.</value></data>
   <data name="MissionRetry_Status_Inactive" xml:space="preserve"><value></value></data>
   <data name="MissionRetry_Status_WaitingForParticipants" xml:space="preserve"><value>Reintento pausado. Esperando a que todos los jugadores regresen.</value></data>
   <data name="MissionRetry_Status_CountingDown" xml:space="preserve"><value>El nuevo intento comenzará en:</value></data>
@@ -857,26 +857,26 @@
   <data name="Common_GameTitle_Title" xml:space="preserve">
     <value>Misiones de Bazas</value>
   </data>
-  <data name="Profile_Unavailable" xml:space="preserve"><value>No disponible</value></data>
-  <data name="Profile_NotLoaded" xml:space="preserve"><value>Carga los datos de tu perfil.</value></data>
-  <data name="Profile_GuestReadOnly" xml:space="preserve"><value>Los invitados no pueden guardar ni editar una biografía.</value></data>
-  <data name="Profile_Loading" xml:space="preserve"><value>Cargando perfil…</value></data>
-  <data name="Profile_Saving" xml:space="preserve"><value>Guardando biografía…</value></data>
-  <data name="Profile_ProfileUnavailable" xml:space="preserve"><value>No pudimos cargar o guardar los datos del perfil. Inténtalo nuevamente.</value></data>
-  <data name="Profile_AccessDenied" xml:space="preserve"><value>Tu sesión no permite esta operación. Inicia sesión nuevamente.</value></data>
-  <data name="Profile_InvalidBiography" xml:space="preserve"><value>La biografía contiene caracteres no permitidos o supera el límite.</value></data>
-  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>No pudimos encontrar el perfil de tu cuenta.</value></data>
-  <data name="Profile_StatisticsPending" xml:space="preserve"><value>El contador de misiones completadas no está disponible.</value></data>
-  <data name="Profile_SaveSucceeded" xml:space="preserve"><value>Biografía guardada.</value></data>
-  <data name="Profile_SaveUnconfirmed" xml:space="preserve"><value>No pudimos confirmar el guardado. Pulsa Actualizar perfil antes de volver a guardar.</value></data>
-  <data name="Profile_DraftPreserved" xml:space="preserve"><value>Perfil actualizado. Conservamos tu borrador para que lo revises antes de guardar.</value></data>
-  <data name="Profile_SaveChanges" xml:space="preserve"><value>Guardar cambios</value></data>
-  <data name="Profile_CancelEditing" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="Profile_RetryLoad" xml:space="preserve"><value>Actualizar perfil</value></data>
+  <data name="Profile_Label_Unavailable" xml:space="preserve"><value>No disponible</value></data>
+  <data name="Profile_Status_NotLoaded" xml:space="preserve"><value>Carga los datos de tu perfil.</value></data>
+  <data name="Profile_Message_GuestReadOnly" xml:space="preserve"><value>Los invitados no pueden guardar ni editar una biografía.</value></data>
+  <data name="Profile_Status_Loading" xml:space="preserve"><value>Cargando perfil…</value></data>
+  <data name="Profile_Status_Saving" xml:space="preserve"><value>Guardando biografía…</value></data>
+  <data name="Profile_Error_ProfileUnavailable" xml:space="preserve"><value>No pudimos cargar o guardar los datos del perfil. Inténtalo nuevamente.</value></data>
+  <data name="Profile_Error_AccessDenied" xml:space="preserve"><value>Tu sesión no permite esta operación. Inicia sesión nuevamente.</value></data>
+  <data name="Profile_Error_InvalidBiography" xml:space="preserve"><value>La biografía contiene caracteres no permitidos o supera el límite.</value></data>
+  <data name="Profile_Error_ProfileNotFound" xml:space="preserve"><value>No pudimos encontrar el perfil de tu cuenta.</value></data>
+  <data name="Profile_Status_StatisticsPending" xml:space="preserve"><value>El contador de misiones completadas no está disponible.</value></data>
+  <data name="Profile_Message_SaveSucceeded" xml:space="preserve"><value>Biografía guardada.</value></data>
+  <data name="Profile_Error_SaveUnconfirmed" xml:space="preserve"><value>No pudimos confirmar el guardado. Pulsa Actualizar perfil antes de volver a guardar.</value></data>
+  <data name="Profile_Message_DraftPreserved" xml:space="preserve"><value>Perfil actualizado. Conservamos tu borrador para que lo revises antes de guardar.</value></data>
+  <data name="Profile_Button_SaveChanges" xml:space="preserve"><value>Guardar cambios</value></data>
+  <data name="Profile_Button_CancelEditing" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Profile_Button_RetryLoad" xml:space="preserve"><value>Actualizar perfil</value></data>
   <data name="Match_Button_ExitMatch" xml:space="preserve"><value>Salir de la partida</value></data>
-  <data name="Match_ConfirmExit" xml:space="preserve"><value>¿Estás seguro de que deseas salir de la partida en curso? Abandonarás también la sala.</value></data>
-  <data name="Match_ReturnedToLobbyByDeparture" xml:space="preserve"><value>La partida finalizó porque un jugador salió y no quedan suficientes tripulantes para continuar. Regresaron a la sala.</value></data>
-  <data name="Match_ReturnedToLobbyByVote" xml:space="preserve"><value>Se decidió regresar a la sala tras la salida de un jugador.</value></data>
+  <data name="Match_Dialog_ConfirmExit" xml:space="preserve"><value>¿Estás seguro de que deseas salir de la partida en curso? Abandonarás también la sala.</value></data>
+  <data name="Match_Message_ReturnedToLobbyByDeparture" xml:space="preserve"><value>La partida finalizó porque un jugador salió y no quedan suficientes tripulantes para continuar. Regresaron a la sala.</value></data>
+  <data name="Match_Message_ReturnedToLobbyByVote" xml:space="preserve"><value>Se decidió regresar a la sala tras la salida de un jugador.</value></data>
   <data name="Match_Departure_VotingFeedback" xml:space="preserve"><value>Un jugador abandonó la partida. Se requiere votación para continuar.</value></data>
   <data name="Match_Departure_Title" xml:space="preserve"><value>Salida de jugador</value></data>
   <data name="Match_Departure_PlayerLeftPrompt" xml:space="preserve"><value>salió de la partida. ¿Desean reiniciar la misión actual con 3 jugadores o regresar a la sala?</value></data>
@@ -891,4 +891,9 @@
   <data name="Match_DepartureError_AlreadyVoted" xml:space="preserve"><value>Ya emitiste tu voto para esta votación.</value></data>
   <data name="Match_DepartureError_StaleMatchState" xml:space="preserve"><value>El estado de la partida cambió; sincronizando.</value></data>
   <data name="Match_DepartureError_OperationUnavailable" xml:space="preserve"><value>No se pudo registrar el voto en este momento.</value></data>
+  <data name="Lobby_Page_Title" xml:space="preserve"><value>Sala</value></data>
+  <data name="GameMatch_Page_Title" xml:space="preserve"><value>Partida</value></data>
+  <data name="HowToPlay_SubitemOne_Label" xml:space="preserve"><value>i.</value></data>
+  <data name="HowToPlay_SubitemTwo_Label" xml:space="preserve"><value>ii.</value></data>
+  <data name="HowToPlay_SubitemThree_Label" xml:space="preserve"><value>iii.</value></data>
 </root>

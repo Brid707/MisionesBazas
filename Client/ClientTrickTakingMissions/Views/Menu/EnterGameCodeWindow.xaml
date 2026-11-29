@@ -7,7 +7,7 @@
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="EnterGameCode" Height="286" Width="820"
+        Title="{x:Static language:Resources.EnterGameCode_Window_Title}" Height="286" Width="820"
         WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Background="{StaticResource BrushBurgundySurface}">
     <Grid>
@@ -29,10 +29,10 @@
                         FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                         BorderThickness="2"
                         BorderBrush="{StaticResource BrushTextDark}"
-                        Command="{Binding CloseCommand}" />
+                        Command="{Binding CloseCommand, Mode=OneWay}" />
 
                 <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,6,0,6">
-                    <TextBlock Text="{x:Static language:Resources.EnterGameCode_Title}"
+                    <TextBlock Text="{x:Static language:Resources.EnterGameCode_Window_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
@@ -47,17 +47,17 @@
                                  BorderThickness="4" Padding="8"
                                  FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                  FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                                 Text="{Binding GameCode, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding GameCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                         <Button x:Name="EnterButton"
-                                Content="{x:Static language:Resources.EnterGameCode_JoinButton}"
+                                Content="{x:Static language:Resources.EnterGameCode_Button_Join}"
                                 Width="200" Height="52"
                                 Background="{StaticResource BrushSuccess}"
                                 Foreground="{StaticResource BrushTextDark}"
                                 FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                 FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
                                 FontWeight="SemiBold" BorderThickness="0" Margin="0,24,0,0"
-                                Command="{Binding JoinCommand}" HorizontalAlignment="Center" />
+                                Command="{Binding JoinCommand, Mode=OneWay}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Grid>

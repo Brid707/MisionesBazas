@@ -6,7 +6,7 @@
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="ManageFriendRequestWindow"
+        Title="{x:Static language:Resources.ManageFriendRequest_Window_Title}"
         Height="550" Width="440"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -49,7 +49,7 @@
                     <Border Grid.Column="0" Width="44" />
 
                     <TextBlock Grid.Column="1"
-                               Text="{x:Static language:Resources.ManageFriendRequest_Title}"
+                               Text="{x:Static language:Resources.ManageFriendRequest_Window_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
@@ -67,7 +67,7 @@
                             Background="{StaticResource BrushTransparent}"
                             BorderThickness="0"
                             Cursor="Hand"
-                            Command="{Binding CloseCommand}">
+                            Command="{Binding CloseCommand, Mode=OneWay}">
                         <Grid Width="36" Height="36">
                             <Ellipse Stroke="{StaticResource BrushTextDark}"
                                      StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
@@ -87,7 +87,7 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="RequestsContainer">
                     <ItemsControl x:Name="PendingRequestsItemsControl"
-                                  ItemsSource="{Binding PendingRequests}">
+                                  ItemsSource="{Binding PendingRequests, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{StaticResource BrushTextDark}"
@@ -112,7 +112,7 @@
                                         </Grid>
 
                                         <TextBlock Grid.Column="1"
-                                                   Text="{Binding SenderUsername}"
+                                                   Text="{Binding SenderUsername, Mode=OneWay}"
                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                    FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                                                    FontWeight="Bold"
@@ -128,9 +128,9 @@
                                                 BorderThickness="0"
                                                 Cursor="Hand"
                                                 ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Accept}"
-                                                Command="{Binding DataContext.AcceptRequestCommand,
+                                                Command="{Binding DataContext.AcceptRequestCommand, Mode=OneWay,
                                                     RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}">
+                                                CommandParameter="{Binding Mode=OneWay}">
                                             <Grid Width="36" Height="36">
                                                 <Ellipse Stroke="{StaticResource BrushTextDark}"
                                                          StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
@@ -151,9 +151,9 @@
                                                 BorderThickness="0"
                                                 Cursor="Hand"
                                                 ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Reject}"
-                                                Command="{Binding DataContext.RejectRequestCommand,
+                                                Command="{Binding DataContext.RejectRequestCommand, Mode=OneWay,
                                                     RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}">
+                                                CommandParameter="{Binding Mode=OneWay}">
                                             <Grid Width="36" Height="36">
                                                 <Ellipse Stroke="{StaticResource BrushTextDark}"
                                                          StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
@@ -181,7 +181,7 @@
                                Foreground="{StaticResource BrushEmptyStateText}"
                                HorizontalAlignment="Center"
                                Margin="0,40,0,0"
-                               Visibility="{Binding HasNoPendingRequests,
+                               Visibility="{Binding HasNoPendingRequests, Mode=OneWay,
                                    Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
             </ScrollViewer>

@@ -12,7 +12,7 @@ namespace View.Converters
         private const string CardBackPath = "/View;component/Assets/Images/Cards/Card_Back_Default.png";
         private const string StandardCardPath = "/View;component/Assets/Images/Cards/Card_{0}_{1}.png";
         private const string ObjectiveCardPath =
-            "/View;component/Assets/Images/ObjectiveCards/Card_Objective_{0}_{1}.png";
+            "/View;component/Assets/Images/Cards/Card_Objective_{0}_{1}.png";
         private const string SpecialCardArtworkNumberName = "King";
         private static readonly IReadOnlyDictionary<int, string> NumberNames = new Dictionary<int, string>
         {

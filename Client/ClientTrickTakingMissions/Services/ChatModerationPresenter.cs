@@ -39,7 +39,7 @@ namespace View.Services
         {
             _logger.Warning(LogAccountBanNoticeShown, chatAccountBanNotice?.ChatAccountBanType);
             MessageBox.Show(ChatModerationTextFormatter.FormatAccountBan(chatAccountBanNotice),
-                Resources.Chat_Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                Resources.Chat_Section_Title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

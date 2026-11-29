@@ -6,7 +6,7 @@
       xmlns:styles="clr-namespace:View.Styles"
       xmlns:language="clr-namespace:View.Properties.Langs"
       xmlns:constants="clr-namespace:ViewModel.Constants;assembly=ViewModel"
-      Title="GameMatch">
+      Title="{x:Static language:Resources.GameMatch_Page_Title}">
     <Page.Resources>
         <converters:MatchFeedbackKeyToStringConverter x:Key="MatchTextConverter" />
         <converters:MissionObjectiveCardIdToImagePathConverter x:Key="ObjectiveCardImageConverter" />
@@ -19,9 +19,9 @@
                 </Grid.RowDefinitions>
                 <Grid.ToolTip>
                     <StackPanel>
-                        <TextBlock Text="{Binding ObjectiveStatusResourceKey,
+                        <TextBlock Text="{Binding ObjectiveStatusResourceKey, Mode=OneWay,
                             Converter={StaticResource MatchTextConverter}}" />
-                        <TextBlock Text="{Binding CompletedAtTrickNumber}" />
+                        <TextBlock Text="{Binding CompletedAtTrickNumber, Mode=OneWay}" />
                     </StackPanel>
                 </Grid.ToolTip>
                 <Border BorderThickness="2" CornerRadius="3">
@@ -29,10 +29,10 @@
                         <Style TargetType="Border">
                             <Setter Property="BorderBrush" Value="{StaticResource BrushTransparent}" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                <DataTrigger Binding="{Binding IsCompleted, Mode=OneWay}" Value="True">
                                     <Setter Property="BorderBrush" Value="{StaticResource BrushSuccess}" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                <DataTrigger Binding="{Binding IsFailed, Mode=OneWay}" Value="True">
                                     <Setter Property="BorderBrush" Value="{StaticResource BrushDanger}" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -40,12 +40,12 @@
                     </Border.Style>
                 </Border>
                 <Image Width="124" Height="174" Stretch="Uniform"
-                       Source="{Binding CardId, Converter={StaticResource ObjectiveCardImageConverter}}" />
+                       Source="{Binding CardId, Mode=OneWay, Converter={StaticResource ObjectiveCardImageConverter}}" />
                 <Image Width="48" Height="48" HorizontalAlignment="Right" VerticalAlignment="Top"
-                       Source="{Binding Token, Converter={StaticResource ObjectiveTokenImageConverter}}" />
+                       Source="{Binding Token, Mode=OneWay, Converter={StaticResource ObjectiveTokenImageConverter}}" />
                 <TextBlock Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12"
                            Foreground="{StaticResource BrushTextLight}"
-                           Text="{Binding ObjectiveStatusResourceKey, Converter={StaticResource MatchTextConverter}}" />
+                           Text="{Binding ObjectiveStatusResourceKey, Mode=OneWay, Converter={StaticResource MatchTextConverter}}" />
             </Grid>
         </DataTemplate>
         <converters:CardIdToImagePathConverter x:Key="CardImageConverter" />
@@ -56,12 +56,12 @@
                 <Border BorderThickness="1.5" CornerRadius="3"
                         BorderBrush="{StaticResource BrushGoldAccent}">
                     <Image Stretch="Uniform"
-                           Source="{Binding CommunicatedCardId,
+                           Source="{Binding CommunicatedCardId, Mode=OneWay,
                                Converter={StaticResource CardImageConverter}}" />
                 </Border>
                 <Image Width="42" Height="42" Stretch="Uniform" HorizontalAlignment="Center"
-                       Source="/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Interference.png"
-                       VerticalAlignment="{Binding CommunicatedTokenPosition,
+                       Source="/View;component/Assets/Images/Icons/Icon_Token_Interference.png"
+                       VerticalAlignment="{Binding CommunicatedTokenPosition, Mode=OneWay,
                            Converter={StaticResource RadioTokenPositionConverter}}" />
             </Grid>
         </DataTemplate>
@@ -69,7 +69,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <ScrollViewer MaxWidth="116" MaxHeight="164" HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding MissionObjectives}"
+                    <ItemsControl ItemsSource="{Binding MissionObjectives, Mode=OneWay}"
                                   VerticalAlignment="Center" Margin="0,0,8,0">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
@@ -77,7 +77,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Viewbox Width="104" Height="158" Stretch="Uniform">
-                                    <ContentControl Content="{Binding}"
+                                    <ContentControl Content="{Binding Mode=OneWay}"
                                         ContentTemplate="{StaticResource MissionObjectiveArtworkTemplate}" />
                                 </Viewbox>
                             </DataTemplate>
@@ -86,33 +86,33 @@
                     </ScrollViewer>
                 <StackPanel HorizontalAlignment="Center">
                     <Grid Width="72" Height="72" HorizontalAlignment="Center">
-                        <ContentControl Content="{Binding ProfileImage}"
+                        <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
                                         Width="48" Height="48" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                         ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
                         <Image x:Name="CaptainTokenImage" Width="42" Height="42"
                                HorizontalAlignment="Right" VerticalAlignment="Top" Stretch="Uniform"
-                               Source="/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Captain.png"
-                               ToolTip="{Binding Source=Match_Captain, Converter={StaticResource MatchTextConverter}}"
-                               Visibility="{Binding IsMissionCaptain,
+                               Source="/View;component/Assets/Images/Icons/Icon_Token_Captain.png"
+                               ToolTip="{Binding Mode=OneWay, Source=Match_Tooltip_Captain, Converter={StaticResource MatchTextConverter}}"
+                               Visibility="{Binding IsMissionCaptain, Mode=OneWay,
                                    Converter={StaticResource BooleanToVisibilityConverter}}" />
                     </Grid>
-                    <TextBlock Text="{Binding Username}" MaxWidth="120" TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding Username}" HorizontalAlignment="Center" Margin="0,4,0,0"
+                    <TextBlock Text="{Binding Username, Mode=OneWay}" MaxWidth="120" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Username, Mode=OneWay}" HorizontalAlignment="Center" Margin="0,4,0,0"
                                Foreground="{StaticResource BrushTextLight}"
                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock Margin="0,0,4,0" Foreground="{StaticResource BrushTextLight}"
-                                   Text="{Binding Source=Match_WonTricksCount,
+                                   Text="{Binding Mode=OneWay, Source=Match_Label_WonTricksCount,
                                        Converter={StaticResource MatchTextConverter}}" />
-                        <TextBlock Text="{Binding WonTrickCount}" Foreground="{StaticResource BrushTextLight}" />
+                        <TextBlock Text="{Binding WonTrickCount, Mode=OneWay}" Foreground="{StaticResource BrushTextLight}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="WonCardsTemplate">
             <Grid Width="76" Height="104" VerticalAlignment="Center"
-                  Visibility="{Binding HasWonTricks, Converter={StaticResource BooleanToVisibilityConverter}}">
+                  Visibility="{Binding HasWonTricks, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <Image Width="64" Height="88" HorizontalAlignment="Left" VerticalAlignment="Top"
                        Stretch="Uniform" Source="/View;component/Assets/Images/Cards/Card_Back_Default.png" />
                 <Image Width="64" Height="88" Margin="6,8,0,0" HorizontalAlignment="Left"
@@ -123,7 +123,7 @@
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="VerticalHiddenHandTemplate">
-            <ItemsControl ItemsSource="{Binding HiddenCardSlots}" Margin="0,102,0,0">
+            <ItemsControl ItemsSource="{Binding HiddenCardSlots, Mode=OneWay}" Margin="0,102,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Orientation="Vertical" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
@@ -136,7 +136,7 @@
             </ItemsControl>
         </DataTemplate>
         <DataTemplate x:Key="HorizontalHiddenHandTemplate">
-            <ItemsControl ItemsSource="{Binding HiddenCardSlots}" Margin="60,0,0,0">
+            <ItemsControl ItemsSource="{Binding HiddenCardSlots, Mode=OneWay}" Margin="60,0,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
@@ -150,15 +150,15 @@
         </DataTemplate>
         <DataTemplate x:Key="SidePlayerTemplate">
             <StackPanel Width="260" HorizontalAlignment="Center">
-                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PlayerIdentityTemplate}" />
+                <ContentControl Content="{Binding Mode=OneWay}" ContentTemplate="{StaticResource PlayerIdentityTemplate}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <ContentControl Content="{Binding}" Margin="0,8,0,0"
+                    <ContentControl Content="{Binding Mode=OneWay}" Margin="0,8,0,0"
                                     ContentTemplate="{StaticResource VerticalHiddenHandTemplate}" />
-                <ContentControl Content="{Binding}" Margin="8,0,0,0" VerticalAlignment="Center"
+                <ContentControl Content="{Binding Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
                                 ContentTemplate="{StaticResource WonCardsTemplate}" />
-                <ContentControl Content="{Binding}" Margin="8,0,0,0" VerticalAlignment="Center"
+                <ContentControl Content="{Binding Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
                                 ContentTemplate="{StaticResource CommunicatedCardTemplate}"
-                                Visibility="{Binding HasCommunicatedCard,
+                                Visibility="{Binding HasCommunicatedCard, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
             </StackPanel>
@@ -166,8 +166,8 @@
         <DataTemplate x:Key="PlayedCardTemplate">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Image Width="88" Height="122" Stretch="Uniform"
-                       Source="{Binding CardId, Converter={StaticResource CardImageConverter}}" />
-                <TextBlock Text="{Binding PlayerUsername}" HorizontalAlignment="Center"
+                       Source="{Binding CardId, Mode=OneWay, Converter={StaticResource CardImageConverter}}" />
+                <TextBlock Text="{Binding PlayerUsername, Mode=OneWay}" HorizontalAlignment="Center"
                            Foreground="{StaticResource BrushTextLight}" />
             </StackPanel>
         </DataTemplate>
@@ -185,13 +185,13 @@
             <Setter Property="Grid.Row" Value="2" />
             <Setter Property="Grid.Column" Value="1" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding TablePosition}" Value="{x:Static constants:MatchTablePosition.Left}">
+                <DataTrigger Binding="{Binding TablePosition, Mode=OneWay}" Value="{x:Static constants:MatchTablePosition.Left}">
                     <Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.Column" Value="0" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding TablePosition}" Value="{x:Static constants:MatchTablePosition.Top}">
+                <DataTrigger Binding="{Binding TablePosition, Mode=OneWay}" Value="{x:Static constants:MatchTablePosition.Top}">
                     <Setter Property="Grid.Row" Value="0" /><Setter Property="Grid.Column" Value="1" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding TablePosition}" Value="{x:Static constants:MatchTablePosition.Right}">
+                <DataTrigger Binding="{Binding TablePosition, Mode=OneWay}" Value="{x:Static constants:MatchTablePosition.Right}">
                     <Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.Column" Value="2" />
                 </DataTrigger>
             </Style.Triggers>
@@ -210,22 +210,22 @@
                                Foreground="{StaticResource BrushTextDark}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}">
-                        <Run Text="{x:Static language:Resources.GameMatch_Mission}" />
+                        <Run Text="{x:Static language:Resources.GameMatch_Label_Mission}" />
                         <Run Text=" " /><Run Text="{Binding MatchBoard.MissionProgressDisplay, Mode=OneWay}" />
                     </TextBlock>
                     <TextBlock HorizontalAlignment="Center"
                                Foreground="{StaticResource BrushTextDark}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}">
-                        <Run Text="{x:Static language:Resources.GameMatch_Trick}" />
+                        <Run Text="{x:Static language:Resources.GameMatch_Label_Trick}" />
                         <Run Text=" " /><Run Text="{Binding MatchBoard.TrickProgressDisplay, Mode=OneWay}" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                         Margin="0,0,220,0">
                         <Button Width="48" Height="48" Margin="0,0,12,0" VerticalAlignment="Center"
                                 Background="{StaticResource BrushTransparent}" BorderThickness="0" Padding="0"
-                                Command="{Binding MatchBoard.OpenDistressSignalDialogCommand}"
-                                ToolTip="{Binding Source=Match_Button_DistressSignal,
+                                Command="{Binding MatchBoard.OpenDistressSignalDialogCommand, Mode=OneWay}"
+                                ToolTip="{Binding Mode=OneWay, Source=Match_Button_DistressSignal,
                                     Converter={StaticResource MatchTextConverter}}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -233,12 +233,12 @@
                                 </ControlTemplate>
                             </Button.Template>
                             <Image Width="44" Height="44" Stretch="Uniform"
-                                   Source="/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Distress.png">
+                                   Source="/View;component/Assets/Images/Icons/Icon_Token_Distress.png">
                                 <Image.Style>
                                     <Style TargetType="Image">
                                         <Setter Property="Opacity" Value="1.0" />
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding MatchBoard.CanUseDistressSignal}"
+                                            <DataTrigger Binding="{Binding MatchBoard.CanUseDistressSignal, Mode=OneWay}"
                                                          Value="False">
                                                 <Setter Property="Opacity" Value="0.3" />
                                             </DataTrigger>
@@ -250,18 +250,18 @@
 
                         <TextBlock VerticalAlignment="Center" Foreground="{StaticResource BrushTextLight}"
                             Margin="0,0,6,0"
-                                   Text="{Binding Source=MissionRetry_Label_Attempt,
+                                   Text="{Binding Mode=OneWay, Source=MissionRetry_Label_Attempt,
                                        Converter={StaticResource MatchTextConverter}}" />
-                        <TextBlock VerticalAlignment="Center" Text="{Binding MatchBoard.CurrentMissionAttemptNumber}"
+                        <TextBlock VerticalAlignment="Center" Text="{Binding MatchBoard.CurrentMissionAttemptNumber, Mode=OneWay}"
                                    Foreground="{StaticResource BrushTextLight}" />
                         <StackPanel Orientation="Horizontal" Margin="12,0,0,0"
-                            Visibility="{Binding MatchBoard.IsHeartCaptureProgressVisible,
+                            Visibility="{Binding MatchBoard.IsHeartCaptureProgressVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Foreground="{StaticResource BrushTextLight}" Margin="0,0,4,0"
-                                Text="{Binding Source=MissionRole_Label_HeartProgress,
+                                Text="{Binding Mode=OneWay, Source=MissionRole_Label_HeartProgress,
                                     Converter={StaticResource MatchTextConverter}}" />
                             <TextBlock Foreground="{StaticResource BrushTextLight}"
-                                Text="{Binding MatchBoard.HeartCaptureProgressDisplay}" />
+                                Text="{Binding MatchBoard.HeartCaptureProgressDisplay, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -269,8 +269,8 @@
                                 VerticalAlignment="Center"
                                 Background="{StaticResource BrushDanger}"
                                 Foreground="{StaticResource BrushTextLight}"
-                                Command="{Binding ExitMatchCommand}"
-                                ToolTip="{Binding Source=Match_Button_ExitMatch,
+                                Command="{Binding ExitMatchCommand, Mode=OneWay}"
+                                ToolTip="{Binding Mode=OneWay, Source=Match_Button_ExitMatch,
                                     Converter={StaticResource MatchTextConverter}}">
                             <TextBlock Text="{Binding Source=Match_Button_ExitMatch, Mode=OneWay,
                                 Converter={StaticResource MatchTextConverter}}"
@@ -281,37 +281,37 @@
                                 Background="{StaticResource BrushTransparent}"
                                 Foreground="{StaticResource BrushTextDark}"
                                 FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
-                                Command="{Binding HowToPlayCommand}"
-                                ToolTip="{x:Static language:Resources.GameMenu_HowToPlay}" />
+                                Command="{Binding HowToPlayCommand, Mode=OneWay}"
+                                ToolTip="{x:Static language:Resources.GameMenu_Button_HowToPlay}" />
                     </StackPanel>
                 </Grid>
                 <Grid Grid.Row="1" Margin="36,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" /><ColumnDefinition /><ColumnDefinition Width="300" />
                     </Grid.ColumnDefinitions>
-                    <ContentControl x:Name="LeftPlayerSeatContentControl" Grid.Column="0" Content="{Binding LeftPlayer}"
+                    <ContentControl x:Name="LeftPlayerSeatContentControl" Grid.Column="0" Content="{Binding LeftPlayer, Mode=OneWay}"
                                     VerticalAlignment="Center" ContentTemplate="{StaticResource SidePlayerTemplate}" />
-                    <ContentControl x:Name="RightPlayerSeatContentControl" Grid.Column="2" Content="{Binding RightPlayer}"
+                    <ContentControl x:Name="RightPlayerSeatContentControl" Grid.Column="2" Content="{Binding RightPlayer, Mode=OneWay}"
                                     VerticalAlignment="Center" ContentTemplate="{StaticResource SidePlayerTemplate}" />
                     <StackPanel x:Name="TopPlayerSeatPanel" Grid.Column="1" Orientation="Horizontal"
                                 HorizontalAlignment="Center" VerticalAlignment="Top"
-                                Visibility="{Binding HasTopPlayer,
+                                Visibility="{Binding HasTopPlayer, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <ContentControl Content="{Binding TopPlayer}"
+                        <ContentControl Content="{Binding TopPlayer, Mode=OneWay}"
                                         ContentTemplate="{StaticResource HorizontalHiddenHandTemplate}" />
-                        <ContentControl Content="{Binding TopPlayer}" Margin="16,0,0,0" VerticalAlignment="Center"
+                        <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="16,0,0,0" VerticalAlignment="Center"
                                         ContentTemplate="{StaticResource PlayerIdentityTemplate}" />
-                        <ContentControl Content="{Binding TopPlayer}" Margin="8,0,0,0" VerticalAlignment="Center"
+                        <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
                                         ContentTemplate="{StaticResource WonCardsTemplate}" />
-                        <ContentControl Content="{Binding TopPlayer}" Margin="8,0,0,0" VerticalAlignment="Center"
+                        <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
                                         ContentTemplate="{StaticResource CommunicatedCardTemplate}"
-                                        Visibility="{Binding TopPlayer.HasCommunicatedCard,
+                                        Visibility="{Binding TopPlayer.HasCommunicatedCard, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}" />
                     </StackPanel>
                     <Grid Grid.Column="1" Width="500" Height="380" VerticalAlignment="Bottom" Margin="0,0,0,4"
-                          DataContext="{Binding MatchBoard}">
+                          DataContext="{Binding MatchBoard, Mode=OneWay}">
                         <Border Panel.ZIndex="1" Background="{StaticResource BrushBurgundySurface}" Padding="12"
-                                Visibility="{Binding IsObjectiveDraftVisible,
+                                Visibility="{Binding IsObjectiveDraftVisible, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -321,14 +321,14 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
-                                           Text="{Binding Source=MissionDraft_Title_Preparation,
+                                           Text="{Binding Mode=OneWay, Source=MissionDraft_Title_Preparation,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <TextBlock Grid.Row="1" Foreground="{StaticResource BrushTextLight}"
                                     TextAlignment="Center"
-                                           Text="{Binding CurrentObjectiveDraftPlayerName}" />
+                                           Text="{Binding CurrentObjectiveDraftPlayerName, Mode=OneWay}" />
                                 <ScrollViewer Grid.Row="2" Margin="0,10" VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled">
-                                    <ItemsControl ItemsSource="{Binding UnassignedMissionObjectives}">
+                                    <ItemsControl ItemsSource="{Binding UnassignedMissionObjectives, Mode=OneWay}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <UniformGrid>
@@ -336,12 +336,12 @@
                                                         <Style TargetType="UniformGrid">
                                                             <Setter Property="Columns" Value="3" />
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Items.Count,
+                                                                <DataTrigger Binding="{Binding Items.Count, Mode=OneWay,
                                                                     RelativeSource={RelativeSource
                                                                         AncestorType=ItemsControl}}" Value="1">
                                                                     <Setter Property="Columns" Value="1" />
                                                                 </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Items.Count,
+                                                                <DataTrigger Binding="{Binding Items.Count, Mode=OneWay,
                                                                     RelativeSource={RelativeSource
                                                                         AncestorType=ItemsControl}}" Value="2">
                                                                     <Setter Property="Columns" Value="2" />
@@ -357,10 +357,10 @@
                                                 <Button Background="{StaticResource BrushTransparent}" Padding="0"
                                                         HorizontalContentAlignment="Center"
                                                             VerticalContentAlignment="Center"
-                                                        Command="{Binding DataContext.SelectMissionObjectiveCommand,
+                                                        Command="{Binding DataContext.SelectMissionObjectiveCommand, Mode=OneWay,
                                                             RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding MissionObjectiveId}"
-                                                        ToolTip="{Binding Source=MissionDraft_Button_Select,
+                                                        CommandParameter="{Binding MissionObjectiveId, Mode=OneWay}"
+                                                        ToolTip="{Binding Mode=OneWay, Source=MissionDraft_Button_Select,
                                                             Converter={StaticResource MatchTextConverter}}">
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="Button">
@@ -377,7 +377,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Button.Style>
-                                                    <ContentControl Content="{Binding}"
+                                                    <ContentControl Content="{Binding Mode=OneWay}"
                                                         ContentTemplate="{StaticResource
                                                             MissionObjectiveArtworkTemplate}" />
                                                 </Button>
@@ -385,56 +385,56 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>
-                                <Button Grid.Row="3" Command="{Binding PassObjectiveDraftCommand}" Margin="0,8,0,0"
+                                <Button Grid.Row="3" Command="{Binding PassObjectiveDraftCommand, Mode=OneWay}" Margin="0,8,0,0"
                                         MinHeight="36"
                                         Background="{StaticResource BrushSubmitButtonBackground}">
-                                    <TextBlock Text="{Binding Source=MissionDraft_Button_Pass,
+                                    <TextBlock Text="{Binding Mode=OneWay, Source=MissionDraft_Button_Pass,
                                         Converter={StaticResource MatchTextConverter}}" />
                                 </Button>
                             </Grid>
                         </Border>
-                        <ItemsControl x:Name="CurrentTrickTableItemsControl" ItemsSource="{Binding CurrentTrickCardPlays}"
+                        <ItemsControl x:Name="CurrentTrickTableItemsControl" ItemsSource="{Binding CurrentTrickCardPlays, Mode=OneWay}"
                                       ItemsPanel="{StaticResource TrickTablePanel}"
                                       ItemTemplate="{StaticResource PlayedCardTemplate}"
                                       ItemContainerStyle="{StaticResource PlayedCardPositionStyle}" />
-                        <ItemsControl x:Name="CompletedTrickTableItemsControl" ItemsSource="{Binding LastCompletedTrickCardPlays}"
+                        <ItemsControl x:Name="CompletedTrickTableItemsControl" ItemsSource="{Binding LastCompletedTrickCardPlays, Mode=OneWay}"
                                       ItemsPanel="{StaticResource TrickTablePanel}"
                                       ItemTemplate="{StaticResource PlayedCardTemplate}"
                                       ItemContainerStyle="{StaticResource PlayedCardPositionStyle}"
-                                      Visibility="{Binding ShouldShowLastCompletedTrick,
+                                      Visibility="{Binding ShouldShowLastCompletedTrick, Mode=OneWay,
                                           Converter={StaticResource BooleanToVisibilityConverter}}" />
                     </Grid>
                     <Border Grid.Column="0" Grid.ColumnSpan="3" Panel.ZIndex="50"
-                            DataContext="{Binding MatchBoard}"
+                            DataContext="{Binding MatchBoard, Mode=OneWay}"
                             Background="{StaticResource BrushBurgundySurface}" Padding="18"
                             CornerRadius="10" BorderBrush="{StaticResource BrushGoldAccent}" BorderThickness="2"
                             Width="380" HorizontalAlignment="Center" VerticalAlignment="Center"
-                            Visibility="{Binding IsDistressSignalDialogOpen,
+                            Visibility="{Binding IsDistressSignalDialogOpen, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel>
                             <!-- Phase 1: Confirm initiate vote (Initiator only) -->
-                            <StackPanel Visibility="{Binding IsDistressInitiatorConfirmVisible,
+                            <StackPanel Visibility="{Binding IsDistressInitiatorConfirmVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                           Text="{Binding Source=Match_Distress_Title,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_Title,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                            TextWrapping="Wrap" Margin="0,10,0,16" FontSize="12"
-                                           Text="{Binding Source=Match_Distress_ConfirmInitiate,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_ConfirmInitiate,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button Command="{Binding ProposeDistressSignalUsageCommand}" Margin="6,0"
+                                    <Button Command="{Binding ProposeDistressSignalUsageCommand, Mode=OneWay}" Margin="6,0"
                                             Padding="12,6" Background="{StaticResource BrushSuccessButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Button_Initiate,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Button_Initiate,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                     </Button>
-                                    <Button Command="{Binding CloseDistressSignalDialogCommand}" Margin="6,0"
+                                    <Button Command="{Binding CloseDistressSignalDialogCommand, Mode=OneWay}" Margin="6,0"
                                             Padding="12,6"
                                             Background="{StaticResource BrushSecondaryButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Vote_Reject,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Vote_Reject,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" />
                                     </Button>
@@ -442,37 +442,37 @@
                             </StackPanel>
 
                             <!-- Phase 2: Usage Vote (All players vote Yes / No) -->
-                            <StackPanel Visibility="{Binding IsDistressUsageVoteVisible,
+                            <StackPanel Visibility="{Binding IsDistressUsageVoteVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                           Text="{Binding Source=Match_Distress_Title,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_Title,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
                                             Margin="0,6,0,4">
-                                    <TextBlock Text="{Binding DistressInitiatorName}" FontWeight="Bold"
+                                    <TextBlock Text="{Binding DistressInitiatorName, Mode=OneWay}" FontWeight="Bold"
                                                Foreground="{StaticResource BrushGoldAccent}" FontSize="12" />
                                     <TextBlock Text=" " />
-                                    <TextBlock Text="{Binding Source=Match_Distress_Proposed_By,
+                                    <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Proposed_By,
                                         Converter={StaticResource MatchTextConverter}}"
                                                Foreground="{StaticResource BrushTextLight}" FontSize="12" />
                                 </StackPanel>
                                 <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                            TextWrapping="Wrap" Margin="0,6,0,14" FontSize="12"
-                                           Text="{Binding Source=Match_Distress_UsageQuestion,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_UsageQuestion,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button Command="{Binding VoteDistressUsageYesCommand}" Margin="6,0"
+                                    <Button Command="{Binding VoteDistressUsageYesCommand, Mode=OneWay}" Margin="6,0"
                                             Padding="14,6" Background="{StaticResource BrushSuccessButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Vote_Accept,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Vote_Accept,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                     </Button>
-                                    <Button Command="{Binding VoteDistressUsageNoCommand}" Margin="6,0"
+                                    <Button Command="{Binding VoteDistressUsageNoCommand, Mode=OneWay}" Margin="6,0"
                                             Padding="14,6"
                                             Background="{StaticResource BrushSecondaryButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Vote_Reject,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Vote_Reject,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" />
                                     </Button>
@@ -480,27 +480,27 @@
                             </StackPanel>
 
                             <!-- Phase 3: Direction Vote (All players vote Left vs Right) -->
-                            <StackPanel Visibility="{Binding IsDistressDirectionVoteVisible,
+                            <StackPanel Visibility="{Binding IsDistressDirectionVoteVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                           Text="{Binding Source=Match_Distress_Title,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_Title,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                            TextWrapping="Wrap" Margin="0,8,0,12" FontSize="12"
-                                           Text="{Binding Source=Match_Distress_DirectionQuestion,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_DirectionQuestion,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button Command="{Binding VoteDistressDirectionLeftCommand}" Margin="8,0"
+                                    <Button Command="{Binding VoteDistressDirectionLeftCommand, Mode=OneWay}" Margin="8,0"
                                             Padding="12,6" Background="{StaticResource BrushSubmitButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Direction_Left,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Direction_Left,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                     </Button>
-                                    <Button Command="{Binding VoteDistressDirectionRightCommand}" Margin="8,0"
+                                    <Button Command="{Binding VoteDistressDirectionRightCommand, Mode=OneWay}" Margin="8,0"
                                             Padding="12,6" Background="{StaticResource BrushSubmitButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Direction_Right,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Direction_Right,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                     </Button>
@@ -508,22 +508,22 @@
                             </StackPanel>
 
                             <!-- Phase 4: Card Selection (Each player picks 1 card) -->
-                            <StackPanel Visibility="{Binding IsDistressCardSelectionVisible,
+                            <StackPanel Visibility="{Binding IsDistressCardSelectionVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                           Text="{Binding Source=Match_Distress_Title,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_Title,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                            FontWeight="Bold" Margin="0,4,0,2" FontSize="12"
-                                           Text="{Binding DistressAgreedDirectionResourceKey,
+                                           Text="{Binding DistressAgreedDirectionResourceKey, Mode=OneWay,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                            TextWrapping="Wrap" Margin="0,2,0,6" FontSize="11"
-                                           Text="{Binding Source=Match_Distress_CardSelectPrompt,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_CardSelectPrompt,
                                                Converter={StaticResource MatchTextConverter}}" />
-                                <ItemsControl ItemsSource="{Binding EligibleDistressCardIds}">
+                                <ItemsControl ItemsSource="{Binding EligibleDistressCardIds, Mode=OneWay}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <WrapPanel HorizontalAlignment="Center" />
@@ -533,31 +533,31 @@
                                         <DataTemplate>
                                             <Button Background="{StaticResource BrushTransparent}"
                                                     Padding="0" Margin="2"
-                                                    Command="{Binding DataContext.SelectDistressCardCommand,
+                                                    Command="{Binding DataContext.SelectDistressCardCommand, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}">
+                                                    CommandParameter="{Binding Mode=OneWay}">
                                                 <Image Width="36" Height="50" Stretch="Uniform"
-                                                       Source="{Binding Converter={StaticResource
+                                                       Source="{Binding Mode=OneWay, Converter={StaticResource
                                                            CardImageConverter}}" />
                                             </Button>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0"
-                                            Visibility="{Binding CanConfirmDistressCard,
+                                            Visibility="{Binding CanConfirmDistressCard, Mode=OneWay,
                                                 Converter={StaticResource BooleanToVisibilityConverter}}">
-                                    <TextBlock Text="{Binding Source=Match_Distress_SelectedCard,
+                                    <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_SelectedCard,
                                         Converter={StaticResource MatchTextConverter}}"
                                                Foreground="{StaticResource BrushTextLight}"
                                                VerticalAlignment="Center" FontSize="11" />
                                     <Image Width="28" Height="38" Stretch="Uniform" Margin="6,0,0,0"
-                                           Source="{Binding SelectedDistressCardId,
+                                           Source="{Binding SelectedDistressCardId, Mode=OneWay,
                                                Converter={StaticResource CardImageConverter}}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-                                    <Button Command="{Binding ConfirmDistressCardSelectionCommand}" Margin="4,0"
+                                    <Button Command="{Binding ConfirmDistressCardSelectionCommand, Mode=OneWay}" Margin="4,0"
                                             Padding="14,6" Background="{StaticResource BrushSuccessButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Button_ConfirmPass,
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Button_ConfirmPass,
                                             Converter={StaticResource MatchTextConverter}}"
                                                    Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                     </Button>
@@ -565,30 +565,30 @@
                             </StackPanel>
 
                             <!-- Phase 5: Waiting for crew members -->
-                            <StackPanel Visibility="{Binding IsDistressWaitingVisible,
+                            <StackPanel Visibility="{Binding IsDistressWaitingVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                           Text="{Binding Source=Match_Distress_Title,
+                                           Text="{Binding Mode=OneWay, Source=Match_Distress_Title,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                            TextWrapping="Wrap" Margin="0,10,0,6" FontSize="12"
-                                           Text="{Binding DistressStepWaitingResourceKey,
+                                           Text="{Binding DistressStepWaitingResourceKey, Mode=OneWay,
                                                Converter={StaticResource MatchTextConverter}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,10">
-                                    <TextBlock Text="{Binding Source=Match_Distress_Waiting_Progress,
+                                    <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Waiting_Progress,
                                         Converter={StaticResource MatchTextConverter}}"
                                                Foreground="{StaticResource BrushTextLight}" FontSize="12" />
                                     <TextBlock Text=" " />
-                                    <TextBlock Text="{Binding DistressWaitingProgressText}"
+                                    <TextBlock Text="{Binding DistressWaitingProgressText, Mode=OneWay}"
                                                Foreground="{StaticResource BrushGoldAccent}"
                                                FontWeight="Bold" FontSize="12" />
                                 </StackPanel>
-                                <Button Command="{Binding CancelDistressProposalCommand}" Margin="0,4,0,0"
+                                <Button Command="{Binding CancelDistressProposalCommand, Mode=OneWay}" Margin="0,4,0,0"
                                         Padding="12,6" HorizontalAlignment="Center"
                                         Background="{StaticResource BrushSecondaryButtonBackground}">
-                                    <TextBlock Text="{Binding Source=Match_Distress_Cancel_Proposal,
+                                    <TextBlock Text="{Binding Mode=OneWay, Source=Match_Distress_Cancel_Proposal,
                                         Converter={StaticResource MatchTextConverter}}"
                                                Foreground="{StaticResource BrushTextLight}" />
                                 </Button>
@@ -601,7 +601,7 @@
                             Panel.ZIndex="60" Padding="24" MinWidth="400" MaxWidth="520"
                             Background="{StaticResource BrushBurgundySurface}" CornerRadius="8"
                             BorderThickness="2" BorderBrush="{StaticResource BrushGoldAccent}"
-                            DataContext="{Binding MatchBoard}"
+                            DataContext="{Binding MatchBoard, Mode=OneWay}"
                             Visibility="{Binding IsDepartureVoteVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel>
@@ -631,7 +631,7 @@
                                     </Style>
                                 </StackPanel.Style>
                                 <Button x:Name="VoteContinueThreePlayersButton"
-                                        Command="{Binding VoteContinueWithThreePlayersCommand}"
+                                        Command="{Binding VoteContinueWithThreePlayersCommand, Mode=OneWay}"
                                         Margin="6,0" Padding="14,8"
                                         Background="{StaticResource BrushSuccessButtonBackground}">
                                     <TextBlock Text="{Binding Source=Match_Departure_Button_ContinueThree,
@@ -639,7 +639,7 @@
                                                Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                 </Button>
                                 <Button x:Name="VoteReturnToLobbyButton"
-                                        Command="{Binding VoteReturnToLobbyCommand}"
+                                        Command="{Binding VoteReturnToLobbyCommand, Mode=OneWay}"
                                         Margin="6,0" Padding="14,8"
                                         Background="{StaticResource BrushDanger}">
                                     <TextBlock Text="{Binding Source=Match_Departure_Button_ReturnLobby,
@@ -671,76 +671,76 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <Grid Grid.Row="2" Margin="36,0,36,8" DataContext="{Binding MatchBoard}">
+                <Grid Grid.Row="2" Margin="36,0,36,8" DataContext="{Binding MatchBoard, Mode=OneWay}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" /><RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <StackPanel HorizontalAlignment="Center">
                         <ToggleButton x:Name="SpecialPreparationToggleButton" Margin="0,0,0,5"
                             IsChecked="{Binding IsSpecialPreparationPanelOpen, Mode=TwoWay}"
-                            Visibility="{Binding IsSpecialPreparationVisible,
+                            Visibility="{Binding IsSpecialPreparationVisible, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}"
-                            Content="{Binding SpecialPreparationFeedbackKey,
+                            Content="{Binding SpecialPreparationFeedbackKey, Mode=OneWay,
                                 Converter={StaticResource MatchTextConverter}}" />
-                        <Popup PlacementTarget="{Binding ElementName=SpecialPreparationToggleButton}" Placement="Top"
+                        <Popup PlacementTarget="{Binding Mode=OneWay, ElementName=SpecialPreparationToggleButton}" Placement="Top"
                             IsOpen="{Binding IsSpecialPreparationPanelOpen, Mode=TwoWay}"
                             StaysOpen="False" AllowsTransparency="True">
                             <Border Padding="12" Width="460" Background="{StaticResource BrushLobbyMatchSurface}"
                                 BorderThickness="2" BorderBrush="{StaticResource BrushTextDark}">
                                 <StackPanel>
                                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource BrushTextLight}"
-                                        Text="{Binding SpecialPreparationFeedbackKey,
+                                        Text="{Binding SpecialPreparationFeedbackKey, Mode=OneWay,
                                             Converter={StaticResource MatchTextConverter}}" />
-                                    <ComboBox Margin="0,8" ItemsSource="{Binding EligibleRoleParticipants}"
-                                        Visibility="{Binding IsRoleAssignmentVisible,
+                                    <ComboBox Margin="0,8" ItemsSource="{Binding EligibleRoleParticipants, Mode=OneWay}"
+                                        Visibility="{Binding IsRoleAssignmentVisible, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        DisplayMemberPath="Username" SelectedItem="{Binding SelectedRoleParticipant}"
-                                        IsEnabled="{Binding CanSelectRoleParticipant}" />
-                                    <Button Command="{Binding AssignMissionRoleCommand}"
-                                        Visibility="{Binding IsRoleAssignmentVisible,
+                                        DisplayMemberPath="Username" SelectedItem="{Binding SelectedRoleParticipant, Mode=TwoWay}"
+                                        IsEnabled="{Binding CanSelectRoleParticipant, Mode=OneWay}" />
+                                    <Button Command="{Binding AssignMissionRoleCommand, Mode=OneWay}"
+                                        Visibility="{Binding IsRoleAssignmentVisible, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        Content="{Binding Source=MissionPreparation_Label_Assign,
+                                        Content="{Binding Mode=OneWay, Source=MissionPreparation_Label_Assign,
                                             Converter={StaticResource MatchTextConverter}}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8"
-                                        Visibility="{Binding IsBlindResponseChoiceVisible,
+                                        Visibility="{Binding IsBlindResponseChoiceVisible, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}">
-                                        <Button Command="{Binding RespondCapableCommand}" Margin="4,0"
-                                            Content="{Binding Source=MissionPreparation_Response_Yes,
+                                        <Button Command="{Binding RespondCapableCommand, Mode=OneWay}" Margin="4,0"
+                                            Content="{Binding Mode=OneWay, Source=MissionPreparation_Response_Yes,
                                                 Converter={StaticResource MatchTextConverter}}" />
-                                        <Button Command="{Binding RespondNotCapableCommand}" Margin="4,0"
-                                            Content="{Binding Source=MissionPreparation_Response_No,
+                                        <Button Command="{Binding RespondNotCapableCommand, Mode=OneWay}" Margin="4,0"
+                                            Content="{Binding Mode=OneWay, Source=MissionPreparation_Response_No,
                                                 Converter={StaticResource MatchTextConverter}}" />
                                     </StackPanel>
-                                    <Button Command="{Binding IdentifyHeartNineOwnerCommand}"
-                                        Visibility="{Binding IsHeartNineIdentificationStage,
+                                    <Button Command="{Binding IdentifyHeartNineOwnerCommand, Mode=OneWay}"
+                                        Visibility="{Binding IsHeartNineIdentificationStage, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        Content="{Binding Source=MissionPreparation_Button_IdentifyHeartNine,
+                                        Content="{Binding Mode=OneWay, Source=MissionPreparation_Button_IdentifyHeartNine,
                                             Converter={StaticResource MatchTextConverter}}" />
-                                    <StackPanel Visibility="{Binding IsTrickDistributionSelection,
+                                    <StackPanel Visibility="{Binding IsTrickDistributionSelection, Mode=OneWay,
                                         Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <TextBlock Foreground="{StaticResource BrushTextLight}"
-                                            Text="{Binding Source=MissionRole_Label_FirstFour,
+                                            Text="{Binding Mode=OneWay, Source=MissionRole_Label_FirstFour,
                                                 Converter={StaticResource MatchTextConverter}}" />
-                                        <ComboBox ItemsSource="{Binding EligibleRoleParticipants}" DisplayMemberPath="Username"
-                                            SelectedItem="{Binding SelectedFirstFourTrickWinner}" Margin="0,5" />
+                                        <ComboBox ItemsSource="{Binding EligibleRoleParticipants, Mode=OneWay}" DisplayMemberPath="Username"
+                                            SelectedItem="{Binding SelectedFirstFourTrickWinner, Mode=TwoWay}" Margin="0,5" />
                                         <TextBlock Foreground="{StaticResource BrushTextLight}"
-                                            Text="{Binding Source=MissionRole_Label_Last,
+                                            Text="{Binding Mode=OneWay, Source=MissionRole_Label_Last,
                                                 Converter={StaticResource MatchTextConverter}}" />
-                                        <ComboBox ItemsSource="{Binding EligibleRoleParticipants}" DisplayMemberPath="Username"
-                                            SelectedItem="{Binding SelectedLastTrickWinner}" Margin="0,5" />
-                                        <Button Command="{Binding AssignTrickDistributionCommand}"
-                                            Content="{Binding Source=MissionPreparation_Button_AssignDistribution,
+                                        <ComboBox ItemsSource="{Binding EligibleRoleParticipants, Mode=OneWay}" DisplayMemberPath="Username"
+                                            SelectedItem="{Binding SelectedLastTrickWinner, Mode=TwoWay}" Margin="0,5" />
+                                        <Button Command="{Binding AssignTrickDistributionCommand, Mode=OneWay}"
+                                            Content="{Binding Mode=OneWay, Source=MissionPreparation_Button_AssignDistribution,
                                                 Converter={StaticResource MatchTextConverter}}" />
                                     </StackPanel>
-                                    <ItemsControl ItemsSource="{Binding BlindObjectiveResponseDescriptions}"
-                                        Visibility="{Binding AreBlindResponsesVisible,
+                                    <ItemsControl ItemsSource="{Binding BlindObjectiveResponseDescriptions, Mode=OneWay}"
+                                        Visibility="{Binding AreBlindResponsesVisible, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding ParticipantName}" Margin="0,0,8,0"
+                                                    <TextBlock Text="{Binding ParticipantName, Mode=OneWay}" Margin="0,0,8,0"
                                                         Foreground="{StaticResource BrushTextLight}" />
-                                                    <TextBlock Text="{Binding ResponseResourceKey,
+                                                    <TextBlock Text="{Binding ResponseResourceKey, Mode=OneWay,
                                                         Converter={StaticResource MatchTextConverter}}"
                                                         Foreground="{StaticResource BrushTextLight}" />
                                                 </StackPanel>
@@ -751,73 +751,73 @@
                             </Border>
                         </Popup>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
-                            Visibility="{Binding HasSingleTrickWinner,
+                            Visibility="{Binding HasSingleTrickWinner, Mode=OneWay,
                                 Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock VerticalAlignment="Center" Foreground="{StaticResource BrushTextLight}"
                                 Margin="0,0,6,0"
-                                Text="{Binding Source=MissionPreparation_Label_SingleTrickWinner,
+                                Text="{Binding Mode=OneWay, Source=MissionPreparation_Label_SingleTrickWinner,
                                     Converter={StaticResource MatchTextConverter}}" />
                             <TextBlock Foreground="{StaticResource BrushTextLight}"
-                                Text="{Binding SingleTrickWinnerParticipantName}" />
+                                Text="{Binding SingleTrickWinnerParticipantName, Mode=OneWay}" />
                         </StackPanel>
-                        <ItemsControl ItemsSource="{Binding ConfirmedMissionRoles}" HorizontalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding ConfirmedMissionRoles, Mode=OneWay}" HorizontalAlignment="Center">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <TextBlock VerticalAlignment="Center" Foreground="{StaticResource
                                             BrushTextLight}" Margin="0,0,6,0"
-                                            Text="{Binding LabelResourceKey, Converter={StaticResource MatchTextConverter}}" />
-                                        <TextBlock Foreground="{StaticResource BrushTextLight}" Text="{Binding ParticipantName}" />
+                                            Text="{Binding LabelResourceKey, Mode=OneWay, Converter={StaticResource MatchTextConverter}}" />
+                                        <TextBlock Foreground="{StaticResource BrushTextLight}" Text="{Binding ParticipantName, Mode=OneWay}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="{Binding MissionInstructionResourceKey,
+                        <TextBlock Text="{Binding MissionInstructionResourceKey, Mode=OneWay,
                                        Converter={StaticResource MatchTextConverter}}"
                                    Foreground="{StaticResource BrushTextLight}"
                                    TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,6"
-                                   Visibility="{Binding IsMissionInstructionVisible,
+                                   Visibility="{Binding IsMissionInstructionVisible, Mode=OneWay,
                                        Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        <TextBlock Text="{Binding MatchFeedbackResourceKey, Converter={StaticResource MatchTextConverter}}"
+                        <TextBlock Text="{Binding MatchFeedbackResourceKey, Mode=OneWay, Converter={StaticResource MatchTextConverter}}"
                                    Foreground="{StaticResource BrushTextLight}" TextWrapping="Wrap"
                                    TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
-                                    Visibility="{Binding IsTrickTurnVisible,
+                                    Visibility="{Binding IsTrickTurnVisible, Mode=OneWay,
                                         Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Margin="0,0,6,0" Foreground="{StaticResource BrushTextLight}"
-                                       Text="{Binding Source=Match_TurnPlayer,
+                                       Text="{Binding Mode=OneWay, Source=Match_Label_TurnPlayer,
                                            Converter={StaticResource MatchTextConverter}}" />
-                            <TextBlock Text="{Binding CurrentTurnPlayerName}"
+                            <TextBlock Text="{Binding CurrentTurnPlayerName, Mode=OneWay}"
                                        Foreground="{StaticResource BrushTextLight}" />
                         </StackPanel>
                         <StackPanel x:Name="LastTrickWinnerPanel" Orientation="Horizontal"
                                     HorizontalAlignment="Center"
-                                    Visibility="{Binding HasLastTrickWinner,
+                                    Visibility="{Binding HasLastTrickWinner, Mode=OneWay,
                                         Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Margin="0,0,6,0" Foreground="{StaticResource BrushTextLight}"
-                                       Text="{Binding Source=Match_TrickWinner,
+                                       Text="{Binding Mode=OneWay, Source=Match_Label_TrickWinner,
                                            Converter={StaticResource MatchTextConverter}}" />
-                            <TextBlock Text="{Binding LastTrickWinnerName}"
+                            <TextBlock Text="{Binding LastTrickWinnerName, Mode=OneWay}"
                                        Foreground="{StaticResource BrushTextLight}" />
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Center"
-                                    Visibility="{Binding IsMissionTransitionVisible,
+                                    Visibility="{Binding IsMissionTransitionVisible, Mode=OneWay,
                                         Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
-                                       Text="{Binding MissionTransitionStatusResourceKey,
+                                       Text="{Binding MissionTransitionStatusResourceKey, Mode=OneWay,
                                            Converter={StaticResource MatchTextConverter}}" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
-                                        Visibility="{Binding HasMissionTransitionCountdown,
+                                        Visibility="{Binding HasMissionTransitionCountdown, Mode=OneWay,
                                             Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <TextBlock Text="{Binding MissionTransitionRemainingSeconds}" Margin="0,0,4,0"
+                                <TextBlock Text="{Binding MissionTransitionRemainingSeconds, Mode=OneWay}" Margin="0,0,4,0"
                                            Foreground="{StaticResource BrushTextLight}" />
                                 <TextBlock Foreground="{StaticResource BrushTextLight}"
-                                           Text="{Binding Source=MissionRetry_Label_Seconds,
+                                           Text="{Binding Mode=OneWay, Source=MissionRetry_Label_Seconds,
                                                Converter={StaticResource MatchTextConverter}}" />
                             </StackPanel>
                         </StackPanel>
-                        <Button Command="{Binding RetryPendingMatchRequestCommand}" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding Source=Match_Retry,
+                        <Button Command="{Binding RetryPendingMatchRequestCommand, Mode=OneWay}" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding Mode=OneWay, Source=Match_Button_Retry,
                                 Converter={StaticResource MatchTextConverter}}" />
                         </Button>
                         <Button x:Name="PostMatchExitButton" Margin="0,8,0,0" Padding="14,6"
@@ -825,7 +825,7 @@
                                 Background="{StaticResource BrushSecondaryButtonBackground}"
                                 Visibility="{Binding IsMatchTerminated, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}"
-                                Command="{Binding DataContext.ExitMatchCommand,
+                                Command="{Binding DataContext.ExitMatchCommand, Mode=OneWay,
                                     RelativeSource={RelativeSource AncestorType=Page}}">
                             <TextBlock Text="{Binding Source=Match_Button_ExitMatch, Mode=OneWay,
                                 Converter={StaticResource MatchTextConverter}}"
@@ -840,22 +840,22 @@
                         </Grid.ColumnDefinitions>
                         <ContentControl x:Name="LocalPlayerWonCardsContentControl" Grid.Column="0" HorizontalAlignment="Left"
                                         VerticalAlignment="Bottom"
-                                        Content="{Binding DataContext.BottomPlayer,
+                                        Content="{Binding DataContext.BottomPlayer, Mode=OneWay,
                                             RelativeSource={RelativeSource AncestorType=Page}}"
                                         ContentTemplate="{StaticResource WonCardsTemplate}" />
                         <ContentControl Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                        Content="{Binding DataContext.BottomPlayer,
+                                        Content="{Binding DataContext.BottomPlayer, Mode=OneWay,
                                             RelativeSource={RelativeSource AncestorType=Page}}"
                                         ContentTemplate="{StaticResource PlayerIdentityTemplate}" />
                         <ItemsControl x:Name="LocalPlayerHandItemsControl" Grid.Column="1"
-                                      ItemsSource="{Binding OwnHandCards}"
+                                      ItemsSource="{Binding OwnHandCards, Mode=OneWay}"
                                       VerticalAlignment="Bottom" Margin="0,24,0,0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><controls:OverlappingCardHandPanel /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Command="{Binding PlayCardCommand}" CommandParameter="{Binding CardId}"
+                                    <Button Command="{Binding PlayCardCommand, Mode=OneWay}" CommandParameter="{Binding CardId, Mode=OneWay}"
                                             Padding="0"
                                             Background="{StaticResource BrushTransparent}">
                                         <Button.Template>
@@ -865,14 +865,14 @@
                                         </Button.Template>
                                         <Grid Width="128" Height="178">
                                             <Image Stretch="Uniform" VerticalAlignment="Bottom"
-                                                   Source="{Binding CardId,
+                                                   Source="{Binding CardId, Mode=OneWay,
                                                        Converter={StaticResource CardImageConverter}}">
                                                 <Image.Style>
                                                     <Style TargetType="Image">
                                                         <Setter Property="Width" Value="128" />
                                                         <Setter Property="Height" Value="178" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsRaisedForCurrentTurn}"
+                                                            <DataTrigger Binding="{Binding IsRaisedForCurrentTurn, Mode=OneWay}"
                                                                          Value="False">
                                                                 <Setter Property="Width" Value="94" />
                                                                 <Setter Property="Height" Value="132" />
@@ -884,17 +884,17 @@
                                             <!-- Communication Token Indicator -->
                                             <Image Width="30" Height="30" Stretch="Uniform"
                                                 HorizontalAlignment="Center"
-                                                VerticalAlignment="{Binding TokenPosition,
+                                                VerticalAlignment="{Binding TokenPosition, Mode=OneWay,
                                                     Converter={StaticResource RadioTokenPositionConverter}}"
-                                                Visibility="{Binding IsCommunicated,
+                                                Visibility="{Binding IsCommunicated, Mode=OneWay,
                                                     Converter={StaticResource BooleanToVisibilityConverter}}"
                                                 Source=
-"/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Interference.png" />
+"/View;component/Assets/Images/Icons/Icon_Token_Interference.png" />
                                         </Grid>
                                         <Button.Style>
                                             <Style TargetType="Button">
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsHighlightedForCommunication}"
+                                                    <DataTrigger Binding="{Binding IsHighlightedForCommunication, Mode=OneWay}"
                                                                  Value="True">
                                                         <Setter Property="RenderTransform">
                                                             <Setter.Value>
@@ -910,7 +910,7 @@
                                                             </Setter.Value>
                                                         </Setter>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsDimmedForCommunication}"
+                                                    <DataTrigger Binding="{Binding IsDimmedForCommunication, Mode=OneWay}"
                                                                  Value="True">
                                                         <Setter Property="Opacity" Value="0.35" />
                                                     </DataTrigger>
@@ -925,20 +925,20 @@
                         <!-- Communication Token Toggle Button -->
                         <Button Grid.Column="0" Width="58" Height="58" HorizontalAlignment="Right"
                                 Margin="7,0,7,10" VerticalAlignment="Bottom"
-                                Command="{Binding ToggleCommunicationModeCommand}"
-                                ToolTip="{Binding Source=Match_Tooltip_CommunicationToken,
+                                Command="{Binding ToggleCommunicationModeCommand, Mode=OneWay}"
+                                ToolTip="{Binding Mode=OneWay, Source=Match_Tooltip_CommunicationToken,
                                     Converter={StaticResource MatchTextConverter}}"
                                 Background="{StaticResource BrushTransparent}" BorderThickness="0" Padding="0">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Image x:Name="TokenImage" Width="54" Height="54" Stretch="Uniform"
                                         Source=
-                                        "/View;component/Assets/Images/Tokens/Indicators/Icon_Token_Interference.png" />
+                                        "/View;component/Assets/Images/Icons/Icon_Token_Interference.png" />
                                     <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding CanCommunicate}" Value="False">
+                                        <DataTrigger Binding="{Binding CanCommunicate, Mode=OneWay}" Value="False">
                                             <Setter TargetName="TokenImage" Property="Opacity" Value="0.3" />
                                         </DataTrigger>
-                                        <DataTrigger Binding="{Binding IsCommunicationModeActive}" Value="True">
+                                        <DataTrigger Binding="{Binding IsCommunicationModeActive, Mode=OneWay}" Value="True">
                                             <Setter TargetName="TokenImage" Property="Effect">
                                                 <Setter.Value>
                                                     <DropShadowEffect Color="{StaticResource ColorGoldAccent}"

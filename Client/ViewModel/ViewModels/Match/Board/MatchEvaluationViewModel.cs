@@ -8,7 +8,7 @@ namespace ViewModel.ViewModels
         private const string MissionEvaluationInProgressKey = "MissionEvaluation_Label_InProgress";
         private const string MissionEvaluationSucceededKey = "MissionEvaluation_Label_Succeeded";
         private const string MissionEvaluationErrorPrefix = "MissionEvaluation_Error_";
-        private const string MatchAccessUnavailableKey = "Match_AccessUnavailable";
+        private const string MatchAccessUnavailableKey = "Match_Error_AccessUnavailable";
         private const string MissionDraftRequestLimitKey = "MissionDraft_Error_RequestLimitReached";
         private const string MissionEvaluationUnavailableCode = "MissionEvaluationUnavailable";
         private const string MissionEvaluationUnavailableKey = "MissionEvaluation_Error_Unavailable";

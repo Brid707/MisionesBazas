@@ -9,7 +9,7 @@
       xmlns:language="clr-namespace:View.Properties.Langs"
       mc:Ignorable="d"
       d:DesignHeight="768" d:DesignWidth="1365"
-      Title="Lobby">
+      Title="{x:Static language:Resources.Lobby_Page_Title}">
     <Page.Resources>
         <converters:MatchFeedbackKeyToStringConverter x:Key="MatchTextConverter" />
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
@@ -40,8 +40,8 @@
 
         <TextBlock Grid.Column="0" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,205,0,0"
                    Foreground="{StaticResource BrushTextLight}" TextWrapping="Wrap"
-                   Text="{Binding Source=Match_StartFailed, Converter={StaticResource MatchTextConverter}}"
-                   Visibility="{Binding HasLobbyStartFailure, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                   Text="{Binding Mode=OneWay, Source=Match_Error_StartFailed, Converter={StaticResource MatchTextConverter}}"
+                   Visibility="{Binding HasLobbyStartFailure, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
         <!-- Main Lobby Content -->
         <Grid Grid.Column="0" Margin="120,12,70,20">
@@ -56,7 +56,7 @@
                     HorizontalAlignment="Left" VerticalAlignment="Top"
                     Margin="0,0,0,0"
                     Background="{StaticResource BrushTransparent}" BorderThickness="0" Cursor="Hand"
-                    Command="{Binding BackCommand}">
+                    Command="{Binding BackCommand, Mode=OneWay}">
                 <Canvas Width="40" Height="40">
                     <Path Stroke="{StaticResource BrushTextDark}"
                           StrokeThickness="5" Data="M 30 6 L 10 20 L 30 34" Fill="{StaticResource BrushTransparent}" />
@@ -68,21 +68,21 @@
                     HorizontalAlignment="Left" VerticalAlignment="Top"
                     Margin="76,0,0,0"
                     Background="{StaticResource BrushTransparent}" BorderThickness="0" Cursor="Hand"
-                    Command="{Binding ProfileCommand}">
-                <ContentControl Content="{Binding CurrentPlayerProfileImage}" Width="50" Height="50"
+                    Command="{Binding ProfileCommand, Mode=OneWay}">
+                <ContentControl Content="{Binding CurrentPlayerProfileImage, Mode=OneWay}" Width="50" Height="50"
                                 ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
             </Button>
 
             <Viewbox Grid.Row="0" MaxWidth="600" MaxHeight="190" HorizontalAlignment="Center"
                      VerticalAlignment="Top">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="{x:Static language:Resources.Lobby_Title1}"
+                    <TextBlock Text="{x:Static language:Resources.Lobby_BannerFirst_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.HeroTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
                                HorizontalAlignment="Center"
                                TextAlignment="Center" />
-                    <TextBlock Text="{x:Static language:Resources.Lobby_Title2}"
+                    <TextBlock Text="{x:Static language:Resources.Lobby_BannerSecond_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.DisplayTitleFontSize}"
                                Foreground="{StaticResource BrushSecondaryTitleText}"
@@ -100,27 +100,27 @@
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="{x:Static language:Resources.Lobby_Missions}"
+                        <TextBlock Text="{x:Static language:Resources.Lobby_Label_Missions}"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
                                    Foreground="{StaticResource BrushGoldAccent}" />
-                        <TextBlock Text="{Binding MissionsTarget}" Margin="8,0,0,0"
+                        <TextBlock Text="{Binding MissionsTarget, Mode=OneWay}" Margin="8,0,0,0"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{x:Static language:Resources.Lobby_Code}"
+                        <TextBlock Text="{x:Static language:Resources.Lobby_Label_Code}"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
                                    Foreground="{StaticResource BrushGoldAccent}" />
-                        <TextBlock Text="{Binding LobbyCode}" Margin="8,0,0,0"
+                        <TextBlock Text="{Binding LobbyCode, Mode=OneWay}" Margin="8,0,0,0"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}" />
                     </StackPanel>
                     <TextBlock Margin="0,6,0,0"
                                Foreground="{StaticResource BrushGoldAccent}"
                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}">
-                        <Run Text="{x:Static language:Resources.Lobby_PlayerLimit}" />
+                        <Run Text="{x:Static language:Resources.Lobby_Label_PlayerLimit}" />
                         <Run Text="{Binding MaximumLobbyPlayerCount, Mode=OneWay}" />
                     </TextBlock>
                 </StackPanel>
@@ -130,7 +130,7 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center">
                     <Button x:Name="StartGameButton"
-                            Content="{x:Static language:Resources.Lobby_StartGameButton}"
+                            Content="{x:Static language:Resources.Lobby_Button_StartGame}"
                             Width="180" Height="44"
                             Margin="0,0,12,0"
                             Background="{StaticResource BrushSuccessButtonBackground}"
@@ -139,18 +139,18 @@
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                             BorderThickness="0"
                             IsEnabled="{Binding CanStartCurrentLobby, Mode=OneWay}"
-                            Command="{Binding StartGameCommand}" />
+                            Command="{Binding StartGameCommand, Mode=OneWay}" />
 
                     <Button x:Name="SettingsButton"
-                            Content="{x:Static language:Resources.Lobby_SettingsButton}"
+                            Content="{x:Static language:Resources.Lobby_Button_Settings}"
                             Width="230" Height="44"
                             Background="{StaticResource BrushGoldAccent}"
                             Foreground="{StaticResource BrushDarkText}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                             BorderThickness="0"
-                            IsEnabled="{Binding CanEditCurrentLobby}"
-                            Command="{Binding SettingsCommand}" />
+                            IsEnabled="{Binding CanEditCurrentLobby, Mode=OneWay}"
+                            Command="{Binding SettingsCommand, Mode=OneWay}" />
                 </StackPanel>
             </Grid>
 
@@ -163,7 +163,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                     <ItemsControl x:Name="PlayersItemsControl"
-                                  ItemsSource="{Binding Players}">
+                                  ItemsSource="{Binding Players, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{StaticResource BrushTextDark}"
@@ -181,7 +181,7 @@
                                         <Grid Grid.Column="0"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center">
-                                            <ContentControl Content="{Binding ProfileImage}" Width="50" Height="50"
+                                            <ContentControl Content="{Binding ProfileImage, Mode=OneWay}" Width="50" Height="50"
                                                 ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
                                         </Grid>
 
@@ -189,7 +189,7 @@
                                                     VerticalAlignment="Center"
                                                     Orientation="Horizontal"
                                                     Margin="8,0,0,0">
-                                            <TextBlock Text="{Binding Username}"
+                                            <TextBlock Text="{Binding Username, Mode=OneWay}"
                                                        Foreground="{StaticResource BrushDarkText}"
                                                        FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                        FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
@@ -197,14 +197,14 @@
                                             <Button Content="&#x22EE;" Width="28" Height="30" Margin="8,0,0,0"
                                                     Background="{StaticResource BrushTransparent}" BorderThickness="0" Cursor="Hand"
                                                     FontSize="20" Click="OnPlayerActionsButtonClick"
-                                                    ToolTip="{x:Static language:Resources.Lobby_PlayerActions}"
-                                                    Visibility="{Binding CanBeKickedByCurrentHost,
+                                                    ToolTip="{x:Static language:Resources.Lobby_Menu_PlayerActions}"
+                                                    Visibility="{Binding CanBeKickedByCurrentHost, Mode=OneWay,
                                                         Converter={StaticResource BooleanToVisibilityConverter}}">
                                                 <Button.ContextMenu>
-                                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext,
+                                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, Mode=OneWay,
                                                                      RelativeSource={RelativeSource Self}}">
-                                                        <MenuItem Header="{x:Static language:Resources.Lobby_KickPlayer}"
-                                                                  Command="{Binding KickPlayerCommand}" />
+                                                        <MenuItem Header="{x:Static language:Resources.Lobby_Button_KickPlayer}"
+                                                                  Command="{Binding KickPlayerCommand, Mode=OneWay}" />
                                                     </ContextMenu>
                                                 </Button.ContextMenu>
                                             </Button>
@@ -212,7 +212,7 @@
                                                        FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
                                                        VerticalAlignment="Center"
                                                        Margin="8,0,0,0"
-                                                       Visibility="{Binding IsHost,
+                                                       Visibility="{Binding IsHost, Mode=OneWay,
                                                            Converter={StaticResource BooleanToVisibilityConverter}}" />
                                         </StackPanel>
 
@@ -227,20 +227,20 @@
                                                     BorderThickness="2"
                                                     FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                     FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                                    Visibility="{Binding IsCurrentPlayer,
+                                                    Visibility="{Binding IsCurrentPlayer, Mode=OneWay,
                                                         Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                    Command="{Binding DataContext.ToggleReadyCommand,
+                                                    Command="{Binding DataContext.ToggleReadyCommand, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=Page}}">
                                                 <Button.Style>
                                                     <Style TargetType="Button">
                                                         <Setter Property="Content"
-                                                            Value="{x:Static language:Resources.Lobby_NotReadyButton}" />
+                                                            Value="{x:Static language:Resources.Lobby_Button_NotReady}" />
                                                         <Setter Property="Background"
                                                             Value="{StaticResource BrushGoldAccent}" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsReady}" Value="True">
+                                                            <DataTrigger Binding="{Binding IsReady, Mode=OneWay}" Value="True">
                                                                 <Setter Property="Content"
-                                                                    Value="{x:Static language:Resources.Lobby_ReadyButton}" />
+                                                                    Value="{x:Static language:Resources.Lobby_Button_Ready}" />
                                                                 <Setter Property="Background"
                                                                     Value="{StaticResource BrushSuccessButtonBackground}" />
                                                             </DataTrigger>
@@ -254,16 +254,16 @@
                                                        FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                        FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
                                                        Foreground="{StaticResource BrushDarkText}"
-                                                       Visibility="{Binding IsOtherPlayer,
+                                                       Visibility="{Binding IsOtherPlayer, Mode=OneWay,
                                                            Converter={StaticResource BooleanToVisibilityConverter}}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text"
-                                                            Value="{x:Static language:Resources.Lobby_NotReadyButton}" />
+                                                            Value="{x:Static language:Resources.Lobby_Button_NotReady}" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsReady}" Value="True">
+                                                            <DataTrigger Binding="{Binding IsReady, Mode=OneWay}" Value="True">
                                                                 <Setter Property="Text"
-                                                                    Value="{x:Static language:Resources.Lobby_ReadyButton}" />
+                                                                    Value="{x:Static language:Resources.Lobby_Button_Ready}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -275,7 +275,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ItemsControl ItemsSource="{Binding VacantLobbyPlayerSlots}">
+                    <ItemsControl ItemsSource="{Binding VacantLobbyPlayerSlots, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border MinHeight="84" Padding="16,10"
@@ -298,13 +298,13 @@
         <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Top"
                     Margin="132,180,12,0">
             <TextBlock Foreground="{StaticResource BrushGoldAccent}"
-                       Visibility="{Binding HasLobbyHostChanged, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <Run Text="{x:Static language:Resources.Lobby_HostChanged}" />
+                       Visibility="{Binding HasLobbyHostChanged, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Run Text="{x:Static language:Resources.Lobby_Message_HostChanged}" />
                 <Run Text="{Binding CurrentLobbyHostUsername, Mode=OneWay}" />
             </TextBlock>
-            <TextBlock Text="{x:Static language:Resources.Lobby_ConnectionLost}" TextWrapping="Wrap" MaxWidth="700"
+            <TextBlock Text="{x:Static language:Resources.Lobby_Error_ConnectionLost}" TextWrapping="Wrap" MaxWidth="700"
                        Foreground="{StaticResource BrushGoldAccent}"
-                       Visibility="{Binding HasLobbyConnectionFailure,
+                       Visibility="{Binding HasLobbyConnectionFailure, Mode=OneWay,
                            Converter={StaticResource BooleanToVisibilityConverter}}" />
         </StackPanel>
 
@@ -312,8 +312,8 @@
                       Width="56" Height="56" Margin="0,0,10,12"
                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
                       Panel.ZIndex="2" Cursor="Hand"
-                      AutomationProperties.Name="{x:Static language:Resources.Chat_Title}"
-                      ToolTip="{x:Static language:Resources.Chat_Title}">
+                      AutomationProperties.Name="{x:Static language:Resources.Chat_Section_Title}"
+                      ToolTip="{x:Static language:Resources.Chat_Section_Title}">
             <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
                     <Border Background="{StaticResource BrushTextDark}" CornerRadius="28">
@@ -345,9 +345,9 @@
                 Margin="0,0,0,72" Padding="34,10,34,12"
                 Background="{StaticResource BrushLobbyMatchSurface}"
                 BorderBrush="{StaticResource BrushTextDark}" BorderThickness="3"
-                Visibility="{Binding IsChecked, ElementName=LobbyChatToggleButton,
+                Visibility="{Binding IsChecked, Mode=OneWay, ElementName=LobbyChatToggleButton,
                     Converter={StaticResource BooleanToVisibilityConverter}}"
-                DataContext="{Binding Chat}">
+                DataContext="{Binding Chat, Mode=OneWay}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -355,11 +355,11 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{x:Static language:Resources.Chat_Title}" Margin="0,0,0,8"
+                <TextBlock Text="{x:Static language:Resources.Chat_Section_Title}" Margin="0,0,0,8"
                            Foreground="{StaticResource BrushGoldAccent}"
                            FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                            FontSize="{x:Static styles:FontTypography.ProfileTitleFontSize}" />
-                <ListBox Grid.Row="1" ItemsSource="{Binding ChatMessages}" Padding="10"
+                <ListBox Grid.Row="1" ItemsSource="{Binding ChatMessages, Mode=OneWay}" Padding="10"
                          Background="{StaticResource BrushTextLight}"
                          BorderBrush="{StaticResource BrushTextDark}" BorderThickness="3"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -389,12 +389,12 @@
                                         <ColumnDefinition Width="56" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <ContentControl Content="{Binding ProfileImage}" Width="50" Height="50"
+                                    <ContentControl Content="{Binding ProfileImage, Mode=OneWay}" Width="50" Height="50"
                                                     ContentTemplate="{StaticResource ProfileAvatarTemplate}"
                                                     VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0">
-                                        <TextBlock Text="{Binding SenderUsername}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding SenderUsername, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Message, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -403,7 +403,7 @@
                 </ListBox>
                 <TextBlock Grid.Row="2" TextWrapping="Wrap" Margin="0,4"
                            Foreground="{StaticResource BrushGoldAccent}"
-                           Text="{Binding ChatSubmissionFeedbackText}" />
+                           Text="{Binding ChatSubmissionFeedbackText, Mode=OneWay}" />
                 <Border Grid.Row="3" Background="{StaticResource BrushTextLight}"
                         BorderBrush="{StaticResource BrushTextDark}" BorderThickness="3">
                     <Grid>
@@ -415,31 +415,31 @@
                                  VerticalContentAlignment="Center" MinHeight="40"
                                  FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                  FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                 Text="{Binding DraftChatMessageText, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding IsRegisteredAccountChatAvailable}"
-                                 AutomationProperties.Name="{x:Static language:Resources.Chat_MessageInput}"
-                                 ToolTip="{x:Static language:Resources.Chat_RegisteredAccountsOnly}">
+                                 Text="{Binding DraftChatMessageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding IsRegisteredAccountChatAvailable, Mode=OneWay}"
+                                 AutomationProperties.Name="{x:Static language:Resources.Chat_Label_MessageInput}"
+                                 ToolTip="{x:Static language:Resources.Chat_Label_RegisteredAccountsOnly}">
                             <TextBox.InputBindings>
-                                <KeyBinding Key="Return" Command="{Binding SendChatMessageCommand}" />
+                                <KeyBinding Key="Return" Command="{Binding SendChatMessageCommand, Mode=OneWay}" />
                             </TextBox.InputBindings>
                         </TextBox>
                         <TextBlock IsHitTestVisible="False" Margin="8,0" VerticalAlignment="Center"
-                                   Text="{x:Static language:Resources.Chat_MessageInput}">
+                                   Text="{x:Static language:Resources.Chat_Label_MessageInput}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding DraftChatMessageText}" Value="">
+                                        <DataTrigger Binding="{Binding DraftChatMessageText, Mode=OneWay}" Value="">
                                             <Setter Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <Button Grid.Column="1" Command="{Binding SendChatMessageCommand}"
+                        <Button Grid.Column="1" Command="{Binding SendChatMessageCommand, Mode=OneWay}"
                                 Background="{StaticResource BrushTransparent}" BorderThickness="0" Cursor="Hand"
-                                AutomationProperties.Name="{x:Static language:Resources.Chat_Send}"
-                                ToolTip="{x:Static language:Resources.Chat_Send}">
+                                AutomationProperties.Name="{x:Static language:Resources.Chat_Button_Send}"
+                                ToolTip="{x:Static language:Resources.Chat_Button_Send}">
                             <Path Width="28" Height="28" Stretch="Uniform"
                                   Data="M 2 2 L 30 16 L 2 30 L 7 16 Z M 7 16 L 30 16"
                                   Stroke="{StaticResource BrushTextDark}" StrokeThickness="1.5" />

@@ -7,7 +7,7 @@
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="GameSettings" Height="520" Width="420"
+        Title="{x:Static language:Resources.GameSettings_Window_Title}" Height="520" Width="420"
         WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Background="{StaticResource BrushBurgundySurface}">
     <Grid>
@@ -27,7 +27,7 @@
                         <ColumnDefinition Width="48" />
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="1" Text="{x:Static language:Resources.GameSettings_Title}"
+                    <TextBlock Grid.Column="1" Text="{x:Static language:Resources.GameSettings_Window_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.MediumTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
@@ -43,13 +43,13 @@
                             FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                             BorderThickness="2"
                             BorderBrush="{StaticResource BrushTextDark}"
-                            Command="{Binding CloseCommand}" />
+                            Command="{Binding CloseCommand, Mode=OneWay}" />
                 </Grid>
 
                 <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top"
                       Width="360" Margin="0,12,0,0">
                     <StackPanel HorizontalAlignment="Left" Width="360">
-                        <TextBlock Text="{x:Static language:Resources.GameSettings_NumberPlayers}"
+                        <TextBlock Text="{x:Static language:Resources.GameSettings_Label_NumberPlayers}"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                                    Foreground="{StaticResource BrushGoldAccent}"
@@ -58,10 +58,10 @@
                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                   FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                   Margin="0,0,0,12" HorizontalAlignment="Left"
-                                  ItemsSource="{Binding AvailablePlayerCounts}"
-                                  SelectedItem="{Binding SelectedPlayerCount}" />
+                                  ItemsSource="{Binding AvailablePlayerCounts, Mode=OneWay}"
+                                  SelectedItem="{Binding SelectedPlayerCount, Mode=TwoWay}" />
 
-                        <TextBlock Text="{x:Static language:Resources.GameSettings_Missions}"
+                        <TextBlock Text="{x:Static language:Resources.GameSettings_Label_Missions}"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                                    Foreground="{StaticResource BrushGoldAccent}"
@@ -70,10 +70,10 @@
                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                   FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                   Margin="0,0,0,12" HorizontalAlignment="Left"
-                                  ItemsSource="{Binding AvailableMissionCounts}"
-                                  SelectedItem="{Binding SelectedMissionCount}" />
+                                  ItemsSource="{Binding AvailableMissionCounts, Mode=OneWay}"
+                                  SelectedItem="{Binding SelectedMissionCount, Mode=TwoWay}" />
 
-                        <TextBlock Text="{x:Static language:Resources.GameSettings_Privacy}"
+                        <TextBlock Text="{x:Static language:Resources.GameSettings_Label_Privacy}"
                                    FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                    FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
                                    Foreground="{StaticResource BrushGoldAccent}"
@@ -82,8 +82,8 @@
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
                                 <RadioButton x:Name="PrivateRadioButton" GroupName="Privacy"
                                              Width="18" Height="18" VerticalAlignment="Center"
-                                             IsChecked="{Binding IsPrivate}" />
-                                <TextBlock Text="{x:Static language:Resources.GameSettings_PrivateRButton}"
+                                             IsChecked="{Binding IsPrivate, Mode=TwoWay}" />
+                                <TextBlock Text="{x:Static language:Resources.GameSettings_RadioButton_Private}"
                                            Foreground="{StaticResource BrushOptionLabelText}"
                                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
@@ -93,8 +93,8 @@
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
                                 <RadioButton x:Name="PublicRadioButton" GroupName="Privacy"
                                              Width="18" Height="18" VerticalAlignment="Center"
-                                             IsChecked="{Binding IsPublic}" />
-                                <TextBlock Text="{x:Static language:Resources.GameSettings_PublicRButton}"
+                                             IsChecked="{Binding IsPublic, Mode=TwoWay}" />
+                                <TextBlock Text="{x:Static language:Resources.GameSettings_RadioButton_Public}"
                                            Foreground="{StaticResource BrushOptionLabelText}"
                                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
@@ -103,14 +103,14 @@
                         </StackPanel>
 
                         <Button x:Name="ConfirmButton"
-                                Content="{x:Static language:Resources.GameSettings_ConfirmButton}"
+                                Content="{x:Static language:Resources.GameSettings_Button_Confirm}"
                                 Width="200" Height="48"
                                 Background="{StaticResource BrushSuccess}"
                                 Foreground="{StaticResource BrushTextDark}"
                                 FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                 FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
                                 FontWeight="SemiBold" BorderThickness="0" Margin="0,18,0,0"
-                                HorizontalAlignment="Center" Command="{Binding ConfirmCommand}" />
+                                HorizontalAlignment="Center" Command="{Binding ConfirmCommand, Mode=OneWay}" />
                     </StackPanel>
                 </Grid>
             </Grid>

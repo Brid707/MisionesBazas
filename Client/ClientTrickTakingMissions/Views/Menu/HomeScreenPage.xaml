@@ -9,7 +9,7 @@
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"
-    Title="HomeScreen">
+    Title="{x:Static language:Resources.HomeScreen_Page_Title}">
     <Grid Background="{StaticResource BrushTextDark}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
@@ -38,7 +38,7 @@
                                 x:Name="LanguageButton"
                                 Width="260"
                                 Height="56"
-                                Content="{x:Static language:Resources.HomeScreen_LanguageButton}"
+                                Content="{x:Static language:Resources.HomeScreen_Button_Language}"
                                 Background="{StaticResource BrushGoldAccent}"
                                 Foreground="{StaticResource BrushDarkText}"
                                 FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
@@ -47,7 +47,7 @@
                                 BorderThickness="0"
                                 HorizontalAlignment="Left"
                                 Margin="4,40,0,0"
-                                Command="{Binding SelectLanguageCommand}"/>
+                                Command="{Binding SelectLanguageCommand, Mode=OneWay}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -57,7 +57,7 @@
                             x:Name="SignUpButton"
                             Width="420"
                             Height="84"
-                            Content="{x:Static language:Resources.HomeScreen_SignUpButton}"
+                            Content="{x:Static language:Resources.HomeScreen_Button_SignUp}"
                             Background="{StaticResource BrushSecondaryButtonBackground}"
                             Foreground="{StaticResource BrushDarkText}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
@@ -65,12 +65,12 @@
                             FontWeight="SemiBold"
                             BorderThickness="0"
                             Margin="0,0,0,36"
-                            Command="{Binding SignUpCommand}"/>
+                            Command="{Binding SignUpCommand, Mode=OneWay}"/>
                         <Button
                             x:Name="LoginButton"
                             Width="420"
                             Height="84"
-                            Content="{x:Static language:Resources.HomeScreen_LoginButton}"
+                            Content="{x:Static language:Resources.HomeScreen_Button_Login}"
                             Background="{StaticResource BrushDeleteButtonBackground}"
                             Foreground="{StaticResource BrushDarkText}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
@@ -78,19 +78,19 @@
                             FontWeight="SemiBold"
                             BorderThickness="0"
                             Margin="0,0,0,36"
-                            Command="{Binding LoginCommand}"/>
+                            Command="{Binding LoginCommand, Mode=OneWay}"/>
                         <Button
                             x:Name="GuestButton"
                             Width="420"
                             Height="84"
-                            Content="{x:Static language:Resources.HomeScreen_GuestButton}"
+                            Content="{x:Static language:Resources.HomeScreen_Button_Guest}"
                             Background="{StaticResource BrushDeleteButtonBackground}"
                             Foreground="{StaticResource BrushDarkText}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
                             FontWeight="SemiBold"
                             BorderThickness="0"
-                            Command="{Binding GuestCommand}"/>
+                            Command="{Binding GuestCommand, Mode=OneWay}"/>
                     </StackPanel>
                 </Grid>
                 <Border
