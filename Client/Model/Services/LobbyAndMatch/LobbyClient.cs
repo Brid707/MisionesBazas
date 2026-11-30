@@ -361,6 +361,7 @@ namespace Model.Services
 
         public void OnMatchReturnedToLobby(Lobby lobby, int departedUserId)
         {
+            _matchClient.ResetObservedMatch();
             MatchReturnedToLobby?.Invoke(this, new MatchReturnedToLobbyEventArgs(lobby, departedUserId));
         }
 

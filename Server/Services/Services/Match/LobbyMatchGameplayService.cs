@@ -38,7 +38,7 @@ namespace Services.Services
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
                     FailureCode = FaultMatchUnavailable
-                });
+                }, new FaultReason(FaultMatchUnavailable));
             }
 
             return MatchGameplayMapper.MapSnapshot(participantSnapshot);
@@ -52,7 +52,7 @@ namespace Services.Services
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
                     FailureCode = FaultInvalidSubmission
-                });
+                }, new FaultReason(FaultInvalidSubmission));
             }
 
             _ensureParticipantAllowed(cardPlaySubmission.LobbyCode, participantUserId);

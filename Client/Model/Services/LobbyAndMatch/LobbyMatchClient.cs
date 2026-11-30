@@ -11,6 +11,7 @@ namespace Model.Services
     public sealed class LobbyMatchClient : IMatchClient, IDisposable
     {
         private const int MaximumConcurrentMatchRequests = 1;
+        private const byte LobbyStatusInGame = 2;
         private const string MatchUnavailableFaultMessage = "MatchUnavailable";
         private const string MatchCommunicationFaultTemplate =
             "WCF communication fault during match operation for lobby {LobbyCode}.";
@@ -139,14 +140,18 @@ namespace Model.Services
             LeaveMatchConfirmation leaveMatchConfirmation = await ExecuteMatchOperationAsync(
                 channel => channel.LeaveMatch(lobbyCode, participantUserId), lobbyCode, participantUserId);
 
+            ResetObservedMatch();
+            return leaveMatchConfirmation;
+        }
+
+        public void ResetObservedMatch()
+        {
             lock (_matchPresenceGate)
             {
                 _registeredMatchLobbyCode = null;
                 _observedMatchId = Guid.Empty;
                 _observedMissionAttemptId = 0;
             }
-
-            return leaveMatchConfirmation;
         }
 
         private void AbortChannelSafely()
@@ -229,7 +234,31 @@ namespace Model.Services
                 {
                     throw new FaultException(MatchUnavailableFaultMessage);
                 }
+
+                if (entryDecision.Lobby == null || entryDecision.Lobby.Status != LobbyStatusInGame)
+                {
+                    LeaveUnexpectedLobbySafely(client, lobbyCode, participantUserId);
+                    throw new FaultException(MatchUnavailableFaultMessage);
+                }
+
                 _registeredMatchLobbyCode = lobbyCode;
+            }
+        }
+
+        private static void LeaveUnexpectedLobbySafely(LobbyServiceClient client, string lobbyCode,
+            int participantUserId)
+        {
+            try
+            {
+                client?.LeaveLobby(lobbyCode, participantUserId);
+            }
+            catch (CommunicationException)
+            {
+                // Ignore cleanup errors when abandoning a lobby that already returned to waiting state.
+            }
+            catch (TimeoutException)
+            {
+                // Ignore cleanup timeouts when abandoning a lobby that already returned to waiting state.
             }
         }
 
