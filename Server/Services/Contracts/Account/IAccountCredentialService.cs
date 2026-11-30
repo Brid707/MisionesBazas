@@ -17,8 +17,10 @@ namespace Services.Contracts
         AccountCredentialNotice ResendRegistrationCode(AccountCredentialSubmission submission);
         [OperationContract]
         AccountCredentialNotice ResendRecoveryCode(AccountCredentialSubmission submission);
+        /// <summary>Returns a neutral challenge decision; never returns account identity or attempts left.</summary>
         [OperationContract]
         AccountCredentialNotice ConfirmRegistrationEmail(AccountCredentialSubmission submission);
+        /// <summary>Returns a challenge decision or recovery authorization without infrastructure details.</summary>
         [OperationContract]
         AccountCredentialNotice ConfirmRecoveryCode(AccountCredentialSubmission submission);
         [OperationContract]

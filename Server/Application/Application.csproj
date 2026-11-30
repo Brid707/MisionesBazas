@@ -270,6 +270,7 @@
     <Compile Include="Models\AccountCredentials\AccountCredentialOutcome.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialRequest.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialStorageException.cs" />
+    <Compile Include="Models\AccountCredentials\EmailChallengeConfirmationResult.cs" />
     <Compile Include="Models\AccountCredentials\AccountEmailChallengeConfirmation.cs" />
     <Compile Include="Models\AccountCredentials\AccountEmailChallengeIssue.cs" />
     <Compile Include="Models\AccountCredentials\AccountEmailChallengeState.cs" />

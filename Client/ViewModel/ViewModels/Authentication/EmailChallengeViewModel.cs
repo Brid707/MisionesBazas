@@ -23,6 +23,7 @@ namespace ViewModel.ViewModels
         private string _feedbackResourceKey;
         private bool _isBusy;
         private bool _isDisposed;
+        private bool _requiresNewCode;
         public EmailChallengeViewModel(AccountCredentialUiServices services, AccountEmailChallengeContext context)
         {
             _services = services;
@@ -74,7 +75,8 @@ namespace ViewModel.ViewModels
 
         private bool CanConfirm()
         {
-            return !IsBusy && !_isDisposed && AccountCredentialRules.IsVerificationCodeValid(VerificationCode);
+            return !IsBusy && !_isDisposed && !_requiresNewCode &&
+                AccountCredentialRules.IsVerificationCodeValid(VerificationCode);
         }
 
         private bool CanResend()
@@ -110,6 +112,8 @@ namespace ViewModel.ViewModels
         private void ApplyConfirmation(AccountCredentialNotice notice)
         {
             FeedbackResourceKey = "Credential_" + notice.Status;
+            _requiresNewCode = notice.Status == "CodeExpired" || notice.Status == "CodeUnavailable" ||
+                notice.Status == "AttemptsExceeded";
             if (notice.Status == "EmailVerified")
             {
                 WasEmailVerified = true;
@@ -150,6 +154,7 @@ namespace ViewModel.ViewModels
             if (notice.Status == "ChallengeIssued")
             {
                 _context.Notice = notice;
+                _requiresNewCode = false;
                 VerificationCode = string.Empty;
                 FeedbackResourceKey = "Credential_ResendRequested";
                 OnPropertyChanged(nameof(MaskedEmail));

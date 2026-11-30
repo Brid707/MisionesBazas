@@ -907,9 +907,12 @@
   <data name="Credential_CodeConfirmed" xml:space="preserve"><value>Code verified. Choose a new password.</value></data>
   <data name="Credential_PasswordUpdated" xml:space="preserve"><value>Password updated. Sign in again with your new password.</value></data>
   <data name="Credential_InvalidInput" xml:space="preserve"><value>Check the entered details and selected language.</value></data>
-  <data name="Credential_InvalidCode" xml:space="preserve"><value>The code is invalid, expired or has no attempts left. Request another after the cooldown.</value></data>
+  <data name="Credential_InvalidCode" xml:space="preserve"><value>The code is incorrect. Check it and try again.</value></data>
   <data name="Credential_RetryLater" xml:space="preserve"><value>Wait before requesting another code. A request limit was reached.</value></data>
   <data name="Credential_Unavailable" xml:space="preserve"><value>The operation could not be confirmed. Try later. If you were saving a password, try signing in with the new one.</value></data>
   <data name="Credential_AccountUnavailable" xml:space="preserve"><value>The account could not be registered. Check the details or try signing in.</value></data>
   <data name="Credential_NotAllowed" xml:space="preserve"><value>The change was not authorized. Check your session, current password or request a new code.</value></data>
+  <data name="Credential_CodeExpired" xml:space="preserve"><value>The code expired. Request a new one.</value></data>
+  <data name="Credential_CodeUnavailable" xml:space="preserve"><value>This code is no longer available. Use the most recent code or request another.</value></data>
+  <data name="Credential_AttemptsExceeded" xml:space="preserve"><value>The attempt limit for this code was reached. Request a new one after the waiting period.</value></data>
 </root>

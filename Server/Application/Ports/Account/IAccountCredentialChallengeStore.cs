@@ -8,7 +8,8 @@ namespace Application.Ports
     {
         AccountEmailChallengeState IssueChallenge(AccountEmailChallengeIssue issue, int? accountUserId);
         void CancelChallenge(Guid challengeId);
-        bool ConfirmChallenge(AccountEmailChallengeConfirmation confirmation, Func<int, bool> markEmailVerified);
+        EmailChallengeConfirmationResult ConfirmChallenge(AccountEmailChallengeConfirmation confirmation,
+            Func<int, bool> markEmailVerified);
         bool ReplacePassword(AccountPasswordReplacement replacement, Func<AccountPasswordReplacement,
             bool> persistReplacement);
     }

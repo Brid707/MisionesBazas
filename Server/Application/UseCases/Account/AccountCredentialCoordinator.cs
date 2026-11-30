@@ -139,14 +139,15 @@ namespace Application.UseCases
                 AccountCredentialRules.IsVerificationCodeValid(request.VerificationCode))
             {
                 string resetToken = _dependencies.Cryptography.GenerateAuthorizationToken();
-                bool confirmed = _dependencies.Challenges.ConfirmChallenge(
+                EmailChallengeConfirmationResult confirmation = _dependencies.Challenges.ConfirmChallenge(
                     new AccountEmailChallengeConfirmation { ChallengeId = request.ChallengeId,
                     Purpose = isRegistration ? RegistrationPurpose : RecoveryPurpose,
                     VerificationCodeDigest = _dependencies.Cryptography.ComputeDigest(request.ChallengeId + ":"
                     + request.VerificationCode),
                     ResetAuthorizationDigest = _dependencies.Cryptography.ComputeDigest(resetToken),
                     EvaluatedAtUtc = DateTime.UtcNow }, _dependencies.Repository.MarkEmailVerified);
-                if (confirmed)
+                outcome = MapConfirmation(confirmation);
+                if (confirmation == EmailChallengeConfirmationResult.Confirmed)
                 {
                     outcome = isRegistration ? AccountCredentialOutcome.Completed("EmailVerified")
                         : AccountCredentialOutcome.Authorized(resetToken);
@@ -154,6 +155,31 @@ namespace Application.UseCases
             }
 
             return outcome;
+        }
+
+        private static AccountCredentialOutcome MapConfirmation(EmailChallengeConfirmationResult result)
+        {
+            string status;
+            switch (result)
+            {
+                case EmailChallengeConfirmationResult.InvalidCode:
+                    status = "InvalidCode";
+                    break;
+                case EmailChallengeConfirmationResult.Expired:
+                    status = "CodeExpired";
+                    break;
+                case EmailChallengeConfirmationResult.AttemptsExceeded:
+                    status = "AttemptsExceeded";
+                    break;
+                case EmailChallengeConfirmationResult.UnavailableCode:
+                    status = "CodeUnavailable";
+                    break;
+                default:
+                    status = "Unavailable";
+                    break;
+            }
+
+            return AccountCredentialOutcome.Rejected(status);
         }
 
         public AccountCredentialOutcome ResetPassword(AccountCredentialRequest request)

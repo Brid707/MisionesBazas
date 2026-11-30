@@ -51,6 +51,55 @@ namespace Server.Application.Tests.AccountCredentials
             };
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ConfirmChallenge_WrongCode_UsesSameAttemptLifecycle(bool accountExists)
+        {
+            DateTime now = DateTime.UtcNow;
+            AccountEmailChallengeIssue issue = CreateIssue(now);
+            var store = new MemoryAccountCredentialChallengeStore();
+            store.IssueChallenge(issue, accountExists ? 1 : (int?)null);
+            AccountEmailChallengeConfirmation confirmation = Confirmation(issue, now);
+            confirmation.VerificationCodeDigest = Digest("wrong");
+            for (int attempt = 1; attempt <= AccountCredentialRules.MaximumVerificationAttempts; attempt++)
+            {
+                bool isLastAttempt = attempt == AccountCredentialRules.MaximumVerificationAttempts;
+                EmailChallengeConfirmationResult expected = isLastAttempt
+                    ? EmailChallengeConfirmationResult.AttemptsExceeded : EmailChallengeConfirmationResult.InvalidCode;
+                Assert.That(store.ConfirmChallenge(confirmation, _ => true), Is.EqualTo(expected));
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ConfirmChallenge_ExpiredOrReplaced_IsIndependentOfAccount(bool accountExists)
+        {
+            DateTime now = DateTime.UtcNow;
+            AccountEmailChallengeIssue issue = CreateIssue(now);
+            var store = new MemoryAccountCredentialChallengeStore();
+            int? accountUserId = accountExists ? 1 : (int?)null;
+            store.IssueChallenge(issue, accountUserId);
+            Assert.That(store.ConfirmChallenge(Confirmation(issue, now.AddMinutes(11)), _ => true),
+                Is.EqualTo(EmailChallengeConfirmationResult.Expired));
+            AccountEmailChallengeIssue replacement = CreateIssue(now.AddSeconds(61));
+            store.IssueChallenge(replacement, accountUserId);
+            Assert.That(store.ConfirmChallenge(Confirmation(issue, now.AddSeconds(62)), _ => true),
+                Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
+        }
+
+        [Test]
+        public void ConfirmChallenge_PersistenceDeclined_ReturnsUnavailableWithoutConsumingCode()
+        {
+            DateTime now = DateTime.UtcNow;
+            AccountEmailChallengeIssue issue = CreateIssue(now);
+            var store = new MemoryAccountCredentialChallengeStore();
+            store.IssueChallenge(issue, 1);
+            Assert.That(store.ConfirmChallenge(Confirmation(issue, now), _ => false),
+                Is.EqualTo(EmailChallengeConfirmationResult.Unavailable));
+            Assert.That(store.ConfirmChallenge(Confirmation(issue, now), _ => true),
+                Is.EqualTo(EmailChallengeConfirmationResult.Confirmed));
+        }
+
         [Test]
         public void CancelChallenge_QueueRejected_CodeCannotVerifyAndCooldownRemains()
         {
@@ -60,7 +109,8 @@ namespace Server.Application.Tests.AccountCredentials
             store.IssueChallenge(issue, 7);
             store.CancelChallenge(issue.ChallengeId);
             bool persisted = false;
-            Assert.That(store.ConfirmChallenge(Confirmation(issue, now), _ => persisted = true), Is.False);
+            Assert.That(store.ConfirmChallenge(Confirmation(issue, now), _ => persisted = true),
+                Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
             Assert.That(persisted, Is.False);
             Assert.That(store.IssueChallenge(CreateIssue(now.AddSeconds(1)), 7), Is.Null);
         }
@@ -73,8 +123,9 @@ namespace Server.Application.Tests.AccountCredentials
             var originalStore = new MemoryAccountCredentialChallengeStore();
             originalStore.IssueChallenge(issue, 1);
             var restartedStore = new MemoryAccountCredentialChallengeStore();
-            bool confirmed = restartedStore.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            Assert.That(confirmed, Is.False);
+            EmailChallengeConfirmationResult confirmed = restartedStore.ConfirmChallenge(
+                Confirmation(issue, now), _ => true);
+            Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
         }
 
         [Test]
@@ -97,8 +148,8 @@ namespace Server.Application.Tests.AccountCredentials
             AccountEmailChallengeState snapshot = store.IssueChallenge(issue, 1);
             issue.VerificationCodeDigest[0] ^= 1;
             snapshot.VerificationCodeDigest[0] ^= 1;
-            bool confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            Assert.That(confirmed, Is.True);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.Confirmed));
         }
 
         [Test]
@@ -109,8 +160,9 @@ namespace Server.Application.Tests.AccountCredentials
             var store = new MemoryAccountCredentialChallengeStore();
             store.IssueChallenge(issue, 1);
             store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            bool confirmedAgain = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            Assert.That(confirmedAgain, Is.False);
+            EmailChallengeConfirmationResult confirmedAgain = store.ConfirmChallenge(
+                Confirmation(issue, now), _ => true);
+            Assert.That(confirmedAgain, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
         }
 
         [Test]
@@ -120,8 +172,8 @@ namespace Server.Application.Tests.AccountCredentials
             AccountEmailChallengeIssue issue = CreateIssue(now.AddMinutes(-11));
             var store = new MemoryAccountCredentialChallengeStore();
             store.IssueChallenge(issue, 1);
-            bool confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            Assert.That(confirmed, Is.False);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.Expired));
         }
 
         [Test]
@@ -133,8 +185,8 @@ namespace Server.Application.Tests.AccountCredentials
             store.IssueChallenge(issue, 1);
             AccountEmailChallengeConfirmation confirmation = Confirmation(issue, now);
             confirmation.Purpose = AccountCredentialRules.PasswordRecoveryPurpose;
-            bool confirmed = store.ConfirmChallenge(confirmation, _ => true);
-            Assert.That(confirmed, Is.False);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(confirmation, _ => true);
+            Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
         }
 
         [Test]
@@ -151,8 +203,8 @@ namespace Server.Application.Tests.AccountCredentials
                 store.ConfirmChallenge(wrongCode, _ => true);
             }
 
-            bool confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            Assert.That(confirmed, Is.False);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.AttemptsExceeded));
         }
 
         [Test]
@@ -172,8 +224,9 @@ namespace Server.Application.Tests.AccountCredentials
                 failureObserved = true;
             }
 
-            bool confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            Assert.That(failureObserved && confirmed, Is.True);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            Assert.That(failureObserved, Is.True);
+            Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.Confirmed));
         }
 
         [Test]

@@ -907,9 +907,12 @@
   <data name="Credential_CodeConfirmed" xml:space="preserve"><value>Código validado. Establece una contraseña nueva.</value></data>
   <data name="Credential_PasswordUpdated" xml:space="preserve"><value>Contraseña actualizada. Inicia sesión nuevamente con la contraseña nueva.</value></data>
   <data name="Credential_InvalidInput" xml:space="preserve"><value>Revisa los datos introducidos y el idioma seleccionado.</value></data>
-  <data name="Credential_InvalidCode" xml:space="preserve"><value>Código inválido, vencido o sin intentos disponibles. Solicita otro cuando termine la espera.</value></data>
+  <data name="Credential_InvalidCode" xml:space="preserve"><value>El código no es correcto. Revisa e inténtalo nuevamente.</value></data>
   <data name="Credential_RetryLater" xml:space="preserve"><value>Espera antes de solicitar otro código. Se alcanzó un límite de solicitudes.</value></data>
   <data name="Credential_Unavailable" xml:space="preserve"><value>No se pudo confirmar la operación. Inténtalo más tarde. Si estabas guardando la contraseña, prueba iniciar sesión con la nueva.</value></data>
   <data name="Credential_AccountUnavailable" xml:space="preserve"><value>No se pudo registrar esa cuenta. Revisa los datos o intenta iniciar sesión.</value></data>
   <data name="Credential_NotAllowed" xml:space="preserve"><value>No se autorizó el cambio. Comprueba la sesión, la contraseña actual o solicita un código nuevo.</value></data>
+  <data name="Credential_CodeExpired" xml:space="preserve"><value>El código venció. Solicita uno nuevo.</value></data>
+  <data name="Credential_CodeUnavailable" xml:space="preserve"><value>Este código ya no está disponible. Utiliza el más reciente o solicita otro.</value></data>
+  <data name="Credential_AttemptsExceeded" xml:space="preserve"><value>Se alcanzó el límite de intentos para este código. Solicita uno nuevo después del tiempo de espera.</value></data>
 </root>

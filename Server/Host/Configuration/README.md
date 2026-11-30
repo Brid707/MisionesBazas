@@ -126,3 +126,19 @@ continuidad segura), 11 (bitácora estructurada), 14 (recursos de idioma). La se
 el puerto de aplicación y el adaptador SMTP conserva la arquitectura hexagonal. No se agregan
 contratos WCF, tablas, credenciales ni consultas periódicas. No se infiere indisponibilidad
 general del proveedor a partir de un rechazo particular de un destinatario.
+
+## Avisos de confirmación del código
+
+El puerto del almacén devuelve EmailChallengeConfirmationResult, exclusivo de aplicación.
+El coordinador traduce el resultado a los estados públicos InvalidCode, CodeExpired,
+CodeUnavailable, AttemptsExceeded o Unavailable, conservando el contrato WCF existente.
+Un desafío ausente, consumido o sustituido comparte CodeUnavailable. Se comprueba propósito,
+consumo, vencimiento y presupuesto antes de comparar el código; el último fallo agota los intentos.
+Los desafíos de cuentas no elegibles conservan el mismo ciclo de rechazos y nunca autorizan acceso.
+La persistencia fallida no consume el código ni se presenta como error de digitación.
+
+El ViewModel bloquea confirmar cuando se necesita otro código y se restablece únicamente
+tras un reenvío aceptado. El servidor mantiene las validaciones aun con un cliente modificado.
+No se publica el contador de intentos ni se añaden tablas o campos WCF.
+Estándar v2.4: 2.14.1 (resultados coherentes), 16.2.2 y 16.2.3 (traducción y rechazos),
+14 y 15 (recursos localizados y MVVM). El enum interno no se serializa ni depende de WCF.

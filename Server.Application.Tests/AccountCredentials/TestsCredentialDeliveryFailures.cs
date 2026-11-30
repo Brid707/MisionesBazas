@@ -27,7 +27,8 @@ namespace Server.Application.Tests.AccountCredentials
             bool isRegistration)
         {
             var repository = Substitute.For<IAccountCredentialRepository>();
-            repository.FindEligibleAccountUserId("player@example.com", isRegistration).Returns(accountExists ? 7 : (int?)null);
+            repository.FindEligibleAccountUserId("player@example.com", isRegistration)
+                .Returns(accountExists ? 7 : (int?)null);
             var cryptography = Substitute.For<IAccountCredentialCryptography>();
             cryptography.GenerateVerificationCode().Returns("123456");
             cryptography.ComputeDigest(Arg.Any<string>()).Returns(new byte[] { 1 });
@@ -127,41 +128,18 @@ namespace Server.Application.Tests.AccountCredentials
         }
 
         [Test]
-        public void ServerStartup_CorruptChallengeSecret_ExitsWithFailureCode()
+        public void CreateCredentialHost_ConfigurationDirectoryIsFile_ThrowsIOException()
         {
-            string localDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-            string configuration = Path.Combine(localDirectory, "MisionesBazas", "Server", "Configuration");
-            Directory.CreateDirectory(configuration);
-            string secretPath = Path.Combine(configuration, "account-challenge-secret.bin");
-            File.WriteAllBytes(secretPath, new byte[] { 1 });
+            string configurationPath = Path.GetTempFileName();
             try
             {
-                string executable = Assembly.Load("Host").Location;
-                var startup = new System.Diagnostics.ProcessStartInfo(executable)
-                {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    WorkingDirectory = Path.GetDirectoryName(executable)
-                };
-                startup.EnvironmentVariables["LOCALAPPDATA"] = localDirectory;
-                using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(startup))
-                {
-                    bool exited = process.WaitForExit(15000);
-                    if (!exited)
-                    {
-                        process.Kill();
-                    }
-                    Assert.That(exited, Is.True, "Startup must not wait for console input after a secret failure.");
-                    Assert.That(process.ExitCode, Is.EqualTo(1));
-                }
+                TargetInvocationException failure = Assert.Throws<TargetInvocationException>(() =>
+                    CreateHost(configurationPath));
+                Assert.That(failure.InnerException, Is.TypeOf<IOException>());
             }
             finally
             {
-                File.Delete(secretPath);
-                Directory.Delete(configuration);
-                Directory.Delete(Path.GetDirectoryName(configuration));
-                Directory.Delete(Path.Combine(localDirectory, "MisionesBazas"));
-                Directory.Delete(localDirectory);
+                File.Delete(configurationPath);
             }
         }
 
@@ -173,13 +151,8 @@ namespace Server.Application.Tests.AccountCredentials
             try
             {
                 File.WriteAllBytes(Path.Combine(directory, "account-challenge-secret.bin"), new byte[] { 1 });
-                var loggerFactory = Substitute.For<ILoggerFactory>();
-                loggerFactory.CreateLogger(Arg.Any<Type>()).Returns(Substitute.For<ILoggerService>());
-                Type hosting = Assembly.Load("Host").GetType("Host.AccountCredentialHosting", true);
-                MethodInfo create = hosting.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic,
-                    null, new[] { typeof(IAccountAccessPolicy), typeof(ILoggerFactory), typeof(string) }, null);
                 TargetInvocationException failure = Assert.Throws<TargetInvocationException>(() =>
-                    create.Invoke(null, new object[] { Substitute.For<IAccountAccessPolicy>(), loggerFactory, directory }));
+                    CreateHost(directory));
                 Assert.That(failure.InnerException, Is.TypeOf<System.Security.Cryptography.CryptographicException>());
             }
             finally
@@ -187,6 +160,15 @@ namespace Server.Application.Tests.AccountCredentials
                 File.Delete(Path.Combine(directory, "account-challenge-secret.bin"));
                 Directory.Delete(directory);
             }
+        }
+        private static void CreateHost(string directory)
+        {
+            var loggerFactory = Substitute.For<ILoggerFactory>();
+            loggerFactory.CreateLogger(Arg.Any<Type>()).Returns(Substitute.For<ILoggerService>());
+            Type hosting = Assembly.Load("Host").GetType("Host.AccountCredentialHosting", true);
+            MethodInfo create = hosting.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic,
+                null, new[] { typeof(IAccountAccessPolicy), typeof(ILoggerFactory), typeof(string) }, null);
+            create.Invoke(null, new object[] { Substitute.For<IAccountAccessPolicy>(), loggerFactory, directory });
         }
     }
 }

@@ -133,19 +133,20 @@ namespace Infrastructure.Email
             }
         }
 
-        public bool ConfirmChallenge(AccountEmailChallengeConfirmation confirmation, Func<int, bool> markEmailVerified)
+        public EmailChallengeConfirmationResult ConfirmChallenge(AccountEmailChallengeConfirmation confirmation,
+            Func<int, bool> markEmailVerified)
         {
-            bool isConfirmed = false;
+            EmailChallengeConfirmationResult result = EmailChallengeConfirmationResult.UnavailableCode;
             AccountEmailChallengeState challenge = ReadChallenge(confirmation.ChallengeId);
-            if (challenge?.AccountUserId != null)
+            if (challenge != null)
             {
-                lock (AccountLock(challenge.AccountUserId.Value))
+                lock (AccountLock(challenge.AccountUserId.GetValueOrDefault()))
                 {
-                    isConfirmed = ConfirmForAccount(challenge, confirmation, markEmailVerified);
+                    result = ConfirmForAccount(challenge, confirmation, markEmailVerified);
                 }
             }
 
-            return isConfirmed;
+            return result;
         }
 
         private AccountEmailChallengeState ReadChallenge(Guid challengeId)
@@ -159,51 +160,85 @@ namespace Infrastructure.Email
             return challenge;
         }
 
-        private bool ConfirmForAccount(AccountEmailChallengeState challenge,
+        private EmailChallengeConfirmationResult ConfirmForAccount(AccountEmailChallengeState challenge,
             AccountEmailChallengeConfirmation confirmation, Func<int, bool> markEmailVerified)
         {
-            bool isValid;
+            EmailChallengeConfirmationResult result;
             lock (_stateLock)
             {
-                isValid = IsConfirmationValid(challenge, confirmation);
+                result = EvaluateConfirmation(challenge, confirmation);
             }
 
-            bool isConfirmed = isValid && (
-                confirmation.Purpose != AccountCredentialRules.RegistrationVerificationPurpose || markEmailVerified(
-                challenge.AccountUserId.Value));
-            if (isConfirmed)
+            if (result == EmailChallengeConfirmationResult.Confirmed)
             {
-                lock (_stateLock)
+                bool persisted = confirmation.Purpose != AccountCredentialRules.RegistrationVerificationPurpose ||
+                    markEmailVerified(challenge.AccountUserId.Value);
+                result = persisted ? EmailChallengeConfirmationResult.Confirmed
+                    : EmailChallengeConfirmationResult.Unavailable;
+                if (persisted)
                 {
-                    ConsumeChallenge(challenge, confirmation);
+                    lock (_stateLock)
+                    {
+                        ConsumeChallenge(challenge, confirmation);
+                    }
                 }
             }
 
-            return isConfirmed;
+            return result;
         }
 
-        private bool IsConfirmationValid(AccountEmailChallengeState challenge,
+        private EmailChallengeConfirmationResult EvaluateConfirmation(AccountEmailChallengeState challenge,
             AccountEmailChallengeConfirmation confirmation)
         {
-            bool isValid = !challenge.IsConsumed && challenge.Purpose == confirmation.Purpose &&
-                challenge.ExpiresAtUtc > confirmation.EvaluatedAtUtc && challenge.RemainingVerificationAttempts > 0;
-            if (isValid)
+            EmailChallengeConfirmationResult result = EmailChallengeConfirmationResult.UnavailableCode;
+            if (!challenge.IsConsumed && challenge.Purpose == confirmation.Purpose)
             {
-                isValid = DigestsMatch(challenge.VerificationCodeDigest, confirmation.VerificationCodeDigest);
-                if (!isValid)
+                result = EmailChallengeConfirmationResult.Expired;
+                if (challenge.ExpiresAtUtc > confirmation.EvaluatedAtUtc)
                 {
-                    challenge.RemainingVerificationAttempts--;
+                    result = EvaluateActiveCode(challenge, confirmation);
                 }
             }
 
-            if (isValid && confirmation.Purpose == AccountCredentialRules.PasswordRecoveryPurpose)
+            return result;
+        }
+
+        private EmailChallengeConfirmationResult EvaluateActiveCode(AccountEmailChallengeState challenge,
+            AccountEmailChallengeConfirmation confirmation)
+        {
+            EmailChallengeConfirmationResult result = EmailChallengeConfirmationResult.AttemptsExceeded;
+            if (challenge.RemainingVerificationAttempts > 0)
+            {
+                bool matches = DigestsMatch(challenge.VerificationCodeDigest, confirmation.VerificationCodeDigest);
+                if (!matches || !challenge.AccountUserId.HasValue)
+                {
+                    challenge.RemainingVerificationAttempts--;
+                    result = challenge.RemainingVerificationAttempts == 0
+                        ? EmailChallengeConfirmationResult.AttemptsExceeded
+                        : EmailChallengeConfirmationResult.InvalidCode;
+                }
+                else
+                {
+                    result = EvaluateAuthorizationCapacity(confirmation);
+                }
+            }
+
+            return result;
+        }
+
+        private EmailChallengeConfirmationResult EvaluateAuthorizationCapacity(
+            AccountEmailChallengeConfirmation confirmation)
+        {
+            bool hasCapacity = true;
+            if (confirmation.Purpose == AccountCredentialRules.PasswordRecoveryPurpose)
             {
                 RemoveExpiredAuthorizations(confirmation.EvaluatedAtUtc);
-                isValid = _resetAuthorizations.Count < MaximumStoredResetAuthorizations &&
+                hasCapacity = _resetAuthorizations.Count < MaximumStoredResetAuthorizations &&
                     !_resetAuthorizations.ContainsKey(Convert.ToBase64String(confirmation.ResetAuthorizationDigest));
             }
 
-            return isValid;
+            return hasCapacity ? EmailChallengeConfirmationResult.Confirmed
+                : EmailChallengeConfirmationResult.Unavailable;
         }
 
         private void ConsumeChallenge(AccountEmailChallengeState challenge,
