@@ -33,6 +33,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsCredentialDeliveryFailures.cs" />
+    <Compile Include="Security\TestsWcfTransportSecurity.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Host\Host.csproj" />

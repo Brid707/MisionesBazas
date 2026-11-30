@@ -314,8 +314,8 @@ namespace ViewModel.ViewModels
                     _accountBanCountdownTimer?.Dispose();
                     AccountBanFeedbackText = string.Empty;
                     _loginServiceClient?.Abort();
-                    EndpointAddress endpointAddress = new EndpointAddress(
-                        ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.UserLoginServicePath));
+                    EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                        ServerEndpointConfig.UserLoginServicePath);
                     _loginServiceClient = new UserLoginClient(context, LoginEndpointConfigurationName,
                         endpointAddress);
                     stage = "ChannelOpening";

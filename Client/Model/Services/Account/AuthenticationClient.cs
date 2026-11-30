@@ -98,8 +98,8 @@ namespace Model.Services
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
-            EndpointAddress endpointAddress = new EndpointAddress(
-                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.UserLoginServicePath));
+            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                ServerEndpointConfig.UserLoginServicePath);
             _client = new UserLoginClient(instanceContext, EndpointConfigurationName, endpointAddress);
         }
 

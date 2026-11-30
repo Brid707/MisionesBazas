@@ -36,8 +36,8 @@ namespace Model.Services
             string stage = "Configuration";
             try
             {
-                EndpointAddress endpointAddress = new EndpointAddress(
-                    ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.AccountCredentialServicePath));
+                EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                    ServerEndpointConfig.AccountCredentialServicePath);
                 factory = new ChannelFactory<IAccountCredentialService>(EndpointConfigurationName, endpointAddress);
                 IAccountCredentialService service = factory.CreateChannel();
                 channel = (IClientChannel)service;

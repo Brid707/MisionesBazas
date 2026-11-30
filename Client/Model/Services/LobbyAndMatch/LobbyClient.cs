@@ -374,8 +374,8 @@ namespace Model.Services
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
-            EndpointAddress endpointAddress = new EndpointAddress(
-                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.LobbyServicePath));
+            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                ServerEndpointConfig.LobbyServicePath);
             _client = new LobbyServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
             _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
             _client.InnerChannel.Faulted += OnLobbyChannelDisconnected;

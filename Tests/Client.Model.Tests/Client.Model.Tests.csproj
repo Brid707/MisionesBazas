@@ -35,6 +35,7 @@
     <Compile Include="AccountCredentials\TestsCredentialClientFailures.cs" />
     <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
     <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
+    <Compile Include="Security\TestsClientTransportSecurity.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />

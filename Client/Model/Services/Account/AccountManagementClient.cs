@@ -14,9 +14,9 @@ namespace Model.Services
     public sealed class AccountManagementClient : IAccountManagementClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IAccountManagementService";
-        private const string FallbackEndpointLogTemplate =
+        private const string ConfigurationFailedLogTemplate =
             "Configured account management endpoint failed to load ({ExceptionType}); " +
-            "falling back to default NetTcp endpoint.";
+            "refusing to fall back to an unprotected channel.";
         private const string RegisterUserOperationName = "RegisterUserAsync";
 
         private readonly ILoggerService _logger;
@@ -54,21 +54,28 @@ namespace Model.Services
             try
             {
                 EnsureFactoryIsOpen();
-                channel = _channelFactory.CreateChannel();
-
-                OperationResultContract response = await channel.RegisterUserAsync(payload);
-
-                if (response != null)
+                if (_channelFactory == null)
                 {
-                    registrationResult = new AccountRegistrationResult
-                    {
-                        IsSuccess = response.IsSuccess,
-                        ErrorCode = response.ErrorCode,
-                        Message = response.Message
-                    };
+                    RaiseConnectionError(AuthenticationErrorType.ConnectionFailed);
                 }
+                else
+                {
+                    channel = _channelFactory.CreateChannel();
 
-                GameChannelCloser.CloseChannel(channel, _logger);
+                    OperationResultContract response = await channel.RegisterUserAsync(payload);
+
+                    if (response != null)
+                    {
+                        registrationResult = new AccountRegistrationResult
+                        {
+                            IsSuccess = response.IsSuccess,
+                            ErrorCode = response.ErrorCode,
+                            Message = response.Message
+                        };
+                    }
+
+                    GameChannelCloser.CloseChannel(channel, _logger);
+                }
             }
             catch (EndpointNotFoundException ex)
             {
@@ -97,32 +104,29 @@ namespace Model.Services
         {
             try
             {
-                EndpointAddress endpointAddress = new EndpointAddress(
-                    ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.AccountManagementServicePath));
+                EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                    ServerEndpointConfig.AccountManagementServicePath);
                 _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(
                     EndpointConfigurationName, endpointAddress);
             }
             catch (ConfigurationErrorsException ex)
             {
-                InitializeDefaultChannelFactory(ex.GetType().Name);
+                HandleConfigurationFailure(ex.GetType().Name);
             }
             catch (InvalidOperationException ex)
             {
-                InitializeDefaultChannelFactory(ex.GetType().Name);
+                HandleConfigurationFailure(ex.GetType().Name);
             }
             catch (CommunicationException ex)
             {
-                InitializeDefaultChannelFactory(ex.GetType().Name);
+                HandleConfigurationFailure(ex.GetType().Name);
             }
         }
 
-        private void InitializeDefaultChannelFactory(string exceptionTypeName)
+        private void HandleConfigurationFailure(string exceptionTypeName)
         {
-            _logger.Warning(FallbackEndpointLogTemplate, exceptionTypeName);
-            NetTcpBinding binding = new NetTcpBinding(SecurityMode.None);
-            EndpointAddress endpointAddress = new EndpointAddress(
-                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.AccountManagementServicePath));
-            _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(binding, endpointAddress);
+            _logger.Warning(ConfigurationFailedLogTemplate, exceptionTypeName);
+            _channelFactory = null;
         }
 
         private void EnsureFactoryIsOpen()

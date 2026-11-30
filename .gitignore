@@ -63,3 +63,11 @@ App.local.config
 ConnectionStrings.local.config
 Secrets.config
 *.secrets.config
+
+# Local TLS/mTLS certificates and private keys
+*.pfx
+*.p12
+*.cer
+*.crt
+*.key
+

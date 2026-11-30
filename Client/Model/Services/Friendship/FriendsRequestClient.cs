@@ -201,8 +201,8 @@ namespace Model.Services
 
         private void InitializeClient()
         {
-            EndpointAddress endpointAddress = new EndpointAddress(
-                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.FriendsRequestServicePath));
+            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                ServerEndpointConfig.FriendsRequestServicePath);
             _client = new FriendsRequestServiceClient(EndpointConfigurationName, endpointAddress);
         }
 

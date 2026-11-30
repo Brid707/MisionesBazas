@@ -6,6 +6,7 @@ using System.ServiceModel.Description;
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
+using Host.Security;
 using Infrastructure.Email;
 using Persistence.Repository;
 using Persistence.Security;
@@ -94,6 +95,7 @@ namespace Host
                 binding.MaxReceivedMessageSize = MaximumCredentialMessageBytes;
                 binding.ReaderQuotas.MaxStringContentLength = MaximumCredentialStringCharacters;
                 host.AddServiceEndpoint(typeof(IAccountCredentialService), binding, string.Empty);
+                HostTlsCertificateConfigurator.Configure(host);
                 host.Description.Behaviors.Add(new ServiceMetadataBehavior());
                 host.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
                     MetadataExchangeBindings.CreateMexTcpBinding(), "mex");

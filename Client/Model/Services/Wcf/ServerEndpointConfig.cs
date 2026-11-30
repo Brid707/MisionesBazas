@@ -1,5 +1,7 @@
 using System;
+using System.Configuration;
 using System.Globalization;
+using System.ServiceModel;
 
 namespace Model.Services
 {
@@ -18,6 +20,11 @@ namespace Model.Services
         /// </summary>
         public const int ServerPort = 8090;
 
+        /// <summary>
+        /// Expected DNS identity verified against the server X.509 certificate during TLS negotiation.
+        /// </summary>
+        public const string ServerTlsCertificateDnsName = "TrickTakingMissionsServer";
+
         public const string UserLoginServicePath = "UserLoginService";
         public const string LobbyServicePath = "LobbyService";
         public const string AccountManagementServicePath = "AccountManagementService";
@@ -28,6 +35,8 @@ namespace Model.Services
         public const string ProfileImageServicePath = "ProfileImageService";
 
         private const char PathSeparatorChar = '/';
+        private const string ServerIpSettingKey = "ServerIp";
+        private const string ServerCertificateDnsSettingKey = "ServerTlsCertificateDnsName";
         private const string Ipv6HostPrefix = "[";
         private const string Ipv6HostFormat = "[{0}]";
         private const string NetTcpUriFormat = "net.tcp://{0}:{1}/{2}";
@@ -45,11 +54,30 @@ namespace Model.Services
                 throw new ArgumentException(EmptyServicePathMessage, nameof(servicePath));
             }
 
+            string configuredServerIp = ConfigurationManager.AppSettings[ServerIpSettingKey];
+            string targetHost = string.IsNullOrWhiteSpace(configuredServerIp)
+                ? ServerIp.Trim()
+                : configuredServerIp.Trim();
             string normalizedPath = servicePath.Trim().TrimStart(PathSeparatorChar);
-            string formattedHost = FormatHostForUri(ServerIp.Trim());
+            string formattedHost = FormatHostForUri(targetHost);
             string uriText = string.Format(CultureInfo.InvariantCulture, NetTcpUriFormat, formattedHost, ServerPort,
                 normalizedPath);
             return new Uri(uriText);
+        }
+
+        /// <summary>
+        /// Builds the Net.TCP <see cref="EndpointAddress"/> with the expected server TLS DNS identity.
+        /// </summary>
+        /// <param name="servicePath">Relative WCF service path.</param>
+        /// <returns>An <see cref="EndpointAddress"/> bound to the configured server TLS DNS identity.</returns>
+        public static EndpointAddress BuildEndpointAddress(string servicePath)
+        {
+            Uri serviceUri = BuildServiceUri(servicePath);
+            string configuredDnsName = ConfigurationManager.AppSettings[ServerCertificateDnsSettingKey];
+            string dnsName = string.IsNullOrWhiteSpace(configuredDnsName)
+                ? ServerTlsCertificateDnsName
+                : configuredDnsName.Trim();
+            return new EndpointAddress(serviceUri, EndpointIdentity.CreateDnsIdentity(dnsName));
         }
 
         /// <summary>

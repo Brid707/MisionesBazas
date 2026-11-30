@@ -4,6 +4,7 @@ using System.ServiceModel.Description;
 
 using Application.Ports;
 using Application.UseCases;
+using Host.Security;
 using Persistence.Repository;
 using Services.Contracts;
 using Services.Security;
@@ -30,6 +31,7 @@ namespace Host
                 new GuestLobbyProfileAccessPolicy());
             var profileHost = new ServiceHost(service, new Uri(ProfileEndpointAddress));
             profileHost.AddServiceEndpoint(typeof(IPlayerProfileService), CreateBinding(), string.Empty);
+            HostTlsCertificateConfigurator.Configure(profileHost);
             if (profileHost.Description.Behaviors.Find<ServiceMetadataBehavior>() == null)
             {
                 profileHost.Description.Behaviors.Add(new ServiceMetadataBehavior { HttpGetEnabled = false });

@@ -99,13 +99,49 @@ por propósito/consumo único y disponibilidad por límites y respuestas control
 hexadecimal se mantiene por compatibilidad con las cuentas existentes. El SAD se actualizará
 por separado. Estas decisiones no se presentan como mandatos específicos de Gmail del estándar.
 
-## Configuración local de WCF
+## Configuración local de WCF y transporte mTLS (Estándar v2.4, apartado 16.4.1)
+
+Todos los servicios WCF (`PlayerProfileService`, `AccountCredentialService`, `UserLoginService`,
+`AccountManagementService`, `LobbyService`, `FriendshipService`, `FriendsRequestService` y
+`ProfileImageService`) utilizan `NetTcpBinding` con `SecurityMode.Transport`,
+`TcpClientCredentialType.Certificate`, `ProtectionLevel.EncryptAndSign` y `SslProtocols.Tls12`
+(TLS 1.2 mutuo respaldado por una CA raíz local).
+
+- **Decisión arquitectónica:** mTLS con certificados X.509 en `CurrentUser` permite cifrar,
+  firmar y autenticar ambos extremos tanto en `localhost` como en redes locales (LAN) sin
+  dominio Active Directory ni privilegios de administrador local. `ChainTrust` valida firma,
+  vigencia, cadena hacia `CN=TrickTakingMissionsRootCA` y propósito EKU; `revocationMode="NoCheck"`
+  evita consultas CRL/OCSP inexistentes en una CA local sin desactivar la validación de confianza.
+- **Identidad del servidor:** los clientes validan `<identity><dns value="TrickTakingMissionsServer" />`,
+  lo que permite conectar por `localhost` o por dirección IP LAN sin deshabilitar la verificación.
+
+### Aprovisionamiento en el equipo del servidor (y pruebas en `localhost`)
+
+1. Detén `Host.exe` y `View.exe`.
+2. Abre PowerShell con la misma cuenta de Windows que ejecutará `Host.exe`.
+3. Desde esta carpeta ejecuta `./Configure-TlsCertificates.ps1`.
+4. Si otros equipos se conectarán por LAN, indica la IP LAN del servidor y responde `s` para
+   exportar el paquete de cliente en `%LOCALAPPDATA%/MisionesBazas/Server/Configuration/TlsExport`.
+5. Reinicia `Host.exe` y `View.exe`.
+
+### Instalación en equipos cliente (LAN)
+
+1. Copia únicamente `TrickTakingMissionsRootCA.cer` y `TrickTakingMissionsClient.pfx` desde la
+   carpeta `TlsExport` del servidor al equipo cliente (nunca copies la clave privada del servidor
+   ni subas archivos `.pfx`/`.cer` a Git).
+2. En el equipo cliente ejecuta `./Install-ClientTlsCertificate.ps1` e indica la carpeta donde
+   copiaste ambos archivos y la contraseña temporal del `.pfx`.
+3. Actualiza las direcciones `net.tcp://<IP_DEL_SERVIDOR>:8090/...` en `View.exe.config` (o
+   `App.config` antes de compilar), conservando `<identity><dns value="TrickTakingMissionsServer" />`.
+
+### Sincronización con `App.local.config`
 
 Si existe `Server/Host/App.local.config`, `Server/Directory.Build.targets` lo usa como
 configuración completa al compilar. Un archivo local antiguo puede ocultar los bindings
 nuevos de App.config. Conserva tu sección connectionStrings, pero mantén system.serviceModel
-sincronizado con App.config, incluido PlayerProfileBinding con Transport y EncryptAndSign.
-No copies la conexión privada de otra computadora ni cambies a SecurityMode.None para evitar
+sincronizado con App.config, incluidos `PlayerProfileBinding`, `SecureSessionBinding` (con
+`Transport`, `Certificate`, `EncryptAndSign` y `Tls12`) y `<serviceCredentials>`.
+No copies la conexión privada de otra computadora ni cambies a `SecurityMode.None` para evitar
 el error. Después recompila y reinicia Host; un proceso abierto no recarga esa configuración.
 
 ## Fallos posteriores a aceptar una solicitud

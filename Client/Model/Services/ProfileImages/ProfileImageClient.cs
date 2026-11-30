@@ -1,7 +1,11 @@
 using System;
 using System.Configuration;
 using System.Net.Security;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel;
+using System.ServiceModel.Security;
 using System.Threading.Tasks;
 using Model.ProfileImageService;
 using Model.Security;
@@ -19,6 +23,10 @@ namespace Model.Services
         private const int CloseTimeoutSeconds = 2;
         private const int OpenTimeoutSeconds = 5;
         private const int SendTimeoutSeconds = 10;
+        private const string ServerCertificateDnsSettingKey = "ServerTlsCertificateDnsName";
+        private const string ClientCertificateSubjectSettingKey = "ClientTlsCertificateSubject";
+        private const string DefaultServerCertificateDnsName = "TrickTakingMissionsServer";
+        private const string DefaultClientCertificateSubject = "TrickTakingMissionsClient";
         private const string ConnectionFailedLogTemplate = "Profile image connection failed: {ExceptionType}.";
         private const string ConnectionTimedOutLogTemplate = "Profile image connection timed out: {ExceptionType}.";
 
@@ -114,6 +122,10 @@ namespace Model.Services
             {
                 throw TranslateSetupFailure(ex);
             }
+            catch (CryptographicException ex)
+            {
+                throw TranslateSetupFailure(ex);
+            }
             return result;
         }
 
@@ -130,21 +142,48 @@ namespace Model.Services
                 CommunicationState.Opened)
             {
                 Dispose();
-                var binding = new NetTcpBinding(SecurityMode.None)
-                {
-                    MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                    MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                    CloseTimeout = TimeSpan.FromSeconds(CloseTimeoutSeconds),
-                    OpenTimeout = TimeSpan.FromSeconds(OpenTimeoutSeconds),
-                    SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds)
-                };
-                binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
+                NetTcpBinding binding = CreateBinding();
+                string serverDnsName = ReadSettingOrDefault(
+                    ServerCertificateDnsSettingKey, DefaultServerCertificateDnsName);
+                string clientSubject = ReadSettingOrDefault(
+                    ClientCertificateSubjectSettingKey, DefaultClientCertificateSubject);
+                var endpointAddress = new EndpointAddress(
+                    new Uri(_endpointAddress), EndpointIdentity.CreateDnsIdentity(serverDnsName));
                 _channelFactory = new DuplexChannelFactory<IProfileImageService>(new InstanceContext(this),
-                    binding, new EndpointAddress(_endpointAddress));
+                    binding, endpointAddress);
+                _channelFactory.Credentials.ClientCertificate.SetCertificate(
+                    StoreLocation.CurrentUser, StoreName.My, X509FindType.FindBySubjectName, clientSubject);
+                _channelFactory.Credentials.ServiceCertificate.Authentication.CertificateValidationMode =
+                    X509CertificateValidationMode.ChainTrust;
+                _channelFactory.Credentials.ServiceCertificate.Authentication.RevocationMode =
+                    X509RevocationMode.NoCheck;
                 _channelFactory.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
                 _profileImageChannel = _channelFactory.CreateChannel();
                 ((ICommunicationObject)_profileImageChannel).Open();
             }
+        }
+
+        internal static NetTcpBinding CreateBinding()
+        {
+            var binding = new NetTcpBinding(SecurityMode.Transport)
+            {
+                MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
+                MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
+                CloseTimeout = TimeSpan.FromSeconds(CloseTimeoutSeconds),
+                OpenTimeout = TimeSpan.FromSeconds(OpenTimeoutSeconds),
+                SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds)
+            };
+            binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.Certificate;
+            binding.Security.Transport.ProtectionLevel = ProtectionLevel.EncryptAndSign;
+            binding.Security.Transport.SslProtocols = SslProtocols.Tls12;
+            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
+            return binding;
+        }
+
+        private static string ReadSettingOrDefault(string settingKey, string defaultValue)
+        {
+            string configured = ConfigurationManager.AppSettings[settingKey];
+            return string.IsNullOrWhiteSpace(configured) ? defaultValue : configured;
         }
 
         public void Dispose()

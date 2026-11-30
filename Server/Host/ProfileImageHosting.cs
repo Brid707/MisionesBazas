@@ -2,11 +2,13 @@ using System;
 using System.Configuration;
 using System.IO;
 using System.Net.Security;
+using System.Security.Authentication;
 using System.ServiceModel;
 using System.ServiceModel.Description;
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
+using Host.Security;
 using Infrastructure.ProfileImages;
 using Persistence.Repository;
 using ProfileImages;
@@ -52,15 +54,9 @@ namespace Host
             string endpointAddress = ConfigurationManager.AppSettings[ProfileImageEndpointAddressSettingKey] ??
                 DefaultEndpointAddress;
             var host = new ServiceHost(service, new Uri(endpointAddress));
-            var binding = new NetTcpBinding(SecurityMode.None)
-            {
-                MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds),
-                ReceiveTimeout = TimeSpan.FromMinutes(ReceiveTimeoutMinutes)
-            };
-            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
+            NetTcpBinding binding = CreateBinding();
             host.AddServiceEndpoint(typeof(IProfileImageService), binding, string.Empty);
+            HostTlsCertificateConfigurator.Configure(host);
             if (host.Description.Behaviors.Find<ServiceMetadataBehavior>() == null)
             {
                 host.Description.Behaviors.Add(new ServiceMetadataBehavior { HttpGetEnabled = false });
@@ -74,6 +70,22 @@ namespace Host
                 MaxConcurrentInstances = MaximumConcurrentInstances
             });
             return host;
+        }
+
+        internal static NetTcpBinding CreateBinding()
+        {
+            var binding = new NetTcpBinding(SecurityMode.Transport)
+            {
+                MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
+                MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
+                SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds),
+                ReceiveTimeout = TimeSpan.FromMinutes(ReceiveTimeoutMinutes)
+            };
+            binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.Certificate;
+            binding.Security.Transport.ProtectionLevel = ProtectionLevel.EncryptAndSign;
+            binding.Security.Transport.SslProtocols = SslProtocols.Tls12;
+            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
+            return binding;
         }
     }
 }

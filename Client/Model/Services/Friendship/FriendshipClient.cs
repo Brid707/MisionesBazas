@@ -241,8 +241,8 @@ namespace Model.Services
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
-            EndpointAddress endpointAddress = new EndpointAddress(
-                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.FriendshipServicePath));
+            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
+                ServerEndpointConfig.FriendshipServicePath);
             _client = new FriendshipServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
             _client.InnerChannel.Faulted += OnFriendshipChannelDisconnected;
             _client.InnerChannel.Closed += OnFriendshipChannelDisconnected;
