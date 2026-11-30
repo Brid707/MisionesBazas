@@ -23,7 +23,6 @@ namespace View
         private const string LogsFolderName = "Logs";
         private const string ClientLogFileName = "ClientTrickTakingMissions.log";
         private const string ProfileImageEndpointSettingKey = "ProfileImageEndpointAddress";
-        private const string DefaultProfileImageEndpointAddress = "net.tcp://localhost:8090/ProfileImageService";
         private const string ClientStartedTemplate = "TrickTakingMissions desktop client started.";
         private const string ClientExitingTemplate =
             "TrickTakingMissions desktop client exiting with code {ExitCode}.";
@@ -104,8 +103,10 @@ namespace View
 
         private void InitializeProfileImageCache(ILoggerFactory loggerFactory)
         {
-            string endpointAddress = ConfigurationManager.AppSettings[ProfileImageEndpointSettingKey] ??
-                DefaultProfileImageEndpointAddress;
+            string configuredEndpoint = ConfigurationManager.AppSettings[ProfileImageEndpointSettingKey];
+            string endpointAddress = string.IsNullOrWhiteSpace(configuredEndpoint)
+                ? ServerEndpointConfig.BuildServiceAddress(ServerEndpointConfig.ProfileImageServicePath)
+                : configuredEndpoint;
             ProfileImageClient profileImageClient = new ProfileImageClient(
                 endpointAddress,
                 loggerFactory.CreateLogger<ProfileImageClient>());

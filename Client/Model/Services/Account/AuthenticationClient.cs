@@ -10,6 +10,7 @@ namespace Model.Services
     /// </summary>
     public sealed class AuthenticationClient : IUserLoginCallback, IDisposable
     {
+        private const string EndpointConfigurationName = "NetTcpBinding_IUserLogin";
         private const string DisposeCloseFaultTemplate =
             "Communication fault ({ExceptionType}) while closing authentication channel during dispose; aborting.";
         private const string DisposeTimeoutTemplate =
@@ -96,7 +97,9 @@ namespace Model.Services
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
-            _client = new UserLoginClient(instanceContext);
+            EndpointAddress endpointAddress = new EndpointAddress(
+                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.UserLoginServicePath));
+            _client = new UserLoginClient(instanceContext, EndpointConfigurationName, endpointAddress);
         }
 
         private void EnsureClientIsOpen()

@@ -966,4 +966,14 @@
   <data name="Profile_ConnectionFailed" xml:space="preserve"><value>We could not connect to load this profile. Check your connection and try again.</value></data>
   <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>The server took too long to load the profile. Try again.</value></data>
   <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>The profile connection could not start because of a client configuration problem.</value></data>
+  <data name="Match_Message_DisconnectedTimeout" xml:space="preserve"><value>Your reconnection grace period expired or the match continued without you. Returning to the main menu.</value></data>
+  <data name="Lobby_Error_ConnectionLost" xml:space="preserve"><value>Connection to the server was lost while in the lobby. Returning to the main menu.</value></data>
+  <data name="Match_Reconnection_WaitingFeedback" xml:space="preserve"><value>Match paused while waiting for player reconnection.</value></data>
+  <data name="Match_Reconnection_PeerTitle" xml:space="preserve"><value>Waiting for reconnection</value></data>
+  <data name="Match_Reconnection_PeerPrompt" xml:space="preserve"><value>lost connection. The match will resume automatically if they reconnect.</value></data>
+  <data name="Match_Reconnection_TimeRemainingLabel" xml:space="preserve"><value>Grace time remaining:</value></data>
+  <data name="Match_Reconnection_LocalTitle" xml:space="preserve"><value>Connection lost</value></data>
+  <data name="Match_Reconnection_LocalPrompt" xml:space="preserve"><value>Internet connection lost. Automatically attempting to reconnect to the match...</value></data>
+  <data name="Match_Reconnection_Button_Retry" xml:space="preserve"><value>Retry now</value></data>
+  <data name="GameMenu_Banner_Offline" xml:space="preserve"><value>No internet connection — Waiting to reconnect...</value></data>
 </root>

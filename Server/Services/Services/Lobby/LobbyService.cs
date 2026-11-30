@@ -267,12 +267,7 @@ namespace Services.Services
             if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null &&
                 lobbyActionOutcome.AffectedPlayer != null)
             {
-                string canonicalCode = lobbyActionOutcome.Lobby.LobbyCode;
-                RegisterCurrentCallback(canonicalCode, userId);
-
-                LobbyPlayer joinedPlayer = MapToPlayerDto(lobbyActionOutcome.AffectedPlayer);
-                BroadcastToRoom(canonicalCode, userId, callback => callback.OnPlayerJoinedLobby(joinedPlayer));
-                PublishLobbyState(lobbyActionOutcome);
+                HandlePostJoinNotifications(lobbyActionOutcome, userId);
             }
 
             LobbyResult entryDecision = MapToLobbyResult(lobbyActionOutcome);
@@ -283,6 +278,33 @@ namespace Services.Services
             }
 
             return entryDecision;
+        }
+
+        private void HandlePostJoinNotifications(LobbyActionOutcome joinOutcome, int joinedUserId)
+        {
+            string canonicalCode = joinOutcome.Lobby.LobbyCode;
+            RegisterCurrentCallback(canonicalCode, joinedUserId);
+
+            if (joinOutcome.Lobby.Status == LobbyRoomRules.StatusInGame)
+            {
+                PublishInGameReconnectionIfChanged(canonicalCode, joinedUserId);
+            }
+            else
+            {
+                LobbyPlayer joinedPlayer = MapToPlayerDto(joinOutcome.AffectedPlayer);
+                BroadcastToRoom(canonicalCode, joinedUserId, callback => callback.OnPlayerJoinedLobby(joinedPlayer));
+                PublishLobbyState(joinOutcome);
+            }
+        }
+
+        private void PublishInGameReconnectionIfChanged(string lobbyCode, int participantUserId)
+        {
+            MatchReconnectionCommit matchReconnectionCommit = _lobbyUseCase.Match?.MarkParticipantReconnected(
+                lobbyCode, participantUserId);
+            if (matchReconnectionCommit != null && matchReconnectionCommit.HasStateChanged)
+            {
+                PublishMatchStateChange(lobbyCode, matchReconnectionCommit.CommittedMatchStateVersion);
+            }
         }
 
         public void LeaveLobby(string lobbyCode, int userId)
@@ -887,6 +909,19 @@ namespace Services.Services
             return _matchDepartureService.SubmitDepartureResolutionVote(submission, participantUserId);
         }
 
+        public void ExpireDisconnectedMatchParticipant(string lobbyCode, int participantUserId)
+        {
+            if (!string.IsNullOrWhiteSpace(lobbyCode) && participantUserId != 0)
+            {
+                LobbyActionOutcome leaveLobbyOutcome = _lobbyUseCase.LeaveLobby(lobbyCode, participantUserId);
+                if (leaveLobbyOutcome.IsSuccess)
+                {
+                    UnregisterCallback(lobbyCode, participantUserId);
+                    NotifyRoomOrMatchDeparture(lobbyCode, leaveLobbyOutcome, participantUserId);
+                }
+            }
+        }
+
         private void EnsureMatchActionSessionBudget()
         {
             lock (_matchActionRequestGate)
@@ -911,6 +946,8 @@ namespace Services.Services
             {
                 EnsureParticipantOperationAllowed(participantUserId);
                 EnsureRegisteredRoomChannel(lobbyCode, participantUserId);
+                LobbyMatchPresence.Touch(NormalizeRoomKey(lobbyCode), participantUserId,
+                    OperationContext.Current?.SessionId);
             }
             catch (FaultException)
             {

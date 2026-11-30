@@ -41,9 +41,11 @@ namespace ViewModel.ViewModels
         private const string MissionDraftSelectOrPassKey = "MissionDraft_Label_SelectOrPass";
         private const string MatchCommunicationActiveKey = "Match_Notice_CommunicationActive";
         private const string MatchDepartureVotingKey = "Match_Departure_VotingFeedback";
-        private const string LogMatchSynchronizationFailed =
-            "Match synchronization failed for LobbyCode={LobbyCode} (FeedbackKey={FeedbackKey}," +
-            " ExceptionType={ExceptionType}).";
+        private const string MatchReconnectionWaitingKey = "Match_Reconnection_WaitingFeedback";
+        private const string FaultMatchUnavailable = "MatchUnavailable";
+        private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
+        private const string LogMatchSynchronizationFailed = "Match synchronization failed for LobbyCode={LobbyCode} " +
+            "(FeedbackKey={FeedbackKey}, ExceptionType={ExceptionType}).";
 
         private readonly string _lobbyCode;
         private readonly int _participantUserId;
@@ -153,6 +155,14 @@ namespace ViewModel.ViewModels
                 SetFeedbackAction = key => MatchFeedbackResourceKey = key
             });
 
+            Reconnection = new MatchReconnectionViewModel(new MatchReconnectionContext
+            {
+                SnapshotProvider = () => _confirmedMatchSnapshot,
+                ParticipantNameResolver = GetParticipantName,
+                SynchronizeMatchAction = SynchronizeMatchAsync,
+                UiContext = _uiContext
+            });
+
             Instructions.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Evaluation.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Transition.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
@@ -162,6 +172,7 @@ namespace ViewModel.ViewModels
             Radio.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             Distress.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
             DepartureResolution.PropertyChanged += (sender, e) => OnPropertyChanged(e.PropertyName);
+            Reconnection.PropertyChanged += (sender, e) => OnPropertyChanged(e.PropertyName);
 
             PlayCardCommand = new AsyncRelayCommand(SubmitSelectedCardAsync, CanPlaySelectedCard);
             RetryPendingMatchRequestCommand = new AsyncRelayCommand(SynchronizeMatchAsync,
@@ -177,6 +188,8 @@ namespace ViewModel.ViewModels
 
         public event EventHandler<MatchParticipantsChangedEventArgs> MatchParticipantsChanged;
 
+        public event EventHandler MatchAccessLost;
+
         // Sub-viewmodels
         public MatchInstructionsViewModel Instructions { get; }
         public MatchEvaluationViewModel Evaluation { get; }
@@ -187,6 +200,7 @@ namespace ViewModel.ViewModels
         public MatchRadioCommunicationViewModel Radio { get; }
         public MatchDistressViewModel Distress { get; }
         public MatchDepartureResolutionViewModel DepartureResolution { get; }
+        public MatchReconnectionViewModel Reconnection { get; }
 
         // Local Board collections and commands
         public ObservableCollection<HandCardViewModel> OwnHandCards { get; }
@@ -250,7 +264,8 @@ namespace ViewModel.ViewModels
         public ICommand SelectMissionObjectiveCommand => ObjectiveDraft.SelectMissionObjectiveCommand;
         public ICommand PassObjectiveDraftCommand => ObjectiveDraft.PassObjectiveDraftCommand;
         public bool IsMissionPreparationComplete => ObjectiveDraft.IsMissionPreparationComplete;
-        public bool IsObjectiveDraftVisible => !IsDepartureVoteVisible && ObjectiveDraft.IsObjectiveDraftVisible;
+        public bool IsObjectiveDraftVisible => !IsDepartureVoteVisible && !IsReconnectionOverlayVisible &&
+            ObjectiveDraft.IsObjectiveDraftVisible;
         public string CurrentObjectiveDraftPlayerName => ObjectiveDraft.CurrentObjectiveDraftPlayerName;
 
         // Passthroughs: FinalPreparation
@@ -283,7 +298,8 @@ namespace ViewModel.ViewModels
         public ICommand RespondCapableCommand => SpecialPreparation.RespondCapableCommand;
         public ICommand RespondNotCapableCommand => SpecialPreparation.RespondNotCapableCommand;
         public bool IsSpecialPreparationVisible =>
-            !IsDepartureVoteVisible && SpecialPreparation.IsSpecialPreparationVisible;
+            !IsDepartureVoteVisible && !IsReconnectionOverlayVisible &&
+            SpecialPreparation.IsSpecialPreparationVisible;
         public bool IsRoleAssignmentVisible => SpecialPreparation.IsRoleAssignmentVisible;
         public bool IsBlindResponseChoiceVisible => SpecialPreparation.IsBlindResponseChoiceVisible;
         public bool AreBlindResponsesVisible => SpecialPreparation.AreBlindResponsesVisible;
@@ -377,7 +393,8 @@ namespace ViewModel.ViewModels
         public bool CanConfirmDistressCard => Distress.CanConfirmDistressCard;
         public bool HasLocalPlayerCommunicated => Distress.HasLocalPlayerCommunicated;
         public bool HasAnyPlayerCommunicated => Distress.HasAnyPlayerCommunicated;
-        public bool CanUseDistressSignal => !IsDepartureVoteVisible && Distress.CanUseDistressSignal;
+        public bool CanUseDistressSignal => !IsDepartureVoteVisible && !IsReconnectionOverlayVisible &&
+            Distress.CanUseDistressSignal;
 
         // Passthroughs: Departure Resolution
         public bool IsDepartureVoteVisible => DepartureResolution.IsDepartureVoteVisible;
@@ -387,6 +404,15 @@ namespace ViewModel.ViewModels
         public ICommand VoteContinueWithThreePlayersCommand =>
             DepartureResolution.VoteContinueWithThreePlayersCommand;
         public ICommand VoteReturnToLobbyCommand => DepartureResolution.VoteReturnToLobbyCommand;
+
+        // Passthroughs: Reconnection
+        public bool IsLocalConnectionLost => Reconnection.IsLocalConnectionLost;
+        public bool IsReconnecting => Reconnection.IsReconnecting;
+        public bool IsWaitingForPeerReconnection => Reconnection.IsWaitingForPeerReconnection;
+        public bool IsReconnectionOverlayVisible => Reconnection.IsReconnectionOverlayVisible;
+        public string DisconnectedPlayersDisplay => Reconnection.DisconnectedPlayersDisplay;
+        public string RemainingGraceSecondsDisplay => Reconnection.RemainingGraceSecondsDisplay;
+        public ICommand RetryReconnectCommand => Reconnection.RetryReconnectCommand;
 
         public bool IsMatchTerminated => IsCampaignCompleted ||
             _confirmedMatchSnapshot?.MissionTransition?.Status == MissionTransitionStatus.AttemptLimitReached ||
@@ -408,28 +434,34 @@ namespace ViewModel.ViewModels
             {
                 try
                 {
+                    if (Reconnection.IsLocalConnectionLost)
+                    {
+                        Reconnection.SetReconnecting(true);
+                    }
+
                     await SynchronizeCoreAsync();
                 }
                 catch (FaultException<MatchAccessFault> ex)
                 {
-                    string feedbackKey = Evaluation.GetMatchFaultFeedback(
-                        ex.Detail, Radio.HasPendingRadio, SpecialPreparation.HasPendingPreparation);
-                    SetConnectionFailure(feedbackKey, ex.GetType().Name);
+                    HandleMatchAccessFault(ex);
                 }
                 catch (FaultException ex)
                 {
-                    SetConnectionFailure(MatchAccessUnavailableKey, ex.GetType().Name);
+                    HandleMatchUnavailableFault(ex);
                 }
                 catch (CommunicationException ex)
                 {
                     SetConnectionFailure(MatchConnectionLostKey, ex.GetType().Name);
+                    Reconnection.MarkLocalConnectionLost();
                 }
                 catch (TimeoutException ex)
                 {
                     SetConnectionFailure(MatchConnectionLostKey, ex.GetType().Name);
+                    Reconnection.MarkLocalConnectionLost();
                 }
                 finally
                 {
+                    Reconnection.SetReconnecting(false);
                     Interlocked.Exchange(ref _isRequestInProgress, 0);
                     OnPropertyChanged(nameof(CanChooseRadioCard));
                     OnPropertyChanged(nameof(CanCommunicate));
@@ -440,10 +472,22 @@ namespace ViewModel.ViewModels
             }
         }
 
+        public void NotifyChannelConnectionLost()
+        {
+            if (!_isDisposed)
+            {
+                SetConnectionFailure(MatchConnectionLostKey, nameof(CommunicationException));
+                Reconnection.MarkLocalConnectionLost();
+                UpdateHandCardRaisedStates();
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
         public void Dispose()
         {
             _isDisposed = true;
             _matchRefreshTimer.Dispose();
+            Reconnection.Dispose();
             Transition.Dispose();
             _completedTrickDisplayTimer.Dispose();
             _matchClient.MatchStateChanged -= OnMatchStateChanged;
@@ -512,7 +556,8 @@ namespace ViewModel.ViewModels
         {
             get
             {
-                bool isSessionActive = !_isDisposed && _isMatchConnected && !IsDepartureVoteVisible;
+                bool isSessionActive = !_isDisposed && _isMatchConnected && !IsDepartureVoteVisible &&
+                    !IsReconnectionOverlayVisible;
                 bool isMatchLive = _confirmedMatchSnapshot != null && !_confirmedMatchSnapshot.IsDealCompleted;
                 return isSessionActive && isMatchLive;
             }
@@ -586,9 +631,10 @@ namespace ViewModel.ViewModels
 
         private bool CanSubmitMatchRequest()
         {
-            return !_isDisposed && _isMatchConnected && _isRequestInProgress == 0 &&
-                !ObjectiveDraft.HasPendingSubmission && _pendingCardPlaySubmission == null &&
-                !Radio.HasPendingRadio && !SpecialPreparation.HasPendingPreparation;
+            return !_isDisposed && _isMatchConnected && !IsReconnectionOverlayVisible &&
+                _isRequestInProgress == 0 && !ObjectiveDraft.HasPendingSubmission &&
+                _pendingCardPlaySubmission == null && !Radio.HasPendingRadio &&
+                !SpecialPreparation.HasPendingPreparation;
         }
 
         private void ApplyConfirmedSnapshot(PlayerMatchSnapshot playerSnapshot)
@@ -621,6 +667,11 @@ namespace ViewModel.ViewModels
                 Transition.NotifyMissionTransitionProperties();
                 Distress.NotifyDistressProperties();
                 DepartureResolution.NotifyDepartureProperties();
+                Reconnection.ApplySnapshot(playerSnapshot, IsDepartureVoteVisible);
+                UpdateHandCardRaisedStates();
+                OnPropertyChanged(nameof(IsObjectiveDraftVisible));
+                OnPropertyChanged(nameof(IsSpecialPreparationVisible));
+                OnPropertyChanged(nameof(CanUseDistressSignal));
                 OnPropertyChanged(nameof(IsMatchTerminated));
                 MatchFeedbackResourceKey = GetCurrentMatchFeedback();
             }
@@ -732,6 +783,14 @@ namespace ViewModel.ViewModels
             {
                 feedbackResourceKey = MatchDepartureVotingKey;
             }
+            if (IsWaitingForPeerReconnection)
+            {
+                feedbackResourceKey = MatchReconnectionWaitingKey;
+            }
+            if (IsLocalConnectionLost)
+            {
+                feedbackResourceKey = MatchConnectionLostKey;
+            }
             return feedbackResourceKey;
         }
 
@@ -798,6 +857,44 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(LastTrickWinnerName));
             OnPropertyChanged(nameof(HasLastTrickWinner));
             OnPropertyChanged(nameof(ShouldShowLastCompletedTrick));
+        }
+
+        private void HandleMatchAccessFault(FaultException<MatchAccessFault> accessFault)
+        {
+            string failureCode = accessFault.Detail?.FailureCode;
+            string feedbackKey = Evaluation.GetMatchFaultFeedback(
+                accessFault.Detail, Radio.HasPendingRadio, SpecialPreparation.HasPendingPreparation);
+            SetConnectionFailure(feedbackKey, accessFault.GetType().Name);
+
+            bool hasActiveOrLostSession = _confirmedMatchSnapshot != null || Reconnection.IsLocalConnectionLost;
+            if (hasActiveOrLostSession && IsMatchAccessLostFailureCode(failureCode))
+            {
+                RaiseMatchAccessLost();
+            }
+        }
+
+        private static bool IsMatchAccessLostFailureCode(string failureCode)
+        {
+            return string.Equals(failureCode, FaultMatchUnavailable, StringComparison.Ordinal) ||
+                string.Equals(failureCode, FaultParticipantNotAllowed, StringComparison.Ordinal);
+        }
+
+        private void HandleMatchUnavailableFault(FaultException fault)
+        {
+            SetConnectionFailure(MatchAccessUnavailableKey, fault.GetType().Name);
+            if (_confirmedMatchSnapshot != null || Reconnection.IsLocalConnectionLost)
+            {
+                RaiseMatchAccessLost();
+            }
+        }
+
+        private void RaiseMatchAccessLost()
+        {
+            if (!_isDisposed)
+            {
+                _matchRefreshTimer.Change(Timeout.Infinite, Timeout.Infinite);
+                MatchAccessLost?.Invoke(this, EventArgs.Empty);
+            }
         }
 
         private void SetConnectionFailure(string feedbackResourceKey, string exceptionTypeName)

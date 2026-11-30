@@ -46,7 +46,8 @@ namespace Application.UseCases
                 MissionPreparation =
                     MatchObjectiveDraftSnapshotProjector.CreateMissionPreparation(matchState, participantSeat),
                 DistressSignal = CreateDistressSignalSnapshot(matchState),
-                DepartureResolution = CreateDepartureResolutionSnapshot(matchState)
+                DepartureResolution = CreateDepartureResolutionSnapshot(matchState),
+                Reconnection = CreateReconnectionSnapshot(matchState, serverTimestampMilliseconds)
             };
         }
 
@@ -125,8 +126,7 @@ namespace Application.UseCases
             };
         }
 
-        private static DistressPassDirection MapDistressPassDirection(
-            Domain.PassDirection direction)
+        private static DistressPassDirection MapDistressPassDirection(Domain.PassDirection direction)
         {
             DistressPassDirection mappedDirection = DistressPassDirection.None;
             if (direction == Domain.PassDirection.Left)
@@ -140,8 +140,7 @@ namespace Application.UseCases
             return mappedDirection;
         }
 
-        private static DistressSignalPhase MapDistressSignalPhase(
-            Domain.DistressSignalStep step)
+        private static DistressSignalPhase MapDistressSignalPhase(Domain.DistressSignalStep step)
         {
             DistressSignalPhase mappedPhase;
             switch (step)
@@ -188,6 +187,28 @@ namespace Application.UseCases
                 VotedUserIds = votedUserIds,
                 RestartVotesCount = restartVotesCount,
                 ReturnToLobbyVotesCount = returnToLobbyVotesCount
+            };
+        }
+
+        private static MatchReconnectionSnapshot CreateReconnectionSnapshot(MatchState matchState,
+            long serverTimestampMilliseconds)
+        {
+            MatchReconnectionState reconnectionState = matchState.ReconnectionState;
+            bool isWaiting = reconnectionState.IsPauseActive && !matchState.DepartureState.IsVotingActive;
+            int[] disconnectedUserIds = Array.Empty<int>();
+            int remainingGraceSeconds = 0;
+
+            if (isWaiting)
+            {
+                disconnectedUserIds = reconnectionState.GetOrderedDisconnectedUserIds();
+                remainingGraceSeconds = reconnectionState.GetRemainingGraceSeconds(serverTimestampMilliseconds);
+            }
+
+            return new MatchReconnectionSnapshot
+            {
+                IsWaitingForReconnection = isWaiting,
+                DisconnectedUserIds = disconnectedUserIds,
+                RemainingGraceSeconds = remainingGraceSeconds
             };
         }
     }

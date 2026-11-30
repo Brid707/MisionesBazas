@@ -261,8 +261,15 @@
     <Compile Include="Models\Match\Departure\DepartureResolutionRequest.cs" />
     <Compile Include="Models\Match\Departure\MatchDepartureOutcome.cs" />
     <Compile Include="Models\Match\Departure\MatchDepartureResolutionStatus.cs" />
+    <Compile Include="Models\Match\Departure\MatchPresenceEvaluationResult.cs" />
+    <Compile Include="Models\Match\Departure\MatchPresenceScanSummary.cs" />
+    <Compile Include="Models\Match\Departure\MatchReconnectionCommit.cs" />
+    <Compile Include="Models\Match\Departure\ParticipantPresenceCheckContext.cs" />
     <Compile Include="Models\Match\Snapshots\Departure\MatchDepartureResolutionSnapshot.cs" />
+    <Compile Include="Models\Match\Snapshots\Departure\MatchReconnectionSnapshot.cs" />
     <Compile Include="Models\Match\State\MatchDepartureResolutionState.cs" />
+    <Compile Include="Models\Match\State\MatchReconnectionState.cs" />
+    <Compile Include="UseCases\Match\Departure\MatchReconnectionHandler.cs" />
     <Compile Include="Models\PlayerProfiles\OwnPlayerProfile.cs" />
     <Compile Include="Models\PlayerProfiles\PlayerProfileUnavailableException.cs" />
     <Compile Include="Ports\Account\IPlayerProfileUseCase.cs" />

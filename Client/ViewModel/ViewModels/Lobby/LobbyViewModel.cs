@@ -87,6 +87,12 @@ namespace ViewModel.ViewModels
             Chat = new LobbyChatViewModel(chatNavigationLogging, lobbySession, chatModerationPresenter);
             LoadInitialLobbyState();
             SubscribeToLobbyEvents();
+            NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+
+            if (!NetworkConnectivityMonitor.Current.IsNetworkAvailable)
+            {
+                DispatchToUiThread(MarkLobbyConnectionFailure);
+            }
         }
 
         /// <summary>Gets the shared profile-opening actions for this screen.</summary>
@@ -178,6 +184,7 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _isDisposed = true;
+            NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
             Players.CollectionChanged -= OnLobbyParticipantsChanged;
             UnsubscribeFromLobbyEvents();
             Chat.Dispose();
@@ -237,6 +244,14 @@ namespace ViewModel.ViewModels
             }
         }
 
+        private void OnNetworkAvailabilityChanged(object sender, bool isAvailable)
+        {
+            if (!isAvailable && !_isDisposed)
+            {
+                DispatchToUiThread(MarkLobbyConnectionFailure);
+            }
+        }
+
         private void OnLobbyConnectionFailed(object sender, ConnectionErrorEventArgs e)
         {
             DispatchToUiThread(MarkLobbyConnectionFailure);
@@ -244,11 +259,17 @@ namespace ViewModel.ViewModels
 
         private void MarkLobbyConnectionFailure()
         {
-            _logger.Error(LogLobbyConnectionFailure, _lobbyCode);
-            HasLobbyConnectionFailure = true;
-            OnPropertyChanged(nameof(CanEditCurrentLobby));
-            OnPropertyChanged(nameof(CanStartCurrentLobby));
-            CommandManager.InvalidateRequerySuggested();
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                _logger.Error(LogLobbyConnectionFailure, _lobbyCode);
+                HasLobbyConnectionFailure = true;
+                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+                UnsubscribeFromLobbyEvents();
+                _lobbySession.ClearLobby();
+                _dialogService.ShowError(MessageCode.LobbyConnectionLost);
+                _navigationService.NavigateTo(ViewId.GameMenu);
+            }
         }
 
         private bool CanEditLobbySettings()

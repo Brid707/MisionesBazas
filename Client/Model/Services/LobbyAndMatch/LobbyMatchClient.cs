@@ -149,12 +149,27 @@ namespace Model.Services
             return leaveMatchConfirmation;
         }
 
+        private void AbortChannelSafely()
+        {
+            try
+            {
+                _clientAccessor()?.Abort();
+            }
+            catch (CommunicationException)
+            {
+                // Ignore errors while aborting an already faulted channel.
+            }
+            catch (TimeoutException)
+            {
+                // Ignore timeouts while aborting an already faulted channel.
+            }
+        }
+
         public Task<DepartureResolutionConfirmation> SubmitDepartureResolutionVoteAsync(
             DepartureResolutionVoteSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(
-                channel => channel.SubmitDepartureResolutionVote(submission, participantUserId),
-                submission.LobbyCode, participantUserId);
+            return ExecuteMatchOperationAsync(channel => channel.SubmitDepartureResolutionVote(submission,
+                participantUserId), submission.LobbyCode, participantUserId);
         }
 
         private async Task<T> ExecuteMatchOperationAsync<T>(Func<LobbyServiceClient, T> matchOperation,
@@ -164,8 +179,8 @@ namespace Model.Services
             await _matchRequestGate.WaitAsync();
             try
             {
-                matchOperationResult = await Task.Run(() => InvokeMatchOperation(
-                    matchOperation, lobbyCode, participantUserId));
+                matchOperationResult = await Task.Run(() => InvokeMatchOperation(matchOperation, lobbyCode,
+                    participantUserId));
             }
             catch (FaultException)
             {
@@ -175,13 +190,14 @@ namespace Model.Services
             {
                 _logger.Error(ex, MatchCommunicationFaultTemplate, lobbyCode);
                 _registeredMatchLobbyCode = null;
+                AbortChannelSafely();
                 throw;
             }
             catch (TimeoutException ex)
             {
                 _logger.Error(ex, MatchTimeoutTemplate, lobbyCode);
                 _registeredMatchLobbyCode = null;
-                _clientAccessor()?.Abort();
+                AbortChannelSafely();
                 throw;
             }
             finally
@@ -191,8 +207,8 @@ namespace Model.Services
             return matchOperationResult;
         }
 
-        private T InvokeMatchOperation<T>(Func<LobbyServiceClient, T> matchOperation,
-            string lobbyCode, int participantUserId)
+        private T InvokeMatchOperation<T>(Func<LobbyServiceClient, T> matchOperation, string lobbyCode,
+            int participantUserId)
         {
             EnsureMatchParticipantChannel(lobbyCode, participantUserId);
             return matchOperation(_clientAccessor());

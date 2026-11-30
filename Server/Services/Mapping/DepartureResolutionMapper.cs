@@ -105,6 +105,24 @@ namespace Services.Mapping
             return mappedSnapshot;
         }
 
+        internal static global::Services.DataContracts.MatchReconnectionSnapshot MapReconnectionSnapshot(
+            Application.Models.MatchReconnectionSnapshot reconnectionSnapshot)
+        {
+            global::Services.DataContracts.MatchReconnectionSnapshot mapped = null;
+
+            if (reconnectionSnapshot != null)
+            {
+                mapped = new global::Services.DataContracts.MatchReconnectionSnapshot
+                {
+                    IsWaitingForReconnection = reconnectionSnapshot.IsWaitingForReconnection,
+                    DisconnectedUserIds = reconnectionSnapshot.DisconnectedUserIds,
+                    RemainingGraceSeconds = reconnectionSnapshot.RemainingGraceSeconds
+                };
+            }
+
+            return mapped;
+        }
+
         private static TTarget MapEnum<TSource, TTarget>(TSource sourceValue,
             IReadOnlyDictionary<TSource, TTarget> mappings) where TSource : struct, Enum where TTarget : struct, Enum
         {

@@ -678,6 +678,79 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+
+                    <Border x:Name="PeerReconnectionOverlayBorder" Grid.ColumnSpan="3"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Panel.ZIndex="65" Padding="24" MinWidth="400" MaxWidth="520"
+                            Background="{StaticResource BrushBurgundySurface}" CornerRadius="8"
+                            BorderThickness="2" BorderBrush="{StaticResource BrushGoldAccent}"
+                            DataContext="{Binding MatchBoard, Mode=OneWay}"
+                            Visibility="{Binding IsWaitingForPeerReconnection, Mode=OneWay,
+                                Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
+                                       FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
+                                       Text="{Binding Source=Match_Reconnection_PeerTitle, Mode=OneWay,
+                                           Converter={StaticResource MatchTextConverter}}" />
+                            <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,12,0,14" FontSize="13">
+                                <Run Text="{Binding DisconnectedPlayersDisplay, Mode=OneWay}" FontWeight="Bold" />
+                                <Run Text=" " />
+                                <Run Text="{Binding Source=Match_Reconnection_PeerPrompt, Mode=OneWay,
+                                    Converter={StaticResource MatchTextConverter}}" />
+                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Source=Match_Reconnection_TimeRemainingLabel, Mode=OneWay,
+                                    Converter={StaticResource MatchTextConverter}}"
+                                           Foreground="{StaticResource BrushTextLight}" FontSize="13" />
+                                <TextBlock Text=" " />
+                                <TextBlock Text="{Binding RemainingGraceSecondsDisplay, Mode=OneWay}"
+                                           Foreground="{StaticResource BrushGoldAccent}"
+                                           FontWeight="Bold" FontSize="13" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="LocalReconnectionOverlayBorder" Grid.ColumnSpan="3"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Panel.ZIndex="70" Padding="24" MinWidth="400" MaxWidth="520"
+                            Background="{StaticResource BrushBurgundySurface}" CornerRadius="8"
+                            BorderThickness="2" BorderBrush="{StaticResource BrushGoldAccent}"
+                            DataContext="{Binding MatchBoard, Mode=OneWay}"
+                            Visibility="{Binding IsLocalConnectionLost, Mode=OneWay,
+                                Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
+                                       FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
+                                       Text="{Binding Source=Match_Reconnection_LocalTitle, Mode=OneWay,
+                                           Converter={StaticResource MatchTextConverter}}" />
+                            <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
+                                       TextWrapping="Wrap" Margin="0,12,0,16" FontSize="13"
+                                       Text="{Binding Source=Match_Reconnection_LocalPrompt, Mode=OneWay,
+                                           Converter={StaticResource MatchTextConverter}}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="RetryReconnectButton"
+                                        Command="{Binding RetryReconnectCommand, Mode=OneWay}"
+                                        Margin="6,0" Padding="14,8"
+                                        Background="{StaticResource BrushSuccessButtonBackground}">
+                                    <TextBlock Text="{Binding Source=Match_Reconnection_Button_Retry,
+                                        Mode=OneWay, Converter={StaticResource MatchTextConverter}}"
+                                               Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
+                                </Button>
+                                <Button x:Name="ReconnectExitMatchButton"
+                                        Command="{Binding DataContext.ExitMatchCommand,
+                                            RelativeSource={RelativeSource AncestorType=Page}, Mode=OneWay}"
+                                        Margin="6,0" Padding="14,8"
+                                        Background="{StaticResource BrushDanger}">
+                                    <TextBlock Text="{Binding Source=Match_Button_ExitMatch,
+                                        Mode=OneWay, Converter={StaticResource MatchTextConverter}}"
+                                               Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </Grid>
                 <Grid Grid.Row="2" Margin="36,0,36,8" DataContext="{Binding MatchBoard, Mode=OneWay}">
                     <Grid.RowDefinitions>

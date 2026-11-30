@@ -12,6 +12,7 @@ namespace Model.Services
     /// </summary>
     public sealed class FriendsRequestClient : IFriendsRequestClient
     {
+        private const string EndpointConfigurationName = "NetTcpBinding_IFriendsRequestService";
         private const string GetPendingOperationName = "GetPendingFriendRequestByUserIdAsync";
         private const string GetSentOperationName = "GetSentFriendRequestByUserIdAsync";
         private const string SendRequestOperationName = "SendFriendRequestAsync";
@@ -200,7 +201,9 @@ namespace Model.Services
 
         private void InitializeClient()
         {
-            _client = new FriendsRequestServiceClient();
+            EndpointAddress endpointAddress = new EndpointAddress(
+                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.FriendsRequestServicePath));
+            _client = new FriendsRequestServiceClient(EndpointConfigurationName, endpointAddress);
         }
 
         private void EnsureClientIsOpen()

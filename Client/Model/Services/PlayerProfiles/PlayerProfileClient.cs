@@ -59,7 +59,10 @@ namespace Model.Services
             bool requestStarted = false;
             try
             {
-                channelFactory = new ChannelFactory<IPlayerProfileService>(EndpointConfigurationName);
+                EndpointAddress endpointAddress = new EndpointAddress(
+                    ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.PlayerProfileServicePath));
+                channelFactory = new ChannelFactory<IPlayerProfileService>(
+                    EndpointConfigurationName, endpointAddress);
                 IPlayerProfileService service = channelFactory.CreateChannel();
                 channel = (IClientChannel)service;
                 requestStarted = true;

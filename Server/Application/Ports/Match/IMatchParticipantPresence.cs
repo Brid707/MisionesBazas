@@ -7,5 +7,6 @@ namespace Application.Ports
     {
         MatchParticipantPresence ReadPresence(MatchPresenceQuery query);
         bool IsPresenceConfirmed(MatchPresenceQuery query);
+        bool IsParticipantResponsive(MatchPresenceQuery query);
     }
 }

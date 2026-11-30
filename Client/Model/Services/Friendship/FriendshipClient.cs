@@ -13,6 +13,7 @@ namespace Model.Services
     [CallbackBehavior(ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
     public sealed class FriendshipClient : IFriendshipClient, IFriendshipServiceCallback
     {
+        private const string EndpointConfigurationName = "NetTcpBinding_IFriendshipService";
         private const string SubscribeOperationName = "SubscribeSocialEventsAsync";
         private const string UnsubscribeOperationName = "UnsubscribeSocialEventsAsync";
         private const string GetFriendsOperationName = "GetFriendsListByUserIdAsync";
@@ -24,6 +25,7 @@ namespace Model.Services
         private readonly ILoggerService _logger;
         private readonly WcfFaultHandler _faultHandler;
         private FriendshipServiceClient _client;
+        private bool _isDisposed;
 
         public FriendshipClient(ILoggerService logger)
         {
@@ -239,7 +241,19 @@ namespace Model.Services
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
-            _client = new FriendshipServiceClient(instanceContext);
+            EndpointAddress endpointAddress = new EndpointAddress(
+                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.FriendshipServicePath));
+            _client = new FriendshipServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
+            _client.InnerChannel.Faulted += OnFriendshipChannelDisconnected;
+            _client.InnerChannel.Closed += OnFriendshipChannelDisconnected;
+        }
+
+        private void OnFriendshipChannelDisconnected(object sender, EventArgs e)
+        {
+            if (!_isDisposed)
+            {
+                RaiseConnectionError(AuthenticationErrorType.CommunicationError);
+            }
         }
 
         private void EnsureClientIsOpen()
@@ -255,6 +269,7 @@ namespace Model.Services
 
         private void Dispose(bool isDisposing)
         {
+            _isDisposed = true;
             if (isDisposing && _client != null)
             {
                 GameChannelCloser.CloseChannel(_client, _logger);

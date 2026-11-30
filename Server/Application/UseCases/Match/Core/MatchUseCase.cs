@@ -41,6 +41,7 @@ namespace Application.UseCases
         private readonly MatchTransitionSchedulingHandler _transitionSchedulingHandler;
         private readonly MatchTransitionExecutionHandler _transitionExecutionHandler;
         private readonly MatchDepartureHandler _departureHandler;
+        private readonly MatchReconnectionHandler _reconnectionHandler;
 
         public MatchUseCase(IMatchStateStore matchStateStore, IMissionDeckDealer missionDeckDealer,
             MatchExecutionDependencies executionDependencies)
@@ -69,6 +70,8 @@ namespace Application.UseCases
             _transitionExecutionHandler = new MatchTransitionExecutionHandler(
                 _matchStateStore, _missionDeckDealer, _matchClock, _participantPresence, _logger);
             _departureHandler = new MatchDepartureHandler(_matchStateStore, _missionDeckDealer, _logger);
+            _reconnectionHandler = new MatchReconnectionHandler(
+                _matchStateStore, _matchClock, _participantPresence);
         }
 
         public Guid StartMatch(MatchStartContext startContext)
@@ -119,13 +122,16 @@ namespace Application.UseCases
             MatchState matchState = _matchStateStore.FindMatch(lobbyCode);
             if (matchState != null)
             {
+                long nowMilliseconds = _matchClock.GetTimestampMilliseconds();
                 lock (matchState)
                 {
                     int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
                     if (participantSeat >= 0 && !matchState.DepartureState.HasDeparted(participantUserId))
                     {
+                        MatchReconnectionHandler.ApplyParticipantReconnectedUnderLock(
+                            matchState, participantUserId, nowMilliseconds);
                         playerSnapshot = MatchSnapshotProjection.CreateSnapshot(matchState, participantSeat,
-                            _matchClock.GetTimestampMilliseconds());
+                            nowMilliseconds);
                     }
                 }
             }
@@ -216,6 +222,16 @@ namespace Application.UseCases
             int participantUserId)
         {
             return _departureHandler.SubmitDepartureResolutionVote(request, participantUserId);
+        }
+
+        public IReadOnlyList<MatchPresenceEvaluationResult> EvaluateActiveMatchPresences()
+        {
+            return _reconnectionHandler.EvaluateActiveMatchPresences();
+        }
+
+        public MatchReconnectionCommit MarkParticipantReconnected(string lobbyCode, int participantUserId)
+        {
+            return _reconnectionHandler.MarkParticipantReconnected(lobbyCode, participantUserId);
         }
 
         internal static MissionRoleAssignmentContext CreateRoleContext(MatchState matchState, int actorSeat,

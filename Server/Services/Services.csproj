@@ -71,6 +71,7 @@
     <Compile Include="DataContracts\Match\Departure\MatchDepartureOutcomeStatus.cs" />
     <Compile Include="DataContracts\Match\Departure\MatchDepartureResolutionSnapshot.cs" />
     <Compile Include="DataContracts\Match\Departure\MatchDepartureVoteOption.cs" />
+    <Compile Include="DataContracts\Match\Departure\MatchReconnectionSnapshot.cs" />
     <Compile Include="DataContracts\Match\Distress\DistressPassDirection.cs" />
     <Compile Include="DataContracts\Match\Distress\DistressSignalActionType.cs" />
     <Compile Include="DataContracts\Match\Distress\DistressSignalConfirmation.cs" />

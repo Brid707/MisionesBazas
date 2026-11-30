@@ -14,6 +14,7 @@ namespace Model.Services
     [CallbackBehavior(ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
     public sealed class LobbyClient : ILobbyClient, ILobbyServiceCallback
     {
+        private const string EndpointConfigurationName = "NetTcpBinding_ILobbyService";
         private const string ChannelDisconnectedTemplate = "Lobby duplex channel disconnected unexpectedly.";
         private const string CloseFaultTemplate =
             "Communication fault ({ExceptionType}) while closing lobby channel; aborting.";
@@ -367,7 +368,9 @@ namespace Model.Services
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
-            _client = new LobbyServiceClient(instanceContext);
+            EndpointAddress endpointAddress = new EndpointAddress(
+                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.LobbyServicePath));
+            _client = new LobbyServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
             _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
             _client.InnerChannel.Faulted += OnLobbyChannelDisconnected;
             _client.InnerChannel.Closed += OnLobbyChannelDisconnected;

@@ -4,6 +4,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:views="clr-namespace:View.Views"
+    xmlns:converters="clr-namespace:View.Converters"
     xmlns:styles="clr-namespace:View.Styles"
     xmlns:language="clr-namespace:View.Properties.Langs"
     x:Class="View.Views.GameMenuPage"
@@ -11,6 +12,9 @@
     d:DesignHeight="768"
     d:DesignWidth="1365"
     Title="{x:Static language:Resources.GameMenu_Page_Title}">
+    <Page.Resources>
+        <converters:MatchFeedbackKeyToStringConverter x:Key="OfflineTextConverter" />
+    </Page.Resources>
     <Grid Background="{StaticResource BrushBurgundySurface}">
         <Viewbox Stretch="Uniform">
             <Grid Width="1365" Height="768" Background="{StaticResource BrushBurgundySurface}">
@@ -74,6 +78,32 @@
                             VerticalAlignment="Center"/>
                     </Button>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="180,0,0,0">
+                        <Border
+                            x:Name="OfflineStatusBanner"
+                            Background="{StaticResource BrushDanger}"
+                            CornerRadius="4"
+                            Padding="12,8"
+                            Margin="0,0,0,16"
+                            HorizontalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOffline, Mode=OneWay}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock
+                                Text="{Binding Mode=OneWay, Source=GameMenu_Banner_Offline,
+                                    Converter={StaticResource OfflineTextConverter}}"
+                                Foreground="{StaticResource BrushTextLight}"
+                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                TextAlignment="Center"/>
+                        </Border>
                         <ContentControl
                             Content="{x:Static language:Resources.Common_GameTitle_Title}"
                             ContentTemplate="{StaticResource GameTitleTemplate}"

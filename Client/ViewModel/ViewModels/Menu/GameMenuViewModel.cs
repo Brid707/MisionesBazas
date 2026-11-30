@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.Services;
@@ -16,11 +17,15 @@ namespace ViewModel.ViewModels
     public sealed class GameMenuViewModel : ViewModelBase, IDisposable
     {
         private const string LogDialogDisplayError = "Error displaying dialog ViewId={ViewId}.";
+        private const string LogSocialResubscribeFailed = "Failed to resubscribe social channel after reconnection.";
 
         private readonly INavigationService _navigationService;
         private readonly ILobbySession _lobbySession;
         private readonly ILoggerService _logger;
+        private readonly SynchronizationContext _uiContext;
         private string _username;
+        private bool _isOffline;
+        private bool _isDisposed;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GameMenuViewModel"/> class with the navigation service.
@@ -34,15 +39,32 @@ namespace ViewModel.ViewModels
             _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
             _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _uiContext = SynchronizationContext.Current;
+            _isOffline = !NetworkConnectivityMonitor.Current.IsNetworkAvailable;
 
             LoadCurrentUsername();
 
             ProfileCommand = new RelayCommand(ExecuteProfile);
             ScoreBoardCommand = new RelayCommand(ExecuteScoreBoard);
-            CreateRoomCommand = new RelayCommand(ExecuteCreateRoom);
-            JoinLobbyCommand = new RelayCommand(ExecuteJoinLobby);
+            CreateRoomCommand = new RelayCommand(ExecuteCreateRoom, CanExecuteOnlineAction);
+            JoinLobbyCommand = new RelayCommand(ExecuteJoinLobby, CanExecuteOnlineAction);
             HowToPlayCommand = new RelayCommand(ExecuteHowToPlay);
             SignOutCommand = new AsyncRelayCommand(ExecuteSignOutAsync);
+
+            NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+            AttachSocialConnectionHandler();
+        }
+
+        public bool IsOffline
+        {
+            get => _isOffline;
+            private set
+            {
+                if (SetProperty(ref _isOffline, value))
+                {
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
         }
 
         /// <summary>
@@ -96,7 +118,95 @@ namespace ViewModel.ViewModels
 
         public void Dispose()
         {
-            CurrentPlayerProfileImage?.Dispose();
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+                DetachSocialConnectionHandler();
+                CurrentPlayerProfileImage?.Dispose();
+            }
+        }
+
+        private bool CanExecuteOnlineAction()
+        {
+            return !_isDisposed && !IsOffline;
+        }
+
+        private void AttachSocialConnectionHandler()
+        {
+            try
+            {
+                FriendshipSession.Current.Client.ConnectionErrorOccurred += OnSocialConnectionErrorOccurred;
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.Warning(LogSocialResubscribeFailed + " ({ExceptionType})", ex.GetType().Name);
+            }
+        }
+
+        private void DetachSocialConnectionHandler()
+        {
+            try
+            {
+                FriendshipSession.Current.Client.ConnectionErrorOccurred -= OnSocialConnectionErrorOccurred;
+            }
+            catch (InvalidOperationException)
+            {
+                // Ignore if FriendshipSession logging was not configured.
+            }
+        }
+
+        private void OnNetworkAvailabilityChanged(object sender, bool isAvailable)
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            DispatchToUiThread(() =>
+            {
+                IsOffline = !isAvailable;
+                if (isAvailable)
+                {
+                    _ = ResubscribeSocialEventsAsync();
+                }
+            });
+        }
+
+        private void OnSocialConnectionErrorOccurred(object sender, ConnectionErrorEventArgs e)
+        {
+            if (!_isDisposed && !NetworkConnectivityMonitor.Current.IsNetworkAvailable)
+            {
+                DispatchToUiThread(() => IsOffline = true);
+            }
+        }
+
+        private async Task ResubscribeSocialEventsAsync()
+        {
+            UserSessionData currentUser = UserSession.Current.CurrentUser;
+            if (currentUser != null && currentUser.IdUser > 0)
+            {
+                try
+                {
+                    await FriendshipSession.Current.Client.SubscribeSocialEventsAsync(currentUser.IdUser);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    _logger.Warning(LogSocialResubscribeFailed + " ({ExceptionType})", ex.GetType().Name);
+                }
+            }
+        }
+
+        private void DispatchToUiThread(Action uiAction)
+        {
+            if (_uiContext != null && SynchronizationContext.Current != _uiContext)
+            {
+                _uiContext.Post(_ => uiAction(), null);
+            }
+            else
+            {
+                uiAction();
+            }
         }
 
         private void LoadCurrentUsername()
@@ -163,7 +273,7 @@ namespace ViewModel.ViewModels
         private async Task ExecuteSignOutAsync()
         {
             UserSessionData currentUser = UserSession.Current.CurrentUser;
-            if (currentUser != null && currentUser.IdUser > 0)
+            if (!IsOffline && currentUser != null && currentUser.IdUser > 0)
             {
                 await FriendshipSession.Current.Client.UnsubscribeSocialEventsAsync(currentUser.IdUser);
             }

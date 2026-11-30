@@ -130,6 +130,7 @@
   <ItemGroup>
     <Compile Include="Gameplay\MonotonicMatchClock.cs" />
     <Compile Include="Gameplay\MissionTransitionScheduler.cs" />
+    <Compile Include="Gameplay\MatchPresenceMonitorScheduler.cs" />
     <Compile Include="LobbyHostingContext.cs" />
   </ItemGroup>
   <ItemGroup>

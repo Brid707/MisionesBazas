@@ -211,6 +211,7 @@ namespace ViewModel.ViewModels
                 matchClient);
             MatchBoard = new MatchBoardViewModel(context, _logger);
             MatchBoard.MatchParticipantsChanged += OnMatchParticipantsChanged;
+            MatchBoard.MatchAccessLost += OnMatchAccessLost;
             MatchBoard.ConfigureParticipantNames(Players);
 
             if (matchClient is ILobbyClient lobbyClient)
@@ -332,6 +333,7 @@ namespace ViewModel.ViewModels
             lobbyClient.MatchReturnedToLobby += OnServerMatchReturnedToLobby;
             lobbyClient.LobbyDisbanded += OnServerLobbyDisbanded;
             lobbyClient.LobbyStateChanged += OnServerLobbyStateChanged;
+            lobbyClient.ConnectionErrorOccurred += OnLobbyConnectionErrorOccurred;
         }
 
         private void UnsubscribeMatchAndLobbyEvents()
@@ -339,6 +341,7 @@ namespace ViewModel.ViewModels
             if (MatchBoard != null)
             {
                 MatchBoard.MatchParticipantsChanged -= OnMatchParticipantsChanged;
+                MatchBoard.MatchAccessLost -= OnMatchAccessLost;
             }
 
             if (_subscribedLobbyClient != null)
@@ -346,6 +349,7 @@ namespace ViewModel.ViewModels
                 _subscribedLobbyClient.MatchReturnedToLobby -= OnServerMatchReturnedToLobby;
                 _subscribedLobbyClient.LobbyDisbanded -= OnServerLobbyDisbanded;
                 _subscribedLobbyClient.LobbyStateChanged -= OnServerLobbyStateChanged;
+                _subscribedLobbyClient.ConnectionErrorOccurred -= OnLobbyConnectionErrorOccurred;
                 _subscribedLobbyClient = null;
             }
         }
@@ -357,7 +361,8 @@ namespace ViewModel.ViewModels
 
         private async Task ExecuteExitMatchAsync()
         {
-            bool isTerminationConfirmed = MatchBoard != null && MatchBoard.IsMatchTerminated;
+            bool isTerminationConfirmed = MatchBoard != null &&
+                (MatchBoard.IsMatchTerminated || MatchBoard.IsLocalConnectionLost);
 
             if (isTerminationConfirmed || _dialogService.IsConfirmationAccepted(MessageCode.MatchConfirmExit))
             {
@@ -443,6 +448,29 @@ namespace ViewModel.ViewModels
         private void OnServerLobbyStateChanged(object sender, LobbyStateChangedEventArgs e)
         {
             DispatchToUiThread(() => _lobbySession.SetLobby(e.ConfirmedLobby));
+        }
+
+        private void OnLobbyConnectionErrorOccurred(object sender, ConnectionErrorEventArgs e)
+        {
+            DispatchToUiThread(() => MatchBoard?.NotifyChannelConnectionLost());
+        }
+
+        private void OnMatchAccessLost(object sender, EventArgs e)
+        {
+            DispatchToUiThread(HandleMatchAccessLost);
+        }
+
+        private void HandleMatchAccessLost()
+        {
+            if (!_isDisposed && !_isExitingMatch)
+            {
+                _isExitingMatch = true;
+                UnsubscribeMatchAndLobbyEvents();
+                MatchBoard?.Dispose();
+                _lobbySession.ClearLobby();
+                _dialogService.ShowInformation(MessageCode.MatchDisconnectedTimeout);
+                _navigationService.NavigateTo(ViewId.GameMenu);
+            }
         }
 
         private void OnMatchParticipantsChanged(object sender, MatchParticipantsChangedEventArgs e)

@@ -8,13 +8,13 @@ namespace Application.Ports
     {
         Application.Models.ObjectiveDraftDecision ProcessObjectiveDraftAction(
             Application.Models.ObjectiveDraftSubmission submission, int participantUserId);
-        Application.Models.MissionRetryConfirmation ConfirmMissionRetry(
-            Application.Models.MissionRetryRequest missionRetryRequest, int participantUserId);
+        Application.Models.MissionRetryConfirmation ConfirmMissionRetry(Application.Models.MissionRetryRequest
+            missionRetryRequest, int participantUserId);
         System.Collections.Generic.IReadOnlyList<Application.Models.MissionTransitionWork> TakeDueMissionTransitions(
             int maximumPreparations);
         Application.Models.MissionTransitionExecutionResult ExecuteScheduledMissionTransition(
-            Application.Models.MissionTransitionWork transitionWork,
-            System.Threading.CancellationToken cancellationToken);
+            Application.Models.MissionTransitionWork transitionWork, System.Threading.CancellationToken
+            cancellationToken);
         Application.Models.MissionTransitionExecutionResult ReleaseMissionTransitionReservation(
             Application.Models.MissionTransitionWork transitionWork, bool hasPreparationFailed);
         Application.Models.RadioCommunicationCommit SubmitRadioCommunication(
@@ -35,5 +35,8 @@ namespace Application.Ports
         Application.Models.MatchDepartureOutcome LeaveMatch(string lobbyCode, int participantUserId);
         Application.Models.DepartureResolutionCommit SubmitDepartureResolutionVote(
             Application.Models.DepartureResolutionRequest request, int participantUserId);
+        System.Collections.Generic.IReadOnlyList<Application.Models.MatchPresenceEvaluationResult>
+            EvaluateActiveMatchPresences();
+        Application.Models.MatchReconnectionCommit MarkParticipantReconnected(string lobbyCode, int participantUserId);
     }
 }

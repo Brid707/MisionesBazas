@@ -74,5 +74,8 @@ namespace Services.DataContracts
 
         [DataMember(Order = 24)]
         public MatchDepartureResolutionSnapshot DepartureResolution { get; set; }
+
+        [DataMember(Order = 25)]
+        public MatchReconnectionSnapshot Reconnection { get; set; }
     }
 }

@@ -10,6 +10,7 @@ namespace Model.Services
     /// <summary>Uses only the configured protected endpoint and never falls back to an unprotected channel.</summary>
     public sealed class AccountCredentialClient : IAccountCredentialClient
     {
+        private const string EndpointConfigurationName = "AccountCredentialEndpoint";
         private readonly ILoggerService _logger;
         public AccountCredentialClient(ILoggerService logger)
         {
@@ -34,7 +35,9 @@ namespace Model.Services
             string stage = "Configuration";
             try
             {
-                factory = new ChannelFactory<IAccountCredentialService>("AccountCredentialEndpoint");
+                EndpointAddress endpointAddress = new EndpointAddress(
+                    ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.AccountCredentialServicePath));
+                factory = new ChannelFactory<IAccountCredentialService>(EndpointConfigurationName, endpointAddress);
                 IAccountCredentialService service = factory.CreateChannel();
                 channel = (IClientChannel)service;
                 stage = "ChannelOpening";

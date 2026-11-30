@@ -966,4 +966,14 @@
   <data name="Profile_ConnectionFailed" xml:space="preserve"><value>No pudimos conectar para cargar este perfil. Comprueba tu conexión e inténtalo nuevamente.</value></data>
   <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en cargar el perfil. Inténtalo nuevamente.</value></data>
   <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión del perfil por un problema de configuración del cliente.</value></data>
+  <data name="Match_Message_DisconnectedTimeout" xml:space="preserve"><value>Tu tiempo de reconexión expiró o la partida ya continuó sin ti. Regresarás al menú principal.</value></data>
+  <data name="Lobby_Error_ConnectionLost" xml:space="preserve"><value>Se perdió la conexión con el servidor mientras estabas en la sala. Regresarás al menú principal.</value></data>
+  <data name="Match_Reconnection_WaitingFeedback" xml:space="preserve"><value>Partida en pausa esperando reconexión de jugador.</value></data>
+  <data name="Match_Reconnection_PeerTitle" xml:space="preserve"><value>Esperando reconexión</value></data>
+  <data name="Match_Reconnection_PeerPrompt" xml:space="preserve"><value>perdió la conexión. La partida se reanudará automáticamente si vuelve a conectarse.</value></data>
+  <data name="Match_Reconnection_TimeRemainingLabel" xml:space="preserve"><value>Tiempo de gracia restante:</value></data>
+  <data name="Match_Reconnection_LocalTitle" xml:space="preserve"><value>Conexión perdida</value></data>
+  <data name="Match_Reconnection_LocalPrompt" xml:space="preserve"><value>Se perdió la conexión a internet. Intentando reconectar automáticamente con la partida...</value></data>
+  <data name="Match_Reconnection_Button_Retry" xml:space="preserve"><value>Reintentar ahora</value></data>
+  <data name="GameMenu_Banner_Offline" xml:space="preserve"><value>Sin conexión a internet — Esperando reconexión...</value></data>
 </root>

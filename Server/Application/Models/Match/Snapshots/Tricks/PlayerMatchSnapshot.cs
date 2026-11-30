@@ -52,5 +52,7 @@ namespace Application.Models
         public DistressSignalSnapshot DistressSignal { get; set; }
 
         public MatchDepartureResolutionSnapshot DepartureResolution { get; set; }
+
+        public MatchReconnectionSnapshot Reconnection { get; set; }
     }
 }

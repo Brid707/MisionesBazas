@@ -13,7 +13,6 @@ namespace Model.Services
     public sealed class AccountManagementClient : IAccountManagementClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IAccountManagementService";
-        private const string DefaultEndpointAddress = "net.tcp://localhost:8090/AccountManagementService";
         private const string FallbackEndpointLogTemplate =
             "Configured account management endpoint failed to load ({ExceptionType}); " +
             "falling back to default NetTcp endpoint.";
@@ -97,7 +96,10 @@ namespace Model.Services
         {
             try
             {
-                _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(EndpointConfigurationName);
+                EndpointAddress endpointAddress = new EndpointAddress(
+                    ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.AccountManagementServicePath));
+                _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(
+                    EndpointConfigurationName, endpointAddress);
             }
             catch (ConfigurationErrorsException ex)
             {
@@ -117,7 +119,8 @@ namespace Model.Services
         {
             _logger.Warning(FallbackEndpointLogTemplate, exceptionTypeName);
             NetTcpBinding binding = new NetTcpBinding(SecurityMode.None);
-            EndpointAddress endpointAddress = new EndpointAddress(DefaultEndpointAddress);
+            EndpointAddress endpointAddress = new EndpointAddress(
+                ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.AccountManagementServicePath));
             _channelFactory = new ChannelFactory<IAccountManagementServiceChannel>(binding, endpointAddress);
         }
 

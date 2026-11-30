@@ -79,6 +79,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Security\PasswordHasher.cs" />
     <Compile Include="Services\Wcf\GameChannelCloser.cs" />
+    <Compile Include="Services\Wcf\ServerEndpointConfig.cs" />
     <Compile Include="Services\Account\AccountRegistrationResult.cs" />
     <Compile Include="Services\Account\AuthenticationErrorType.cs" />
     <Compile Include="Services\Account\ConnectionErrorEventArgs.cs" />
@@ -106,6 +107,8 @@
     <Compile Include="Services\LobbyAndMatch\MatchStateChangedEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\PlayerLeftEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\PlayerReadinessChangedEventArgs.cs" />
+    <Compile Include="Services\INetworkConnectivityMonitor.cs" />
+    <Compile Include="Services\NetworkConnectivityMonitor.cs" />
     <Compile Include="Services\Wcf\WcfFaultHandler.cs" />
     <Compile Include="Session\IFriendshipSession.cs" />
     <Compile Include="Session\FriendshipSession.cs" />

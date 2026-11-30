@@ -127,6 +127,21 @@ namespace Services.Services
 
         public bool IsPresenceConfirmed(MatchPresenceQuery query)
         {
+            bool hasAllResponses = AreCallbacksResponsive(query);
+            MatchParticipantPresence currentPresence = ReadPresence(query);
+            return hasAllResponses && currentPresence.MissingParticipantUserIds.Length == 0 &&
+                currentPresence.ConnectionVersion == query.ExpectedConnectionVersion;
+        }
+
+        public bool IsParticipantResponsive(MatchPresenceQuery query)
+        {
+            bool hasAllResponses = AreCallbacksResponsive(query);
+            MatchParticipantPresence currentPresence = ReadPresence(query);
+            return hasAllResponses && currentPresence.MissingParticipantUserIds.Length == 0;
+        }
+
+        private bool AreCallbacksResponsive(MatchPresenceQuery query)
+        {
             KeyValuePair<int, ILobbyCallback>[] callbacks;
             lock (RegistryGate)
             {
@@ -139,9 +154,7 @@ namespace Services.Services
                 bool hasResponse = IsCallbackConfirmed(query, entry);
                 hasAllResponses = hasAllResponses && hasResponse;
             }
-            MatchParticipantPresence currentPresence = ReadPresence(query);
-            return hasAllResponses && currentPresence.MissingParticipantUserIds.Length == 0 &&
-                currentPresence.ConnectionVersion == query.ExpectedConnectionVersion;
+            return hasAllResponses;
         }
 
         private bool IsCallbackConfirmed(MatchPresenceQuery query, KeyValuePair<int, ILobbyCallback> entry)

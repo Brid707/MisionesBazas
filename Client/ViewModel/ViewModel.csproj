@@ -73,6 +73,7 @@
     <Compile Include="Services\MatchObjectiveDraftContext.cs" />
     <Compile Include="Services\MatchParticipantsChangedEventArgs.cs" />
     <Compile Include="Services\MatchRadioCommunicationContext.cs" />
+    <Compile Include="Services\MatchReconnectionContext.cs" />
     <Compile Include="Services\MatchSpecialPreparationContext.cs" />
     <Compile Include="Services\ViewModelNavigationLogging.cs" />
     <Compile Include="Services\ViewModelUiServices.cs" />
@@ -143,6 +144,7 @@
     <Compile Include="ViewModels\Match\Board\MatchBoardViewModel.cs" />
     <Compile Include="ViewModels\Match\Board\MatchDepartureResolutionViewModel.cs" />
     <Compile Include="ViewModels\Match\Board\MatchDistressViewModel.cs" />
+    <Compile Include="ViewModels\Match\Board\MatchReconnectionViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ViewModels\Match\Cards\PlayedCardViewModel.cs" />

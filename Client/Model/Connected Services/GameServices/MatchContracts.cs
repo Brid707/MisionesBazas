@@ -3882,6 +3882,8 @@ namespace Model.GameServices
         
         private Model.GameServices.MatchDepartureResolutionSnapshot DepartureResolutionField;
         
+        private Model.GameServices.MatchReconnectionSnapshot ReconnectionField;
+        
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -4203,6 +4205,19 @@ namespace Model.GameServices
             set
             {
                 this.DepartureResolutionField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=24)]
+        public Model.GameServices.MatchReconnectionSnapshot Reconnection
+        {
+            get
+            {
+                return this.ReconnectionField;
+            }
+            set
+            {
+                this.ReconnectionField = value;
             }
         }
     }
@@ -4617,6 +4632,72 @@ namespace Model.GameServices
             set
             {
                 this.ResolutionStatusField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchReconnectionSnapshot", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public partial class MatchReconnectionSnapshot : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+        
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        private bool IsWaitingForReconnectionField;
+        
+        private int[] DisconnectedUserIdsField;
+        
+        private int RemainingGraceSecondsField;
+        
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public bool IsWaitingForReconnection
+        {
+            get
+            {
+                return this.IsWaitingForReconnectionField;
+            }
+            set
+            {
+                this.IsWaitingForReconnectionField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=2)]
+        public int[] DisconnectedUserIds
+        {
+            get
+            {
+                return this.DisconnectedUserIdsField;
+            }
+            set
+            {
+                this.DisconnectedUserIdsField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public int RemainingGraceSeconds
+        {
+            get
+            {
+                return this.RemainingGraceSecondsField;
+            }
+            set
+            {
+                this.RemainingGraceSecondsField = value;
             }
         }
     }

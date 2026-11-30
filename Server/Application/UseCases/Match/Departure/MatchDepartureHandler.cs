@@ -141,6 +141,7 @@ namespace Application.UseCases
         private static MatchDepartureOutcome ApplyParticipantDeparture(MatchState matchState, int participantUserId)
         {
             matchState.DepartureState.MarkDeparted(participantUserId);
+            matchState.ReconnectionState.RemoveParticipant(participantUserId);
             int[] remainingParticipants = GetRemainingParticipants(matchState);
             MatchDepartureOutcome matchDepartureOutcome;
 
@@ -152,6 +153,7 @@ namespace Application.UseCases
             else if (DisconnectionPolicyRules.ShouldReturnToLobbyImmediately(remainingParticipants.Length))
             {
                 matchState.DepartureState.Clear();
+                matchState.ReconnectionState.Clear();
                 matchState.MatchStateVersion++;
                 matchDepartureOutcome = new MatchDepartureOutcome
                 {
@@ -197,7 +199,7 @@ namespace Application.UseCases
             };
         }
 
-        private static bool IsMatchTerminated(MatchState matchState)
+        internal static bool IsMatchTerminated(MatchState matchState)
         {
             bool hasTerminalTransitionStatus =
                 matchState.MissionTransitionStatus == MissionTransitionScheduleStatus.CampaignCompleted ||
@@ -235,7 +237,9 @@ namespace Application.UseCases
         {
             if (!matchState.DepartureState.IsVotingActive)
             {
-                MissionAttemptPhase previousPhase = matchState.MissionAttempt.Phase;
+                MissionAttemptPhase previousPhase = matchState.ReconnectionState.IsPauseActive
+                    ? matchState.ReconnectionState.PhaseBeforePause
+                    : matchState.MissionAttempt.Phase;
                 matchState.DepartureState.BeginVoting(participantUserId, previousPhase);
                 matchState.ResetDistressState();
                 matchState.CommitMissionAttemptUpdate(matchState.MissionAttempt with

@@ -71,6 +71,7 @@ namespace Application.Models
         public MatchSpecialPreparationState SpecialPreparationState { get; } = new MatchSpecialPreparationState();
         public MatchTransitionState TransitionState { get; } = new MatchTransitionState();
         public MatchDepartureResolutionState DepartureState { get; } = new MatchDepartureResolutionState();
+        public MatchReconnectionState ReconnectionState { get; } = new MatchReconnectionState();
 
         // Radio State Passthroughs
         public Dictionary<int, CommittedRadioCommunication> RadioCommunicationsByParticipantUserId =>
@@ -185,6 +186,7 @@ namespace Application.Models
             MissionAttempt = null;
             ApplyPreparedMissionAttempt(preparedAttempt);
             DepartureState.Clear();
+            ReconnectionState.Clear();
             MatchStateVersion++;
         }
 
@@ -224,6 +226,7 @@ namespace Application.Models
             ResetDistressState();
             HasDistressBeenRejected = false;
             DepartureState.Clear();
+            ReconnectionState.Clear();
         }
 
         public void ResetDistressState()

@@ -247,12 +247,20 @@ namespace Host
 
             ServiceHost serviceHost = new ServiceHost(typeof(LobbyService));
             serviceHost.Description.Behaviors.Add(injectionBehavior);
+            var schedulerLobbyService = new LobbyService(lobbyUseCase, lobbyChatMessageUseCase, accountAccessPolicy,
+                lobbyServiceLogger);
             var scheduler = new MissionTransitionScheduler(matchUseCase,
-                new LobbyService(lobbyUseCase, lobbyChatMessageUseCase, accountAccessPolicy, lobbyServiceLogger),
+                schedulerLobbyService,
                 loggerFactory.CreateLogger<MissionTransitionScheduler>());
+            var presenceMonitor = new MatchPresenceMonitorScheduler(matchUseCase,
+                schedulerLobbyService,
+                loggerFactory.CreateLogger<MatchPresenceMonitorScheduler>());
             serviceHost.Opened += scheduler.OnHostOpened;
             serviceHost.Closing += scheduler.OnHostStopped;
             serviceHost.Faulted += scheduler.OnHostStopped;
+            serviceHost.Opened += presenceMonitor.OnHostOpened;
+            serviceHost.Closing += presenceMonitor.OnHostStopped;
+            serviceHost.Faulted += presenceMonitor.OnHostStopped;
             return serviceHost;
         }
 
