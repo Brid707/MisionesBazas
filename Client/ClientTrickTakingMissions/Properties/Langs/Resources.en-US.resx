@@ -865,7 +865,7 @@
   <data name="Profile_ProfileUnavailable" xml:space="preserve"><value>We could not load or save your profile details. Please try again.</value></data>
   <data name="Profile_AccessDenied" xml:space="preserve"><value>Your session does not allow this operation. Please sign in again.</value></data>
   <data name="Profile_InvalidBiography" xml:space="preserve"><value>The biography contains unsupported characters or exceeds the allowed length.</value></data>
-  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>Your account profile could not be found.</value></data>
+  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>The requested profile could not be found.</value></data>
   <data name="Profile_StatisticsPending" xml:space="preserve"><value>The completed mission count is unavailable.</value></data>
   <data name="Profile_SaveSucceeded" xml:space="preserve"><value>Biography saved.</value></data>
   <data name="Profile_SaveUnconfirmed" xml:space="preserve"><value>The save could not be confirmed. Select Refresh profile before saving again.</value></data>
@@ -919,4 +919,7 @@
   <data name="Credential_ConnectionFailed" xml:space="preserve"><value>We could not connect to the server or the connection was interrupted. Check your connection and try again.</value></data>
   <data name="Credential_ConnectionTimeout" xml:space="preserve"><value>The server took too long to respond. Try again.</value></data>
   <data name="Credential_ClientConfigurationInvalid" xml:space="preserve"><value>The connection could not start because of a client configuration problem.</value></data>
+  <data name="Profile_ConnectionFailed" xml:space="preserve"><value>We could not connect to load this profile. Check your connection and try again.</value></data>
+  <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>The server took too long to load the profile. Try again.</value></data>
+  <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>The profile connection could not start because of a client configuration problem.</value></data>
 </root>

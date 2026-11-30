@@ -27,7 +27,9 @@ namespace Model.Services
 
         private static PlayerProfileClientResult CreatePublicReadResult(PublicPlayerProfileDetails profile)
         {
-            return new PlayerProfileClientResult { PublicProfile = profile };
+            return profile == null
+                ? new PlayerProfileClientResult { FailureReason = PlayerProfileFailureReason.ProfileNotFound }
+                : new PlayerProfileClientResult { PublicProfile = profile };
         }
 
         public Task<PlayerProfileClientResult> GetOwnProfileAsync(string accountSessionToken)
@@ -48,11 +50,13 @@ namespace Model.Services
             ChannelFactory<IPlayerProfileService> channelFactory = null;
             IClientChannel channel = null;
             PlayerProfileClientResult operationResult;
+            bool requestStarted = false;
             try
             {
                 channelFactory = new ChannelFactory<IPlayerProfileService>(EndpointConfigurationName);
                 IPlayerProfileService service = channelFactory.CreateChannel();
                 channel = (IClientChannel)service;
+                requestStarted = true;
                 operationResult = createResult(operation(service));
             }
             catch (FaultException<PlayerProfileFault> ex)
@@ -66,19 +70,27 @@ namespace Model.Services
             }
             catch (CommunicationException ex)
             {
-                operationResult = CreateConnectionFailure(ex);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
             }
             catch (TimeoutException ex)
             {
-                operationResult = CreateConnectionFailure(ex);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
             }
             catch (ConfigurationErrorsException ex)
             {
-                operationResult = CreateConnectionFailure(ex);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+            }
+            catch (UriFormatException ex)
+            {
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+            }
+            catch (ArgumentException ex)
+            {
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
             }
             catch (InvalidOperationException ex)
             {
-                operationResult = CreateConnectionFailure(ex);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
             }
             finally
             {
@@ -88,13 +100,26 @@ namespace Model.Services
             return operationResult;
         }
 
-        private PlayerProfileClientResult CreateConnectionFailure(Exception failure)
+        private PlayerProfileClientResult CreateConnectionFailure(Exception failure, bool isWriteOperation,
+            bool requestStarted)
         {
             _logger.Warning(ConnectionFailureTemplate, failure.GetType().Name);
+            string feedbackKey = "Profile_ConnectionFailed";
+            bool isConfigurationFailure = failure is ConfigurationErrorsException || failure is ArgumentException ||
+                failure is UriFormatException || (!requestStarted && failure is InvalidOperationException);
+            if (failure is TimeoutException)
+            {
+                feedbackKey = "Profile_ConnectionTimeout";
+            }
+            else if (isConfigurationFailure)
+            {
+                feedbackKey = "Profile_ClientConfigurationInvalid";
+            }
             return new PlayerProfileClientResult
             {
                 FailureReason = PlayerProfileFailureReason.ProfileUnavailable,
-                IsSaveUnconfirmed = true
+                FeedbackResourceKey = feedbackKey,
+                IsSaveUnconfirmed = isWriteOperation && requestStarted && !isConfigurationFailure
             };
         }
 

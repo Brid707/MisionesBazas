@@ -865,7 +865,7 @@
   <data name="Profile_ProfileUnavailable" xml:space="preserve"><value>No pudimos cargar o guardar los datos del perfil. Inténtalo nuevamente.</value></data>
   <data name="Profile_AccessDenied" xml:space="preserve"><value>Tu sesión no permite esta operación. Inicia sesión nuevamente.</value></data>
   <data name="Profile_InvalidBiography" xml:space="preserve"><value>La biografía contiene caracteres no permitidos o supera el límite.</value></data>
-  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>No pudimos encontrar el perfil de tu cuenta.</value></data>
+  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>No pudimos encontrar el perfil solicitado.</value></data>
   <data name="Profile_StatisticsPending" xml:space="preserve"><value>El contador de misiones completadas no está disponible.</value></data>
   <data name="Profile_SaveSucceeded" xml:space="preserve"><value>Biografía guardada.</value></data>
   <data name="Profile_SaveUnconfirmed" xml:space="preserve"><value>No pudimos confirmar el guardado. Pulsa Actualizar perfil antes de volver a guardar.</value></data>
@@ -919,4 +919,7 @@
   <data name="Credential_ConnectionFailed" xml:space="preserve"><value>No pudimos conectar con el servidor o se interrumpió la conexión. Comprueba tu conexión e inténtalo nuevamente.</value></data>
   <data name="Credential_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en responder. Inténtalo nuevamente.</value></data>
   <data name="Credential_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión por un problema de configuración del cliente.</value></data>
+  <data name="Profile_ConnectionFailed" xml:space="preserve"><value>No pudimos conectar para cargar este perfil. Comprueba tu conexión e inténtalo nuevamente.</value></data>
+  <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en cargar el perfil. Inténtalo nuevamente.</value></data>
+  <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión del perfil por un problema de configuración del cliente.</value></data>
 </root>
