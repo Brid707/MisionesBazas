@@ -14,11 +14,6 @@ namespace ViewModel.ViewModels
 
         public GameInvitationItemViewModel(GameInvitationDetails invitationDetails)
         {
-            if (invitationDetails == null)
-            {
-                throw new ArgumentNullException(nameof(invitationDetails));
-            }
-
             SenderUserId = invitationDetails.SenderUserId;
             SenderUsername = invitationDetails.SenderUsername ?? string.Empty;
             LobbyCode = invitationDetails.LobbyCode ?? string.Empty;

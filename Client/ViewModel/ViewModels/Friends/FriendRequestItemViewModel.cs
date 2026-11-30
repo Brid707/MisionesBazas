@@ -11,11 +11,6 @@ namespace ViewModel.ViewModels
     {
         public FriendRequestItemViewModel(FriendRequestDetails requestDetails)
         {
-            if (requestDetails == null)
-            {
-                throw new ArgumentNullException(nameof(requestDetails));
-            }
-
             SenderUserId = requestDetails.SenderUserId;
             SenderUsername = requestDetails.SenderUsername ?? string.Empty;
             ReceiverUserId = requestDetails.ReceiverUserId;

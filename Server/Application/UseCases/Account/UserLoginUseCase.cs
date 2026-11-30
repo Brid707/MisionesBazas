@@ -29,14 +29,9 @@ namespace Application
         public UserLoginUseCase(IUserRepository userRepository, ILoggerService logger,
             IAccountCredentialRepository credentialRepository)
         {
-            if (userRepository == null)
-            {
-                throw new ArgumentNullException(nameof(userRepository));
-            }
-
             _userRepository = userRepository;
             _credentialRepository = credentialRepository;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public AuthenticatedUserData AuthenticateUser(string email, string passwordHash)

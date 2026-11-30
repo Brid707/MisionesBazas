@@ -26,6 +26,7 @@ namespace ViewModel.ViewModels
     {
         private const int AccountBanCountdownIntervalSeconds = 1;
         private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
+        private const string LoginEndpointConfigurationName = "NetTcpBinding_IUserLogin";
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";
         private const string LogLoginRejected = "Login rejected with WarningCode={WarningCode}.";
@@ -59,11 +60,6 @@ namespace ViewModel.ViewModels
         public LoginViewModel(ViewModelUiServices uiServices, IChatModerationPresenter chatModerationPresenter,
             AccountCredentialUiServices accountCredentials)
         {
-            if (uiServices == null)
-            {
-                throw new ArgumentNullException(nameof(uiServices));
-            }
-
             _accountCredentials = accountCredentials;
             _resumeVerificationCommand = new AsyncRelayCommand(ResumeEmailVerificationAsync, CanExecuteLogin);
             _navigationService = uiServices.NavigationService;
@@ -318,7 +314,10 @@ namespace ViewModel.ViewModels
                     _accountBanCountdownTimer?.Dispose();
                     AccountBanFeedbackText = string.Empty;
                     _loginServiceClient?.Abort();
-                    _loginServiceClient = new UserLoginClient(context);
+                    EndpointAddress endpointAddress = new EndpointAddress(
+                        ServerEndpointConfig.BuildServiceUri(ServerEndpointConfig.UserLoginServicePath));
+                    _loginServiceClient = new UserLoginClient(context, LoginEndpointConfigurationName,
+                        endpointAddress);
                     stage = "ChannelOpening";
                     _loginServiceClient.Open();
                     stage = "Submitted";

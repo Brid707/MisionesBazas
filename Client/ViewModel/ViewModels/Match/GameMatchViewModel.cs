@@ -60,15 +60,10 @@ namespace ViewModel.ViewModels
 
         public GameMatchViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
         {
-            if (uiServices == null)
-            {
-                throw new ArgumentNullException(nameof(uiServices));
-            }
-
             _navigationService = uiServices.NavigationService;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
+            _lobbySession = lobbySession;
             _uiContext = SynchronizationContext.Current;
             _currentUserId = UserSession.Current.EnsureActiveUserId();
 

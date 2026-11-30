@@ -30,7 +30,7 @@ namespace Model.Services
         public ProfileImageClient(string endpointAddress, ILoggerService logger)
         {
             _endpointAddress = endpointAddress;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;

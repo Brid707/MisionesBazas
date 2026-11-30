@@ -33,7 +33,7 @@ namespace Persistence.Repository
 
         public BlockedAccountEmailRepository(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public bool IsAccountEmailPermanentlyBlocked(string accountEmail)

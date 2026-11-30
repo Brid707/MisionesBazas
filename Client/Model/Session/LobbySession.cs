@@ -71,11 +71,6 @@ namespace Model.Session
 
         public void ConfigureLogging(ILoggerFactory loggerFactory)
         {
-            if (loggerFactory == null)
-            {
-                throw new ArgumentNullException(nameof(loggerFactory));
-            }
-
             lock (SyncRoot)
             {
                 _loggerFactory = loggerFactory;

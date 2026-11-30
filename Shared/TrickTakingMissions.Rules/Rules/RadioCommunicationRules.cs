@@ -26,11 +26,6 @@ namespace TrickTakingMissions.Rules.Rules
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="context"/> is null.</exception>
         public static RadioCommunicationValidationResult ValidateCommunication(RadioCommunicationContext context)
         {
-            if (context is null)
-            {
-                throw new ArgumentNullException(nameof(context));
-            }
-
             RadioCommunicationRejectionReason prerequisiteFailure = EvaluatePrerequisites(context);
             RadioCommunicationValidationResult result = RadioCommunicationValidationResult.Reject(prerequisiteFailure);
 
@@ -126,11 +121,6 @@ namespace TrickTakingMissions.Rules.Rules
         /// <summary>Evaluates timing and role availability without revealing a candidate card.</summary>
         public static RadioCommunicationRejectionReason GetAvailabilityRejection(RadioCommunicationContext context)
         {
-            if (context == null)
-            {
-                throw new ArgumentNullException(nameof(context));
-            }
-
             RadioCommunicationRejectionReason rejection = RadioCommunicationRejectionReason.None;
 
             if (IsDisrupted(context.CommunicationRule, context.CurrentTrickNumber))

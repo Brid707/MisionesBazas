@@ -16,9 +16,9 @@ namespace Application.UseCases
         public MatchTransitionSchedulingHandler(Ports.IMatchStateStore matchStateStore,
             Ports.IMatchClock matchClock, Ports.IMatchParticipantPresence participantPresence)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
-            _matchClock = matchClock ?? throw new ArgumentNullException(nameof(matchClock));
-            _participantPresence = participantPresence ?? throw new ArgumentNullException(nameof(participantPresence));
+            _matchStateStore = matchStateStore;
+            _matchClock = matchClock;
+            _participantPresence = participantPresence;
         }
         public IReadOnlyList<MissionTransitionWork> TakeDueMissionTransitions(int maximumPreparations)
         {

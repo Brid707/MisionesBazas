@@ -53,11 +53,6 @@ namespace ViewModel.ViewModels
 
         public MatchDistressViewModel(MatchDistressContext context)
         {
-            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
-            {
-                throw new ArgumentNullException(nameof(context));
-            }
-
             MatchBoardSharedContext shared = context.Shared;
             _lobbyCode = shared.BoardContext.LobbyCode;
             _participantUserId = shared.BoardContext.ParticipantUserId;

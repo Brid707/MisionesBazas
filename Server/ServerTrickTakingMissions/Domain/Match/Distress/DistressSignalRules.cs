@@ -52,16 +52,6 @@ namespace Domain
         /// </exception>
         public static IReadOnlyList<IReadOnlyList<Card>> ExecuteCardPass(DistressSignalContext context)
         {
-            if (context is null)
-            {
-                throw new ArgumentNullException(nameof(context));
-            }
-
-            if (!CanExecuteDistressSignal(context))
-            {
-                throw new InvalidOperationException(InvalidExecutionStateMessage);
-            }
-
             int playerCount = context.HandsBySeat.Count;
             var updatedHands = new List<List<Card>>(playerCount);
 

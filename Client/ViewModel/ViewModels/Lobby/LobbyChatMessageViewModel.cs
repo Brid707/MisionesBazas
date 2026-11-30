@@ -14,8 +14,7 @@ namespace ViewModel.ViewModels
 
         public LobbyChatMessageViewModel(LobbyMessage publishedChatMessage)
         {
-            _publishedChatMessage = publishedChatMessage ??
-                throw new ArgumentNullException(nameof(publishedChatMessage));
+            _publishedChatMessage = publishedChatMessage;
         }
 
         public string SenderUsername => _publishedChatMessage.SenderUsername;

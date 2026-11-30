@@ -88,16 +88,6 @@ namespace Domain
         public static IReadOnlyList<MissionObjective> AssignObjective(
             IReadOnlyList<MissionObjective> currentObjectives, int objectiveIndex, byte assignedSeat)
         {
-            if (currentObjectives is null)
-            {
-                throw new ArgumentNullException(nameof(currentObjectives));
-            }
-
-            if (objectiveIndex < 0 || objectiveIndex >= currentObjectives.Count)
-            {
-                throw new ArgumentOutOfRangeException(nameof(objectiveIndex));
-            }
-
             var updatedList = new List<MissionObjective>(currentObjectives);
 
             updatedList[objectiveIndex] = updatedList[objectiveIndex] with
@@ -121,11 +111,6 @@ namespace Domain
         public static IReadOnlyList<MissionObjective> AutoAssignAllObjectives(
             IReadOnlyList<MissionObjective> currentObjectives, byte assignedSeat)
         {
-            if (currentObjectives is null)
-            {
-                throw new ArgumentNullException(nameof(currentObjectives));
-            }
-
             var updatedList = new List<MissionObjective>(currentObjectives.Count);
 
             foreach (MissionObjective objective in currentObjectives)
@@ -241,11 +226,6 @@ namespace Domain
         public static MissionAttemptState AdvanceObjectiveDraft(MissionAttemptState attemptState,
             bool hasSelectedObjective)
         {
-            if (attemptState == null)
-            {
-                throw new ArgumentNullException(nameof(attemptState));
-            }
-
             byte nextSeat = ParticipantSeatRules.GetNextClockwiseSeat(
                 attemptState.CurrentObjectiveDraftSeat, attemptState.PlayerCount);
             int nextPassCount = hasSelectedObjective ? 0 : attemptState.ConsecutiveObjectiveDraftPassCount + 1;

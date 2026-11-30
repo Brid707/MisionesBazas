@@ -19,9 +19,9 @@ namespace Application.UseCases
         public MatchReconnectionHandler(IMatchStateStore matchStateStore, IMatchClock matchClock,
             IMatchParticipantPresence participantPresence)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
-            _matchClock = matchClock ?? throw new ArgumentNullException(nameof(matchClock));
-            _participantPresence = participantPresence ?? throw new ArgumentNullException(nameof(participantPresence));
+            _matchStateStore = matchStateStore;
+            _matchClock = matchClock;
+            _participantPresence = participantPresence;
         }
 
         public IReadOnlyList<MatchPresenceEvaluationResult> EvaluateActiveMatchPresences()
@@ -373,8 +373,7 @@ namespace Application.UseCases
 
         private static bool HasActionableEvaluation(MatchPresenceEvaluationResult matchPresenceEvaluation)
         {
-            return matchPresenceEvaluation != null &&
-                (matchPresenceEvaluation.HasStateChanged ||
+            return matchPresenceEvaluation != null && (matchPresenceEvaluation.HasStateChanged ||
                     matchPresenceEvaluation.ExpiredParticipantUserIds.Length > 0);
         }
 
@@ -403,9 +402,8 @@ namespace Application.UseCases
             }
             else
             {
-                participantUserIds = matchState.ParticipantUserIds
-                    .Where(userId => !matchState.DepartureState.HasDeparted(userId))
-                    .ToArray();
+                participantUserIds = matchState.ParticipantUserIds.Where(userId
+                    => !matchState.DepartureState.HasDeparted(userId)).ToArray();
             }
 
             return new MatchPresenceQuery

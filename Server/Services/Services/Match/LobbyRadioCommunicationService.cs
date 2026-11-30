@@ -22,12 +22,10 @@ namespace Services.Services
             Action<string, long> broadcastMatchStateChanged, Action ensureSessionBudget,
             Action<string, int> ensureParticipantAllowed)
         {
-            _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
-                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
-            _ensureSessionBudget = ensureSessionBudget ?? throw new ArgumentNullException(nameof(ensureSessionBudget));
-            _ensureParticipantAllowed = ensureParticipantAllowed ??
-                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _lobbyUseCase = lobbyUseCase;
+            _broadcastMatchStateChanged = broadcastMatchStateChanged;
+            _ensureSessionBudget = ensureSessionBudget;
+            _ensureParticipantAllowed = ensureParticipantAllowed;
         }
 
         public RadioCommunicationConfirmation SubmitRadioCommunication(RadioCommunicationSubmission submission,

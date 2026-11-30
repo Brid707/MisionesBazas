@@ -29,9 +29,9 @@ namespace ViewModel.ViewModels
 
         public EnterGameCodeViewModel(IDialogService dialogService, ILobbySession lobbySession, ILoggerService logger)
         {
-            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _dialogService = dialogService;
+            _lobbySession = lobbySession;
+            _logger = logger;
             _gameCode = string.Empty;
 
             CloseCommand = new RelayCommand(ExecuteClose);

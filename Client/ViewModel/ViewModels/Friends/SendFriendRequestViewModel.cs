@@ -53,16 +53,11 @@ namespace ViewModel.ViewModels
             ViewModelUiServices uiServices,
             IFriendshipSession friendshipSession)
         {
-            if (uiServices == null)
-            {
-                throw new ArgumentNullException(nameof(uiServices));
-            }
-
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
-            _friendshipSession = friendshipSession ?? throw new ArgumentNullException(nameof(friendshipSession));
+            _friendshipSession = friendshipSession;
             _username = string.Empty;
 
             SentRequests = new ObservableCollection<FriendRequestItemViewModel>();

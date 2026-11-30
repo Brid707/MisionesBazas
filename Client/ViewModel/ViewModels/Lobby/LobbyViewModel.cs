@@ -56,16 +56,11 @@ namespace ViewModel.ViewModels
         public LobbyViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession,
             IChatModerationPresenter chatModerationPresenter)
         {
-            if (uiServices == null)
-            {
-                throw new ArgumentNullException(nameof(uiServices));
-            }
-
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
+            _lobbySession = lobbySession;
             _lobbyClient = lobbySession.Client;
             _uiSyncContext = SynchronizationContext.Current;
             _currentUserId = UserSession.Current.EnsureActiveUserId();

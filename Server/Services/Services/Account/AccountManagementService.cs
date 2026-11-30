@@ -38,9 +38,8 @@ namespace Services.Services
         /// <param name="logger">The logger used to record service operations and faults.</param>
         public AccountManagementService(IAccountManagementUseCase accountManagementUseCase, ILoggerService logger)
         {
-            _accountManagementUseCase = accountManagementUseCase ??
-                throw new ArgumentNullException(nameof(accountManagementUseCase));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _accountManagementUseCase = accountManagementUseCase;
+            _logger = logger;
         }
 
         /// <inheritdoc />

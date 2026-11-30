@@ -43,10 +43,6 @@ namespace Domain
 
         public static MissionAttemptState AssignRole(MissionRoleAssignmentContext context)
         {
-            if (!CanAssignRole(context))
-            {
-                throw new ArgumentException(nameof(context));
-            }
             bool isBlindAssignment = MissionSetupRules.IsBlindObjectiveAssignmentRule(context.Definition.SpecialRule);
             return context.Attempt with
             {

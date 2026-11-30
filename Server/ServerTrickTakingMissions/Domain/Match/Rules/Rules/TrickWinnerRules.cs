@@ -10,15 +10,6 @@ namespace Domain
     {
         public static TrickCardPlay DetermineTrickWinner(IReadOnlyList<TrickCardPlay> trickPlays)
         {
-            if (trickPlays is null)
-            {
-                throw new ArgumentNullException(nameof(trickPlays));
-            }
-            if (trickPlays.Count == 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(trickPlays));
-            }
-
             TrickCardPlay leadPlay = LeadCardResolver.GetLeadPlay(trickPlays);
             CardSuit leadSuit = leadPlay.Card.Suit;
             TrickCardPlay winningPlay = leadPlay;

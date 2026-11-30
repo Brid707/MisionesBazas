@@ -62,17 +62,12 @@ namespace ViewModel.ViewModels
         public FriendsViewModel(ViewModelUiServices uiServices,
             IFriendshipSession friendshipSession, ILobbySession lobbySession)
         {
-            if (uiServices == null)
-            {
-                throw new ArgumentNullException(nameof(uiServices));
-            }
-
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
-            _friendshipSession = friendshipSession ?? throw new ArgumentNullException(nameof(friendshipSession));
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
+            _friendshipSession = friendshipSession;
+            _lobbySession = lobbySession;
             _uiSyncContext = SynchronizationContext.Current;
 
             _allFriends = new List<FriendItemViewModel>();

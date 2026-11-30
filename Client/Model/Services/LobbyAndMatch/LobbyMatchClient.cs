@@ -32,9 +32,9 @@ namespace Model.Services
         public LobbyMatchClient(Func<LobbyServiceClient> clientAccessor, Action ensureClientIsOpen,
             ILoggerService logger)
         {
-            _clientAccessor = clientAccessor ?? throw new ArgumentNullException(nameof(clientAccessor));
-            _ensureClientIsOpen = ensureClientIsOpen ?? throw new ArgumentNullException(nameof(ensureClientIsOpen));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _clientAccessor = clientAccessor;
+            _ensureClientIsOpen = ensureClientIsOpen;
+            _logger = logger;
         }
 
         public event EventHandler<MatchStateChangedEventArgs> MatchStateChanged;

@@ -26,8 +26,8 @@ namespace ViewModel.ViewModels
         /// <param name="logger">Structured logger for recording home screen navigation errors.</param>
         public HomeScreenViewModel(INavigationService navigationService, ILoggerService logger)
         {
-            _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _navigationService = navigationService;
+            _logger = logger;
 
             SignUpCommand = new RelayCommand(ExecuteSignUp);
             LoginCommand = new RelayCommand(ExecuteLogin);

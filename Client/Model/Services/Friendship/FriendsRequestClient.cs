@@ -26,7 +26,7 @@ namespace Model.Services
 
         public FriendsRequestClient(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
             InitializeClient();
         }

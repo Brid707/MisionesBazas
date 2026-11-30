@@ -20,7 +20,7 @@ namespace View.Services
 
         public WpfLanguageService(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         /// <summary>

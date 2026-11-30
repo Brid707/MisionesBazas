@@ -22,11 +22,6 @@ namespace Model.Services
         /// <param name="logger">The logger used to record channel abort warnings.</param>
         public static void CloseChannel(ICommunicationObject channel, ILoggerService logger)
         {
-            if (logger == null)
-            {
-                throw new ArgumentNullException(nameof(logger));
-            }
-
             if (channel != null)
             {
                 try

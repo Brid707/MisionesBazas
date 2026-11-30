@@ -16,11 +16,6 @@ namespace Host.DependencyInjection
 
         public FuncInstanceProvider(Func<TService> instanceFactory)
         {
-            if (instanceFactory == null)
-            {
-                throw new ArgumentNullException(nameof(instanceFactory));
-            }
-
             _instanceFactory = instanceFactory;
         }
 

@@ -83,15 +83,10 @@ namespace Services.Services
         public LobbyService(ILobbyUseCase lobbyUseCase, ILobbyChatMessageUseCase lobbyChatMessageUseCase,
             IAccountAccessPolicy accountAccessPolicy, ILoggerService logger)
         {
-            if (lobbyUseCase == null)
-            {
-                throw new ArgumentNullException(nameof(lobbyUseCase));
-            }
-
             _lobbyUseCase = lobbyUseCase;
             _lobbyChatMessageUseCase = lobbyChatMessageUseCase;
             _accountAccessPolicy = accountAccessPolicy;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
 
             _distressSignalService = new LobbyDistressSignalService(_lobbyUseCase, PublishMatchStateChange,
                 EnsureDistressRequestAllowed);

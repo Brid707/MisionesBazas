@@ -44,12 +44,7 @@ namespace ViewModel.ViewModels
         public LobbyChatViewModel(ViewModelNavigationLogging navigationLogging, ILobbySession lobbySession,
             IChatModerationPresenter chatModerationPresenter)
         {
-            if (navigationLogging == null)
-            {
-                throw new ArgumentNullException(nameof(navigationLogging));
-            }
-
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
+            _lobbySession = lobbySession;
             _chatLobbyClient = lobbySession.Client;
             _navigationService = navigationLogging.NavigationService;
             _logger = navigationLogging.Logger;

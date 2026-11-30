@@ -36,9 +36,9 @@ namespace ViewModel.ViewModels
         public GameMenuViewModel(INavigationService navigationService, ILobbySession lobbySession,
             ILoggerService logger)
         {
-            _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _navigationService = navigationService;
+            _lobbySession = lobbySession;
+            _logger = logger;
             _uiContext = SynchronizationContext.Current;
             _isOffline = !NetworkConnectivityMonitor.Current.IsNetworkAvailable;
 

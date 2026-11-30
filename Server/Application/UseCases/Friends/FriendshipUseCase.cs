@@ -91,18 +91,9 @@ namespace Application.UseCases
         public FriendshipUseCase(IFriendshipRepository friendshipRepository, IUserRepository userRepository,
             ILoggerService logger)
         {
-            if (friendshipRepository == null)
-            {
-                throw new ArgumentNullException(nameof(friendshipRepository));
-            }
-            if (userRepository == null)
-            {
-                throw new ArgumentNullException(nameof(userRepository));
-            }
-
             _friendshipRepository = friendshipRepository;
             _userRepository = userRepository;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public async Task<FriendshipActionOutcome> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)

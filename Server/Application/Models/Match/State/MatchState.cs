@@ -132,10 +132,6 @@ namespace Application.Models
 
         internal void InitializePreparedMissionAttempt(PreparedMissionAttempt preparedAttempt)
         {
-            if (MissionAttempt != null)
-            {
-                throw new InvalidOperationException(nameof(MissionAttempt));
-            }
             ApplyPreparedMissionAttempt(preparedAttempt);
         }
 
@@ -242,10 +238,6 @@ namespace Application.Models
 
         public void CommitMissionAttemptUpdate(Domain.MissionAttemptState missionAttempt)
         {
-            if (missionAttempt == null || missionAttempt.PlayerCount != ParticipantUserIds.Length)
-            {
-                throw new ArgumentException(nameof(missionAttempt));
-            }
             MissionAttempt = missionAttempt;
             MatchStateVersion++;
         }
@@ -280,10 +272,6 @@ namespace Application.Models
 
         private void SetMissionAttempt(Domain.MissionAttemptState missionAttempt)
         {
-            if (missionAttempt == null || missionAttempt.PlayerCount != ParticipantUserIds.Length)
-            {
-                throw new ArgumentException(nameof(missionAttempt));
-            }
             MissionAttempt = missionAttempt;
             CurrentObjectiveDraftSubmissionId = Guid.NewGuid();
         }

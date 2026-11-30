@@ -43,9 +43,9 @@ namespace Services.Services
         public ProfileImageService(ProfileImageUseCase profileImageUseCase,
             IAccountAccessPolicy accountAccessPolicy, ILoggerService logger)
         {
-            _profileImageUseCase = profileImageUseCase ?? throw new ArgumentNullException(nameof(profileImageUseCase));
-            _accountAccessPolicy = accountAccessPolicy ?? throw new ArgumentNullException(nameof(accountAccessPolicy));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _profileImageUseCase = profileImageUseCase;
+            _accountAccessPolicy = accountAccessPolicy;
+            _logger = logger;
             _subscriptions = new ProfileImageSubscriptions(logger);
         }
 

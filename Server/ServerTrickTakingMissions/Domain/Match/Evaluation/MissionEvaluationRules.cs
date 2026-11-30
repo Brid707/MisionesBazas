@@ -23,7 +23,6 @@ namespace Domain
         /// <exception cref="ArgumentNullException">Thrown when required context fields are null.</exception>
         public static MissionEvaluationResult EvaluateCompletedTrick(MissionEvaluationContext context)
         {
-            MissionObjectiveEvaluationRules.ValidateEvaluationContext(context);
             var updatedObjectives = new List<MissionObjective>(context.CurrentObjectives);
             MissionEvaluationResult missionEvaluation =
                 MissionObjectiveEvaluationRules.EvaluateObjectivesInTrick(context, updatedObjectives);
@@ -383,10 +382,6 @@ namespace Domain
 
         private static string GetHeartCaptureFailure(MissionEvaluationContext context)
         {
-            if (context.CapturedHeartCardCount < 0 || context.CapturedHeartCardCount > RequiredHeartCardCount)
-            {
-                throw new ArgumentException(nameof(context.CapturedHeartCardCount));
-            }
             byte targetSeat = ParticipantSeatRules.GetNextClockwiseSeat(context.HeartNineOwnerSeat.Value,
                 context.PlayerCount);
             bool hasHeartCard = context.CompletedTrickPlays.Any(play => play.Card.Suit == CardSuit.Heart);

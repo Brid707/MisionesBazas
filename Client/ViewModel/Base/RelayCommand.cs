@@ -29,7 +29,7 @@ namespace ViewModel.Base
         /// <param name="canExecute">The predicate that determines if the action can execute.</param>
         public RelayCommand(Action<object> execute, Predicate<object> canExecute = null)
         {
-            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+            _execute = execute;
             _canExecute = canExecute;
         }
 
@@ -41,10 +41,6 @@ namespace ViewModel.Base
         public RelayCommand(Action execute, Func<bool> canExecute = null)
             : this(_ => execute(), canExecute == null ? (Predicate<object>)null : _ => canExecute())
         {
-            if (execute == null)
-            {
-                throw new ArgumentNullException(nameof(execute));
-            }
         }
 
         /// <summary>

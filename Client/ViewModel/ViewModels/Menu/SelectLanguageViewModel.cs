@@ -26,7 +26,7 @@ namespace ViewModel.ViewModels
         /// <param name="languageService">The language management service.</param>
         public SelectLanguageViewModel(ILanguageService languageService)
         {
-            _languageService = languageService ?? throw new ArgumentNullException(nameof(languageService));
+            _languageService = languageService;
 
             SelectSpanishCommand = new RelayCommand(ExecuteSelectSpanish);
             SelectEnglishCommand = new RelayCommand(ExecuteSelectEnglish);

@@ -17,16 +17,6 @@ namespace Domain
 
         public static IReadOnlyList<Card> ShuffleDeck(IReadOnlyList<Card> deck, Random randomGenerator)
         {
-            if (deck is null)
-            {
-                throw new ArgumentNullException(nameof(deck));
-            }
-
-            if (randomGenerator is null)
-            {
-                throw new ArgumentNullException(nameof(randomGenerator));
-            }
-
             var shuffledCards = new List<Card>(deck);
 
             for (int currentIndex = shuffledCards.Count - 1; currentIndex > 0; currentIndex--)
@@ -43,11 +33,6 @@ namespace Domain
         public static MissionDeal DealCards(IReadOnlyList<Card> shuffledDeck, int playerCount,
             int firstSpecialCardReceivingSeat = DefaultFirstSpecialCardReceivingSeat)
         {
-            if (shuffledDeck is null)
-            {
-                throw new ArgumentNullException(nameof(shuffledDeck));
-            }
-
             if (shuffledDeck.Count != DeckRules.TotalDeckSize)
             {
                 throw new ArgumentOutOfRangeException(nameof(shuffledDeck));
@@ -56,11 +41,6 @@ namespace Domain
             if (!MatchPlayerCountRules.IsPlayerCountSupported(playerCount))
             {
                 throw new ArgumentOutOfRangeException(nameof(playerCount));
-            }
-
-            if (firstSpecialCardReceivingSeat < 0 || firstSpecialCardReceivingSeat >= playerCount)
-            {
-                throw new ArgumentOutOfRangeException(nameof(firstSpecialCardReceivingSeat));
             }
 
             List<List<Card>> handsBySeat = CreateEmptyHands(playerCount);

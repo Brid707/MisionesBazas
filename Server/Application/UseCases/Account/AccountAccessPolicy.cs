@@ -29,7 +29,7 @@ namespace Application
         {
             _accountSessionRegistry = accountSessionRegistry;
             _chatInfractionRepository = chatInfractionRepository;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public ChatAccountInfractionState GetAccountBanState(int accountUserId)

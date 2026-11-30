@@ -33,13 +33,8 @@ namespace Services.Services
 
         public FriendshipService(IFriendshipUseCase friendshipUseCase, ILoggerService logger)
         {
-            if (friendshipUseCase == null)
-            {
-                throw new ArgumentNullException(nameof(friendshipUseCase));
-            }
-
             _friendshipUseCase = friendshipUseCase;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public void SubscribeSocialEvents(int userId)

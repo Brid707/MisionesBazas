@@ -72,9 +72,9 @@ namespace ViewModel.ViewModels
             IDialogService dialogService,
             ILoggerService logger)
         {
-            _friendshipSession = friendshipSession ?? throw new ArgumentNullException(nameof(friendshipSession));
+            _friendshipSession = friendshipSession;
             _dialogService = dialogService;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
             _uiSyncContext = SynchronizationContext.Current;
 
             PendingRequests = new ObservableCollection<FriendRequestItemViewModel>();

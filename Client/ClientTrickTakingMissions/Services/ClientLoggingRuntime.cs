@@ -24,11 +24,6 @@ namespace View.Services
 
         public static void Initialize(ILoggerFactory loggerFactory)
         {
-            if (loggerFactory == null)
-            {
-                throw new ArgumentNullException(nameof(loggerFactory));
-            }
-
             lock (SyncRoot)
             {
                 _loggerFactory = loggerFactory;

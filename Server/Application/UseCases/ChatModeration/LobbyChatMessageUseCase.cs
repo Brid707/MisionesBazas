@@ -34,15 +34,9 @@ namespace Application
         public LobbyChatMessageUseCase(ChatModerationPreparation moderationPreparation,
             IChatInfractionRepository chatInfractionRepository, ILoggerService moderationLogger)
         {
-            if (moderationPreparation == null)
-            {
-                throw new ArgumentNullException(nameof(moderationPreparation));
-            }
-
             _chatMessageModerator = moderationPreparation.MessageModerator;
-            _chatInfractionRepository = chatInfractionRepository ??
-                throw new ArgumentNullException(nameof(chatInfractionRepository));
-            _moderationLogger = moderationLogger ?? throw new ArgumentNullException(nameof(moderationLogger));
+            _chatInfractionRepository = chatInfractionRepository;
+            _moderationLogger = moderationLogger;
         }
 
         public bool IsChatSendingAvailable => _chatMessageModerator != null;

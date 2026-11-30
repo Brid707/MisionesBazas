@@ -66,7 +66,7 @@ namespace Persistence.Repository
 
         public ChatInfractionRepository(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public ChatAccountInfractionState GetAccountInfractionState(int accountUserId)

@@ -53,7 +53,7 @@ namespace View.Services
 
         public WpfNavigationService(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         /// <summary>

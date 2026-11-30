@@ -48,13 +48,11 @@ namespace Persistence.Repository
 
         public ExperienceRepository(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public void GrantMissionExperience(MissionExperienceGrantRequest request)
         {
-            ValidateGrantRequest(request);
-
             int[] orderedRegisteredUserIds = request.EligibleUserIds
                 .Where(userId => userId >= MinimumUserId)
                 .Distinct()
@@ -90,11 +88,6 @@ namespace Persistence.Repository
 
         public IReadOnlyList<PlayerLevelRankingEntry> GetPlayerLeaderboard(int maxEntries)
         {
-            if (maxEntries <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(maxEntries));
-            }
-
             var rankings = new List<PlayerLevelRankingEntry>();
             try
             {
@@ -184,30 +177,6 @@ namespace Persistence.Repository
                 throw;
             }
             return connection;
-        }
-
-        private static void ValidateGrantRequest(MissionExperienceGrantRequest request)
-        {
-            if (request == null)
-            {
-                throw new ArgumentNullException(nameof(request));
-            }
-            if (request.MatchId == Guid.Empty)
-            {
-                throw new ArgumentException(nameof(request.MatchId));
-            }
-            if (request.MissionNumber < MinimumMissionNumber || request.MissionNumber > MaximumMissionNumber)
-            {
-                throw new ArgumentOutOfRangeException(nameof(request.MissionNumber));
-            }
-            if (request.XpPerPlayer <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(request.XpPerPlayer));
-            }
-            if (request.EligibleUserIds == null)
-            {
-                throw new ArgumentNullException(nameof(request.EligibleUserIds));
-            }
         }
     }
 }

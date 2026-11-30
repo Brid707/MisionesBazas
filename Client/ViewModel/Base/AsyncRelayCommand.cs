@@ -23,7 +23,7 @@ namespace ViewModel.Base
         /// <param name="canExecute">The optional predicate that determines if the action can execute.</param>
         public AsyncRelayCommand(Func<Task> executeAsync, Func<bool> canExecute = null)
         {
-            _executeAsync = executeAsync ?? throw new ArgumentNullException(nameof(executeAsync));
+            _executeAsync = executeAsync;
             _canExecute = canExecute;
         }
 
@@ -37,7 +37,7 @@ namespace ViewModel.Base
             Predicate<object> canExecuteWithParameter = null)
         {
             _executeWithParameterAsync = executeWithParameterAsync
-                ?? throw new ArgumentNullException(nameof(executeWithParameterAsync));
+                ;
             _canExecuteWithParameter = canExecuteWithParameter;
         }
 

@@ -47,10 +47,6 @@ namespace Application.UseCases
             TrickCardPlay[] completedTrickPlays, TrickCardPlay winningTrickPlay)
         {
             MissionDefinition missionDefinition = MissionCatalog.GetMission(matchState.MissionAttempt.MissionNumber);
-            if (!MissionAttemptPreparation.CanPrepareMission(missionDefinition.MissionNumber))
-            {
-                throw new InvalidOperationException(nameof(missionDefinition.SpecialRule));
-            }
             MissionTrickStatistics candidateStatistics =
                 matchState.TrickStatistics.IncludeWinner(winningTrickPlay.Card);
             var context = new MissionEvaluationContext

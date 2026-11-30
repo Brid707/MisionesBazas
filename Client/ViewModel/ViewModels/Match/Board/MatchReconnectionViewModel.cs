@@ -30,7 +30,7 @@ namespace ViewModel.ViewModels
 
         public MatchReconnectionViewModel(MatchReconnectionContext context)
         {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _context = context;
             _networkMonitor = context.NetworkMonitor ?? NetworkConnectivityMonitor.Current;
             RetryReconnectCommand = new AsyncRelayCommand(ExecuteRetryReconnectAsync, CanRetryReconnect);
 

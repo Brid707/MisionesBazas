@@ -28,9 +28,9 @@ namespace Host.Gameplay
         public MatchPresenceMonitorScheduler(IMatchUseCase matchUseCase, LobbyService lobbyService,
             ILoggerService logger)
         {
-            _matchUseCase = matchUseCase ?? throw new ArgumentNullException(nameof(matchUseCase));
-            _lobbyService = lobbyService ?? throw new ArgumentNullException(nameof(lobbyService));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _matchUseCase = matchUseCase;
+            _lobbyService = lobbyService;
+            _logger = logger;
         }
 
         public void OnHostOpened(object sender, EventArgs eventArgs)

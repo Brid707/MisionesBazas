@@ -27,9 +27,9 @@ namespace Host.Gameplay
         public MissionTransitionScheduler(IMatchUseCase matchUseCase, IMatchStateChangePublisher publisher,
             ILoggerService logger)
         {
-            _matchUseCase = matchUseCase ?? throw new ArgumentNullException(nameof(matchUseCase));
-            _publisher = publisher ?? throw new ArgumentNullException(nameof(publisher));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _matchUseCase = matchUseCase;
+            _publisher = publisher;
+            _logger = logger;
         }
 
         public void OnHostOpened(object sender, EventArgs eventArgs)

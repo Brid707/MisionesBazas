@@ -19,13 +19,8 @@ namespace Services.Services
 
         public FriendsRequestService(IFriendshipUseCase friendshipUseCase, ILoggerService logger)
         {
-            if (friendshipUseCase == null)
-            {
-                throw new ArgumentNullException(nameof(friendshipUseCase));
-            }
-
             _friendshipUseCase = friendshipUseCase;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public async Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUsername)

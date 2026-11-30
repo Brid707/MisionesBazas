@@ -20,11 +20,9 @@ namespace Services.Services
         public LobbyMatchGameplayService(ILobbyUseCase lobbyUseCase,
             Action<string, long> broadcastMatchStateChanged, Action<string, int> ensureParticipantAllowed)
         {
-            _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
-                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
-            _ensureParticipantAllowed = ensureParticipantAllowed ??
-                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _lobbyUseCase = lobbyUseCase;
+            _broadcastMatchStateChanged = broadcastMatchStateChanged;
+            _ensureParticipantAllowed = ensureParticipantAllowed;
         }
 
         public PlayerMatchSnapshot GetPlayerMatch(string lobbyCode, int participantUserId)

@@ -96,7 +96,7 @@ namespace View.Services
 
         public WpfDialogService(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         /// <summary>

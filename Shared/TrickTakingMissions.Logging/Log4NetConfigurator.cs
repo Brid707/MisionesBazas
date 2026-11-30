@@ -28,21 +28,6 @@ namespace TrickTakingMissions.Logging
 
         public static void ConfigureWithMinimumLevel(string logsDirectory, string logFileName, Level minimumLevel)
         {
-            if (string.IsNullOrWhiteSpace(logsDirectory))
-            {
-                throw new ArgumentException(EmptyDirectoryMessage, nameof(logsDirectory));
-            }
-
-            if (string.IsNullOrWhiteSpace(logFileName))
-            {
-                throw new ArgumentException(EmptyFileNameMessage, nameof(logFileName));
-            }
-
-            if (minimumLevel == null)
-            {
-                throw new ArgumentNullException(nameof(minimumLevel));
-            }
-
             Hierarchy repositoryHierarchy = (Hierarchy)LogManager.GetRepository();
 
             if (!repositoryHierarchy.Configured)

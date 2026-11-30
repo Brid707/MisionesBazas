@@ -19,11 +19,9 @@ namespace Services.Services
         public LobbyDistressSignalService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
             Action<string, int> ensureRequestAllowed)
         {
-            _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
-            _broadcastMatchStateChanged = broadcastMatchStateChanged ??
-                throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
-            _ensureRequestAllowed = ensureRequestAllowed ??
-                throw new ArgumentNullException(nameof(ensureRequestAllowed));
+            _lobbyUseCase = lobbyUseCase;
+            _broadcastMatchStateChanged = broadcastMatchStateChanged;
+            _ensureRequestAllowed = ensureRequestAllowed;
         }
 
         public DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission,

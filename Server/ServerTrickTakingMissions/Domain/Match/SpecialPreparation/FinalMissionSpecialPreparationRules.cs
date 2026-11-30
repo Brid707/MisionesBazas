@@ -24,10 +24,6 @@ namespace Domain
 
         public static MissionAttemptState AssignTrickDistribution(MissionTrickDistributionContext context)
         {
-            if (!CanAssignTrickDistribution(context))
-            {
-                throw new ArgumentException(nameof(context));
-            }
             MissionRoleConfiguration roles = context.Attempt.RoleConfig ?? MissionRoleConfiguration.Default;
             return context.Attempt with
             {

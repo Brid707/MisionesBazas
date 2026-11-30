@@ -23,12 +23,6 @@ namespace Domain
         /// <returns>The base experience points for the specified mission.</returns>
         public static int CalculateBaseMissionXp(int missionNumber)
         {
-            if (missionNumber < MissionProgressionRules.MinimumMissionNumber ||
-                missionNumber > MissionProgressionRules.MaximumMissionNumber)
-            {
-                throw new ArgumentOutOfRangeException(nameof(missionNumber));
-            }
-
             int missionOffset = missionNumber - MissionProgressionRules.MinimumMissionNumber;
             return BaseMissionXp + (missionOffset * MissionNumberStepXp);
         }
@@ -41,11 +35,6 @@ namespace Domain
         /// <returns>The final experience points awarded per eligible participant, clamped at the minimum floor.</returns>
         public static int CalculateMissionXp(int missionNumber, int attemptNumber)
         {
-            if (attemptNumber < MissionProgressionRules.InitialAttemptNumber)
-            {
-                throw new ArgumentOutOfRangeException(nameof(attemptNumber));
-            }
-
             int baseXp = CalculateBaseMissionXp(missionNumber);
             long extraAttempts = (long)attemptNumber - MissionProgressionRules.InitialAttemptNumber;
             long adjustedXp = baseXp - (extraAttempts * AttemptPenaltyXp);
@@ -61,11 +50,6 @@ namespace Domain
         /// <returns>The computed level progression snapshot.</returns>
         public static PlayerLevelProgress CalculateLevelProgress(long totalXp)
         {
-            if (totalXp < MinimumTotalXp)
-            {
-                throw new ArgumentOutOfRangeException(nameof(totalXp));
-            }
-
             long xpInLevel = totalXp % XpPerLevel;
             long levelValue = (totalXp / XpPerLevel) + FirstLevel;
             int level = levelValue > int.MaxValue ? int.MaxValue : (int)levelValue;

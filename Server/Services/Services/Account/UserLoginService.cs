@@ -36,14 +36,9 @@ namespace Services.Services
         public UserLoginService(IUserLoginUseCase userLoginUseCase, IAccountAccessPolicy accountAccessPolicy,
             ILoggerService logger)
         {
-            if (userLoginUseCase == null)
-            {
-                throw new ArgumentNullException(nameof(userLoginUseCase));
-            }
-
             _userLoginUseCase = userLoginUseCase;
-            _accountAccessPolicy = accountAccessPolicy ?? throw new ArgumentNullException(nameof(accountAccessPolicy));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _accountAccessPolicy = accountAccessPolicy;
+            _logger = logger;
         }
 
         public void Login(string email, string password)

@@ -28,7 +28,7 @@ namespace Model.Services
         /// <param name="logger">The logger used to record WCF communication faults.</param>
         public AccountManagementClient(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
             InitializeChannelFactory();
         }

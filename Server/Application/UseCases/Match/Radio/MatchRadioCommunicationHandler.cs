@@ -15,7 +15,7 @@ namespace Application.UseCases
 
         public MatchRadioCommunicationHandler(Ports.IMatchStateStore matchStateStore)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
+            _matchStateStore = matchStateStore;
         }
         private const int MaximumRadioRequestsPerSecond = 4;
         private const int MaximumRadioLobbyCodeLength = 16;

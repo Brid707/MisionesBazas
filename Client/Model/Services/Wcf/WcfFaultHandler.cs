@@ -27,18 +27,12 @@ namespace Model.Services
 
         public WcfFaultHandler(ILoggerService logger, Action<AuthenticationErrorType> connectionErrorNotifier)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _connectionErrorNotifier = connectionErrorNotifier ??
-                throw new ArgumentNullException(nameof(connectionErrorNotifier));
+            _logger = logger;
+            _connectionErrorNotifier = connectionErrorNotifier;
         }
 
         public void ReportFault(CommunicationException exception, string operationName)
         {
-            if (exception == null)
-            {
-                throw new ArgumentNullException(nameof(exception));
-            }
-
             AuthenticationErrorType errorType = ResolveCommunicationErrorType(exception);
             string logTemplate = FaultLogTemplates[errorType];
             _logger.Error(exception, logTemplate, operationName);
@@ -47,11 +41,6 @@ namespace Model.Services
 
         public void ReportFault(TimeoutException exception, string operationName)
         {
-            if (exception == null)
-            {
-                throw new ArgumentNullException(nameof(exception));
-            }
-
             _logger.Error(exception, TimeoutLogTemplate, operationName);
             _connectionErrorNotifier(AuthenticationErrorType.Timeout);
         }

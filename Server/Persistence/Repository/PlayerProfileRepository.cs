@@ -37,7 +37,7 @@ namespace Persistence.Repository
 
         public PlayerProfileRepository(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public PublicPlayerProfile GetPublicProfile(int profileOwnerUserId, string profileOwnerUsername)

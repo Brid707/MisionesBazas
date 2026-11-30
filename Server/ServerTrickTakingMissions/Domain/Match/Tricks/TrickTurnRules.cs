@@ -17,26 +17,11 @@ namespace Domain
 
         public static bool IsTrickComplete(IReadOnlyList<TrickCardPlay> trickPlays, int playerCount)
         {
-            if (!MatchPlayerCountRules.IsPlayerCountSupported(playerCount))
-            {
-                throw new ArgumentOutOfRangeException(nameof(playerCount));
-            }
-
             return trickPlays != null && trickPlays.Count == playerCount;
         }
 
         public static byte GetNextTrickLeaderSeat(IReadOnlyList<TrickCardPlay> trickPlays, int playerCount)
         {
-            if (trickPlays is null)
-            {
-                throw new ArgumentNullException(nameof(trickPlays));
-            }
-
-            if (!IsTrickComplete(trickPlays, playerCount))
-            {
-                throw new ArgumentOutOfRangeException(nameof(trickPlays));
-            }
-
             TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
             return winningPlay.Seat;
         }

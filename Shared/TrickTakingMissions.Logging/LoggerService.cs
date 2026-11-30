@@ -21,11 +21,6 @@ namespace TrickTakingMissions.Logging
 
         public LoggerService(Type callerType)
         {
-            if (callerType == null)
-            {
-                throw new ArgumentNullException(nameof(callerType));
-            }
-
             _logger = LogManager.GetLogger(callerType);
         }
 

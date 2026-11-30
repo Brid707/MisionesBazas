@@ -71,9 +71,9 @@ namespace Application.UseCases
             IBlockedAccountEmailRepository blockedAccountEmailRepository,
             ILoggerService logger)
         {
-            _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
+            _userRepository = userRepository;
             _blockedAccountEmailRepository = blockedAccountEmailRepository;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         /// <inheritdoc />

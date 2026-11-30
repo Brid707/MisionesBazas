@@ -158,11 +158,6 @@ namespace Domain
         /// </exception>
         public static MissionDefinition GetMission(int missionNumber)
         {
-            if (missionNumber < MinimumMissionNumber || missionNumber > MaximumMissionNumber)
-            {
-                throw new ArgumentOutOfRangeException(nameof(missionNumber));
-            }
-
             return Missions[missionNumber];
         }
 

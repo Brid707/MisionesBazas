@@ -31,9 +31,8 @@ namespace Application.UseCases
         public ChatModerationStartup(IChatModerationCatalogBackup moderationCatalogBackup,
             ILoggerService moderationLogger)
         {
-            _moderationCatalogBackup = moderationCatalogBackup ??
-                throw new ArgumentNullException(nameof(moderationCatalogBackup));
-            _moderationLogger = moderationLogger ?? throw new ArgumentNullException(nameof(moderationLogger));
+            _moderationCatalogBackup = moderationCatalogBackup;
+            _moderationLogger = moderationLogger;
         }
 
         public ChatModerationPreparation PrepareChatModeration(string catalogDirectory)

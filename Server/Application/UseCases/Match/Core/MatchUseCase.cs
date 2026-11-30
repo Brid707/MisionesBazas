@@ -46,18 +46,11 @@ namespace Application.UseCases
         public MatchUseCase(IMatchStateStore matchStateStore, IMissionDeckDealer missionDeckDealer,
             MatchExecutionDependencies executionDependencies)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
-            _missionDeckDealer = missionDeckDealer ?? throw new ArgumentNullException(nameof(missionDeckDealer));
-            if (executionDependencies == null)
-            {
-                throw new ArgumentNullException(nameof(executionDependencies));
-            }
-            _logger = executionDependencies.Logger ??
-                throw new ArgumentNullException(nameof(executionDependencies.Logger));
-            _matchClock = executionDependencies.MatchClock ??
-                throw new ArgumentNullException(nameof(executionDependencies.MatchClock));
-            _participantPresence = executionDependencies.ParticipantPresence ??
-                throw new ArgumentNullException(nameof(executionDependencies.ParticipantPresence));
+            _matchStateStore = matchStateStore;
+            _missionDeckDealer = missionDeckDealer;
+            _logger = executionDependencies.Logger;
+            _matchClock = executionDependencies.MatchClock;
+            _participantPresence = executionDependencies.ParticipantPresence;
             _experienceRepository = executionDependencies.ExperienceRepository;
 
             _distressSignalHandler = new MatchDistressSignalHandler(_matchStateStore);
@@ -76,7 +69,6 @@ namespace Application.UseCases
 
         public Guid StartMatch(MatchStartContext startContext)
         {
-            ValidateMatchStart(startContext);
             int[] participantUserIds = startContext.ParticipantUserIds;
             MatchState matchState = _matchStateStore.GetOrCreateMatch(startContext.LobbyCode,
                 () => CreateMatchState(startContext));
@@ -91,29 +83,6 @@ namespace Application.UseCases
             _logger.Information(MatchStartedTemplate, matchState.MatchId, startContext.LobbyCode,
                 participantUserIds.Length);
             return matchState.MatchId;
-        }
-
-        private static void ValidateMatchStart(MatchStartContext startContext)
-        {
-            if (startContext == null || string.IsNullOrWhiteSpace(startContext.LobbyCode) ||
-                startContext.TargetMissionCount < MissionProgressionRules.MinimumMissionNumber ||
-                startContext.TargetMissionCount > MissionProgressionRules.MaximumMissionNumber)
-            {
-                throw new ArgumentException(nameof(startContext));
-            }
-            ValidateMatchParticipants(startContext.ParticipantUserIds);
-        }
-
-        private static void ValidateMatchParticipants(int[] participantUserIds)
-        {
-            if (participantUserIds == null ||
-                participantUserIds.Length < LobbyRoomRules.MinimumPlayerLimit ||
-                participantUserIds.Length > LobbyRoomRules.MaximumPlayerLimit ||
-                participantUserIds.Any(participantId => participantId == 0) ||
-                participantUserIds.Distinct().Count() != participantUserIds.Length)
-            {
-                throw new ArgumentException(nameof(participantUserIds));
-            }
         }
 
         public PlayerMatchSnapshot GetPlayerMatch(string lobbyCode, int participantUserId)

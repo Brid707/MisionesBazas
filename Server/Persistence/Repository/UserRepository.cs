@@ -61,7 +61,7 @@ namespace Persistence.Repository
 
         public UserRepository(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public UserAccount GetUserByEmail(string email)

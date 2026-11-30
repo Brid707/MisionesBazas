@@ -12,14 +12,9 @@ namespace ViewModel.Services
 
         public MatchBoardContext(string lobbyCode, int participantUserId, IMatchClient matchClient)
         {
-            if (string.IsNullOrWhiteSpace(lobbyCode))
-            {
-                throw new ArgumentException(EmptyLobbyCodeMessage, nameof(lobbyCode));
-            }
-
             LobbyCode = lobbyCode;
             ParticipantUserId = participantUserId;
-            MatchClient = matchClient ?? throw new ArgumentNullException(nameof(matchClient));
+            MatchClient = matchClient;
         }
 
         public string LobbyCode { get; }

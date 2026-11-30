@@ -42,15 +42,10 @@ namespace ViewModel.ViewModels
         public ProfileViewModel(ViewModelNavigationLogging navigationLogging, IProfileImagePicker profileImagePicker,
             ProfileInteractionDependencies profileInteractions)
         {
-            if (navigationLogging == null)
-            {
-                throw new ArgumentNullException(nameof(navigationLogging));
-            }
-
             _navigationService = navigationLogging.NavigationService;
             _logger = navigationLogging.Logger;
 
-            _profileImagePicker = profileImagePicker ?? throw new ArgumentNullException(nameof(profileImagePicker));
+            _profileImagePicker = profileImagePicker;
             _profileImageCache = profileInteractions.ProfileImages;
             BiographyEditor = new ProfileBiographyViewModel(profileInteractions.PlayerProfileClient,
                 UserSession.Current.CurrentUser?.AccountSessionToken);

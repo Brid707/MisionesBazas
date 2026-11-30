@@ -16,11 +16,6 @@ namespace Host.DependencyInjection
 
         public DependencyInjectionServiceBehavior(IInstanceProvider instanceProvider)
         {
-            if (instanceProvider == null)
-            {
-                throw new ArgumentNullException(nameof(instanceProvider));
-            }
-
             _instanceProvider = instanceProvider;
         }
 
@@ -32,11 +27,6 @@ namespace Host.DependencyInjection
 
         public void ApplyDispatchBehavior(ServiceDescription serviceDescription, ServiceHostBase serviceHostBase)
         {
-            if (serviceHostBase == null)
-            {
-                throw new ArgumentNullException(nameof(serviceHostBase));
-            }
-
             foreach (ChannelDispatcherBase channelDispatcherBase in serviceHostBase.ChannelDispatchers)
             {
                 ChannelDispatcher channelDispatcher = channelDispatcherBase as ChannelDispatcher;

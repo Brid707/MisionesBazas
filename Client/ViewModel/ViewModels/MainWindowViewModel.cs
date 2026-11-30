@@ -28,8 +28,8 @@ namespace ViewModel.ViewModels
         /// <param name="lobbySession">The active client-side lobby session coordinator.</param>
         public MainWindowViewModel(ILoggerService logger, ILobbySession lobbySession)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
+            _logger = logger;
+            _lobbySession = lobbySession;
         }
 
         public bool HasPendingLobbyDisconnect => _lobbySession.HasActiveLobby;

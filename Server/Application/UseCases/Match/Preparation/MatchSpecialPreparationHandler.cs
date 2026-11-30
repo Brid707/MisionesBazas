@@ -14,7 +14,7 @@ namespace Application.UseCases
 
         public MatchSpecialPreparationHandler(Ports.IMatchStateStore matchStateStore)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
+            _matchStateStore = matchStateStore;
         }
         private const int MaximumPreparationRequestsPerSecond = 4;
         private const int MaximumPreparationLobbyCodeLength = 16;

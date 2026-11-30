@@ -31,7 +31,7 @@ namespace Services.Services
 
         internal ProfileImageSubscriptions(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         internal void Subscribe(int[] profileOwnerUserIds)

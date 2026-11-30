@@ -33,11 +33,6 @@ namespace ViewModel.ViewModels
 
         public MatchObjectiveDraftViewModel(MatchObjectiveDraftContext context)
         {
-            if (context == null || context.Shared == null || context.Shared.BoardContext == null)
-            {
-                throw new ArgumentNullException(nameof(context));
-            }
-
             MatchBoardSharedContext shared = context.Shared;
             _lobbyCode = shared.BoardContext.LobbyCode;
             _participantUserId = shared.BoardContext.ParticipantUserId;

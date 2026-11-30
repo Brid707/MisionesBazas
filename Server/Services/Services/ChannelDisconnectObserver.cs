@@ -12,9 +12,9 @@ namespace Services.Services
 
         public ChannelDisconnectObserver(FriendshipService service, int userId, IFriendshipServiceCallback callback)
         {
-            _service = service ?? throw new ArgumentNullException(nameof(service));
+            _service = service;
             _userId = userId;
-            _callback = callback ?? throw new ArgumentNullException(nameof(callback));
+            _callback = callback;
         }
 
         public void OnChannelClosedOrFaulted(object sender, EventArgs e)

@@ -27,11 +27,6 @@ namespace Domain
         public static IReadOnlyList<MissionObjective> DrawObjectives(MissionDefinition definition,
             Random randomGenerator)
         {
-            if (randomGenerator == null)
-            {
-                throw new ArgumentNullException(nameof(randomGenerator));
-            }
-
             int[] normalCardIds = Enumerable.Range(FirstNormalObjectiveCardId, NormalObjectiveDeckSize).ToArray();
             ShuffleCardIds(normalCardIds, randomGenerator);
 
@@ -41,19 +36,6 @@ namespace Domain
         public static IReadOnlyList<MissionObjective> CreateObjectives(
             MissionDefinition definition, IReadOnlyList<int> shuffledNormalCardIds)
         {
-            if (definition == null)
-            {
-                throw new ArgumentNullException(nameof(definition));
-            }
-            if (shuffledNormalCardIds == null)
-            {
-                throw new ArgumentNullException(nameof(shuffledNormalCardIds));
-            }
-            if (definition.Tokens == null)
-            {
-                throw new ArgumentException(nameof(definition));
-            }
-
             ValidateObjectiveDeck(definition, shuffledNormalCardIds);
             bool shouldStartRevealed = !MissionSetupRules.IsBlindObjectiveAssignmentRule(definition.SpecialRule);
             var drawnObjectives = new List<MissionObjective>(definition.ObjectiveCardCount);
@@ -90,12 +72,7 @@ namespace Domain
         /// </exception>
         public static byte GetHeartNineOwnerSeat(IReadOnlyList<IReadOnlyList<Card>> handsBySeat)
         {
-            if (handsBySeat == null)
-            {
-                throw new ArgumentNullException(nameof(handsBySeat));
-            }
-
-            int heartNineOwnerSeat = -1;
+            int heartNineOwnerSeat = 0;
             for (int seatIndex = 0; seatIndex < handsBySeat.Count; seatIndex++)
             {
                 IReadOnlyList<Card> hand = handsBySeat[seatIndex];
@@ -104,11 +81,6 @@ namespace Domain
                     heartNineOwnerSeat = seatIndex;
                     break;
                 }
-            }
-
-            if (heartNineOwnerSeat < 0)
-            {
-                throw new InvalidOperationException(NineOfHeartsNotFoundMessage);
             }
 
             return (byte)heartNineOwnerSeat;
@@ -136,11 +108,6 @@ namespace Domain
         /// </exception>
         public static byte GetTargetHeartWinnerSeat(byte heartNineOwnerSeat, int playerCount)
         {
-            if (playerCount <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(playerCount));
-            }
-
             return (byte)((heartNineOwnerSeat + 1) % playerCount);
         }
 

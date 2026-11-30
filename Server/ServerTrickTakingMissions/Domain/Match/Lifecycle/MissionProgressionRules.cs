@@ -36,16 +36,6 @@ namespace Domain
         public static IReadOnlyCollection<byte> RegisterVote(IReadOnlyCollection<byte> currentVotes,
             byte votingSeat, int playerCount)
         {
-            if (!MatchPlayerCountRules.IsPlayerCountSupported(playerCount) ||
-                votingSeat >= playerCount)
-            {
-                throw new ArgumentOutOfRangeException(nameof(votingSeat));
-            }
-            if (currentVotes != null && currentVotes.Any(seat => seat >= playerCount))
-            {
-                throw new ArgumentException(nameof(currentVotes));
-            }
-
             var updatedVotes = new HashSet<byte>(currentVotes ?? Array.Empty<byte>())
             {
                 votingSeat

@@ -39,9 +39,9 @@ namespace ViewModel.ViewModels
 
         public GameSettingsViewModel(IDialogService dialogService, ILobbySession lobbySession, ILoggerService logger)
         {
-            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
-            _lobbySession = lobbySession ?? throw new ArgumentNullException(nameof(lobbySession));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _dialogService = dialogService;
+            _lobbySession = lobbySession;
+            _logger = logger;
 
             AvailablePlayerCounts = new List<int> { MinimumPlayerCount, MaximumPlayerCount };
             _selectedPlayerCount = MaximumPlayerCount;

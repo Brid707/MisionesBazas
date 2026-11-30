@@ -11,7 +11,7 @@ namespace Application.UseCases
 
         public MatchMissionRetryHandler(IMatchStateStore matchStateStore)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
+            _matchStateStore = matchStateStore;
         }
 
         /// <summary>Rejects obsolete manual confirmations; only the server scheduler can restart an attempt.</summary>

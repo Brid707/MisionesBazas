@@ -68,15 +68,10 @@ namespace ViewModel.ViewModels
 
         public MatchBoardViewModel(MatchBoardContext context, ILoggerService logger)
         {
-            if (context == null)
-            {
-                throw new ArgumentNullException(nameof(context));
-            }
-
             _lobbyCode = context.LobbyCode;
             _participantUserId = context.ParticipantUserId;
             _matchClient = context.MatchClient;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
             _uiContext = SynchronizationContext.Current;
 
             OwnHandCards = new ObservableCollection<HandCardViewModel>();

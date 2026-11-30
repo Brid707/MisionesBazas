@@ -39,7 +39,7 @@ namespace Model.Services
 
         public LobbyClient(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
             _matchClient = new LobbyMatchClient(() => _client, EnsureClientIsOpen, _logger);
             _matchClient.MatchStateChanged += (sender, e) => MatchStateChanged?.Invoke(this, e);
@@ -341,6 +341,11 @@ namespace Model.Services
 
         public void OnReceiveLobbyChatMessage(LobbyMessage message)
         {
+            if (message == null)
+            {
+                return;
+            }
+
             ChatMessageReceived?.Invoke(this, new LobbyMessageEventArgs(message));
         }
 

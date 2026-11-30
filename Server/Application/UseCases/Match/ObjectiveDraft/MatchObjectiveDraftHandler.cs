@@ -15,7 +15,7 @@ namespace Application.UseCases
 
         public MatchObjectiveDraftHandler(Ports.IMatchStateStore matchStateStore)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
+            _matchStateStore = matchStateStore;
         }
         private const int MaximumObjectiveDraftRequestsPerSecond = 4;
         private const int MaximumRetainedObjectiveDraftDecisionsPerParticipant = 128;

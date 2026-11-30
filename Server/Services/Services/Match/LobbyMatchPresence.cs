@@ -27,7 +27,7 @@ namespace Services.Services
 
         public LobbyMatchPresence(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         internal static void MarkConnectionsChanged(string lobbyCode)

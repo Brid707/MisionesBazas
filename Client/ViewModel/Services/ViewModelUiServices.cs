@@ -12,9 +12,9 @@ namespace ViewModel.Services
         public ViewModelUiServices(INavigationService navigationService, IDialogService dialogService,
             ILoggerService logger)
         {
-            NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
-            DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
-            Logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            NavigationService = navigationService;
+            DialogService = dialogService;
+            Logger = logger;
         }
 
         public PlayerProfileCommands PlayerProfiles { get; set; } = new PlayerProfileCommands(null, false);

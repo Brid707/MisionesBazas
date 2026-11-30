@@ -76,15 +76,10 @@ namespace Application
         public LobbyUseCase(IUserRepository userRepository, ILobbyHostSelection lobbyHostSelection,
             IMatchUseCase matchUseCase = null, ILoggerService logger = null)
         {
-            if (userRepository == null)
-            {
-                throw new ArgumentNullException(nameof(userRepository));
-            }
-
             Match = matchUseCase;
             _userRepository = userRepository;
             _lobbyHostSelection = lobbyHostSelection;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
             _activeLobbies = new ConcurrentDictionary<string, LobbyRoomData>(StringComparer.OrdinalIgnoreCase);
         }
 
@@ -253,10 +248,6 @@ namespace Application
 
         private void LaunchLobbyMatch(LobbyRoomData lobby)
         {
-            if (Match == null)
-            {
-                throw new InvalidOperationException(MatchNotConfiguredMessage);
-            }
             Match.StartMatch(new MatchStartContext
             {
                 LobbyCode = lobby.LobbyCode,

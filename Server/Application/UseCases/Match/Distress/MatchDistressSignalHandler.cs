@@ -15,7 +15,7 @@ namespace Application.UseCases
 
         public MatchDistressSignalHandler(Ports.IMatchStateStore matchStateStore)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
+            _matchStateStore = matchStateStore;
         }
         private const int MaximumDistressLobbyCodeLength = 16;
 

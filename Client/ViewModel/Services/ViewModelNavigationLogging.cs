@@ -11,8 +11,8 @@ namespace ViewModel.Services
     {
         public ViewModelNavigationLogging(INavigationService navigationService, ILoggerService logger)
         {
-            NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
-            Logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            NavigationService = navigationService;
+            Logger = logger;
         }
 
         public PlayerProfileCommands PlayerProfiles { get; set; } = new PlayerProfileCommands(null, false);

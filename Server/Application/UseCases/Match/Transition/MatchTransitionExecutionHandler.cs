@@ -19,11 +19,11 @@ namespace Application.UseCases
             Ports.IMatchParticipantPresence participantPresence,
             TrickTakingMissions.Logging.Abstractions.Ports.ILoggerService logger)
         {
-            _matchStateStore = matchStateStore ?? throw new ArgumentNullException(nameof(matchStateStore));
-            _missionDeckDealer = missionDeckDealer ?? throw new ArgumentNullException(nameof(missionDeckDealer));
-            _matchClock = matchClock ?? throw new ArgumentNullException(nameof(matchClock));
-            _participantPresence = participantPresence ?? throw new ArgumentNullException(nameof(participantPresence));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _matchStateStore = matchStateStore;
+            _missionDeckDealer = missionDeckDealer;
+            _matchClock = matchClock;
+            _participantPresence = participantPresence;
+            _logger = logger;
         }
         private const string ScheduledTransitionFailureTemplate =
             "Automatic mission transition preparation failed. ExceptionType={ExceptionType}.";

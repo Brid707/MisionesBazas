@@ -128,7 +128,7 @@ namespace Persistence.Repository
 
         public FriendshipRepository(ILoggerService logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public void BlockPlayer(int blockerId, int blockedId)
