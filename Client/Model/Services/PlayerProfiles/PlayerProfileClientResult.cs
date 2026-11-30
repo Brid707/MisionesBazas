@@ -15,6 +15,8 @@ namespace Model.Services
 
         public PlayerProfileFailureReason? FailureReason { get; set; }
 
+        public string FeedbackResourceKey { get; set; }
+
         public bool IsSaveUnconfirmed { get; set; }
 
         public bool IsSuccessful => !FailureReason.HasValue;

@@ -1,4 +1,5 @@
 using System;
+using System.Configuration;
 using System.Net.Security;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -97,7 +98,30 @@ namespace Model.Services
                 Dispose();
                 throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageConnectionUnavailable, ex);
             }
+            catch (ConfigurationErrorsException ex)
+            {
+                throw TranslateSetupFailure(ex);
+            }
+            catch (UriFormatException ex)
+            {
+                throw TranslateSetupFailure(ex);
+            }
+            catch (ArgumentException ex)
+            {
+                throw TranslateSetupFailure(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw TranslateSetupFailure(ex);
+            }
             return result;
+        }
+
+        private ProfileImageOperationException TranslateSetupFailure(Exception failure)
+        {
+            _logger.Warning("Profile image channel setup failed with {ExceptionType}.", failure.GetType().Name);
+            Dispose();
+            return new ProfileImageOperationException(ProfileImageFailureCodes.ImageConnectionUnavailable, failure);
         }
 
         private void EnsureChannel()

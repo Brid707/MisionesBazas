@@ -901,6 +901,27 @@
   <data name="Profile_Label_Level" xml:space="preserve"><value>Level:</value></data>
   <data name="Profile_Label_Experience" xml:space="preserve"><value>Total experience:</value></data>
   <data name="MissionEvaluation_Label_EarnedXp" xml:space="preserve"><value>Experience earned:</value></data>
+  <data name="Profile_Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Profile_NotLoaded" xml:space="preserve"><value>Load your profile details.</value></data>
+  <data name="Profile_GuestReadOnly" xml:space="preserve"><value>Guests cannot save or edit a biography.</value></data>
+  <data name="Profile_Loading" xml:space="preserve"><value>Loading profile…</value></data>
+  <data name="Profile_Saving" xml:space="preserve"><value>Saving biography…</value></data>
+  <data name="Profile_ProfileUnavailable" xml:space="preserve"><value>We could not load or save your profile details. Please try again.</value></data>
+  <data name="Profile_AccessDenied" xml:space="preserve"><value>Your session does not allow this operation. Please sign in again.</value></data>
+  <data name="Profile_InvalidBiography" xml:space="preserve"><value>The biography contains unsupported characters or exceeds the allowed length.</value></data>
+  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>The requested profile could not be found.</value></data>
+  <data name="Profile_StatisticsPending" xml:space="preserve"><value>The completed mission count is unavailable.</value></data>
+  <data name="Profile_SaveSucceeded" xml:space="preserve"><value>Biography saved.</value></data>
+  <data name="Profile_SaveUnconfirmed" xml:space="preserve"><value>The save could not be confirmed. Select Refresh profile before saving again.</value></data>
+  <data name="Profile_DraftPreserved" xml:space="preserve"><value>Profile refreshed. Your draft was kept for review before saving.</value></data>
+  <data name="Profile_SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Profile_CancelEditing" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Profile_RetryLoad" xml:space="preserve"><value>Refresh profile</value></data>
+  <data name="Profile_PublicTitle" xml:space="preserve"><value>Player profile</value></data>
+  <data name="Profile_ClosePublicProfile" xml:space="preserve"><value>Close</value></data>
+  <data name="Profile_ViewPublicProfile" xml:space="preserve"><value>View profile</value></data>
+  <data name="Profile_PublicReadOnly" xml:space="preserve"><value>This profile is read-only.</value></data>
+  <data name="Profile_GuestHasNoPublicProfile" xml:space="preserve"><value>Guests do not have a permanent profile.</value></data>
 
   <data name="Credential_VerifyEmailTitle" xml:space="preserve"><value>Verify your email</value></data>
   <data name="Credential_RecoveryCodeTitle" xml:space="preserve"><value>Check your email</value></data>
@@ -942,4 +963,7 @@
   <data name="Credential_ConnectionFailed" xml:space="preserve"><value>We could not connect to the server or the connection was interrupted. Check your connection and try again.</value></data>
   <data name="Credential_ConnectionTimeout" xml:space="preserve"><value>The server took too long to respond. Try again.</value></data>
   <data name="Credential_ClientConfigurationInvalid" xml:space="preserve"><value>The connection could not start because of a client configuration problem.</value></data>
+  <data name="Profile_ConnectionFailed" xml:space="preserve"><value>We could not connect to load this profile. Check your connection and try again.</value></data>
+  <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>The server took too long to load the profile. Try again.</value></data>
+  <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>The profile connection could not start because of a client configuration problem.</value></data>
 </root>

@@ -44,6 +44,14 @@ namespace Persistence.Repository
             {
                 throw TranslateDatabaseFailure(ex, logger);
             }
+            catch (System.Configuration.ConfigurationErrorsException ex)
+            {
+                throw TranslateDatabaseFailure(ex, logger);
+            }
+            catch (ArgumentException ex)
+            {
+                throw TranslateDatabaseFailure(ex, logger);
+            }
             catch (InvalidOperationException ex)
             {
                 throw TranslateDatabaseFailure(ex, logger);
@@ -54,7 +62,7 @@ namespace Persistence.Repository
         private static PlayerProfileUnavailableException TranslateDatabaseFailure(Exception failure,
             ILoggerService logger)
         {
-            logger.Error(failure, DatabaseFailureTemplate, failure.GetType().Name);
+            logger.Error(DatabaseFailureTemplate, failure.GetType().Name);
             return new PlayerProfileUnavailableException(DatabaseUnavailableMessage, failure);
         }
     }

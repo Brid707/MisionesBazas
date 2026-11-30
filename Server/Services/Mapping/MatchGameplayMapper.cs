@@ -146,7 +146,7 @@ namespace Services.Mapping
                 Token = MatchEnumMapper.MapObjectiveToken(objective.Token),
                 AssignedPlayerUserId = objective.AssignedPlayerUserId,
                 IsRevealed = objective.IsRevealed,
-                Status = MatchEnumMapper.MapObjectiveStatus(objective.Status),
+                Status = MissionEvaluationContractMapper.MapObjectiveStatus(objective.Status),
                 CompletedAtTrickNumber = objective.CompletedAtTrickNumber
             };
         }
@@ -163,20 +163,22 @@ namespace Services.Mapping
 
         private static Contract.MissionEvaluationSnapshot MapEvaluation(AppModels.MissionEvaluationSnapshot evaluation)
         {
-            Contract.MissionEvaluationSnapshot mapped = null;
+            Contract.MissionEvaluationSnapshot mappedEvaluation = null;
             if (evaluation != null)
             {
-                mapped = new Contract.MissionEvaluationSnapshot
+                mappedEvaluation = new Contract.MissionEvaluationSnapshot
                 {
                     MissionAttemptId = evaluation.MissionAttemptId,
                     LastEvaluatedTrickNumber = evaluation.LastEvaluatedTrickNumber,
-                    MissionAttemptStatus = MatchEnumMapper.MapEvaluationStatus(evaluation.MissionAttemptStatus),
-                    MissionFailureReason = MatchEnumMapper.MapEvaluationFailureReason(evaluation.MissionFailureReason),
+                    MissionAttemptStatus = MissionEvaluationContractMapper.MapAttemptStatus(
+                        evaluation.MissionAttemptStatus),
+                    MissionFailureReason = MissionEvaluationContractMapper.MapFailureReason(
+                        evaluation.MissionFailureReason),
                     EarnedXp = evaluation.EarnedXp
                 };
             }
 
-            return mapped;
+            return mappedEvaluation;
         }
 
         private static Contract.MissionRetrySnapshot MapRetry(AppModels.MissionRetrySnapshot retry)

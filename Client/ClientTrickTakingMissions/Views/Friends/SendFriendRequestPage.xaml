@@ -56,15 +56,13 @@
                                Margin="0,8,0,8" />
 
                     <Button x:Name="CloseButton" Grid.Column="2" Width="44" Height="44"
+                            AutomationProperties.Name="{x:Static language:PlayerProfileResources.Profile_Button_ClosePublicProfile}"
                             HorizontalAlignment="Right" VerticalAlignment="Top"
                             Background="{StaticResource BrushTransparent}"
                             BorderBrush="{StaticResource BrushTextDark}"
                             BorderThickness="3" Cursor="Hand" Command="{Binding BackCommand, Mode=OneWay}">
-                        <TextBlock Text="✕"
-                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
+                        <Path Data="{StaticResource SocialCloseIconGeometry}" Width="16" Height="16"
+                              Stretch="Uniform" Stroke="{StaticResource BrushTextDark}" StrokeThickness="2" />
                     </Button>
                 </Grid>
 

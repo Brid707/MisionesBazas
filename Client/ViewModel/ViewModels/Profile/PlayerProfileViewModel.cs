@@ -70,17 +70,21 @@ namespace ViewModel.ViewModels
 
         private bool CanReloadProfile()
         {
-            return !IsBusy && !_isDisposed && _profileLookup.ProfileOwnerUserId >= 0;
+            return !IsBusy && !_isDisposed && _profileLookup != null && _profileLookup.ProfileOwnerUserId >= 0;
         }
 
         public async Task LoadPublicProfileAsync()
         {
-            if (_profileLookup.ProfileOwnerUserId < 0)
+            if (!_isDisposed && (_profileLookup == null || _profileLookup.ProfileOwnerUserId < 0))
             {
-                FeedbackResourceKey = ProfileGuestHasNoPublicProfileKey;
+                ClearProfile();
+                FeedbackResourceKey = _profileLookup == null
+                    ? FeedbackKeyPrefix + "ProfileNotFound"
+                    : ProfileGuestHasNoPublicProfileKey;
             }
             else if (CanReloadProfile())
             {
+                ClearProfile();
                 IsBusy = true;
                 FeedbackResourceKey = ProfileLoadingKey;
                 try
@@ -100,7 +104,7 @@ namespace ViewModel.ViewModels
         {
             if (!_isDisposed)
             {
-                if (profileResult.IsSuccessful && profileResult.PublicProfile != null)
+                if (profileResult != null && profileResult.IsSuccessful && profileResult.PublicProfile != null)
                 {
                     ProfileDetails = profileResult.PublicProfile;
                     ProfileImage?.Dispose();
@@ -109,9 +113,18 @@ namespace ViewModel.ViewModels
                 }
                 else
                 {
-                    FeedbackResourceKey = FeedbackKeyPrefix + profileResult.FailureReason;
+                    ClearProfile();
+                    FeedbackResourceKey = profileResult?.FeedbackResourceKey ??
+                        FeedbackKeyPrefix + (profileResult?.FailureReason?.ToString() ?? "ProfileUnavailable");
                 }
             }
+        }
+
+        private void ClearProfile()
+        {
+            ProfileImage?.Dispose();
+            ProfileImage = null;
+            ProfileDetails = null;
         }
 
         private void RequestClose()
@@ -122,7 +135,7 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _isDisposed = true;
-            ProfileImage?.Dispose();
+            ClearProfile();
         }
     }
 }
