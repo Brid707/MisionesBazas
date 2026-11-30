@@ -103,6 +103,10 @@
       <DependentUpon>TrickTakingMissionsModel.edmx</DependentUpon>
     </None>
     <None Include="App.config" />
+    <None Include="ConnectionStrings.local.config.example" />
+    <None Include="ConnectionStrings.local.config" Condition="Exists('ConnectionStrings.local.config')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Content Include="TrickTakingMissionsModel.Context.tt">

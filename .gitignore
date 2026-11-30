@@ -58,5 +58,8 @@ smtp.config
 smtp-secret.bin
 account-challenge-secret.bin
 
-# Machine-specific database connection overrides
+# Machine-specific database connection overrides and local secrets
 App.local.config
+ConnectionStrings.local.config
+Secrets.config
+*.secrets.config
