@@ -916,4 +916,7 @@
   <data name="Credential_CodeUnavailable" xml:space="preserve"><value>Este código ya no está disponible. Utiliza el más reciente o solicita otro.</value></data>
   <data name="Credential_AttemptsExceeded" xml:space="preserve"><value>Se alcanzó el límite de intentos para este código. Solicita uno nuevo después del tiempo de espera.</value></data>
   <data name="Credential_PasswordUpdateUnconfirmed" xml:space="preserve"><value>No pudimos confirmar el cambio. Intenta iniciar sesión con la contraseña nueva. Si no funciona, recupera tu contraseña.</value></data>
+  <data name="Credential_ConnectionFailed" xml:space="preserve"><value>No pudimos conectar con el servidor o se interrumpió la conexión. Comprueba tu conexión e inténtalo nuevamente.</value></data>
+  <data name="Credential_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en responder. Inténtalo nuevamente.</value></data>
+  <data name="Credential_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión por un problema de configuración del cliente.</value></data>
 </root>

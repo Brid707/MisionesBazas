@@ -27,9 +27,6 @@ namespace ViewModel.ViewModels
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";
         private const string LogLoginRejected = "Login rejected with WarningCode={WarningCode}.";
-        private const string LogLoginConnectionFailed = "Login endpoint unreachable.";
-        private const string LogLoginTimedOut = "Login request timed out.";
-        private const string LogLoginCommunicationError = "Login communication error.";
         private const string LogForgotPasswordDialogError = "Error displaying forgot password dialog.";
 
         private readonly INavigationService _navigationService;
@@ -307,6 +304,7 @@ namespace ViewModel.ViewModels
 
             if (IsLoginInputValid(email, password))
             {
+                string stage = "Configuration";
                 try
                 {
                     IsLoading = true;
@@ -318,27 +316,46 @@ namespace ViewModel.ViewModels
                     AccountBanFeedbackText = string.Empty;
                     _loginServiceClient?.Abort();
                     _loginServiceClient = new UserLoginClient(context);
+                    stage = "ChannelOpening";
+                    _loginServiceClient.Open();
+                    stage = "Submitted";
                     _loginServiceClient.Login(email, passwordHash);
                 }
-                catch (EndpointNotFoundException ex)
+                catch (EndpointNotFoundException)
                 {
-                    IsLoading = false;
-                    _logger.Error(ex, LogLoginConnectionFailed);
-                    _dialogService.ShowError(MessageCode.ConnectionFailed);
+                    HandleLoginFailure("ConnectionFailed", "Connection", stage);
                 }
-                catch (TimeoutException ex)
+                catch (TimeoutException)
                 {
-                    IsLoading = false;
-                    _logger.Error(ex, LogLoginTimedOut);
-                    _dialogService.ShowError(MessageCode.RequestTimeout);
+                    HandleLoginFailure("ConnectionTimeout", "Timeout", stage);
                 }
-                catch (CommunicationException ex)
+                catch (CommunicationException)
                 {
-                    IsLoading = false;
-                    _logger.Error(ex, LogLoginCommunicationError);
-                    _dialogService.ShowError(MessageCode.CommunicationError);
+                    HandleLoginFailure("ConnectionFailed", "CommunicationOrSecurity", stage);
+                }
+                catch (System.Configuration.ConfigurationErrorsException)
+                {
+                    HandleLoginFailure("ClientConfigurationInvalid", "Configuration", stage);
+                }
+                catch (ArgumentException)
+                {
+                    HandleLoginFailure("ClientConfigurationInvalid", "Configuration", stage);
+                }
+                catch (InvalidOperationException)
+                {
+                    HandleLoginFailure(stage == "Configuration" ? "ClientConfigurationInvalid" : "ConnectionFailed",
+                        "ConfigurationOrChannelState", stage);
                 }
             }
+        }
+
+        private void HandleLoginFailure(string status, string category, string stage)
+        {
+            IsLoading = false;
+            _loginServiceClient?.Abort();
+            _logger.Warning("Login request failed: {FailureCategory}, {Operation}, {Stage}.",
+                category, "Login", stage);
+            EmailVerificationFeedbackKey = "Credential_" + status;
         }
 
         private bool IsLoginInputValid(string email, string password)

@@ -249,6 +249,7 @@
     <None Include="Connected Services\AccountCredentialService\service.wsdl" />
     <None Include="Connected Services\AccountCredentialService\service2.xsd" />
     <Compile Include="Services\Account\AccountCredentialClient.cs" />
+    <Compile Include="Services\Account\AccountCredentialClientFailure.cs" />
     <Compile Include="Services\Account\AccountCredentialOperation.cs" />
     <Compile Include="Services\Account\IAccountCredentialClient.cs" />
   </ItemGroup>

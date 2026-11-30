@@ -169,3 +169,26 @@ Estándar v2.4: 2.14.1 (resultado coherente), 9.2.1 (causa original en persisten
 público documentado). Se conserva la forma de los contratos WCF y se agrega únicamente un
 valor de Status; deben desplegarse cliente y servidor actualizados para mostrar el aviso.
 Las pruebas simulan pérdida antes y después de persistir sin tocar la base real ni enviar correos.
+
+## Clasificación local de errores del cliente
+
+AccountCredentialClientFailure clasifica conexión, timeout, configuración y negociación de
+seguridad únicamente dentro del adaptador. Se reutiliza Status del resultado local; no se
+agregan campos o contratos WCF. ConnectionFailed, ConnectionTimeout y ClientConfigurationInvalid
+se resuelven mediante recursos es-MX/en-US en los consumidores existentes.
+
+El diagnóstico contiene categoría, operación y etapa (Configuration, ChannelOpening o Submitted),
+sin texto de la excepción, direcciones, correos, códigos ni tokens. Un endpoint inaccesible no
+prueba falta de internet; también puede ser servidor apagado, firewall o dirección incorrecta.
+Los errores de seguridad se muestran como fallo de conexión sin sugerir desactivar el cifrado.
+
+Cuando un cambio de contraseña ya comenzó, PasswordUpdateUnconfirmed prevalece sobre la causa
+técnica; el adaptador sigue registrando esa causa. Los fallos de apertura/configuración permiten
+reintento manual. No se agregan reenvíos automáticos ni se altera el consumo único de permisos.
+Login conserva su adaptador dúplex y usa los mismos avisos, apertura explícita y diagnóstico
+sin detalles sensibles. GameChannelCloser permanece en finally del adaptador de credenciales.
+
+Estándar v2.4: 9.1.2 (catch específicos antes de sus bases), 9.3.3 (respuesta segura y registro),
+11 (plantillas estructuradas), 14 y 15 (localización y MVVM), 16.3.2 (CloseOrAbort).
+El enum no se serializa y los ViewModels no reciben excepciones WCF desde el adaptador.
+Las pruebas usan fallos controlados y canales simulados; no validan conectividad entre equipos.

@@ -47,6 +47,9 @@ namespace Server.Application.Tests.AccountCredentials
         [TestCase("CodeUnavailable", false)]
         [TestCase("AttemptsExceeded", false)]
         [TestCase("Unavailable", true)]
+        [TestCase("ConnectionFailed", true)]
+        [TestCase("ConnectionTimeout", true)]
+        [TestCase("ClientConfigurationInvalid", true)]
         [Apartment(System.Threading.ApartmentState.STA)]
         public void ConfirmationFeedback_ResendRestoresConfirmation(string status, bool canRetry)
         {

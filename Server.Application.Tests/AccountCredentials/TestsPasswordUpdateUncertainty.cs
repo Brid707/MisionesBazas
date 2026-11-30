@@ -102,6 +102,9 @@ namespace Server.Application.Tests.AccountCredentials
         [TestCase("PasswordUpdated", true)]
         [TestCase("NotAllowed", false)]
         [TestCase("Unavailable", false)]
+        [TestCase("ConnectionFailed", false)]
+        [TestCase("ConnectionTimeout", false)]
+        [TestCase("ClientConfigurationInvalid", false)]
         [Apartment(System.Threading.ApartmentState.STA)]
         public void PasswordDialog_DefiniteOutcome_DoesNotReportUncertainty(string status, bool succeeded)
         {

@@ -31,29 +31,45 @@ namespace Model.Services
             {
                 Status = "Unavailable"
             };
+            string stage = "Configuration";
             try
             {
                 factory = new ChannelFactory<IAccountCredentialService>("AccountCredentialEndpoint");
                 IAccountCredentialService service = factory.CreateChannel();
                 channel = (IClientChannel)service;
+                stage = "ChannelOpening";
                 channel.Open();
                 notice = ExecuteSubmittedRequest(service, operation, submission);
             }
+            catch (System.ServiceModel.Security.SecurityNegotiationException)
+            {
+                notice = CreateFailure(AccountCredentialClientFailure.Security, operation, stage);
+            }
+            catch (EndpointNotFoundException)
+            {
+                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, stage);
+            }
             catch (CommunicationException)
             {
-                LogFailure();
+                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, stage);
             }
             catch (TimeoutException)
             {
-                LogFailure();
+                notice = CreateFailure(AccountCredentialClientFailure.Timeout, operation, stage);
             }
             catch (ConfigurationErrorsException)
             {
-                LogFailure();
+                notice = CreateFailure(AccountCredentialClientFailure.Configuration, operation, stage);
+            }
+            catch (ArgumentException)
+            {
+                notice = CreateFailure(AccountCredentialClientFailure.Configuration, operation, stage);
             }
             catch (InvalidOperationException)
             {
-                LogFailure();
+                AccountCredentialClientFailure failure = stage == "Configuration"
+                    ? AccountCredentialClientFailure.Configuration : AccountCredentialClientFailure.Connection;
+                notice = CreateFailure(failure, operation, stage);
             }
             finally
             {
@@ -72,30 +88,47 @@ namespace Model.Services
             {
                 notice = Invoke(service, operation, submission);
             }
+            catch (System.ServiceModel.Security.SecurityNegotiationException)
+            {
+                notice = CreateFailure(AccountCredentialClientFailure.Security, operation, "Submitted");
+            }
             catch (CommunicationException)
             {
-                notice = UnconfirmedSubmission(operation);
+                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, "Submitted");
             }
             catch (TimeoutException)
             {
-                notice = UnconfirmedSubmission(operation);
+                notice = CreateFailure(AccountCredentialClientFailure.Timeout, operation, "Submitted");
             }
             catch (InvalidOperationException)
             {
-                notice = UnconfirmedSubmission(operation);
+                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, "Submitted");
             }
 
             return notice;
         }
 
-        private AccountCredentialNotice UnconfirmedSubmission(AccountCredentialOperation operation)
+        private AccountCredentialNotice CreateFailure(AccountCredentialClientFailure failure,
+            AccountCredentialOperation operation, string stage)
         {
-            _logger.Warning("Account credential response was not confirmed; request will not be resent.");
-            bool isPasswordUpdate = operation == AccountCredentialOperation.ResetPassword ||
-                operation == AccountCredentialOperation.ChangeOwnPassword;
+            _logger.Warning("Account credential request failed: {FailureCategory}, {Operation}, {Stage}.",
+                failure, operation, stage);
+            bool isUnconfirmedPasswordUpdate = stage == "Submitted" &&
+                (operation == AccountCredentialOperation.ResetPassword ||
+                operation == AccountCredentialOperation.ChangeOwnPassword);
+            string status = "ConnectionFailed";
+            if (failure == AccountCredentialClientFailure.Timeout)
+            {
+                status = "ConnectionTimeout";
+            }
+            else if (failure == AccountCredentialClientFailure.Configuration)
+            {
+                status = "ClientConfigurationInvalid";
+            }
+
             return new AccountCredentialNotice
             {
-                Status = isPasswordUpdate ? "PasswordUpdateUnconfirmed" : "Unavailable"
+                Status = isUnconfirmedPasswordUpdate ? "PasswordUpdateUnconfirmed" : status
             };
         }
 
@@ -143,9 +176,5 @@ namespace Model.Services
             return notice;
         }
 
-        private void LogFailure()
-        {
-            _logger.Warning("Protected account-credential request is unavailable.");
-        }
     }
 }
