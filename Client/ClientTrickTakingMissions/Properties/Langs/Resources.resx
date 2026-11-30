@@ -809,7 +809,7 @@
   <data name="MissionRole_Label_HeartProgress" xml:space="preserve"><value>Rojas capturadas:</value></data>
   <data name="Match_Tooltip_CommunicationToken" xml:space="preserve"><value>Ficha de comunicación. Haz clic para activar el modo de comunicación y elegir una carta.</value></data>
   <data name="Match_Notice_CommunicationActive" xml:space="preserve"><value>Modo comunicación activo: Haz clic en una carta iluminada para revelarla a la tripulación.</value></data>
-  <data name="Match_Button_DistressSignal" xml:space="preserve"><value>Señal de Socorro</value></data>
+  <data name="Match_Button_DistressSignal" xml:space="preserve"><value>Señal de socorro: intercambiar una carta. Disponible antes de la primera baza y antes de comunicar una carta; sólo una vez por intento.</value></data>
   <data name="Match_Distress_Title" xml:space="preserve"><value>Lanzar Señal de Socorro</value></data>
   <data name="Match_Distress_Notice" xml:space="preserve"><value>Cada tripulante pasará una carta al jugador contiguo. Penalización: +1 intento a la misión.</value></data>
   <data name="Match_Distress_SelectDirection" xml:space="preserve"><value>Dirección del pase:</value></data>
@@ -819,23 +819,23 @@
   <data name="Match_Distress_WaitingVotes" xml:space="preserve"><value>Esperando a la tripulación</value></data>
   <data name="Match_Button_Confirm" xml:space="preserve"><value>Confirmar Pase</value></data>
   <data name="Match_Button_Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="Match_Distress_Vote_Accept" xml:space="preserve"><value>Votar a favor / Pasar</value></data>
-  <data name="Match_Distress_Vote_Reject" xml:space="preserve"><value>Votar en contra / Rechazar</value></data>
+  <data name="Match_Distress_Vote_Accept" xml:space="preserve"><value>Aceptar intercambio</value></data>
+  <data name="Match_Distress_Vote_Reject" xml:space="preserve"><value>Rechazar intercambio</value></data>
   <data name="Match_Distress_Cancel_Proposal" xml:space="preserve"><value>Cancelar Propuesta</value></data>
   <data name="Match_Distress_Proposed_By" xml:space="preserve"><value>ha propuesto usar la Señal de Socorro.</value></data>
-  <data name="Match_Distress_Waiting_Progress" xml:space="preserve"><value>Esperando a la tripulación:</value></data>
+  <data name="Match_Distress_Waiting_Progress" xml:space="preserve"><value>Jugadores que completaron este paso:</value></data>
   <data name="Match_Distress_Vote_Registered" xml:space="preserve"><value>Tu voto ha sido registrado.</value></data>
-  <data name="Match_Distress_RejectedNotice" xml:space="preserve"><value>La señal de socorro fue rechazada o cancelada.</value></data>
-  <data name="Match_Distress_ConfirmInitiate" xml:space="preserve"><value>¿Deseas iniciar una votación con la tripulación para usar la señal de socorro (+1 intento)?</value></data>
+  <data name="Match_Distress_RejectedNotice" xml:space="preserve"><value>La señal de socorro fue rechazada o cancelada. No se intercambiaron cartas.</value></data>
+  <data name="Match_Distress_ConfirmInitiate" xml:space="preserve"><value>Propón intercambiar una carta con el jugador contiguo. Primero votarán si usar la señal; después elegirán la dirección. Si se utiliza, se suma 1 intento a la misión.</value></data>
   <data name="Match_Distress_Button_Initiate" xml:space="preserve"><value>Iniciar Votación</value></data>
-  <data name="Match_Distress_UsageQuestion" xml:space="preserve"><value>¿Aceptas utilizar la señal de socorro para pasar una carta a tu vecino? Penalización: +1 intento a la misión.</value></data>
-  <data name="Match_Distress_DirectionQuestion" xml:space="preserve"><value>¡La tripulación aprobó la señal de socorro! Voten la dirección en que se pasarán las cartas:</value></data>
-  <data name="Match_Distress_CardSelectPrompt" xml:space="preserve"><value>Dirección acordada. Elige una carta de tu mano para transferir (excepto cohetes):</value></data>
+  <data name="Match_Distress_UsageQuestion" xml:space="preserve"><value>¿Aceptas el intercambio? Si todos aceptan, votarán izquierda o derecha y cada jugador elegirá una carta normal para pasar. Usar la señal suma 1 intento a la misión.</value></data>
+  <data name="Match_Distress_DirectionQuestion" xml:space="preserve"><value>Todos aceptaron. Vota hacia qué lado se pasarán las cartas. Todos pasarán una carta en la dirección acordada.</value></data>
+  <data name="Match_Distress_CardSelectPrompt" xml:space="preserve"><value>Selecciona una carta normal de la lista. Las K especiales no se pueden pasar. Revisa la carta elegida y pulsa «Confirmar pase de carta».</value></data>
   <data name="Match_Distress_SelectedCard" xml:space="preserve"><value>Carta elegida:</value></data>
   <data name="Match_Distress_Button_ConfirmPass" xml:space="preserve"><value>Confirmar Pase de Carta</value></data>
-  <data name="Match_Distress_WaitingUsage" xml:space="preserve"><value>Voto registrado. Esperando la votación de la tripulación:</value></data>
-  <data name="Match_Distress_WaitingDirection" xml:space="preserve"><value>Dirección votada. Esperando votos de dirección:</value></data>
-  <data name="Match_Distress_WaitingCards" xml:space="preserve"><value>Carta confirmada. Esperando a que todos elijan su carta:</value></data>
+  <data name="Match_Distress_WaitingUsage" xml:space="preserve"><value>Tu voto fue registrado. Espera a que los demás voten sobre el intercambio.</value></data>
+  <data name="Match_Distress_WaitingDirection" xml:space="preserve"><value>Tu dirección fue registrada. Espera a que los demás voten izquierda o derecha.</value></data>
+  <data name="Match_Distress_WaitingCards" xml:space="preserve"><value>Tu carta está confirmada. El intercambio se realizará cuando todos hayan confirmado la suya.</value></data>
   <data name="Common_GameTitle_FirstLinePrefix_Label" xml:space="preserve">
     <value>MISI</value>
   </data>
