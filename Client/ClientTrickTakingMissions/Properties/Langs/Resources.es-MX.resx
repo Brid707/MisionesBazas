@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <!-- 
-    Microsoft ResX Schema 
-    
+  <!--
+    Microsoft ResX Schema
+
     Version 2.0
-    
-    The primary goals of this format is to allow a simple XML format 
-    that is mostly human readable. The generation and parsing of the 
-    various data types are done through the TypeConverter classes 
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
     associated with the data types.
-    
+
     Example:
-    
+
     ... ado.net/XML headers & schema ...
     <resheader name="resmimetype">text/microsoft-resx</resheader>
     <resheader name="version">2.0</resheader>
@@ -26,36 +26,36 @@
         <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
         <comment>This is a comment</comment>
     </data>
-                
-    There are any number of "resheader" rows that contain simple 
+
+    There are any number of "resheader" rows that contain simple
     name/value pairs.
-    
-    Each data row contains a name, and value. The row also contains a 
-    type or mimetype. Type corresponds to a .NET class that support 
-    text/value conversion through the TypeConverter architecture. 
-    Classes that don't support this are serialized and stored with the 
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
     mimetype set.
-    
-    The mimetype is used for serialized objects, and tells the 
-    ResXResourceReader how to depersist the object. This is currently not 
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
     extensible. For a given mimetype the value must be set accordingly:
-    
-    Note - application/x-microsoft.net.object.binary.base64 is the format 
-    that the ResXResourceWriter will generate, however the reader can 
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
     read any of the formats listed below.
-    
+
     mimetype: application/x-microsoft.net.object.binary.base64
-    value   : The object must be serialized with 
+    value   : The object must be serialized with
             : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
             : and then encoded with base64 encoding.
-    
+
     mimetype: application/x-microsoft.net.object.soap.base64
-    value   : The object must be serialized with 
+    value   : The object must be serialized with
             : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
             : and then encoded with base64 encoding.
 
     mimetype: application/x-microsoft.net.object.bytearray.base64
-    value   : The object must be serialized into a byte array 
+    value   : The object must be serialized into a byte array
             : using a System.ComponentModel.TypeConverter
             : and then encoded with base64 encoding.
     -->
@@ -165,7 +165,7 @@
     <value>Escriba nuevamente la contraseña</value>
   </data>
   <data name="Register_Button_Submit" xml:space="preserve">
-    <value>ENTRAR</value>
+    <value>REGISTRARSE</value>
   </data>
   <data name="Register_Error_EmptyEmail" xml:space="preserve">
     <value>* Debes ingresar un correo</value>
@@ -901,4 +901,45 @@
   <data name="Profile_Label_Level" xml:space="preserve"><value>Nivel:</value></data>
   <data name="Profile_Label_Experience" xml:space="preserve"><value>Experiencia total:</value></data>
   <data name="MissionEvaluation_Label_EarnedXp" xml:space="preserve"><value>Experiencia ganada:</value></data>
+
+  <data name="Credential_VerifyEmailTitle" xml:space="preserve"><value>Verifica tu correo</value></data>
+  <data name="Credential_RecoveryCodeTitle" xml:space="preserve"><value>Revisa tu correo</value></data>
+  <data name="Credential_ForgotTitle" xml:space="preserve"><value>Recuperar contraseña</value></data>
+  <data name="Credential_ChangeTitle" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="Credential_EmailLabel" xml:space="preserve"><value>Correo electrónico</value></data>
+  <data name="Credential_VerificationCodeLabel" xml:space="preserve"><value>Código de verificación</value></data>
+  <data name="Credential_ConfirmCode" xml:space="preserve"><value>Confirmar código</value></data>
+  <data name="Credential_ResendCode" xml:space="preserve"><value>Reenviar código</value></data>
+  <data name="Credential_ResendWaitLabel" xml:space="preserve"><value>Espera para reenviar (segundos): </value></data>
+  <data name="Credential_SendEmail" xml:space="preserve"><value>Solicitar código</value></data>
+  <data name="Credential_CurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="Credential_NewPassword" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="Credential_ConfirmPassword" xml:space="preserve"><value>Confirma la contraseña</value></data>
+  <data name="Credential_SavePassword" xml:space="preserve"><value>Guardar contraseña</value></data>
+  <data name="Credential_Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Credential_BackToLogin" xml:space="preserve"><value>Volver a iniciar sesión</value></data>
+  <data name="Credential_ChangeOwnPassword" xml:space="preserve"><value>Cambiar mi contraseña</value></data>
+  <data name="Credential_RegistrationInstructions" xml:space="preserve"><value>La cuenta quedará pendiente hasta confirmar el correo.</value></data>
+  <data name="Credential_RegistrationPending" xml:space="preserve"><value>Cuenta pendiente de verificación. Introduce el código solicitado.</value></data>
+  <data name="Credential_RecoveryInstructions" xml:space="preserve"><value>Si el correo corresponde a una cuenta, recibirás instrucciones para recuperar el acceso.</value></data>
+  <data name="Credential_RecoveryRequested" xml:space="preserve"><value>Solicitud recibida. Si el correo corresponde a una cuenta elegible, intentaremos enviar un código. Si no llega, solicita otro después del tiempo de espera.</value></data>
+  <data name="Credential_ResendRequested" xml:space="preserve"><value>Solicitud recibida. Si corresponde, intentaremos enviar un código nuevo. Utiliza el más reciente.</value></data>
+  <data name="Credential_PasswordInstructions" xml:space="preserve"><value>Mínimo 8 caracteres, un número y un carácter especial. Las contraseñas deben coincidir.</value></data>
+  <data name="Credential_ChallengeIssued" xml:space="preserve"><value>Solicitud recibida. Esto no confirma la entrega del correo.</value></data>
+  <data name="Credential_EmailVerified" xml:space="preserve"><value>Correo verificado. Ya puedes iniciar sesión.</value></data>
+  <data name="Credential_CodeConfirmed" xml:space="preserve"><value>Código validado. Establece una contraseña nueva.</value></data>
+  <data name="Credential_PasswordUpdated" xml:space="preserve"><value>Contraseña actualizada. Inicia sesión nuevamente con la contraseña nueva.</value></data>
+  <data name="Credential_InvalidInput" xml:space="preserve"><value>Revisa los datos introducidos y el idioma seleccionado.</value></data>
+  <data name="Credential_InvalidCode" xml:space="preserve"><value>El código no es correcto. Revisa e inténtalo nuevamente.</value></data>
+  <data name="Credential_RetryLater" xml:space="preserve"><value>Espera antes de solicitar otro código. Se alcanzó un límite de solicitudes.</value></data>
+  <data name="Credential_Unavailable" xml:space="preserve"><value>No se pudo confirmar la operación. Inténtalo más tarde. Si estabas guardando la contraseña, prueba iniciar sesión con la nueva.</value></data>
+  <data name="Credential_AccountUnavailable" xml:space="preserve"><value>No se pudo registrar esa cuenta. Revisa los datos o intenta iniciar sesión.</value></data>
+  <data name="Credential_NotAllowed" xml:space="preserve"><value>No se autorizó el cambio. Comprueba la sesión, la contraseña actual o solicita un código nuevo.</value></data>
+  <data name="Credential_CodeExpired" xml:space="preserve"><value>El código venció. Solicita uno nuevo.</value></data>
+  <data name="Credential_CodeUnavailable" xml:space="preserve"><value>Este código ya no está disponible. Utiliza el más reciente o solicita otro.</value></data>
+  <data name="Credential_AttemptsExceeded" xml:space="preserve"><value>Se alcanzó el límite de intentos para este código. Solicita uno nuevo después del tiempo de espera.</value></data>
+  <data name="Credential_PasswordUpdateUnconfirmed" xml:space="preserve"><value>No pudimos confirmar el cambio. Intenta iniciar sesión con la contraseña nueva. Si no funciona, recupera tu contraseña.</value></data>
+  <data name="Credential_ConnectionFailed" xml:space="preserve"><value>No pudimos conectar con el servidor o se interrumpió la conexión. Comprueba tu conexión e inténtalo nuevamente.</value></data>
+  <data name="Credential_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en responder. Inténtalo nuevamente.</value></data>
+  <data name="Credential_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión por un problema de configuración del cliente.</value></data>
 </root>

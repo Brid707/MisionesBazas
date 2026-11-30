@@ -1,7 +1,8 @@
-using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System;
+
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -30,6 +31,7 @@ namespace ViewModel.ViewModels
 
         private string _username;
         private string _email;
+        private readonly AccountCredentialUiServices _accountCredentials;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ProfileViewModel"/> class.
@@ -53,6 +55,8 @@ namespace ViewModel.ViewModels
             BiographyEditor = new ProfileBiographyViewModel(profileInteractions.PlayerProfileClient,
                 UserSession.Current.CurrentUser?.AccountSessionToken);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
+            _accountCredentials = profileInteractions.AccountCredentials;
+            ChangeOwnPasswordCommand = new RelayCommand(ChangeOwnPassword, CanChangeOwnPassword);
             ChangeProfilePhotoCommand = new AsyncRelayCommand(ChangeProfilePhotoAsync, CanChangeProfilePhoto);
             LoadCurrentProfile();
 
@@ -85,6 +89,8 @@ namespace ViewModel.ViewModels
         public ProfileBiographyViewModel BiographyEditor { get; }
 
         public ICommand ChangeProfilePhotoCommand { get; }
+
+        public ICommand ChangeOwnPasswordCommand { get; }
 
         public ProfileImageViewModel ProfileImage
         {
@@ -121,6 +127,21 @@ namespace ViewModel.ViewModels
         {
             ProfileImage?.Dispose();
             ProfileImage = null;
+        }
+
+        private bool CanChangeOwnPassword()
+        {
+            return _accountCredentials != null && BiographyEditor.IsRegisteredAccount &&
+                !string.IsNullOrEmpty(UserSession.Current.CurrentUser?.AccountSessionToken);
+        }
+
+        private void ChangeOwnPassword()
+        {
+            if (CanChangeOwnPassword() && _accountCredentials.Dialogs.ChangeOwnPassword())
+            {
+                UserSession.Current.ClearSession();
+                _navigationService.NavigateTo(ViewId.LoginPage);
+            }
         }
 
         private bool CanChangeProfilePhoto()

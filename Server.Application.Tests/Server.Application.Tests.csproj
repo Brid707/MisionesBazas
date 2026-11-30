@@ -60,4 +60,22 @@
     <Compile Include="UseCases\Friendship\TestsFriendshipUseCase.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <Compile Include="AccountCredentials\TestsCredentialClientFailures.cs" />
+    <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
+    <Reference Include="System.ServiceModel" />
+    <ProjectReference Include="..\Server\Services\Services.csproj"><Name>Services</Name></ProjectReference>
+    <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
+    <ProjectReference Include="..\Client\ViewModel\ViewModel.csproj"><Name>ViewModel</Name></ProjectReference>
+    <ProjectReference Include="..\Client\Model\Model.csproj"><Name>Model</Name></ProjectReference>
+    <Compile Include="AccountCredentials\TestsCredentialDeliveryFailures.cs" />
+    <ProjectReference Include="..\Server\Host\Host.csproj"><Name>Host</Name></ProjectReference>
+    <Compile Include="AccountCredentials\TestsMemoryAccountCredentialChallengeStore.cs" />
+    <ProjectReference Include="..\Server\Infrastructure.Email\Infrastructure.Email.csproj">
+      <Name>Infrastructure.Email</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj">
+      <Name>TrickTakingMissions.Rules</Name>
+    </ProjectReference>
+  </ItemGroup>
 </Project>

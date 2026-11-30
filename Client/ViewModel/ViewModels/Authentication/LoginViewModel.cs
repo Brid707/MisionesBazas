@@ -1,15 +1,19 @@
-using System;
 using System.Diagnostics;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using System.Threading;
 using System.Windows.Input;
+using System;
 
+using Model.AccountCredentialService;
 using Model.GameServices;
 using Model.Security;
+using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -25,9 +29,6 @@ namespace ViewModel.ViewModels
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";
         private const string LogLoginRejected = "Login rejected with WarningCode={WarningCode}.";
-        private const string LogLoginConnectionFailed = "Login endpoint unreachable.";
-        private const string LogLoginTimedOut = "Login request timed out.";
-        private const string LogLoginCommunicationError = "Login communication error.";
         private const string LogForgotPasswordDialogError = "Error displaying forgot password dialog.";
 
         private readonly INavigationService _navigationService;
@@ -42,6 +43,10 @@ namespace ViewModel.ViewModels
         private UserLoginClient _loginServiceClient;
         private bool _isLoginDisposed;
 
+        private readonly AccountCredentialUiServices _accountCredentials;
+        private readonly ICommand _resumeVerificationCommand;
+        private string _submittedLoginEmail;
+        private string _emailVerificationFeedbackKey = string.Empty;
         private string _email;
         private string _password;
         private bool _isLoading;
@@ -51,13 +56,16 @@ namespace ViewModel.ViewModels
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         /// <param name="chatModerationPresenter">Formats private account restrictions in the selected language.</param>
-        public LoginViewModel(ViewModelUiServices uiServices, IChatModerationPresenter chatModerationPresenter)
+        public LoginViewModel(ViewModelUiServices uiServices, IChatModerationPresenter chatModerationPresenter,
+            AccountCredentialUiServices accountCredentials)
         {
             if (uiServices == null)
             {
                 throw new ArgumentNullException(nameof(uiServices));
             }
 
+            _accountCredentials = accountCredentials;
+            _resumeVerificationCommand = new AsyncRelayCommand(ResumeEmailVerificationAsync, CanExecuteLogin);
             _navigationService = uiServices.NavigationService;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
@@ -67,6 +75,12 @@ namespace ViewModel.ViewModels
             LoginCommand = new RelayCommand(ExecuteLogin, CanExecuteLogin);
             BackCommand = new RelayCommand(ExecuteBack);
             ForgotPasswordCommand = new RelayCommand(ExecuteForgotPassword);
+        }
+
+        public string EmailVerificationFeedbackKey
+        {
+            get => _emailVerificationFeedbackKey;
+            private set => SetProperty(ref _emailVerificationFeedbackKey, value);
         }
 
         public string AccountBanFeedbackText
@@ -164,7 +178,11 @@ namespace ViewModel.ViewModels
 
         private void ProcessLoginRejection(string rejectionReason, ChatAccountBanNotice accountBanNotice)
         {
-            if (accountBanNotice != null)
+            if (rejectionReason == "EmailVerificationRequired")
+            {
+                RequestEmailVerification();
+            }
+            else if (accountBanNotice != null)
             {
                 _logger.Warning(LogLoginRejectedWithBan, accountBanNotice.ChatAccountBanType);
                 _accountBanNotice = accountBanNotice;
@@ -188,6 +206,62 @@ namespace ViewModel.ViewModels
 
                 _logger.Warning(LogLoginRejected, loginWarningCode);
                 _dialogService.ShowWarning(loginWarningCode);
+            }
+        }
+
+        private void RequestEmailVerification()
+        {
+            if (_loginSynchronizationContext != null)
+            {
+                // Return the duplex callback before displaying a modal verification window.
+                _loginSynchronizationContext.Post(_ => ExecuteEmailVerificationRequest(), null);
+            }
+            else
+            {
+                ExecuteEmailVerificationRequest();
+            }
+        }
+
+        private void ExecuteEmailVerificationRequest()
+        {
+            if (!_isLoginDisposed && _resumeVerificationCommand.CanExecute(null))
+            {
+                _resumeVerificationCommand.Execute(null);
+            }
+        }
+
+        private async Task ResumeEmailVerificationAsync()
+        {
+            IsLoading = true;
+            EmailVerificationFeedbackKey = "Credential_RegistrationPending";
+            try
+            {
+                AccountCredentialNotice notice = await _accountCredentials.Client.ExecuteAsync(
+                    AccountCredentialOperation.RequestRegistrationVerification, new AccountCredentialSubmission
+                    {
+                        Email = _submittedLoginEmail ?? Email?.Trim(),
+                        EmailCultureName = _accountCredentials.GetCultureName()
+                    });
+                if (!_isLoginDisposed)
+                {
+                    ApplyEmailVerificationNotice(notice);
+                }
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        private void ApplyEmailVerificationNotice(AccountCredentialNotice notice)
+        {
+            EmailVerificationFeedbackKey = "Credential_" + notice.Status;
+            if (notice.Status == "ChallengeIssued")
+            {
+                bool isVerified = _accountCredentials.Dialogs.VerifyRegistration(new AccountEmailChallengeContext(
+                    notice, _submittedLoginEmail ?? Email?.Trim(), true));
+                EmailVerificationFeedbackKey = isVerified ? "Credential_EmailVerified"
+                    : "Credential_RegistrationPending";
             }
         }
 
@@ -233,36 +307,58 @@ namespace ViewModel.ViewModels
 
             if (IsLoginInputValid(email, password))
             {
+                string stage = "Configuration";
                 try
                 {
                     IsLoading = true;
+                    _submittedLoginEmail = email;
+                    EmailVerificationFeedbackKey = string.Empty;
                     string passwordHash = PasswordHasher.ComputeSha256Hash(password);
                     InstanceContext context = new InstanceContext(this);
                     _accountBanCountdownTimer?.Dispose();
                     AccountBanFeedbackText = string.Empty;
                     _loginServiceClient?.Abort();
                     _loginServiceClient = new UserLoginClient(context);
+                    stage = "ChannelOpening";
+                    _loginServiceClient.Open();
+                    stage = "Submitted";
                     _loginServiceClient.Login(email, passwordHash);
                 }
-                catch (EndpointNotFoundException ex)
+                catch (EndpointNotFoundException)
                 {
-                    IsLoading = false;
-                    _logger.Error(ex, LogLoginConnectionFailed);
-                    _dialogService.ShowError(MessageCode.ConnectionFailed);
+                    HandleLoginFailure("ConnectionFailed", "Connection", stage);
                 }
-                catch (TimeoutException ex)
+                catch (TimeoutException)
                 {
-                    IsLoading = false;
-                    _logger.Error(ex, LogLoginTimedOut);
-                    _dialogService.ShowError(MessageCode.RequestTimeout);
+                    HandleLoginFailure("ConnectionTimeout", "Timeout", stage);
                 }
-                catch (CommunicationException ex)
+                catch (CommunicationException)
                 {
-                    IsLoading = false;
-                    _logger.Error(ex, LogLoginCommunicationError);
-                    _dialogService.ShowError(MessageCode.CommunicationError);
+                    HandleLoginFailure("ConnectionFailed", "CommunicationOrSecurity", stage);
+                }
+                catch (System.Configuration.ConfigurationErrorsException)
+                {
+                    HandleLoginFailure("ClientConfigurationInvalid", "Configuration", stage);
+                }
+                catch (ArgumentException)
+                {
+                    HandleLoginFailure("ClientConfigurationInvalid", "Configuration", stage);
+                }
+                catch (InvalidOperationException)
+                {
+                    HandleLoginFailure(stage == "Configuration" ? "ClientConfigurationInvalid" : "ConnectionFailed",
+                        "ConfigurationOrChannelState", stage);
                 }
             }
+        }
+
+        private void HandleLoginFailure(string status, string category, string stage)
+        {
+            IsLoading = false;
+            _loginServiceClient?.Abort();
+            _logger.Warning("Login request failed: {FailureCategory}, {Operation}, {Stage}.",
+                category, "Login", stage);
+            EmailVerificationFeedbackKey = "Credential_" + status;
         }
 
         private bool IsLoginInputValid(string email, string password)

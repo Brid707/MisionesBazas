@@ -201,6 +201,12 @@
                                          Converter={StaticResource ProfileBooleanVisibilityConverter}}"
                             Content="{x:Static language:PlayerProfileResources.Profile_Button_RetryLoad}" />
 
+                    <Button Margin="0,0,0,16" HorizontalAlignment="Left"
+                            Style="{StaticResource ProfileActionButtonStyle}"
+                            Command="{Binding ChangeOwnPasswordCommand, Mode=OneWay}"
+                            Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
+                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}"
+                            Content="{x:Static language:CredentialResources.Credential_ChangeTitle}" />
                     <TextBlock Text="{x:Static language:Resources.Profile_Label_Email}"
                                Style="{StaticResource ProfileLabelStyle}" FontWeight="SemiBold" />
                     <TextBlock x:Name="EmailValueTextBlock" Text="{Binding Email, Mode=OneWay}"

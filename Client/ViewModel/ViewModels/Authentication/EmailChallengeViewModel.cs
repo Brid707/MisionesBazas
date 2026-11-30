@@ -1,0 +1,197 @@
+using System.Threading.Tasks;
+using System.Threading;
+using System.Windows.Input;
+using System;
+using Model.AccountCredentialService;
+using Model.Services;
+using TrickTakingMissions.Rules.Rules;
+using ViewModel.Base;
+using ViewModel.Models;
+using ViewModel.Services;
+
+namespace ViewModel.ViewModels
+{
+    /// <summary>Shares code entry and resend timing; each dialog retains its own immutable verification
+    /// purpose.</summary>
+    public class EmailChallengeViewModel : ViewModelBase, IDisposable
+    {
+        private readonly AccountCredentialUiServices _services;
+        private readonly AccountEmailChallengeContext _context;
+        private readonly SynchronizationContext _uiContext;
+        private readonly Timer _timer;
+        private string _verificationCode;
+        private string _feedbackResourceKey;
+        private bool _isBusy;
+        private bool _isDisposed;
+        private bool _requiresNewCode;
+        public EmailChallengeViewModel(AccountCredentialUiServices services, AccountEmailChallengeContext context)
+        {
+            _services = services;
+            _context = context;
+            _uiContext = SynchronizationContext.Current;
+            _feedbackResourceKey = context.IsRegistrationVerification ? "Credential_RegistrationPending"
+                : "Credential_RecoveryRequested";
+            ConfirmCodeCommand = new AsyncRelayCommand(ConfirmAsync, CanConfirm);
+            ResendCodeCommand = new AsyncRelayCommand(ResendAsync, CanResend);
+            CloseCommand = new RelayCommand(RequestDialogClose);
+            _timer = new Timer(OnTimerTick, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        }
+
+        public event Action RequestClose;
+        public event Action<string> RecoveryAuthorized;
+        public bool WasEmailVerified { get; private set; }
+        public string MaskedEmail => _context.Notice.MaskedEmail;
+        public string TitleResourceKey => _context.IsRegistrationVerification ? "Credential_VerifyEmailTitle"
+            : "Credential_RecoveryCodeTitle";
+
+        public string VerificationCode
+        {
+            get => _verificationCode;
+            set
+            {
+                SetProperty(ref _verificationCode, value);
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        public string FeedbackResourceKey { get => _feedbackResourceKey; private set => SetProperty(
+            ref _feedbackResourceKey, value); }
+
+        public bool IsBusy
+        {
+            get => _isBusy;
+            private set
+            {
+                SetProperty(ref _isBusy, value);
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        public int RemainingResendSeconds => Math.Max(0, (int)Math.Ceiling((
+            _context.Notice.NextResendAllowedAtUtc.GetValueOrDefault(DateTime.UtcNow) - DateTime.UtcNow).TotalSeconds));
+        public ICommand ConfirmCodeCommand { get; }
+        public ICommand ResendCodeCommand { get; }
+        public ICommand CloseCommand { get; }
+
+        private bool CanConfirm()
+        {
+            return !IsBusy && !_isDisposed && !_requiresNewCode &&
+                AccountCredentialRules.IsVerificationCodeValid(VerificationCode);
+        }
+
+        private bool CanResend()
+        {
+            return !IsBusy && !_isDisposed && RemainingResendSeconds == 0;
+        }
+
+        private async Task ConfirmAsync()
+        {
+            if (CanConfirm())
+            {
+                IsBusy = true;
+                try
+                {
+                    AccountCredentialOperation operation = _context.IsRegistrationVerification
+                        ? AccountCredentialOperation.ConfirmRegistrationEmail
+                        : AccountCredentialOperation.ConfirmRecoveryCode;
+                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
+                        new AccountCredentialSubmission { ChallengeId = _context.Notice.ChallengeId,
+                        VerificationCode = VerificationCode });
+                    if (!_isDisposed)
+                    {
+                        ApplyConfirmation(notice);
+                    }
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
+            }
+        }
+
+        private void ApplyConfirmation(AccountCredentialNotice notice)
+        {
+            FeedbackResourceKey = "Credential_" + notice.Status;
+            _requiresNewCode = notice.Status == "CodeExpired" || notice.Status == "CodeUnavailable" ||
+                notice.Status == "AttemptsExceeded";
+            if (notice.Status == "EmailVerified")
+            {
+                WasEmailVerified = true;
+                RequestDialogClose();
+            }
+            else if (notice.Status == "CodeConfirmed")
+            {
+                RecoveryAuthorized?.Invoke(notice.PasswordResetAuthorizationToken);
+            }
+        }
+
+        private async Task ResendAsync()
+        {
+            if (CanResend())
+            {
+                IsBusy = true;
+                try
+                {
+                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(
+                        _context.IsRegistrationVerification ? AccountCredentialOperation.ResendRegistrationCode
+                        : AccountCredentialOperation.ResendRecoveryCode,
+                        new AccountCredentialSubmission { ChallengeId = _context.Notice.ChallengeId,
+                        Email = _context.Email, EmailCultureName = _services.GetCultureName() });
+                    if (!_isDisposed)
+                    {
+                        ApplyResend(notice);
+                    }
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
+            }
+        }
+
+        private void ApplyResend(AccountCredentialNotice notice)
+        {
+            if (notice.Status == "ChallengeIssued")
+            {
+                _context.Notice = notice;
+                _requiresNewCode = false;
+                VerificationCode = string.Empty;
+                FeedbackResourceKey = "Credential_ResendRequested";
+                OnPropertyChanged(nameof(MaskedEmail));
+            }
+            else
+            {
+                FeedbackResourceKey = "Credential_" + notice.Status;
+            }
+        }
+
+        private void OnTimerTick(object state)
+        {
+            if (_uiContext != null && !_isDisposed)
+            {
+                _uiContext.Post(_ => RefreshTimer(), null);
+            }
+        }
+
+        private void RefreshTimer()
+        {
+            if (!_isDisposed)
+            {
+                OnPropertyChanged(nameof(RemainingResendSeconds));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        protected void RequestDialogClose()
+        {
+            RequestClose?.Invoke();
+        }
+
+        public void Dispose()
+        {
+            _isDisposed = true;
+            _timer.Dispose();
+            VerificationCode = string.Empty;
+        }
+    }
+}

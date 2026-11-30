@@ -20,7 +20,7 @@ namespace Application.Ports
         /// </summary>
         /// <param name="email">The user's email address.</param>
         /// <param name="passwordHash">The hashed password.</param>
-        /// <returns>True if authentication succeeds; otherwise, false.</returns>
+        /// <returns>True only if credentials match and the email is verified; otherwise, false.</returns>
         bool IsLoginSuccessful(string email, string passwordHash);
     }
 }

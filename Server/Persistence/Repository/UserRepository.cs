@@ -1,8 +1,9 @@
-using System;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
+using System;
+
 using Application.Models;
 using Application.Ports;
 using Persistence.Entities;
@@ -21,9 +22,9 @@ namespace Persistence.Repository
         private const byte DeletedUserStatus = 2;
 
         private const string GetUserByEmailEntityFailureTemplate =
-            "Entity Framework connection failed while querying user by email {Email}.";
+            "Entity Framework connection failed while querying user by email [redacted].";
         private const string GetUserByEmailSqlFailureTemplate =
-            "SQL execution failed while querying user by email {Email}.";
+            "SQL execution failed while querying user by email [redacted].";
 
         private const string GetUserByIdEntityFailureTemplate =
             "Entity Framework connection failed while querying user by id {UserId}.";
@@ -84,12 +85,12 @@ namespace Persistence.Repository
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, GetUserByEmailEntityFailureTemplate, email);
+                _logger.Error(ex, GetUserByEmailEntityFailureTemplate);
                 throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, GetUserByEmailSqlFailureTemplate, email);
+                _logger.Error(ex, GetUserByEmailSqlFailureTemplate);
                 throw new InvalidOperationException(DatabaseQueryFailureMessage, ex);
             }
 
@@ -176,6 +177,17 @@ namespace Persistence.Repository
             {
                 _logger.Error(ex, UpdateLastLoginEntityFailureTemplate, userId);
                 throw new InvalidOperationException(UpdateUserSessionFailureMessage, ex);
+            }
+        }
+
+        private static void UpdateInitialDisplayName(TrickTakingMissionsBDEntities context, int accountUserId,
+            string displayName)
+        {
+            PlayerProfile profile = context.PlayerProfile.Find(accountUserId);
+            if (profile != null)
+            {
+                profile.DisplayName = displayName;
+                context.SaveChanges();
             }
         }
 

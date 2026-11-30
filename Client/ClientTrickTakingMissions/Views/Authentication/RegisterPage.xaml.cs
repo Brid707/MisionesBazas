@@ -1,5 +1,6 @@
-using System.Windows;
 using System.Windows.Controls;
+using System.Windows;
+
 using Model.Services;
 using View.Services;
 using ViewModel.ViewModels;
@@ -17,9 +18,8 @@ namespace View.Views
         /// Initializes a new instance of the <see cref="RegisterPage"/> class with default UI services.
         /// </summary>
         public RegisterPage()
-            : this(new RegisterViewModel(
-                ClientLoggingRuntime.CreateUiServices<RegisterViewModel>(),
-                new AccountManagementClient(ClientLoggingRuntime.CreateLogger<AccountManagementClient>())))
+            : this(new RegisterViewModel(ClientLoggingRuntime.CreateUiServices<RegisterViewModel>(),
+                ClientLoggingRuntime.CreateAccountCredentialServices()))
         {
         }
 
@@ -33,6 +33,29 @@ namespace View.Views
 
             _viewModel = viewModel;
             DataContext = _viewModel;
+            _viewModel.PropertyChanged += OnModelPropertyChanged;
+            Unloaded += OnPageUnloaded;
+        }
+
+        private void OnPageUnloaded(object sender, RoutedEventArgs e)
+        {
+            _viewModel.Dispose();
+            _viewModel.PropertyChanged -= OnModelPropertyChanged;
+            PasswordBox.Clear();
+            ConfirmPasswordBox.Clear();
+        }
+
+        private void OnModelPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(_viewModel.Password) && string.IsNullOrEmpty(_viewModel.Password))
+            {
+                PasswordBox.Clear();
+            }
+            if (e.PropertyName == nameof(_viewModel.PasswordConfirm) &&
+                string.IsNullOrEmpty(_viewModel.PasswordConfirm))
+            {
+                ConfirmPasswordBox.Clear();
+            }
         }
 
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)

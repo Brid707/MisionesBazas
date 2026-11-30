@@ -1,5 +1,5 @@
-using System.Windows;
 using System.Windows.Controls;
+using System.Windows;
 
 using View.Services;
 using ViewModel.ViewModels;
@@ -18,7 +18,7 @@ namespace View.Views
         /// </summary>
         public LoginPage()
             : this(new LoginViewModel(ClientLoggingRuntime.CreateUiServices<LoginViewModel>(),
-                new ChatModerationPresenter()))
+                new ChatModerationPresenter(), ClientLoggingRuntime.CreateAccountCredentialServices()))
         {
         }
 

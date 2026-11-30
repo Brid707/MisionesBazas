@@ -72,4 +72,7 @@
   <ItemGroup>
     <Compile Include="Rules\PlayerProfileLookupRules.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Rules\AccountCredentialRules.cs" />
+  </ItemGroup>
 </Project>

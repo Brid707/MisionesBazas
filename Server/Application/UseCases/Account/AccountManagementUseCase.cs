@@ -37,13 +37,13 @@ namespace Application.UseCases
         private const string RegistrationValidationFailedTemplate =
             "Account registration rejected due to invalid input fields for username {Username}.";
         private const string RegistrationRejectedPermanentlyBlockedEmailTemplate =
-            "Account registration rejected because email {Email} is permanently restricted.";
+            "Account registration rejected because email [redacted] is permanently restricted.";
         private const string RegistrationRejectedEmailAlreadyRegisteredTemplate =
-            "Account registration rejected because email {Email} is already registered.";
+            "Account registration rejected because email [redacted] is already registered.";
         private const string RegistrationRejectedUsernameAlreadyRegisteredTemplate =
             "Account registration rejected because username {Username} is already registered.";
         private const string RegistrationAbortedPersistenceFailureTemplate =
-            "Account registration aborted for username {Username} (Email: {Email}) due to database failure.";
+            "Account registration aborted for username {Username} (Email: [redacted]) due to database failure.";
         private const string UserRegisteredSuccessfullyTemplate =
             "User account {Username} registered successfully with identifier {UserId}.";
 
@@ -114,7 +114,7 @@ namespace Application.UseCases
             {
                 if (_blockedAccountEmailRepository.IsAccountEmailPermanentlyBlocked(email))
                 {
-                    _logger.Warning(RegistrationRejectedPermanentlyBlockedEmailTemplate, email);
+                    _logger.Warning(RegistrationRejectedPermanentlyBlockedEmailTemplate);
                     registrationOutcome = CreateRegistrationOutcome(
                         false, ErrorCodePermanentlyBlockedEmail, MessageEmailPermanentlyBlocked);
                 }
@@ -125,7 +125,7 @@ namespace Application.UseCases
             }
             catch (InvalidOperationException)
             {
-                _logger.Warning(RegistrationAbortedPersistenceFailureTemplate, username, email);
+                _logger.Warning(RegistrationAbortedPersistenceFailureTemplate);
                 registrationOutcome = CreateRegistrationOutcome(
                     false, ErrorCodePersistenceFailure, MessagePersistenceFailure);
             }
@@ -138,7 +138,7 @@ namespace Application.UseCases
             UserRegistrationOutcome registrationOutcome;
             if (_userRepository.GetUserByEmail(email) != null)
             {
-                _logger.Warning(RegistrationRejectedEmailAlreadyRegisteredTemplate, email);
+                _logger.Warning(RegistrationRejectedEmailAlreadyRegisteredTemplate);
                 registrationOutcome = CreateRegistrationOutcome(
                     false, ErrorCodeEmailAlreadyRegistered, MessageEmailAlreadyRegistered);
             }

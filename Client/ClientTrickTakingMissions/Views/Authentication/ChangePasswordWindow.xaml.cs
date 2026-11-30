@@ -1,55 +1,43 @@
 using System.Windows;
+using System;
 using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
 {
-    /// <summary>
-    /// Interaction logic for the change password window following the MVVM pattern.
-    /// </summary>
+    /// <summary>Hosts credential presentation; business decisions remain in ViewModels and the server.</summary>
     public partial class ChangePasswordWindow : Window
     {
         private readonly ChangePasswordViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ChangePasswordWindow"/> class with default UI services.
-        /// </summary>
-        public ChangePasswordWindow()
-            : this(new ChangePasswordViewModel(new WpfDialogService()))
+        public ChangePasswordWindow() : this(new ChangePasswordViewModel(
+            ClientLoggingRuntime.CreateAccountCredentialServices()))
         {
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ChangePasswordWindow"/> class with an injected ViewModel.
-        /// </summary>
-        /// <param name="viewModel">The ViewModel instance to bind to this dialog.</param>
         public ChangePasswordWindow(ChangePasswordViewModel viewModel)
         {
             InitializeComponent();
-
             _viewModel = viewModel;
-            DataContext = _viewModel;
-
-            if (_viewModel != null)
-            {
-                _viewModel.RequestClose += (sender, e) => Close();
-            }
+            DataContext = viewModel;
+            _viewModel.RequestClose += OnRequestClose;
+            Closed += OnDialogClosed;
+            Closing += OnDialogClosing;
         }
 
-        private void NewPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        private void OnRequestClose()
         {
-            if (_viewModel != null)
-            {
-                _viewModel.NewPassword = NewPasswordBox.Password;
-            }
+            Close();
         }
 
-        private void ConfirmPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        private void OnDialogClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (_viewModel != null)
-            {
-                _viewModel.ConfirmPassword = ConfirmPasswordBox.Password;
-            }
+            e.Cancel = _viewModel.IsBusy;
+        }
+
+        private void OnDialogClosed(object sender, EventArgs e)
+        {
+            _viewModel.RequestClose -= OnRequestClose;
+            _viewModel.Dispose();
         }
     }
 }

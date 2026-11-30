@@ -432,4 +432,17 @@
     </Page>
     <Compile Include="Controls\PlayerProfileAvatar.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Page Include="Controls\AccountPasswordEntryView.xaml" />
+    <Compile Include="Controls\AccountPasswordEntryView.xaml.cs" />
+    <Page Include="Controls\EmailChallengeView.xaml" />
+    <Compile Include="Controls\EmailChallengeView.xaml.cs" />
+    <Compile Include="Properties\Langs\CredentialResources.cs" />
+    <Compile Include="Services\WpfAccountCredentialDialogs.cs" />
+    <Page Include="Themes\AccountCredentialStyles.xaml" />
+    <Page Include="Views\Authentication\EmailVerification.xaml" />
+    <Compile Include="Views\Authentication\EmailVerification.xaml.cs" />
+    <Page Include="Views\Authentication\PasswordReset.xaml" />
+    <Compile Include="Views\Authentication\PasswordReset.xaml.cs" />
+  </ItemGroup>
 </Project>

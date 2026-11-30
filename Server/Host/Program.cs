@@ -1,21 +1,22 @@
-using System;
 using System.Globalization;
 using System.IO;
-using System.ServiceModel;
 using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
-using Application;
+using System.ServiceModel;
+using System;
+
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
+using Application;
 using Host.DependencyInjection;
 using Host.Gameplay;
 using Infrastructure.Moderation;
 using Persistence.Repository;
 using Services.Security;
 using Services.Services;
-using TrickTakingMissions.Logging;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using TrickTakingMissions.Logging;
 
 namespace Host
 {
@@ -26,6 +27,7 @@ namespace Host
     {
         private const int Port = 8090;
         private const string ServerCultureName = "en-US";
+        private const int StartupFailureExitCode = 1;
         private const string LogsDirectoryName = "Logs";
         private const string ServerLogFileName = "ServerTrickTakingMissions.log";
         private const string ModerationCatalogBackupsDirectoryName = "ModerationCatalogBackups";
@@ -60,6 +62,7 @@ namespace Host
             CultureInfo.DefaultThreadCurrentCulture = serverCulture;
             CultureInfo.DefaultThreadCurrentUICulture = serverCulture;
 
+            ServiceHost credentialHost = null;
             ServiceHost playerProfileHost = null;
             ServiceHost profileImageHost = null;
             ServiceHost loginHost = null;
@@ -103,6 +106,7 @@ namespace Host
                     moderationPreparation,
                     chatInfractionRepository,
                     loggerFactory.CreateLogger<LobbyChatMessageUseCase>());
+                credentialHost = AccountCredentialHosting.Create(accountAccessPolicy, loggerFactory);
                 playerProfileHost = PlayerProfileHosting.Create(accountAccessPolicy, experienceRepository,
                     loggerFactory);
                 profileImageHost = ProfileImageHosting.Create(accountAccessPolicy, loggerFactory);
@@ -119,6 +123,7 @@ namespace Host
                 friendshipHost = CreateFriendshipServiceHost(friendshipUseCase, loggerFactory);
                 friendsRequestHost = CreateFriendsRequestServiceHost(friendshipUseCase, loggerFactory);
 
+                credentialHost.Open();
                 playerProfileHost.Open();
                 profileImageHost.Open();
                 loginHost.Open();
@@ -138,6 +143,7 @@ namespace Host
                 Console.WriteLine(ExitPromptMessage);
                 Console.ReadLine();
 
+                credentialHost.Close();
                 playerProfileHost.Close();
                 profileImageHost.Close();
                 friendsRequestHost.Close();
@@ -150,30 +156,47 @@ namespace Host
             }
             catch (TimeoutException ex)
             {
-                playerProfileHost?.Abort();
-                profileImageHost?.Abort();
-                friendsRequestHost?.Abort();
-                friendshipHost?.Abort();
-                accountManagementHost?.Abort();
-                lobbyHost?.Abort();
-                loginHost?.Abort();
-
+                Environment.ExitCode = StartupFailureExitCode;
                 hostLogger.Fatal(ex, TimeoutFatalTemplate, Port);
             }
             catch (CommunicationException ex)
             {
-                playerProfileHost?.Abort();
-                profileImageHost?.Abort();
-                friendsRequestHost?.Abort();
-                friendshipHost?.Abort();
-                accountManagementHost?.Abort();
-                lobbyHost?.Abort();
-                loginHost?.Abort();
-
+                Environment.ExitCode = StartupFailureExitCode;
                 hostLogger.Fatal(ex, CommunicationFatalTemplate, Port);
             }
             catch (InvalidOperationException ex)
             {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal(ex, InvalidOperationFatalTemplate, Port);
+            }
+            catch (System.Configuration.ConfigurationErrorsException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (IOException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (System.Security.Cryptography.CryptographicException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (System.Security.SecurityException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            finally
+            {
+                credentialHost?.Abort();
                 playerProfileHost?.Abort();
                 profileImageHost?.Abort();
                 friendsRequestHost?.Abort();
@@ -181,8 +204,6 @@ namespace Host
                 accountManagementHost?.Abort();
                 lobbyHost?.Abort();
                 loginHost?.Abort();
-
-                hostLogger.Fatal(ex, InvalidOperationFatalTemplate, Port);
             }
         }
 
@@ -191,7 +212,8 @@ namespace Host
         {
             IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(
                 userRepository,
-                loggerFactory.CreateLogger<UserLoginUseCase>());
+                loggerFactory.CreateLogger<UserLoginUseCase>(),
+                new AccountCredentialRepository(loggerFactory.CreateLogger<AccountCredentialRepository>()));
             ILoggerService userLoginServiceLogger = loggerFactory.CreateLogger<UserLoginService>();
             var instanceProvider = new FuncInstanceProvider<UserLoginService>(
                 () => new UserLoginService(userLoginUseCase, accountAccessPolicy, userLoginServiceLogger));

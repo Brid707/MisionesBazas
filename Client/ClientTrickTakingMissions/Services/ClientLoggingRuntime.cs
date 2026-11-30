@@ -1,8 +1,10 @@
-using System;
 using System.ComponentModel;
 using System.Windows;
-using TrickTakingMissions.Logging.Abstractions;
+using System;
+
+using Model.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using TrickTakingMissions.Logging.Abstractions;
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -36,26 +38,37 @@ namespace View.Services
         public static ILoggerService CreateLogger<TCaller>()
         {
             ILoggerService logger = null;
-
+            bool isRuntimeInitialized;
             lock (SyncRoot)
             {
-                if (_loggerFactory != null)
+                isRuntimeInitialized = _loggerFactory != null;
+                if (isRuntimeInitialized)
                 {
                     logger = _loggerFactory.CreateLogger<TCaller>();
                 }
             }
-
-            if (logger == null && DesignerProperties.GetIsInDesignMode(DesignModeProbe))
+            if (!isRuntimeInitialized)
             {
-                logger = NullLoggerService.Instance;
+                if (DesignerProperties.GetIsInDesignMode(DesignModeProbe))
+                {
+                    logger = NullLoggerService.Instance;
+                }
+                else
+                {
+                    throw new InvalidOperationException(RuntimeNotInitializedMessage);
+                }
             }
-
-            if (logger == null)
-            {
-                throw new InvalidOperationException(RuntimeNotInitializedMessage);
-            }
-
             return logger;
+        }
+
+        public static AccountCredentialUiServices CreateAccountCredentialServices()
+        {
+            return new AccountCredentialUiServices
+            {
+                Client = new AccountCredentialClient(CreateLogger<AccountCredentialClient>()),
+                Dialogs = new WpfAccountCredentialDialogs(),
+                GetCultureName = () => Properties.Settings.Default.LanguageCode
+            };
         }
 
         public static PlayerProfileCommands CreatePlayerProfileCommands(bool allowsGuestLobbyAccess)

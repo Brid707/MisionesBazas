@@ -1,96 +1,104 @@
-using System;
+using System.Threading.Tasks;
 using System.Windows.Input;
+using System;
+using Model.AccountCredentialService;
+using Model.Services;
+using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
-using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
-    /// <summary>
-    /// ViewModel for managing user password recovery initiation via email.
-    /// </summary>
-    public sealed class ForgotPasswordViewModel : ViewModelBase
+    /// <summary>Requests recovery without revealing whether the typed email identifies an account.</summary>
+    public sealed class ForgotPasswordViewModel : ViewModelBase, IDisposable
     {
-        private readonly IDialogService _dialogService;
+        private readonly AccountCredentialUiServices _services;
         private string _email;
-        private bool _isRecoveryStepVisible;
-
-        /// <summary>
-        /// Occurs when the dialog requests to close.
-        /// </summary>
-        public event EventHandler RequestClose;
-
-        /// <summary>
-        /// Occurs when a valid email address is submitted to proceed to verification code entry.
-        /// </summary>
-        public event EventHandler<EmailSubmittedEventArgs> EmailSubmitted;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ForgotPasswordViewModel"/> class.
-        /// </summary>
-        /// <param name="dialogService">Service for displaying localized messages.</param>
-        public ForgotPasswordViewModel(IDialogService dialogService)
+        private bool _isBusy;
+        private bool _isDisposed;
+        private string _feedbackResourceKey = string.Empty;
+        public ForgotPasswordViewModel(AccountCredentialUiServices services)
         {
-            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
-
-            CloseCommand = new RelayCommand(ExecuteClose);
-            SendCommand = new RelayCommand(ExecuteSend);
+            _services = services;
+            SendCommand = new AsyncRelayCommand(SendAsync, CanSend);
+            CloseCommand = new RelayCommand(CloseDialog);
         }
 
-        /// <summary>
-        /// Gets or sets the email entered by the user.
-        /// </summary>
+        public event Action RequestClose;
+        public event Action<AccountEmailChallengeContext> EmailSubmitted;
         public string Email
         {
             get => _email;
-            set => SetProperty(ref _email, value);
+            set
+            {
+                SetProperty(ref _email, value);
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
-        /// <summary>
-        /// Gets a value indicating whether the password recovery step view is active.
-        /// </summary>
-        public bool IsRecoveryStepVisible
+        public string FeedbackResourceKey { get => _feedbackResourceKey; private set => SetProperty(
+            ref _feedbackResourceKey, value); }
+
+        public bool IsBusy
         {
-            get => _isRecoveryStepVisible;
-            private set => SetProperty(ref _isRecoveryStepVisible, value);
+            get => _isBusy;
+            private set
+            {
+                SetProperty(ref _isBusy, value);
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
-        /// <summary>
-        /// Gets the command that dismisses the recovery dialog.
-        /// </summary>
+        public ICommand SendCommand { get; }
         public ICommand CloseCommand { get; }
 
-        /// <summary>
-        /// Gets the command that validates the entered email and initiates code dispatch.
-        /// </summary>
-        public ICommand SendCommand { get; }
-
-        /// <summary>
-        /// Restores the initial email submission step visibility.
-        /// </summary>
-        public void ShowInitialStep()
+        private bool CanSend()
         {
-            IsRecoveryStepVisible = false;
+            return !_isDisposed && !IsBusy && AccountCredentialRules.IsEmailValid(Email?.Trim());
         }
 
-        private void ExecuteClose()
+        private async Task SendAsync()
         {
-            RequestClose?.Invoke(this, EventArgs.Empty);
+            if (CanSend())
+            {
+                IsBusy = true;
+                try
+                {
+                    string email = Email.Trim();
+                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(
+                        AccountCredentialOperation.RequestPasswordRecovery,
+                        new AccountCredentialSubmission { Email = email,
+                        EmailCultureName = _services.GetCultureName() });
+                    if (!_isDisposed)
+                    {
+                        ApplyRecoveryNotice(notice, email);
+                    }
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
+            }
         }
 
-        private void ExecuteSend()
+        private void ApplyRecoveryNotice(AccountCredentialNotice notice, string email)
         {
-            string trimmedEmail = Email?.Trim() ?? string.Empty;
+            FeedbackResourceKey = "Credential_" + notice.Status;
+            if (notice.Status == "ChallengeIssued")
+            {
+                EmailSubmitted?.Invoke(new AccountEmailChallengeContext(notice, email, false));
+            }
+        }
 
-            if (string.IsNullOrWhiteSpace(trimmedEmail))
-            {
-                _dialogService.ShowWarning(MessageCode.EmptyEmail);
-            }
-            else
-            {
-                IsRecoveryStepVisible = true;
-                EmailSubmitted?.Invoke(this, new EmailSubmittedEventArgs(trimmedEmail));
-            }
+        public void Dispose()
+        {
+            _isDisposed = true;
+        }
+
+        private void CloseDialog()
+        {
+            RequestClose?.Invoke();
         }
     }
 }
