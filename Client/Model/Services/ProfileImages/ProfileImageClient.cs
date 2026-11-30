@@ -157,6 +157,8 @@ namespace Model.Services
                     X509CertificateValidationMode.ChainTrust;
                 _channelFactory.Credentials.ServiceCertificate.Authentication.RevocationMode =
                     X509RevocationMode.NoCheck;
+                _channelFactory.Credentials.ServiceCertificate.Authentication.TrustedStoreLocation =
+                    StoreLocation.CurrentUser;
                 _channelFactory.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
                 _profileImageChannel = _channelFactory.CreateChannel();
                 ((ICommunicationObject)_profileImageChannel).Open();

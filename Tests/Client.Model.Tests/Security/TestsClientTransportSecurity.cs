@@ -44,6 +44,7 @@ namespace Client.Model.Tests.Security
             Assert.That(clientCert?.Attribute("storeName")?.Value, Is.EqualTo("My"));
             Assert.That(serverAuth?.Attribute("certificateValidationMode")?.Value, Is.EqualTo("ChainTrust"));
             Assert.That(serverAuth?.Attribute("revocationMode")?.Value, Is.EqualTo("NoCheck"));
+            Assert.That(serverAuth?.Attribute("trustedStoreLocation")?.Value, Is.EqualTo("CurrentUser"));
 
             var endpoints = document.Descendants("client").Elements("endpoint").ToList();
             Assert.That(endpoints, Is.Not.Empty);

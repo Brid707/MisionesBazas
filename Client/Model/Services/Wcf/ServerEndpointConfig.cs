@@ -13,7 +13,7 @@ namespace Model.Services
         /// <summary>
         /// Target server IP address or host name used by all client WCF endpoints.
         /// </summary>
-        public const string ServerIp = "192.168.100.10";
+        public const string ServerIp = "localhost";
 
         /// <summary>
         /// Fixed TCP port exposed by the server host.

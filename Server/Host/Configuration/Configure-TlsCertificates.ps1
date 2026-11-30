@@ -36,7 +36,7 @@ function Remove-ExistingCertificates
 
 if ($AdditionalSanEntries.Count -eq 0)
 {
-    $lanInput = Read-Host 'IP o nombre LAN opcional del servidor (deja vacio para solo localhost)'
+    $lanInput = Read-Host 'IP LAN opcional del servidor (deja vacio para solo localhost)'
     if (-not [string]::IsNullOrWhiteSpace($lanInput))
     {
         $AdditionalSanEntries = $lanInput.Split(',') |
@@ -45,9 +45,13 @@ if ($AdditionalSanEntries.Count -eq 0)
     }
 }
 
+# WCF on .NET Framework extracts a single DNS identity claim via
+# X509Certificate2.GetNameInfo(X509NameType.DnsName, false), which returns the
+# last dNSName SAN entry on Windows. Keep TrickTakingMissionsServer as the sole
+# dNSName SAN entry so <identity><dns value="TrickTakingMissionsServer" /> matches
+# on localhost and LAN IPs alike.
 $sanParts = New-Object System.Collections.Generic.List[string]
 $sanParts.Add('dns=TrickTakingMissionsServer')
-$sanParts.Add('dns=localhost')
 $sanParts.Add('ipaddress=127.0.0.1')
 
 foreach ($entry in $AdditionalSanEntries)
@@ -56,10 +60,6 @@ foreach ($entry in $AdditionalSanEntries)
     if ([System.Net.IPAddress]::TryParse($entry, [ref]$parsedIp))
     {
         $sanParts.Add("ipaddress=$($parsedIp.IPAddressToString)")
-    }
-    else
-    {
-        $sanParts.Add("dns=$entry")
     }
 }
 

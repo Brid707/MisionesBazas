@@ -40,6 +40,7 @@ namespace Server.Host.Tests.Security
             Assert.That(serviceCert?.Attribute("storeName")?.Value, Is.EqualTo("My"));
             Assert.That(clientAuth?.Attribute("certificateValidationMode")?.Value, Is.EqualTo("ChainTrust"));
             Assert.That(clientAuth?.Attribute("revocationMode")?.Value, Is.EqualTo("NoCheck"));
+            Assert.That(clientAuth?.Attribute("trustedStoreLocation")?.Value, Is.EqualTo("CurrentUser"));
 
             var tcpEndpoints = document.Descendants("service")
                 .Elements("endpoint")

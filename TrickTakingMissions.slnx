@@ -20,6 +20,7 @@
     <Project Path="Server/Services/Services.csproj" Id="c3ce4b74-c003-42a1-9dbd-75f8213916eb" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Shared.Rules.Tests/Shared.Rules.Tests.csproj" />
     <Project Path="Tests/Server.Infrastructure.ProfileImages.Tests/Server.Infrastructure.ProfileImages.Tests.csproj" />
     <Project Path="Tests/Server.Domain.Tests/Server.Domain.Tests.csproj" />
     <Project Path="Tests/Client.View.Tests/Client.View.Tests.csproj" Id="b58e2c98-a2d6-4b3a-b667-69396e10e7f0" />

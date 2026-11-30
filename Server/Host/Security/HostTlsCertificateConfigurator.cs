@@ -36,6 +36,8 @@ namespace Host.Security
                 X509CertificateValidationMode.ChainTrust;
             host.Credentials.ClientCertificate.Authentication.RevocationMode =
                 X509RevocationMode.NoCheck;
+            host.Credentials.ClientCertificate.Authentication.TrustedStoreLocation =
+                StoreLocation.CurrentUser;
         }
     }
 }
