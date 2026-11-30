@@ -3,17 +3,13 @@ using System.Threading.Tasks;
 
 namespace Model.Services
 {
-    [ServiceContract(Name = "IAccountManagementService", Namespace = "http://tempuri.org/")]
+    [ServiceContract(Name = "IAccountManagementService")]
     internal interface IAccountManagementServiceChannel : IClientChannel
     {
-        [OperationContract(
-            Action = "http://tempuri.org/IAccountManagementService/RegisterUser",
-            ReplyAction = "http://tempuri.org/IAccountManagementService/RegisterUserResponse")]
+        [OperationContract(Name = "RegisterUser")]
         OperationResultContract RegisterUser(UserRegisterContract user);
 
-        [OperationContract(
-            Action = "http://tempuri.org/IAccountManagementService/RegisterUser",
-            ReplyAction = "http://tempuri.org/IAccountManagementService/RegisterUserResponse")]
+        [OperationContract(Name = "RegisterUser")]
         Task<OperationResultContract> RegisterUserAsync(UserRegisterContract user);
     }
 }

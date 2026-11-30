@@ -46,7 +46,7 @@ namespace Host.Gameplay
         {
             if (!_shutdown.IsCancellationRequested && Interlocked.CompareExchange(ref _isScanning, 1, 0) == 0)
             {
-                Task scan = Task.Run(ScanDueTransitions);
+                Task scan = Task.Run(ScanDueTransitions, _shutdown.Token);
                 scan.ContinueWith(OnScanCompleted, TaskScheduler.Default);
             }
         }
@@ -128,11 +128,15 @@ namespace Host.Gameplay
                 _timer?.Dispose();
                 try
                 {
-                    Task.WaitAll(_workers.Values.ToArray(), ShutdownWaitMilliseconds);
+                    Task.WaitAll(_workers.Values.ToArray(), ShutdownWaitMilliseconds, CancellationToken.None);
                 }
                 catch (AggregateException ex)
                 {
                     _logger.Warning(ScheduledWorkerFaultTemplate, ex.GetBaseException().GetType().Name);
+                }
+                finally
+                {
+                    _shutdown.Dispose();
                 }
             }
         }

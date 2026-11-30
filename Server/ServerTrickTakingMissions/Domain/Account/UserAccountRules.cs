@@ -16,6 +16,9 @@ namespace Domain
 
         private const string UsernamePattern = @"^[a-zA-Z0-9_\-]+$";
         private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+        private const int RegexTimeoutMilliseconds = 200;
+
+        private static readonly TimeSpan RegexMatchTimeout = TimeSpan.FromMilliseconds(RegexTimeoutMilliseconds);
 
         /// <summary>
         /// Validates that a username complies with domain length and allowed character rules.
@@ -31,7 +34,7 @@ namespace Domain
                 string trimmedUsername = username.Trim();
                 if (trimmedUsername.Length >= MinimumUsernameLength &&
                     trimmedUsername.Length <= MaximumUsernameLength &&
-                    Regex.IsMatch(trimmedUsername, UsernamePattern))
+                    Regex.IsMatch(trimmedUsername, UsernamePattern, RegexOptions.None, RegexMatchTimeout))
                 {
                     isValid = true;
                 }
@@ -53,7 +56,7 @@ namespace Domain
             {
                 string trimmedEmail = email.Trim();
                 if (trimmedEmail.Length <= MaximumEmailLength &&
-                    Regex.IsMatch(trimmedEmail, EmailPattern))
+                    Regex.IsMatch(trimmedEmail, EmailPattern, RegexOptions.None, RegexMatchTimeout))
                 {
                     isValid = true;
                 }

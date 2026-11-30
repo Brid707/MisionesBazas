@@ -12,10 +12,12 @@ namespace TrickTakingMissions.Logging
     {
         private const string NamedPlaceholderPattern = @"\{[a-zA-Z0-9_]+\}";
         private const string NullArgumentText = "null";
+        private const int RegexTimeoutMilliseconds = 200;
 
         private static readonly Type DeclaringType = typeof(LoggerService);
+        private static readonly TimeSpan RegexMatchTimeout = TimeSpan.FromMilliseconds(RegexTimeoutMilliseconds);
         private static readonly Regex NamedPlaceholderRegex =
-            new Regex(NamedPlaceholderPattern, RegexOptions.Compiled);
+            new Regex(NamedPlaceholderPattern, RegexOptions.Compiled, RegexMatchTimeout);
 
         private readonly ILog _logger;
 
