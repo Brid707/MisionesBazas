@@ -226,12 +226,10 @@
                                 RenderTransformOrigin="0.5,0.5" ToolTipService.ShowOnDisabled="True"
                                 Background="{StaticResource BrushTransparent}" BorderThickness="0" Padding="0"
                                 Command="{Binding MatchBoard.OpenDistressSignalDialogCommand}"
-                                AutomationProperties.Name="{Binding Source=Match_Distress_Title,
-                                    Converter={StaticResource MatchTextConverter}}">
+                                AutomationProperties.Name="{x:Static language:Resources.Match_Distress_Title}">
                             <Button.ToolTip>
                                 <TextBlock MaxWidth="320" TextWrapping="Wrap"
-                                           Text="{Binding Source=Match_Button_DistressSignal,
-                                               Converter={StaticResource MatchTextConverter}}" />
+                                           Text="{x:Static language:Resources.Match_Button_DistressSignal}" />
                             </Button.ToolTip>
                             <Button.RenderTransform>
                                 <ScaleTransform ScaleX="1.3" ScaleY="1.3" />
@@ -423,25 +421,21 @@
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                               Text="{Binding Source=Match_Distress_Title,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_Title}" />
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,10,0,16"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                               Text="{Binding Source=Match_Distress_ConfirmInitiate,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_ConfirmInitiate}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <Button Command="{Binding ProposeDistressSignalUsageCommand}" Margin="6,0"
                                                 Padding="12,6" Background="{StaticResource BrushSuccessButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Distress_Button_Initiate,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Distress_Button_Initiate}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
                                         <Button Command="{Binding CloseDistressSignalDialogCommand}" Margin="6,0"
                                                 Padding="12,6"
                                                 Background="{StaticResource BrushSecondaryButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Button_Cancel,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Button_Cancel}"
                                                        Foreground="{StaticResource BrushTextLight}" />
                                         </Button>
                                     </StackPanel>
@@ -453,35 +447,30 @@
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                               Text="{Binding Source=Match_Distress_Title,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_Title}" />
                                     <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,4">
                                         <TextBlock Text="{Binding DistressInitiatorName}" FontWeight="Bold"
                                                    Foreground="{StaticResource BrushGoldAccent}"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                         <TextBlock Text=" " />
-                                        <TextBlock Text="{Binding Source=Match_Distress_Proposed_By,
-                                            Converter={StaticResource MatchTextConverter}}"
+                                        <TextBlock Text="{x:Static language:Resources.Match_Distress_Proposed_By}"
                                                    Foreground="{StaticResource BrushTextLight}"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                     </WrapPanel>
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,6,0,14"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                               Text="{Binding Source=Match_Distress_UsageQuestion,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_UsageQuestion}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <Button Command="{Binding VoteDistressUsageYesCommand}" Margin="6,0"
                                                 Padding="14,6" Background="{StaticResource BrushSuccessButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Distress_Vote_Accept,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Distress_Vote_Accept}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
                                         <Button Command="{Binding VoteDistressUsageNoCommand}" Margin="6,0"
                                                 Padding="14,6"
                                                 Background="{StaticResource BrushSecondaryButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Distress_Vote_Reject,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Distress_Vote_Reject}"
                                                        Foreground="{StaticResource BrushTextLight}" />
                                         </Button>
                                     </StackPanel>
@@ -493,24 +482,20 @@
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                               Text="{Binding Source=Match_Distress_Title,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_Title}" />
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,8,0,12"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                               Text="{Binding Source=Match_Distress_DirectionQuestion,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_DirectionQuestion}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <Button Command="{Binding VoteDistressDirectionLeftCommand}" Margin="8,0"
                                                 Padding="12,6" Background="{StaticResource BrushSubmitButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Distress_Direction_Left,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Distress_Direction_Left}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
                                         <Button Command="{Binding VoteDistressDirectionRightCommand}" Margin="8,0"
                                                 Padding="12,6" Background="{StaticResource BrushSubmitButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Distress_Direction_Right,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Distress_Direction_Right}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
                                     </StackPanel>
@@ -522,8 +507,7 @@
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                               Text="{Binding Source=Match_Distress_Title,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_Title}" />
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontWeight="Bold" Margin="0,4,0,2"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
@@ -532,8 +516,7 @@
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,2,0,6"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                               Text="{Binding Source=Match_Distress_CardSelectPrompt,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_CardSelectPrompt}" />
                                     <ItemsControl ItemsSource="{Binding EligibleDistressCardIds}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -557,8 +540,7 @@
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0"
                                                 Visibility="{Binding CanConfirmDistressCard,
                                                     Converter={StaticResource BooleanToVisibilityConverter}}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_SelectedCard,
-                                            Converter={StaticResource MatchTextConverter}}"
+                                        <TextBlock Text="{x:Static language:Resources.Match_Distress_SelectedCard}"
                                                    Foreground="{StaticResource BrushTextLight}"
                                                    VerticalAlignment="Center"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
@@ -569,8 +551,7 @@
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                                         <Button Command="{Binding ConfirmDistressCardSelectionCommand}" Margin="4,0"
                                                 Padding="14,6" Background="{StaticResource BrushSuccessButtonBackground}">
-                                            <TextBlock Text="{Binding Source=Match_Distress_Button_ConfirmPass,
-                                                Converter={StaticResource MatchTextConverter}}"
+                                            <TextBlock Text="{x:Static language:Resources.Match_Distress_Button_ConfirmPass}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
                                     </StackPanel>
@@ -582,16 +563,14 @@
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                                               Text="{Binding Source=Match_Distress_Title,
-                                                   Converter={StaticResource MatchTextConverter}}" />
+                                               Text="{x:Static language:Resources.Match_Distress_Title}" />
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,10,0,6"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                                Text="{Binding DistressStepWaitingResourceKey,
                                                    Converter={StaticResource MatchTextConverter}}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,10">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Waiting_Progress,
-                                            Converter={StaticResource MatchTextConverter}}"
+                                        <TextBlock Text="{x:Static language:Resources.Match_Distress_Waiting_Progress}"
                                                    Foreground="{StaticResource BrushTextLight}"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                         <TextBlock Text=" " />
@@ -603,8 +582,7 @@
                                     <Button Command="{Binding CancelDistressProposalCommand}" Margin="0,4,0,0"
                                             Padding="12,6" HorizontalAlignment="Center"
                                             Background="{StaticResource BrushSecondaryButtonBackground}">
-                                        <TextBlock Text="{Binding Source=Match_Distress_Cancel_Proposal,
-                                            Converter={StaticResource MatchTextConverter}}"
+                                        <TextBlock Text="{x:Static language:Resources.Match_Distress_Cancel_Proposal}"
                                                    Foreground="{StaticResource BrushTextLight}" />
                                     </Button>
                                 </StackPanel>

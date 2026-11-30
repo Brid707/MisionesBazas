@@ -10,8 +10,8 @@
 
 namespace View.Properties.Langs {
     using System;
-    
-    
+
+
     /// <summary>
     ///   Clase de recurso fuertemente tipado, para buscar cadenas traducidas, etc.
     /// </summary>
@@ -23,15 +23,15 @@ namespace View.Properties.Langs {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class Resources {
-        
+
         private static global::System.Resources.ResourceManager resourceMan;
-        
+
         private static global::System.Globalization.CultureInfo resourceCulture;
-        
+
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Resources() {
         }
-        
+
         /// <summary>
         ///   Devuelve la instancia de ResourceManager almacenada en caché utilizada por esta clase.
         /// </summary>
@@ -45,7 +45,7 @@ namespace View.Properties.Langs {
                 return resourceMan;
             }
         }
-        
+
         /// <summary>
         ///   Reemplaza la propiedad CurrentUICulture del subproceso actual para todas las
         ///   búsquedas de recursos mediante esta clase de recurso fuertemente tipado.
@@ -59,7 +59,7 @@ namespace View.Properties.Langs {
                 resourceCulture = value;
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a No se pudo consultar la base de datos de cuentas. Inténtalo cuando se restablezca el servicio..
         /// </summary>
@@ -68,7 +68,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Account_StorageUnavailable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Confirmar.
         /// </summary>
@@ -77,7 +77,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ChangePassword_ConfirmButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Escriba nuevamente la contraseña.
         /// </summary>
@@ -86,7 +86,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ChangePassword_ConfirmPasswordField", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ingresa tu nueva contraseña:.
         /// </summary>
@@ -95,7 +95,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ChangePassword_Information", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Contraseña.
         /// </summary>
@@ -104,7 +104,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ChangePassword_PasswordField", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Cambiar contraseña.
         /// </summary>
@@ -113,7 +113,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ChangePassword_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tu cuenta está bloqueada por infracciones del chat..
         /// </summary>
@@ -122,7 +122,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_AccountBanned", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tu cuenta está bloqueada por infracciones del chat..
         /// </summary>
@@ -131,7 +131,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_ChatAccountBanned", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Inicia sesión nuevamente para utilizar el chat..
         /// </summary>
@@ -140,7 +140,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_ChatAuthenticationRequired", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a No se pudo confirmar el envío. Al reintentar el mismo texto no se duplicarán los puntos..
         /// </summary>
@@ -149,16 +149,16 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_ChatDeliveryUnknown", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///   Busca una cadena traducida similar a No se pudo revisar el mensaje. Inténtalo nuevamente..
+        ///   Busca una cadena traducida similar a El chat no está disponible en este momento. Puedes seguir jugando..
         /// </summary>
         public static string Chat_ChatModerationUnavailable {
             get {
                 return ResourceManager.GetString("Chat_ChatModerationUnavailable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ya no formas parte de esta sala..
         /// </summary>
@@ -167,7 +167,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_ChatParticipantNotInLobby", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a No se pudo confirmar el envío. Reintenta el mismo mensaje..
         /// </summary>
@@ -176,7 +176,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_ChatStorageUnavailable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El identificador del envío ya corresponde a otro mensaje..
         /// </summary>
@@ -185,7 +185,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_ConflictingChatMessageIdentifier", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Acumulas {0} de {1} puntos por infracciones del chat. Te faltan {2} puntos para bloquear tu cuenta..
         /// </summary>
@@ -194,7 +194,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_InfractionWarning", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Escribe un mensaje de hasta 500 caracteres..
         /// </summary>
@@ -203,7 +203,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_InvalidChatMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Mensaje para enviar al chat.
         /// </summary>
@@ -212,7 +212,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_MessageInput", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tu cuenta fue bloqueada permanentemente por infracciones del chat..
         /// </summary>
@@ -221,7 +221,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_PermanentAccountBan", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El chat está disponible solo para cuentas registradas..
         /// </summary>
@@ -230,7 +230,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_RegisteredAccountsOnly", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tiempo restante: {0} d, {1} h, {2} min, {3} s..
         /// </summary>
@@ -239,7 +239,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_RemainingBanDuration", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Enviar.
         /// </summary>
@@ -248,7 +248,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_Send", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tu cuenta está bloqueada durante una semana, hasta {0}. {1}.
         /// </summary>
@@ -257,7 +257,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_TemporaryAccountBan", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El bloqueo temporal terminó. Puedes intentar iniciar sesión nuevamente..
         /// </summary>
@@ -266,7 +266,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_TemporaryBanExpired", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a MENSAJES.
         /// </summary>
@@ -275,7 +275,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Chat_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a ←.
         /// </summary>
@@ -284,7 +284,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Common_Button_Back", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a ✕.
         /// </summary>
@@ -293,7 +293,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Common_Button_Close", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ocurrió un error de comunicación con el servidor..
         /// </summary>
@@ -302,7 +302,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Common_Error_Communication", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a No se pudo conectar al servidor..
         /// </summary>
@@ -311,7 +311,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Common_Error_ConnectionFailed", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El servidor tardó demasiado en responder..
         /// </summary>
@@ -320,7 +320,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Common_Error_Timeout", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ocurrió un error inesperado. Intente de nuevo..
         /// </summary>
@@ -329,7 +329,430 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Common_Error_Unexpected", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a O.
+        /// </summary>
+        public static string Common_GameTitle_FirstLineCardLetter_Label {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_FirstLineCardLetter_Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a MISI.
+        /// </summary>
+        public static string Common_GameTitle_FirstLinePrefix_Label {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_FirstLinePrefix_Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a NES.
+        /// </summary>
+        public static string Common_GameTitle_FirstLineSuffix_Label {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_FirstLineSuffix_Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a .
+        /// </summary>
+        public static string Common_GameTitle_SecondLineCardLetter_Label {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_SecondLineCardLetter_Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a BAZAS.
+        /// </summary>
+        public static string Common_GameTitle_SecondLinePrefix_Label {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_SecondLinePrefix_Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a .
+        /// </summary>
+        public static string Common_GameTitle_SecondLineSuffix_Label {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_SecondLineSuffix_Label", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misiones de Bazas.
+        /// </summary>
+        public static string Common_GameTitle_Title {
+            get {
+                return ResourceManager.GetString("Common_GameTitle_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a The account could not be registered. Check the details or try signing in..
+        /// </summary>
+        public static string Credential_AccountUnavailable {
+            get {
+                return ResourceManager.GetString("Credential_AccountUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Se alcanzó el límite de intentos para este código. Solicita uno nuevo después del tiempo de espera..
+        /// </summary>
+        public static string Credential_AttemptsExceeded {
+            get {
+                return ResourceManager.GetString("Credential_AttemptsExceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Volver a iniciar sesión.
+        /// </summary>
+        public static string Credential_BackToLogin {
+            get {
+                return ResourceManager.GetString("Credential_BackToLogin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Solicitud recibida. Esto no confirma la entrega del correo..
+        /// </summary>
+        public static string Credential_ChallengeIssued {
+            get {
+                return ResourceManager.GetString("Credential_ChallengeIssued", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cambiar mi contraseña.
+        /// </summary>
+        public static string Credential_ChangeOwnPassword {
+            get {
+                return ResourceManager.GetString("Credential_ChangeOwnPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cambiar contraseña.
+        /// </summary>
+        public static string Credential_ChangeTitle {
+            get {
+                return ResourceManager.GetString("Credential_ChangeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo iniciar la conexión por un problema de configuración del cliente..
+        /// </summary>
+        public static string Credential_ClientConfigurationInvalid {
+            get {
+                return ResourceManager.GetString("Credential_ClientConfigurationInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cerrar.
+        /// </summary>
+        public static string Credential_Close {
+            get {
+                return ResourceManager.GetString("Credential_Close", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Código validado. Establece una contraseña nueva..
+        /// </summary>
+        public static string Credential_CodeConfirmed {
+            get {
+                return ResourceManager.GetString("Credential_CodeConfirmed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El código venció. Solicita uno nuevo..
+        /// </summary>
+        public static string Credential_CodeExpired {
+            get {
+                return ResourceManager.GetString("Credential_CodeExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Este código ya no está disponible. Utiliza el más reciente o solicita otro..
+        /// </summary>
+        public static string Credential_CodeUnavailable {
+            get {
+                return ResourceManager.GetString("Credential_CodeUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmar código.
+        /// </summary>
+        public static string Credential_ConfirmCode {
+            get {
+                return ResourceManager.GetString("Credential_ConfirmCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirma la contraseña.
+        /// </summary>
+        public static string Credential_ConfirmPassword {
+            get {
+                return ResourceManager.GetString("Credential_ConfirmPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos conectar con el servidor o se interrumpió la conexión. Comprueba tu conexión e inténtalo nuevamente..
+        /// </summary>
+        public static string Credential_ConnectionFailed {
+            get {
+                return ResourceManager.GetString("Credential_ConnectionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El servidor tardó demasiado en responder. Inténtalo nuevamente..
+        /// </summary>
+        public static string Credential_ConnectionTimeout {
+            get {
+                return ResourceManager.GetString("Credential_ConnectionTimeout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Contraseña actual.
+        /// </summary>
+        public static string Credential_CurrentPassword {
+            get {
+                return ResourceManager.GetString("Credential_CurrentPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Correo electrónico.
+        /// </summary>
+        public static string Credential_EmailLabel {
+            get {
+                return ResourceManager.GetString("Credential_EmailLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Correo verificado. Ya puedes iniciar sesión..
+        /// </summary>
+        public static string Credential_EmailVerified {
+            get {
+                return ResourceManager.GetString("Credential_EmailVerified", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Recuperar contraseña.
+        /// </summary>
+        public static string Credential_ForgotTitle {
+            get {
+                return ResourceManager.GetString("Credential_ForgotTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El código no es correcto. Revisa e inténtalo nuevamente..
+        /// </summary>
+        public static string Credential_InvalidCode {
+            get {
+                return ResourceManager.GetString("Credential_InvalidCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Revisa los datos introducidos y el idioma seleccionado..
+        /// </summary>
+        public static string Credential_InvalidInput {
+            get {
+                return ResourceManager.GetString("Credential_InvalidInput", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Nueva contraseña.
+        /// </summary>
+        public static string Credential_NewPassword {
+            get {
+                return ResourceManager.GetString("Credential_NewPassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se autorizó el cambio. Comprueba la sesión, la contraseña actual o solicita un código nuevo..
+        /// </summary>
+        public static string Credential_NotAllowed {
+            get {
+                return ResourceManager.GetString("Credential_NotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Mínimo 8 caracteres, un número y un carácter especial. Las contraseñas deben coincidir..
+        /// </summary>
+        public static string Credential_PasswordInstructions {
+            get {
+                return ResourceManager.GetString("Credential_PasswordInstructions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Contraseña actualizada. Inicia sesión nuevamente con la contraseña nueva..
+        /// </summary>
+        public static string Credential_PasswordUpdated {
+            get {
+                return ResourceManager.GetString("Credential_PasswordUpdated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos confirmar el cambio. Intenta iniciar sesión con la contraseña nueva. Si no funciona, recupera tu contraseña..
+        /// </summary>
+        public static string Credential_PasswordUpdateUnconfirmed {
+            get {
+                return ResourceManager.GetString("Credential_PasswordUpdateUnconfirmed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Revisa tu correo.
+        /// </summary>
+        public static string Credential_RecoveryCodeTitle {
+            get {
+                return ResourceManager.GetString("Credential_RecoveryCodeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Si el correo corresponde a una cuenta, recibirás instrucciones para recuperar el acceso..
+        /// </summary>
+        public static string Credential_RecoveryInstructions {
+            get {
+                return ResourceManager.GetString("Credential_RecoveryInstructions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Solicitud recibida. Si el correo corresponde a una cuenta elegible, intentaremos enviar un código. Si no llega, solicita otro después del tiempo de espera..
+        /// </summary>
+        public static string Credential_RecoveryRequested {
+            get {
+                return ResourceManager.GetString("Credential_RecoveryRequested", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La cuenta quedará pendiente hasta confirmar el correo..
+        /// </summary>
+        public static string Credential_RegistrationInstructions {
+            get {
+                return ResourceManager.GetString("Credential_RegistrationInstructions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cuenta pendiente de verificación. Introduce el código solicitado..
+        /// </summary>
+        public static string Credential_RegistrationPending {
+            get {
+                return ResourceManager.GetString("Credential_RegistrationPending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Reenviar código.
+        /// </summary>
+        public static string Credential_ResendCode {
+            get {
+                return ResourceManager.GetString("Credential_ResendCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Solicitud recibida. Si corresponde, intentaremos enviar un código nuevo. Utiliza el más reciente..
+        /// </summary>
+        public static string Credential_ResendRequested {
+            get {
+                return ResourceManager.GetString("Credential_ResendRequested", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Espera para reenviar (segundos): .
+        /// </summary>
+        public static string Credential_ResendWaitLabel {
+            get {
+                return ResourceManager.GetString("Credential_ResendWaitLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Espera antes de solicitar otro código. Se alcanzó un límite de solicitudes..
+        /// </summary>
+        public static string Credential_RetryLater {
+            get {
+                return ResourceManager.GetString("Credential_RetryLater", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Guardar contraseña.
+        /// </summary>
+        public static string Credential_SavePassword {
+            get {
+                return ResourceManager.GetString("Credential_SavePassword", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Solicitar código.
+        /// </summary>
+        public static string Credential_SendEmail {
+            get {
+                return ResourceManager.GetString("Credential_SendEmail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo confirmar la operación. Inténtalo más tarde. Si estabas guardando la contraseña, prueba iniciar sesión con la nueva..
+        /// </summary>
+        public static string Credential_Unavailable {
+            get {
+                return ResourceManager.GetString("Credential_Unavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Código de verificación.
+        /// </summary>
+        public static string Credential_VerificationCodeLabel {
+            get {
+                return ResourceManager.GetString("Credential_VerificationCodeLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Verifica tu correo.
+        /// </summary>
+        public static string Credential_VerifyEmailTitle {
+            get {
+                return ResourceManager.GetString("Credential_VerifyEmailTitle", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Debes ingresar un código.
         /// </summary>
@@ -338,7 +761,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("EnterGameCode_EmptyCode", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Código no asociado a ninguna sala existente.
         /// </summary>
@@ -347,7 +770,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("EnterGameCode_InvalidCode", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Entrar.
         /// </summary>
@@ -356,7 +779,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("EnterGameCode_JoinButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Lo sentimos no puedes unirte a la sala porque está llena.
         /// </summary>
@@ -365,7 +788,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("EnterGameCode_LobbyAlreadyFull", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ingresa el código para ingresar a partida.
         /// </summary>
@@ -374,7 +797,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("EnterGameCode_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Enviar correo.
         /// </summary>
@@ -383,7 +806,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ForgotPassword_Button", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ingrese su correo para cambiar su contraseña.
         /// </summary>
@@ -392,7 +815,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ForgotPassword_Information", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Olvidó su contraseña.
         /// </summary>
@@ -401,7 +824,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ForgotPassword_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Eliminar amigo.
         /// </summary>
@@ -410,7 +833,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("FriendsBar_DeleteFriend", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones: x Jugadores y/z.
         /// </summary>
@@ -419,7 +842,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("FriendsBar_GameInformation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a te invitó a una partida.
         /// </summary>
@@ -428,7 +851,25 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("FriendsBar_GameInvitation", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Invitar.
+        /// </summary>
+        public static string FriendsBar_InviteButton {
+            get {
+                return ResourceManager.GetString("FriendsBar_InviteButton", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misiones:.
+        /// </summary>
+        public static string FriendsBar_Missions {
+            get {
+                return ResourceManager.GetString("FriendsBar_Missions", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Desconectado.
         /// </summary>
@@ -437,7 +878,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("FriendsBar_Offline", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a En línea.
         /// </summary>
@@ -446,7 +887,16 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("FriendsBar_Online", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Jugadores:.
+        /// </summary>
+        public static string FriendsBar_Players {
+            get {
+                return ResourceManager.GetString("FriendsBar_Players", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ver perfil.
         /// </summary>
@@ -455,7 +905,25 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("FriendsBar_ViewProfile", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión.
+        /// </summary>
+        public static string GameMatch_Mission {
+            get {
+                return ResourceManager.GetString("GameMatch_Mission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Baza.
+        /// </summary>
+        public static string GameMatch_Trick {
+            get {
+                return ResourceManager.GetString("GameMatch_Trick", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Añadir amigo.
         /// </summary>
@@ -464,7 +932,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_AddFriend", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Crear sala.
         /// </summary>
@@ -473,7 +941,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_CreateRoom", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Amigos.
         /// </summary>
@@ -482,7 +950,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_Friends", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Cómo jugar.
         /// </summary>
@@ -491,7 +959,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_HowToPlay", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Unirse a sala.
         /// </summary>
@@ -500,7 +968,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_JoinLobby", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Mensajes.
         /// </summary>
@@ -509,7 +977,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_Messages", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Perfil.
         /// </summary>
@@ -518,7 +986,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_Profile", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Salir.
         /// </summary>
@@ -527,7 +995,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_SignOut", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones Bazas.
         /// </summary>
@@ -536,7 +1004,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tabla de puntuaciones.
         /// </summary>
@@ -545,7 +1013,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenu_Tooltip_ScoreBoard", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Lo sentimos no puedes unirte a la sala porque te expulsaron.
         /// </summary>
@@ -554,7 +1022,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameMenuCode_KickedOut", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Confirmar.
         /// </summary>
@@ -563,7 +1031,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_ConfirmButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Número de misiones:.
         /// </summary>
@@ -572,7 +1040,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_Missions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Cantidad de jugadores:.
         /// </summary>
@@ -581,7 +1049,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_NumberPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Privacidad de la sala:.
         /// </summary>
@@ -590,7 +1058,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_Privacy", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Privada (solo con invitación  o código).
         /// </summary>
@@ -599,7 +1067,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_PrivateRButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Pública (los amigos pueden unirse).
         /// </summary>
@@ -608,7 +1076,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_PublicRButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Configuración de la partida.
         /// </summary>
@@ -617,7 +1085,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("GameSettings_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Entrar como invitado.
         /// </summary>
@@ -626,7 +1094,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HomeScreen_GuestButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Idioma.
         /// </summary>
@@ -635,7 +1103,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HomeScreen_LanguageButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Iniciar sesión.
         /// </summary>
@@ -644,7 +1112,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HomeScreen_LoginButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Registrarse.
         /// </summary>
@@ -653,7 +1121,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HomeScreen_SignUpButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones Bazas.
         /// </summary>
@@ -662,7 +1130,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HomeScreen_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El primer turno iniciará el capitán seleccionando una carta de su mano..
         /// </summary>
@@ -671,16 +1139,16 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleA", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///   Busca una cadena traducida similar a Después el jugador siguiente en dirección de las manecillas del reloj deberá jugar una carta del mismo color (si la tiene), una carta de otro color si no tiene del mismo color jugado o su carta de rey..
+        ///   Busca una cadena traducida similar a Después el jugador siguiente en dirección de las manecillas del reloj deberá jugar una carta del mismo color (si la tiene), una carta de otro color si no tiene del mismo color jugado o una carta de rey en cualquier momento..
         /// </summary>
         public static string HowToPlay_RuleB {
             get {
                 return ResourceManager.GetString("HowToPlay_RuleB", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Se repetirá el paso b hasta que se llegue al último jugador..
         /// </summary>
@@ -689,7 +1157,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleC", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El jugador que haya jugado la carta con el número más alto del color tirado inicialmente será quien gane el truco..
         /// </summary>
@@ -698,7 +1166,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleD", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Las cartas de rey ganan a cualquier otra carta que no sea de rey. Estas solo perderán ante otra carta de rey según la jerarquía (espadas -&gt; corazones -&gt; tréboles -&gt; diamantes)..
         /// </summary>
@@ -707,7 +1175,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleD_Sub1", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Las cartas ganadas por el jugador se moverán a su lado y no podrán volver a jugarse..
         /// </summary>
@@ -716,7 +1184,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleE", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El número de trucos jugados son iguales a la cantidad de cartas que tiene cada jugador (para 3 jugadores se juegan 13 trucos). A excepción de que se cumplan todos los objetivos o se falle uno, si esto pasa podrá pasar a la siguiente misión o reiniciar la respectivamente..
         /// </summary>
@@ -725,7 +1193,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleF", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Las fichas de comunicación permiten que los jugadores revelen una carta de su mano colocando la ficha sobre su carta. Las fichas no pueden ser colocadas si no se cumple una de las condiciones que se describirán. Según donde se coloque significará:.
         /// </summary>
@@ -734,7 +1202,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleG", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Si la ficha es colocada en la parte superior de la carta significa que es la carta de ese color con el número más grande del jugador..
         /// </summary>
@@ -743,7 +1211,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleG_Sub1", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Si la ficha es colocada en el centro de la carta significa que es la única carta del jugador de ese color..
         /// </summary>
@@ -752,7 +1220,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleG_Sub2", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Si la ficha es colocada en la parte inferior de la carta significa que es la carta de ese color con el número más bajo del jugador..
         /// </summary>
@@ -761,7 +1229,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_RuleG_Sub3", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Cómo jugar.
         /// </summary>
@@ -770,7 +1238,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("HowToPlay_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Código:.
         /// </summary>
@@ -779,7 +1247,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_Code", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a La configuración no es válida. La capacidad debe admitir a los jugadores presentes..
         /// </summary>
@@ -788,7 +1256,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_ConfigurationInvalid", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Se perdió la comunicación con el servidor. Revisa tu conexión e intenta volver a entrar..
         /// </summary>
@@ -797,7 +1265,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_ConnectionLost", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Nuevo anfitrión: .
         /// </summary>
@@ -806,7 +1274,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_HostChanged", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Solo el anfitrión actual puede cambiar la configuración..
         /// </summary>
@@ -815,7 +1283,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_HostRequired", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a El anfitrión te expulsó de la sala..
         /// </summary>
@@ -824,7 +1292,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_KickedNotice", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Fuiste expulsado de esta sala. Solo una nueva invitación autorizada por el anfitrión puede restablecer tu acceso..
         /// </summary>
@@ -833,7 +1301,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_KickedParticipantReentryDenied", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Expulsar.
         /// </summary>
@@ -842,7 +1310,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_KickPlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a La partida ya comenzó; no puedes cambiar la configuración..
         /// </summary>
@@ -851,7 +1319,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_MatchInProgress", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Número de misiones:.
         /// </summary>
@@ -860,7 +1328,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_Missions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a No Listo.
         /// </summary>
@@ -869,7 +1337,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_NotReadyButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Opciones del jugador.
         /// </summary>
@@ -878,7 +1346,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_PlayerActions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Máximo de jugadores: .
         /// </summary>
@@ -887,7 +1355,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_PlayerLimit", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Listo.
         /// </summary>
@@ -896,7 +1364,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_ReadyButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Configuración.
         /// </summary>
@@ -905,7 +1373,16 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_SettingsButton", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Iniciar partida.
+        /// </summary>
+        public static string Lobby_StartGameButton {
+            get {
+                return ResourceManager.GetString("Lobby_StartGameButton", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones .
         /// </summary>
@@ -914,7 +1391,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_Title1", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Bazas.
         /// </summary>
@@ -923,7 +1400,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Lobby_Title2", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Correo.
         /// </summary>
@@ -932,7 +1409,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_Email", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Debes ingresar un correo.
         /// </summary>
@@ -941,16 +1418,16 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_EmptyEmail", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///   Busca una cadena traducida similar a * Debes ingresar una contraseÃ±a.
+        ///   Busca una cadena traducida similar a * Debes ingresar una contraseña.
         /// </summary>
         public static string Login_EmptyPassword {
             get {
                 return ResourceManager.GetString("Login_EmptyPassword", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Entrar.
         /// </summary>
@@ -959,7 +1436,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_Enter", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a ¿Olvidó su contraseña?.
         /// </summary>
@@ -968,7 +1445,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_ForgotPassword", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * El correo y/o la contraseña no coinciden.
         /// </summary>
@@ -977,7 +1454,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_InvalidCredentials", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Iniciar sesión.
         /// </summary>
@@ -986,7 +1463,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_LoginTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Contraseña.
         /// </summary>
@@ -995,7 +1472,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_Password", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones Bazas.
         /// </summary>
@@ -1004,7 +1481,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Login_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones Bazas.
         /// </summary>
@@ -1013,7 +1490,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("MainWindow_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a No hay solicitudes de amistad pendientes.
         /// </summary>
@@ -1022,7 +1499,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ManageFriendRequest_Label_NoPendingRequests", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Solicitudes de amistad.
         /// </summary>
@@ -1031,7 +1508,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ManageFriendRequest_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Aceptar solicitud.
         /// </summary>
@@ -1040,7 +1517,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ManageFriendRequest_Tooltip_Accept", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Rechazar solicitud.
         /// </summary>
@@ -1049,7 +1526,2113 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ManageFriendRequest_Tooltip_Reject", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo acceder a la partida. Revisa tu sesión y la conexión del servidor..
+        /// </summary>
+        public static string Match_AccessUnavailable {
+            get {
+                return ResourceManager.GetString("Match_AccessUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cancelar.
+        /// </summary>
+        public static string Match_Button_Cancel {
+            get {
+                return ResourceManager.GetString("Match_Button_Cancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmar Pase.
+        /// </summary>
+        public static string Match_Button_Confirm {
+            get {
+                return ResourceManager.GetString("Match_Button_Confirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Señal de socorro: intercambiar una carta. Disponible antes de la primera baza y antes de comunicar una carta; sólo una vez por intento..
+        /// </summary>
+        public static string Match_Button_DistressSignal {
+            get {
+                return ResourceManager.GetString("Match_Button_DistressSignal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Capitán de la misión.
+        /// </summary>
+        public static string Match_Captain {
+            get {
+                return ResourceManager.GetString("Match_Captain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esa carta no está en tu mano actual..
+        /// </summary>
+        public static string Match_CardNotInHand {
+            get {
+                return ResourceManager.GetString("Match_CardNotInHand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmando tu jugada….
+        /// </summary>
+        public static string Match_Confirming {
+            get {
+                return ResourceManager.GetString("Match_Confirming", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Conectando con la partida….
+        /// </summary>
+        public static string Match_Connecting {
+            get {
+                return ResourceManager.GetString("Match_Connecting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Sin conexión. Tu jugada pendiente se confirmará al reconectar..
+        /// </summary>
+        public static string Match_ConnectionLost {
+            get {
+                return ResourceManager.GetString("Match_ConnectionLost", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Baza actual.
+        /// </summary>
+        public static string Match_CurrentTrick {
+            get {
+                return ResourceManager.GetString("Match_CurrentTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Reparto finalizado. No hay más bazas en este intento..
+        /// </summary>
+        public static string Match_DealCompleted {
+            get {
+                return ResourceManager.GetString("Match_DealCompleted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmar Pase de Carta.
+        /// </summary>
+        public static string Match_Distress_Button_ConfirmPass {
+            get {
+                return ResourceManager.GetString("Match_Distress_Button_ConfirmPass", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Iniciar Votación.
+        /// </summary>
+        public static string Match_Distress_Button_Initiate {
+            get {
+                return ResourceManager.GetString("Match_Distress_Button_Initiate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cancelar Propuesta.
+        /// </summary>
+        public static string Match_Distress_Cancel_Proposal {
+            get {
+                return ResourceManager.GetString("Match_Distress_Cancel_Proposal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Selecciona una carta normal de la lista. Las K especiales no se pueden pasar. Revisa la carta elegida y pulsa «Confirmar pase de carta»..
+        /// </summary>
+        public static string Match_Distress_CardSelectPrompt {
+            get {
+                return ResourceManager.GetString("Match_Distress_CardSelectPrompt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Propón intercambiar una carta con el jugador contiguo. Primero votarán si usar la señal; después elegirán la dirección. Si se utiliza, se suma 1 intento a la misión..
+        /// </summary>
+        public static string Match_Distress_ConfirmInitiate {
+            get {
+                return ResourceManager.GetString("Match_Distress_ConfirmInitiate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a ← Pasar a la Izquierda.
+        /// </summary>
+        public static string Match_Distress_Direction_Left {
+            get {
+                return ResourceManager.GetString("Match_Distress_Direction_Left", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Pasar a la Derecha →.
+        /// </summary>
+        public static string Match_Distress_Direction_Right {
+            get {
+                return ResourceManager.GetString("Match_Distress_Direction_Right", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Todos aceptaron. Vota hacia qué lado se pasarán las cartas. Todos pasarán una carta en la dirección acordada..
+        /// </summary>
+        public static string Match_Distress_DirectionQuestion {
+            get {
+                return ResourceManager.GetString("Match_Distress_DirectionQuestion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cada tripulante pasará una carta al jugador contiguo. Penalización: +1 intento a la misión..
+        /// </summary>
+        public static string Match_Distress_Notice {
+            get {
+                return ResourceManager.GetString("Match_Distress_Notice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a ha propuesto usar la Señal de Socorro..
+        /// </summary>
+        public static string Match_Distress_Proposed_By {
+            get {
+                return ResourceManager.GetString("Match_Distress_Proposed_By", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La señal de socorro fue rechazada o cancelada. No se intercambiaron cartas..
+        /// </summary>
+        public static string Match_Distress_RejectedNotice {
+            get {
+                return ResourceManager.GetString("Match_Distress_RejectedNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Elige la carta a pasar (excepto palo especial):.
+        /// </summary>
+        public static string Match_Distress_SelectCard {
+            get {
+                return ResourceManager.GetString("Match_Distress_SelectCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Dirección del pase:.
+        /// </summary>
+        public static string Match_Distress_SelectDirection {
+            get {
+                return ResourceManager.GetString("Match_Distress_SelectDirection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Carta elegida:.
+        /// </summary>
+        public static string Match_Distress_SelectedCard {
+            get {
+                return ResourceManager.GetString("Match_Distress_SelectedCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Lanzar Señal de Socorro.
+        /// </summary>
+        public static string Match_Distress_Title {
+            get {
+                return ResourceManager.GetString("Match_Distress_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¿Aceptas el intercambio? Si todos aceptan, votarán izquierda o derecha y cada jugador elegirá una carta normal para pasar. Usar la señal suma 1 intento a la misión..
+        /// </summary>
+        public static string Match_Distress_UsageQuestion {
+            get {
+                return ResourceManager.GetString("Match_Distress_UsageQuestion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Aceptar intercambio.
+        /// </summary>
+        public static string Match_Distress_Vote_Accept {
+            get {
+                return ResourceManager.GetString("Match_Distress_Vote_Accept", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu voto ha sido registrado..
+        /// </summary>
+        public static string Match_Distress_Vote_Registered {
+            get {
+                return ResourceManager.GetString("Match_Distress_Vote_Registered", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Rechazar intercambio.
+        /// </summary>
+        public static string Match_Distress_Vote_Reject {
+            get {
+                return ResourceManager.GetString("Match_Distress_Vote_Reject", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Jugadores que completaron este paso:.
+        /// </summary>
+        public static string Match_Distress_Waiting_Progress {
+            get {
+                return ResourceManager.GetString("Match_Distress_Waiting_Progress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu carta está confirmada. El intercambio se realizará cuando todos hayan confirmado la suya..
+        /// </summary>
+        public static string Match_Distress_WaitingCards {
+            get {
+                return ResourceManager.GetString("Match_Distress_WaitingCards", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu dirección fue registrada. Espera a que los demás voten izquierda o derecha..
+        /// </summary>
+        public static string Match_Distress_WaitingDirection {
+            get {
+                return ResourceManager.GetString("Match_Distress_WaitingDirection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu voto fue registrado. Espera a que los demás voten sobre el intercambio..
+        /// </summary>
+        public static string Match_Distress_WaitingUsage {
+            get {
+                return ResourceManager.GetString("Match_Distress_WaitingUsage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esperando a la tripulación.
+        /// </summary>
+        public static string Match_Distress_WaitingVotes {
+            get {
+                return ResourceManager.GetString("Match_Distress_WaitingVotes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La solicitud de jugada no es válida..
+        /// </summary>
+        public static string Match_InvalidSubmission {
+            get {
+                return ResourceManager.GetString("Match_InvalidSubmission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Última baza completada.
+        /// </summary>
+        public static string Match_LastTrick {
+            get {
+                return ResourceManager.GetString("Match_LastTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La partida ya no está disponible..
+        /// </summary>
+        public static string Match_MatchUnavailable {
+            get {
+                return ResourceManager.GetString("Match_MatchUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Este intento de misión terminó. Ya no se pueden jugar cartas..
+        /// </summary>
+        public static string Match_MissionAttemptFinished {
+            get {
+                return ResourceManager.GetString("Match_MissionAttemptFinished", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Primero deben asignarse los objetivos..
+        /// </summary>
+        public static string Match_MissionPreparationRequired {
+            get {
+                return ResourceManager.GetString("Match_MissionPreparationRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Debes seguir el palo de salida si tienes una carta de ese palo..
+        /// </summary>
+        public static string Match_MustFollowLeadSuit {
+            get {
+                return ResourceManager.GetString("Match_MustFollowLeadSuit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Modo comunicación activo: Haz clic en una carta iluminada para revelarla a la tripulación..
+        /// </summary>
+        public static string Match_Notice_CommunicationActive {
+            get {
+                return ResourceManager.GetString("Match_Notice_CommunicationActive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Todavía no es tu turno..
+        /// </summary>
+        public static string Match_NotPlayerTurn {
+            get {
+                return ResourceManager.GetString("Match_NotPlayerTurn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu mano.
+        /// </summary>
+        public static string Match_OwnHand {
+            get {
+                return ResourceManager.GetString("Match_OwnHand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No tienes acceso a esta partida..
+        /// </summary>
+        public static string Match_ParticipantNotAllowed {
+            get {
+                return ResourceManager.GetString("Match_ParticipantNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmar solicitud pendiente.
+        /// </summary>
+        public static string Match_Retry {
+            get {
+                return ResourceManager.GetString("Match_Retry", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La mesa cambió. Se actualizó tu mano; selecciona de nuevo..
+        /// </summary>
+        public static string Match_StaleMatchState {
+            get {
+                return ResourceManager.GetString("Match_StaleMatchState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo iniciar la partida. Inténtalo nuevamente..
+        /// </summary>
+        public static string Match_StartFailed {
+            get {
+                return ResourceManager.GetString("Match_StartFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pueden procesar más solicitudes en esta partida..
+        /// </summary>
+        public static string Match_SubmissionCapacityReached {
+            get {
+                return ResourceManager.GetString("Match_SubmissionCapacityReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El identificador de la jugada no coincide con la solicitud original..
+        /// </summary>
+        public static string Match_SubmissionIdentityReused {
+            get {
+                return ResourceManager.GetString("Match_SubmissionIdentityReused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ficha de comunicación. Haz clic para activar el modo de comunicación y elegir una carta..
+        /// </summary>
+        public static string Match_Tooltip_CommunicationToken {
+            get {
+                return ResourceManager.GetString("Match_Tooltip_CommunicationToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ganador de la última baza:.
+        /// </summary>
+        public static string Match_TrickWinner {
+            get {
+                return ResourceManager.GetString("Match_TrickWinner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Turno:.
+        /// </summary>
+        public static string Match_TurnPlayer {
+            get {
+                return ResourceManager.GetString("Match_TurnPlayer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esperando el turno de otro jugador..
+        /// </summary>
+        public static string Match_WaitingTurn {
+            get {
+                return ResourceManager.GetString("Match_WaitingTurn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Bazas ganadas:.
+        /// </summary>
+        public static string Match_WonTricksCount {
+            get {
+                return ResourceManager.GetString("Match_WonTricksCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La jugada pertenece a otro intento. Se actualizó tu mano..
+        /// </summary>
+        public static string Match_WrongMissionAttempt {
+            get {
+                return ResourceManager.GetString("Match_WrongMissionAttempt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Es tu turno. Selecciona una carta..
+        /// </summary>
+        public static string Match_YourTurn {
+            get {
+                return ResourceManager.GetString("Match_YourTurn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Pasar.
+        /// </summary>
+        public static string MissionDraft_Button_Pass {
+            get {
+                return ResourceManager.GetString("MissionDraft_Button_Pass", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Seleccionar objetivo.
+        /// </summary>
+        public static string MissionDraft_Button_Select {
+            get {
+                return ResourceManager.GetString("MissionDraft_Button_Select", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La selección recibida no es válida..
+        /// </summary>
+        public static string MissionDraft_Error_InvalidSubmission {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_InvalidSubmission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La partida no está disponible..
+        /// </summary>
+        public static string MissionDraft_Error_MatchUnavailable {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_MatchUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se confirmó la acción..
+        /// </summary>
+        public static string MissionDraft_Error_None {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_None", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Todavía no es tu turno de seleccionar..
+        /// </summary>
+        public static string MissionDraft_Error_NotDraftTurn {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_NotDraftTurn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ese objetivo ya no está disponible..
+        /// </summary>
+        public static string MissionDraft_Error_ObjectiveUnavailable {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_ObjectiveUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No puedes acceder a esta partida..
+        /// </summary>
+        public static string MissionDraft_Error_ParticipantNotAllowed {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_ParticipantNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La preparación ya terminó..
+        /// </summary>
+        public static string MissionDraft_Error_PreparationCompleted {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_PreparationCompleted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Demasiadas solicitudes de selección. Espera antes de volver a intentar..
+        /// </summary>
+        public static string MissionDraft_Error_RequestLimitReached {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_RequestLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La selección cambió. Revisa los objetivos y vuelve a elegir..
+        /// </summary>
+        public static string MissionDraft_Error_StaleMatchState {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_StaleMatchState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La solicitud es antigua. Revisa la selección actual y vuelve a elegir..
+        /// </summary>
+        public static string MissionDraft_Error_SubmissionExpired {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_SubmissionExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La solicitud no coincide con la original..
+        /// </summary>
+        public static string MissionDraft_Error_SubmissionIdentityReused {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_SubmissionIdentityReused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esta modalidad requiere otra preparación..
+        /// </summary>
+        public static string MissionDraft_Error_UnsupportedDraftMode {
+            get {
+                return ResourceManager.GetString("MissionDraft_Error_UnsupportedDraftMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Todos pasaron. La selección continúa por turnos..
+        /// </summary>
+        public static string MissionDraft_Label_SelectionFreeCycle {
+            get {
+                return ResourceManager.GetString("MissionDraft_Label_SelectionFreeCycle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Preparación: espera tu turno para seleccionar un objetivo o pasar..
+        /// </summary>
+        public static string MissionDraft_Label_SelectOrPass {
+            get {
+                return ResourceManager.GetString("MissionDraft_Label_SelectOrPass", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Selecciona los objetivos.
+        /// </summary>
+        public static string MissionDraft_Title_Preparation {
+            get {
+                return ResourceManager.GetString("MissionDraft_Title_Preparation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: todos los jugadores ganaron al menos una baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_AllParticipantsWonAtLeastOneTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_AllParticipantsWonAtLeastOneTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán no ganó la primera baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_CaptainDidNotWinFirstTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_CaptainDidNotWinFirstTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán no ganó la última baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_CaptainDidNotWinLastTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_CaptainDidNotWinLastTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El ganador de la última ganó una baza antes de tiempo..
+        /// </summary>
+        public static string MissionEvaluation_Error_FinalTrickWinnerWonEarly {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_FinalTrickWinnerWonEarly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La última baza la ganó otro participante..
+        /// </summary>
+        public static string MissionEvaluation_Error_FinalTrickWonByWrongParticipant {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_FinalTrickWonByWrongParticipant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Falta elegir al ganador de primera y última baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_FirstAndLastWinnerUnassigned {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_FirstAndLastWinnerUnassigned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La primera baza no la ganó el elegido..
+        /// </summary>
+        public static string MissionEvaluation_Error_FirstTrickWonByWrongParticipant {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_FirstTrickWonByWrongParticipant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La primera baza se ganó con una K..
+        /// </summary>
+        public static string MissionEvaluation_Error_FirstTrickWonWithSpecialCard {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_FirstTrickWonWithSpecialCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Otro participante capturó una carta roja..
+        /// </summary>
+        public static string MissionEvaluation_Error_HeartCapturedByWrongParticipant {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_HeartCapturedByWrongParticipant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Faltaron cartas rojas por capturar..
+        /// </summary>
+        public static string MissionEvaluation_Error_HeartCardsNotAllCaptured {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_HeartCardsNotAllCaptured", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se identificó al dueño del 9 rojo..
+        /// </summary>
+        public static string MissionEvaluation_Error_HeartNineOwnerUnidentified {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_HeartNineOwnerUnidentified", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Una de las primeras cuatro bazas la ganó otro participante..
+        /// </summary>
+        public static string MissionEvaluation_Error_InitialTricksWonByWrongParticipant {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_InitialTricksWonByWrongParticipant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El ganador de las primeras cuatro ganó otra baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_InitialTrickWinnerWonExtra {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_InitialTrickWinnerWonExtra", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se consiguieron dos bazas ganadas con unos normales..
+        /// </summary>
+        public static string MissionEvaluation_Error_InsufficientNormalOneWinningTricks {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_InsufficientNormalOneWinningTricks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El elegido ganó una baza intermedia..
+        /// </summary>
+        public static string MissionEvaluation_Error_IntermediateTrickWonBySelectedParticipant {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_IntermediateTrickWonBySelectedParticipant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La última baza no la ganó el elegido..
+        /// </summary>
+        public static string MissionEvaluation_Error_LastTrickWonByWrongParticipant {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_LastTrickWonByWrongParticipant", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La última baza se ganó con una K..
+        /// </summary>
+        public static string MissionEvaluation_Error_LastTrickWonWithSpecialCard {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_LastTrickWonWithSpecialCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: Omega no se cumplió en la última baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_Mission48OmegaNotInLastTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_Mission48OmegaNotInLastTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: quedaron otros objetivos pendientes antes de la última baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_Mission48PendingNonOmegaBeforeLastTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_Mission48PendingNonOmegaBeforeLastTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: se capturaron simultáneamente objetivos con flechas..
+        /// </summary>
+        public static string MissionEvaluation_Error_MultipleArrowTokensInSameTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_MultipleArrowTokensInSameTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: un objetivo numerado se capturó simultáneamente con otro objetivo..
+        /// </summary>
+        public static string MissionEvaluation_Error_MultipleOrderedTokensInSameTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_MultipleOrderedTokensInSameTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Un 9 normal ganó una baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_NormalNineWonTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_NormalNineWonTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ningún 1 normal ganó una baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_NormalOneDidNotWinTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_NormalOneDidNotWinTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: otro jugador capturó un objetivo asignado..
+        /// </summary>
+        public static string MissionEvaluation_Error_ObjectiveCapturedByWrongSeat {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_ObjectiveCapturedByWrongSeat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: quedaron objetivos pendientes al terminar la última baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_ObjectivesIncompleteAtMissionEnd {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_ObjectivesIncompleteAtMissionEnd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: Omega no fue el último objetivo cumplido..
+        /// </summary>
+        public static string MissionEvaluation_Error_OmegaObjectiveNotCompletedLast {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_OmegaObjectiveNotCompletedLast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: Omega se capturó simultáneamente con otro objetivo..
+        /// </summary>
+        public static string MissionEvaluation_Error_OmegaSimultaneousCompletion {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_OmegaSimultaneousCompletion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: se cumplió un objetivo con flechas antes que uno precedente..
+        /// </summary>
+        public static string MissionEvaluation_Error_PrecedingArrowTokenNotCompleted {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_PrecedingArrowTokenNotCompleted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: no se respetó el orden de cumplimiento de las fichas numéricas..
+        /// </summary>
+        public static string MissionEvaluation_Error_PrecedingOrderTokenNotCompleted {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_PrecedingOrderTokenNotCompleted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Uno de los participantes restantes no ganó ninguna baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_RemainingParticipantWonNoTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_RemainingParticipantWonNoTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El participante elegido no terminó con exactamente una baza ganada..
+        /// </summary>
+        public static string MissionEvaluation_Error_SelectedParticipantDidNotWinExactlyOneTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SelectedParticipantDidNotWinExactlyOneTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El participante elegido ganó más de una baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_SelectedParticipantWonMultipleTricks {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SelectedParticipantWonMultipleTricks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El participante elegido ganó con una K..
+        /// </summary>
+        public static string MissionEvaluation_Error_SelectedParticipantWonWithSpecialCard {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SelectedParticipantWonWithSpecialCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se ha asignado al participante que debe ganar una sola baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_SingleTrickWinnerUnassigned {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SingleTrickWinnerUnassigned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Una K perdió su baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_SpecialCardLostTrick {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SpecialCardLostTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No todas las K ganaron su propia baza..
+        /// </summary>
+        public static string MissionEvaluation_Error_SpecialCardsDidNotWinAllRequiredTricks {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SpecialCardsDidNotWinAllRequiredTricks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Las K no ganaron en orden ascendente..
+        /// </summary>
+        public static string MissionEvaluation_Error_SpecialCardWinningOrderViolated {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SpecialCardWinningOrderViolated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión fallida: no se cumplió una restricción de la misión..
+        /// </summary>
+        public static string MissionEvaluation_Error_SpecialMissionConstraint {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_SpecialMissionConstraint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Falta asignar dos papeles válidos y distintos..
+        /// </summary>
+        public static string MissionEvaluation_Error_TrickDistributionUnassigned {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_TrickDistributionUnassigned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos confirmar la baza. Inténtalo de nuevo; tu solicitud sigue pendiente..
+        /// </summary>
+        public static string MissionEvaluation_Error_Unavailable {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_Unavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Se superó la diferencia máxima de dos bazas entre participantes..
+        /// </summary>
+        public static string MissionEvaluation_Error_WonTrickDifferenceExceeded {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Error_WonTrickDifferenceExceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión en curso..
+        /// </summary>
+        public static string MissionEvaluation_Label_InProgress {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Label_InProgress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡Misión completada! Se cumplieron todos los objetivos y sus fichas..
+        /// </summary>
+        public static string MissionEvaluation_Label_Succeeded {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Label_Succeeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cumplido.
+        /// </summary>
+        public static string MissionEvaluation_Objective_Completed {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Objective_Completed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Fallido.
+        /// </summary>
+        public static string MissionEvaluation_Objective_Failed {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Objective_Failed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Pendiente.
+        /// </summary>
+        public static string MissionEvaluation_Objective_Pending {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Objective_Pending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión 8: completa los objetivos 1, 2 y 3 en ese orden, en bazas diferentes..
+        /// </summary>
+        public static string MissionInstruction_MissionEight_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionEight_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cinco objetivos. La radio está disponible desde la segunda baza..
+        /// </summary>
+        public static string MissionInstruction_MissionEighteen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionEighteen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán elige a quién silenciar. Completen cuatro objetivos; el marcado 1 debe ser primero..
+        /// </summary>
+        public static string MissionInstruction_MissionEleven_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionEleven_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen los cuatro objetivos en orden numérico 1, 2, 3 y 4..
+        /// </summary>
+        public static string MissionInstruction_MissionFifteen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFifteen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Un participante gana las primeras cuatro bazas, otro solo la última; los demás ganan las intermedias y al menos una cada uno..
+        /// </summary>
+        public static string MissionInstruction_MissionFifty_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFifty_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión 5: al finalizar el reparto, al menos un jugador debe seguir sin ganar ninguna baza. Si todos ganan alguna, pierden la misión..
+        /// </summary>
+        public static string MissionInstruction_MissionFive_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFive_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen ocho objetivos: los marcados 1, 2 y 3 primero, segundo y tercero..
+        /// </summary>
+        public static string MissionInstruction_MissionForty_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionForty_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen tres objetivos; Omega se captura después de los otros dos y en la última baza del reparto..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyEight_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyEight_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen nueve objetivos respetando &gt;, &gt;&gt; y &gt;&gt;&gt;..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyFive_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyFive_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cada K gana su baza en orden: Diamantes, Tréboles, Corazones y Espadas..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyFour_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyFour_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen diez objetivos respetando &gt;, &gt;&gt; y &gt;&gt;&gt;..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyNine_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyNine_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El elegido gana solo la primera y última baza, ambas con cartas normales..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyOne_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyOne_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen diez objetivos..
+        /// </summary>
+        public static string MissionInstruction_MissionFortySeven_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortySeven_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El dueño del 9 rojo se identifica; su vecino izquierdo debe capturar las nueve cartas rojas..
+        /// </summary>
+        public static string MissionInstruction_MissionFortySix_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortySix_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen nueve objetivos..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyThree_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyThree_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen nueve objetivos..
+        /// </summary>
+        public static string MissionInstruction_MissionFortyTwo_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFortyTwo_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cuatro objetivos. Respeten &gt;, &gt;&gt; y &gt;&gt;&gt;; la radio oculta la posición de su ficha..
+        /// </summary>
+        public static string MissionInstruction_MissionFourteen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionFourteen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ganen una baza con un 1 normal; capturarlo no basta..
+        /// </summary>
+        public static string MissionInstruction_MissionNine_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionNine_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cinco objetivos, con el 1 primero. La radio se habilita desde la tercera baza..
+        /// </summary>
+        public static string MissionInstruction_MissionNineteen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionNineteen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión 7: completa primero los dos objetivos sin ficha y después el objetivo Ω. No tiene que ser la última baza..
+        /// </summary>
+        public static string MissionInstruction_MissionSeven_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionSeven_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen ambos objetivos sin que un 9 normal gane una baza antes de terminar..
+        /// </summary>
+        public static string MissionInstruction_MissionSeventeen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionSeventeen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Misión 6: completa &gt; antes de &gt;&gt;; el otro objetivo no tiene orden. Con interferencia puedes revelar una carta válida, sin indicar si es mayor, menor o única..
+        /// </summary>
+        public static string MissionInstruction_MissionSix_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionSix_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Terminen el reparto sin que ningún 9 normal gane una baza..
+        /// </summary>
+        public static string MissionInstruction_MissionSixteen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionSixteen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen los cuatro objetivos asignados..
+        /// </summary>
+        public static string MissionInstruction_MissionTen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cada K debe ganar su propia baza. Si una K pierde, la misión fracasa..
+        /// </summary>
+        public static string MissionInstruction_MissionThirteen_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirteen_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen seis objetivos respetando &gt;, &gt;&gt; y &gt;&gt;&gt;; los demás no tienen posición obligatoria..
+        /// </summary>
+        public static string MissionInstruction_MissionThirty_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirty_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen ocho objetivos..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyEight_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyEight_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen siete objetivos respetando &gt;, &gt;&gt; y &gt;&gt;&gt;; los demás no tienen posición obligatoria..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyFive_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyFive_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán debe ganar la primera y última baza. Nunca superen dos bazas de diferencia entre participantes..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyFour_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyFour_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen ocho objetivos respetando &gt;, &gt;&gt; y &gt;&gt;&gt;..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyNine_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyNine_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen seis objetivos: los marcados 1, 2 y 3 primero, segundo y tercero; después los demás..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyOne_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyOne_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cuatro objetivos..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtySeven_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtySeven_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen siete objetivos: el 1 primero y el 2 segundo..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtySix_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtySix_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El elegido debe ganar exactamente una baza con una carta normal. La misión termina al concluir el reparto..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyThree_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyThree_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen los siete objetivos asignados..
+        /// </summary>
+        public static string MissionInstruction_MissionThirtyTwo_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionThirtyTwo_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cuatro objetivos; Omega debe ser el último objetivo..
+        /// </summary>
+        public static string MissionInstruction_MissionTwelve_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwelve_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Sin ver los objetivos, respondan sí o no. El capitán asigna ambos a otro participante y se revelan..
+        /// </summary>
+        public static string MissionInstruction_MissionTwenty_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwenty_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen seis objetivos: el 1 primero y Omega último. Radio desde la tercera baza..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyEight_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyEight_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen seis objetivos, con &gt; antes de &gt;&gt;. La radio oculta la posición de su ficha..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyFive_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyFive_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen los seis objetivos asignados..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyFour_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyFour_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Terminen el reparto sin superar dos bazas de diferencia entre ningún par de participantes. Radio con interferencia..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyNine_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyNine_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cinco objetivos: los marcados 1 y 2 primero y segundo; después los demás..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyOne_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyOne_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Sin ver los tres objetivos, respondan sí o no. El capitán asigna todos a otro participante y se revelan..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentySeven_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentySeven_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ganen dos bazas con dos cartas 1 normales. Capturarlas sin que ganen no cuenta..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentySix_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentySix_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen los cinco objetivos en orden 1, 2, 3, 4 y 5, en bazas diferentes..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyThree_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyThree_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Completen cinco objetivos respetando &gt;, &gt;&gt;, &gt;&gt;&gt; y &gt;&gt;&gt;&gt;. El objetivo sin ficha no tiene posición obligatoria..
+        /// </summary>
+        public static string MissionInstruction_MissionTwentyTwo_Description {
+            get {
+                return ResourceManager.GetString("MissionInstruction_MissionTwentyTwo_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmar ambos papeles.
+        /// </summary>
+        public static string MissionPreparation_Button_AssignDistribution {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Button_AssignDistribution", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tengo el 9 rojo.
+        /// </summary>
+        public static string MissionPreparation_Button_IdentifyHeartNine {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Button_IdentifyHeartNine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu respuesta ya fue registrada..
+        /// </summary>
+        public static string MissionPreparation_Error_AlreadyAnswered {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_AlreadyAnswered", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Solo el capitán de la misión puede asignar este papel..
+        /// </summary>
+        public static string MissionPreparation_Error_CaptainRequired {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_CaptainRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La solicitud no es válida..
+        /// </summary>
+        public static string MissionPreparation_Error_InvalidSubmission {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_InvalidSubmission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ese participante no puede recibir este papel..
+        /// </summary>
+        public static string MissionPreparation_Error_InvalidTarget {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_InvalidTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La partida no está disponible..
+        /// </summary>
+        public static string MissionPreparation_Error_MatchUnavailable {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_MatchUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos confirmar la decisión. Reintenta para comprobarla..
+        /// </summary>
+        public static string MissionPreparation_Error_OperationUnavailable {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_OperationUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No tienes acceso a esta partida..
+        /// </summary>
+        public static string MissionPreparation_Error_ParticipantNotAllowed {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_ParticipantNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Espera un momento antes de intentarlo de nuevo..
+        /// </summary>
+        public static string MissionPreparation_Error_RequestLimitReached {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_RequestLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Todavía faltan respuestas..
+        /// </summary>
+        public static string MissionPreparation_Error_ResponsesPending {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_ResponsesPending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La etapa cambió; revisa el estado actualizado..
+        /// </summary>
+        public static string MissionPreparation_Error_StageMismatch {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_StageMismatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La mesa cambió; selecciona de nuevo..
+        /// </summary>
+        public static string MissionPreparation_Error_StaleMatchState {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_StaleMatchState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El identificador no corresponde a la solicitud original..
+        /// </summary>
+        public static string MissionPreparation_Error_SubmissionIdentityReused {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_SubmissionIdentityReused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El intento cambió; revisa la preparación actual..
+        /// </summary>
+        public static string MissionPreparation_Error_WrongMissionAttempt {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Error_WrongMissionAttempt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Confirmar participante.
+        /// </summary>
+        public static string MissionPreparation_Label_Assign {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Label_Assign", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán elige quién ganará solo la primera y última baza con cartas normales..
+        /// </summary>
+        public static string MissionPreparation_Label_SelectFirstAndLastWinner {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Label_SelectFirstAndLastWinner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán elige quién debe ganar exactamente una baza con una carta normal. Puede elegirse a sí mismo..
+        /// </summary>
+        public static string MissionPreparation_Label_SelectSingleTrickWinner {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Label_SelectSingleTrickWinner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Debe ganar exactamente una baza:.
+        /// </summary>
+        public static string MissionPreparation_Label_SingleTrickWinner {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Label_SingleTrickWinner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No.
+        /// </summary>
+        public static string MissionPreparation_Response_No {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Response_No", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Sí.
+        /// </summary>
+        public static string MissionPreparation_Response_Yes {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Response_Yes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán debe elegir a otro participante para recibir todos los objetivos. Las respuestas son orientativas..
+        /// </summary>
+        public static string MissionPreparation_Stage_AssigneeSelection {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Stage_AssigneeSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¿Te consideras capaz de ganar todos los objetivos sin verlos? Falta la respuesta de cada participante excepto el capitán..
+        /// </summary>
+        public static string MissionPreparation_Stage_BlindResponses {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Stage_BlindResponses", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El dueño del 9 rojo debe identificarse antes de jugar..
+        /// </summary>
+        public static string MissionPreparation_Stage_HeartNineIdentification {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Stage_HeartNineIdentification", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán debe elegir al participante que no podrá usar la radio..
+        /// </summary>
+        public static string MissionPreparation_Stage_RoleSelection {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Stage_RoleSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán asigna las primeras cuatro y la última baza a dos participantes distintos..
+        /// </summary>
+        public static string MissionPreparation_Stage_TrickDistributionSelection {
+            get {
+                return ResourceManager.GetString("MissionPreparation_Stage_TrickDistributionSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Listo para reintentar.
+        /// </summary>
+        public static string MissionRetry_Button_Ready {
+            get {
+                return ResourceManager.GetString("MissionRetry_Button_Ready", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esperando a todos.
+        /// </summary>
+        public static string MissionRetry_Button_WaitingParticipants {
+            get {
+                return ResourceManager.GetString("MissionRetry_Button_WaitingParticipants", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pueden crear más intentos en esta partida..
+        /// </summary>
+        public static string MissionRetry_Error_AttemptLimitReached {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_AttemptLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La confirmación no es válida. Actualiza la mesa..
+        /// </summary>
+        public static string MissionRetry_Error_InvalidSubmission {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_InvalidSubmission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La partida no está disponible..
+        /// </summary>
+        public static string MissionRetry_Error_MatchUnavailable {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_MatchUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No puedes confirmar este intento..
+        /// </summary>
+        public static string MissionRetry_Error_ParticipantNotAllowed {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_ParticipantNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo preparar el nuevo intento. Tu confirmación sigue pendiente. Inténtalo de nuevo..
+        /// </summary>
+        public static string MissionRetry_Error_PreparationUnavailable {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_PreparationUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Espera un momento antes de volver a confirmar..
+        /// </summary>
+        public static string MissionRetry_Error_RequestLimitReached {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_RequestLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No está disponible el reintento para esta misión..
+        /// </summary>
+        public static string MissionRetry_Error_RetryUnavailable {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_RetryUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Actualiza el resultado antes de confirmar..
+        /// </summary>
+        public static string MissionRetry_Error_StaleMatchState {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_StaleMatchState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esta confirmación venció. Actualiza la mesa..
+        /// </summary>
+        public static string MissionRetry_Error_SubmissionExpired {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_SubmissionExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La confirmación no coincide con su solicitud original..
+        /// </summary>
+        public static string MissionRetry_Error_SubmissionIdentityReused {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_SubmissionIdentityReused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El intento cambió. Se actualizó tu mesa..
+        /// </summary>
+        public static string MissionRetry_Error_WrongMissionAttempt {
+            get {
+                return ResourceManager.GetString("MissionRetry_Error_WrongMissionAttempt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Intento:.
+        /// </summary>
+        public static string MissionRetry_Label_Attempt {
+            get {
+                return ResourceManager.GetString("MissionRetry_Label_Attempt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Jugadores listos:.
+        /// </summary>
+        public static string MissionRetry_Label_ReadyParticipants {
+            get {
+                return ResourceManager.GetString("MissionRetry_Label_ReadyParticipants", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a segundos.
+        /// </summary>
+        public static string MissionRetry_Label_Seconds {
+            get {
+                return ResourceManager.GetString("MissionRetry_Label_Seconds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pueden crear más intentos en esta partida..
+        /// </summary>
+        public static string MissionRetry_Status_AttemptLimitReached {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_AttemptLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esperando a que el servidor confirme el nuevo intento….
+        /// </summary>
+        public static string MissionRetry_Status_AwaitingServer {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_AwaitingServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Conexión perdida. Esperando recuperar la partida..
+        /// </summary>
+        public static string MissionRetry_Status_ConnectionUnavailable {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_ConnectionUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El nuevo intento comenzará en:.
+        /// </summary>
+        public static string MissionRetry_Status_CountingDown {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_CountingDown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a .
+        /// </summary>
+        public static string MissionRetry_Status_Inactive {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_Inactive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo preparar el nuevo intento. Se volverá a intentar en:.
+        /// </summary>
+        public static string MissionRetry_Status_PreparationFailed {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_PreparationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Verificando conexiones y preparando el nuevo intento….
+        /// </summary>
+        public static string MissionRetry_Status_Preparing {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_Preparing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Reintento pausado. Esperando a que todos los jugadores regresen..
+        /// </summary>
+        public static string MissionRetry_Status_WaitingForParticipants {
+            get {
+                return ResourceManager.GetString("MissionRetry_Status_WaitingForParticipants", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Primera y última baza:.
+        /// </summary>
+        public static string MissionRole_Label_FirstAndLast {
+            get {
+                return ResourceManager.GetString("MissionRole_Label_FirstAndLast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Primeras cuatro bazas:.
+        /// </summary>
+        public static string MissionRole_Label_FirstFour {
+            get {
+                return ResourceManager.GetString("MissionRole_Label_FirstFour", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Debe capturar las rojas:.
+        /// </summary>
+        public static string MissionRole_Label_HeartCapturer {
+            get {
+                return ResourceManager.GetString("MissionRole_Label_HeartCapturer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Dueño identificado del 9 rojo:.
+        /// </summary>
+        public static string MissionRole_Label_HeartNineOwner {
+            get {
+                return ResourceManager.GetString("MissionRole_Label_HeartNineOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Rojas capturadas:.
+        /// </summary>
+        public static string MissionRole_Label_HeartProgress {
+            get {
+                return ResourceManager.GetString("MissionRole_Label_HeartProgress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Última baza:.
+        /// </summary>
+        public static string MissionRole_Label_Last {
+            get {
+                return ResourceManager.GetString("MissionRole_Label_Last", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La siguiente misión comenzará en:.
+        /// </summary>
+        public static string MissionTransition_Status_AdvanceCountingDown {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_AdvanceCountingDown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se puede preparar otro intento en esta partida..
+        /// </summary>
+        public static string MissionTransition_Status_AttemptLimitReached {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_AttemptLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esperando la confirmación del servidor..
+        /// </summary>
+        public static string MissionTransition_Status_AwaitingServer {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_AwaitingServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¡Campaña completada! Ganaron todas las misiones configuradas..
+        /// </summary>
+        public static string MissionTransition_Status_CampaignCompleted {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_CampaignCompleted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Sin conexión. El servidor comprobará el estado cuando regreses..
+        /// </summary>
+        public static string MissionTransition_Status_ConnectionUnavailable {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_ConnectionUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El nuevo intento comenzará en:.
+        /// </summary>
+        public static string MissionTransition_Status_CountingDown {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_CountingDown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a .
+        /// </summary>
+        public static string MissionTransition_Status_Inactive {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_Inactive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La siguiente misión todavía no está disponible. Se conserva su victoria..
+        /// </summary>
+        public static string MissionTransition_Status_MissionUnavailable {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_MissionUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo preparar el intento. Se volverá a intentar en:.
+        /// </summary>
+        public static string MissionTransition_Status_PreparationFailed {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_PreparationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Preparando las cartas y los objetivos..
+        /// </summary>
+        public static string MissionTransition_Status_Preparing {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_Preparing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Preparación pausada. Esperando a que todos los jugadores regresen..
+        /// </summary>
+        public static string MissionTransition_Status_WaitingForParticipants {
+            get {
+                return ResourceManager.GetString("MissionTransition_Status_WaitingForParticipants", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu sesión no permite esta operación. Inicia sesión nuevamente..
+        /// </summary>
+        public static string Profile_AccessDenied {
+            get {
+                return ResourceManager.GetString("Profile_AccessDenied", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Creado desde:.
         /// </summary>
@@ -1058,7 +3641,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Profile_AccountCreation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Biografía:.
         /// </summary>
@@ -1067,7 +3650,61 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Profile_Biography", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cancelar.
+        /// </summary>
+        public static string Profile_CancelEditing {
+            get {
+                return ResourceManager.GetString("Profile_CancelEditing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cambiar foto.
+        /// </summary>
+        public static string Profile_ChangePhoto {
+            get {
+                return ResourceManager.GetString("Profile_ChangePhoto", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo iniciar la conexión del perfil por un problema de configuración del cliente..
+        /// </summary>
+        public static string Profile_ClientConfigurationInvalid {
+            get {
+                return ResourceManager.GetString("Profile_ClientConfigurationInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cerrar.
+        /// </summary>
+        public static string Profile_ClosePublicProfile {
+            get {
+                return ResourceManager.GetString("Profile_ClosePublicProfile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos conectar para cargar este perfil. Comprueba tu conexión e inténtalo nuevamente..
+        /// </summary>
+        public static string Profile_ConnectionFailed {
+            get {
+                return ResourceManager.GetString("Profile_ConnectionFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El servidor tardó demasiado en cargar el perfil. Inténtalo nuevamente..
+        /// </summary>
+        public static string Profile_ConnectionTimeout {
+            get {
+                return ResourceManager.GetString("Profile_ConnectionTimeout", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a 20/09/2026.
         /// </summary>
@@ -1076,7 +3713,34 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Profile_Date", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Perfil actualizado. Conservamos tu borrador para que lo revises antes de guardar..
+        /// </summary>
+        public static string Profile_DraftPreserved {
+            get {
+                return ResourceManager.GetString("Profile_DraftPreserved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Editar.
+        /// </summary>
+        public static string Profile_EditBiography {
+            get {
+                return ResourceManager.GetString("Profile_EditBiography", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La edición del perfil estará disponible en una próxima etapa..
+        /// </summary>
+        public static string Profile_EditingPending {
+            get {
+                return ResourceManager.GetString("Profile_EditingPending", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Correo:.
         /// </summary>
@@ -1085,7 +3749,160 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Profile_Email", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Aún no has agregado una biografía..
+        /// </summary>
+        public static string Profile_EmptyBiography {
+            get {
+                return ResourceManager.GetString("Profile_EmptyBiography", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Los invitados no tienen un perfil permanente..
+        /// </summary>
+        public static string Profile_GuestHasNoPublicProfile {
+            get {
+                return ResourceManager.GetString("Profile_GuestHasNoPublicProfile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Los invitados no pueden guardar ni editar una biografía..
+        /// </summary>
+        public static string Profile_GuestReadOnly {
+            get {
+                return ResourceManager.GetString("Profile_GuestReadOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Inicia sesión con una cuenta para cambiar tu foto..
+        /// </summary>
+        public static string Profile_Image_AuthenticationRequired {
+            get {
+                return ResourceManager.GetString("Profile_Image_AuthenticationRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo conectar con el servicio de fotos. Puedes seguir jugando..
+        /// </summary>
+        public static string Profile_Image_ImageConnectionUnavailable {
+            get {
+                return ResourceManager.GetString("Profile_Image_ImageConnectionUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La imagen excede 4096 píxeles por lado o 4 megapíxeles..
+        /// </summary>
+        public static string Profile_Image_ImageDimensionsExceeded {
+            get {
+                return ResourceManager.GetString("Profile_Image_ImageDimensionsExceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo leer la imagen seleccionada..
+        /// </summary>
+        public static string Profile_Image_ImageFileUnavailable {
+            get {
+                return ResourceManager.GetString("Profile_Image_ImageFileUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El servicio de fotos está ocupado. Inténtalo de nuevo..
+        /// </summary>
+        public static string Profile_Image_ImageServiceBusy {
+            get {
+                return ResourceManager.GetString("Profile_Image_ImageServiceBusy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Selecciona una imagen de hasta 2 MB..
+        /// </summary>
+        public static string Profile_Image_ImageSizeExceeded {
+            get {
+                return ResourceManager.GetString("Profile_Image_ImageSizeExceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos guardar tu foto en este momento. Inténtalo de nuevo..
+        /// </summary>
+        public static string Profile_Image_ImageStorageUnavailable {
+            get {
+                return ResourceManager.GetString("Profile_Image_ImageStorageUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Selecciona una imagen PNG o JPEG válida..
+        /// </summary>
+        public static string Profile_Image_InvalidImageFormat {
+            get {
+                return ResourceManager.GetString("Profile_Image_InvalidImageFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos procesar la foto. Inténtalo de nuevo..
+        /// </summary>
+        public static string Profile_Image_OperationFailed {
+            get {
+                return ResourceManager.GetString("Profile_Image_OperationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Subiendo foto de perfil….
+        /// </summary>
+        public static string Profile_Image_Uploading {
+            get {
+                return ResourceManager.GetString("Profile_Image_Uploading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tu foto de perfil se actualizó..
+        /// </summary>
+        public static string Profile_Image_UploadSucceeded {
+            get {
+                return ResourceManager.GetString("Profile_Image_UploadSucceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Imágenes PNG o JPEG|*.png;*.jpg;*.jpeg.
+        /// </summary>
+        public static string Profile_ImageFileFilter {
+            get {
+                return ResourceManager.GetString("Profile_ImageFileFilter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La biografía contiene caracteres no permitidos o supera el límite..
+        /// </summary>
+        public static string Profile_InvalidBiography {
+            get {
+                return ResourceManager.GetString("Profile_InvalidBiography", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cargando perfil….
+        /// </summary>
+        public static string Profile_Loading {
+            get {
+                return ResourceManager.GetString("Profile_Loading", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Misiones completadas:.
         /// </summary>
@@ -1094,7 +3911,376 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Profile_Missions", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Carga los datos de tu perfil..
+        /// </summary>
+        public static string Profile_NotLoaded {
+            get {
+                return ResourceManager.GetString("Profile_NotLoaded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos encontrar el perfil solicitado..
+        /// </summary>
+        public static string Profile_ProfileNotFound {
+            get {
+                return ResourceManager.GetString("Profile_ProfileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos cargar o guardar los datos del perfil. Inténtalo nuevamente..
+        /// </summary>
+        public static string Profile_ProfileUnavailable {
+            get {
+                return ResourceManager.GetString("Profile_ProfileUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Este perfil es de solo lectura..
+        /// </summary>
+        public static string Profile_PublicReadOnly {
+            get {
+                return ResourceManager.GetString("Profile_PublicReadOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Perfil del jugador.
+        /// </summary>
+        public static string Profile_PublicTitle {
+            get {
+                return ResourceManager.GetString("Profile_PublicTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Actualizar perfil.
+        /// </summary>
+        public static string Profile_RetryLoad {
+            get {
+                return ResourceManager.GetString("Profile_RetryLoad", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Guardar cambios.
+        /// </summary>
+        public static string Profile_SaveChanges {
+            get {
+                return ResourceManager.GetString("Profile_SaveChanges", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Biografía guardada..
+        /// </summary>
+        public static string Profile_SaveSucceeded {
+            get {
+                return ResourceManager.GetString("Profile_SaveSucceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No pudimos confirmar el guardado. Pulsa Actualizar perfil antes de volver a guardar..
+        /// </summary>
+        public static string Profile_SaveUnconfirmed {
+            get {
+                return ResourceManager.GetString("Profile_SaveUnconfirmed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Guardando biografía….
+        /// </summary>
+        public static string Profile_Saving {
+            get {
+                return ResourceManager.GetString("Profile_Saving", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Seleccionar foto de perfil.
+        /// </summary>
+        public static string Profile_SelectImage {
+            get {
+                return ResourceManager.GetString("Profile_SelectImage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El contador de misiones completadas no está disponible..
+        /// </summary>
+        public static string Profile_StatisticsPending {
+            get {
+                return ResourceManager.GetString("Profile_StatisticsPending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a MI PERFIL.
+        /// </summary>
+        public static string Profile_Title {
+            get {
+                return ResourceManager.GetString("Profile_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No disponible.
+        /// </summary>
+        public static string Profile_Unavailable {
+            get {
+                return ResourceManager.GetString("Profile_Unavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ver perfil.
+        /// </summary>
+        public static string Profile_ViewPublicProfile {
+            get {
+                return ResourceManager.GetString("Profile_ViewPublicProfile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ya utilizaste la radio en este intento..
+        /// </summary>
+        public static string Radio_Error_AlreadyCommunicatedThisAttempt {
+            get {
+                return ResourceManager.GetString("Radio_Error_AlreadyCommunicatedThisAttempt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Espera a que termine la baza para comunicar..
+        /// </summary>
+        public static string Radio_Error_CannotCommunicateDuringActiveTrick {
+            get {
+                return ResourceManager.GetString("Radio_Error_CannotCommunicateDuringActiveTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Esa carta ya no está en tu mano..
+        /// </summary>
+        public static string Radio_Error_CardNotInHand {
+            get {
+                return ResourceManager.GetString("Radio_Error_CardNotInHand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La radio todavía no está habilitada en esta misión..
+        /// </summary>
+        public static string Radio_Error_DisruptedUntilTrick {
+            get {
+                return ResourceManager.GetString("Radio_Error_DisruptedUntilTrick", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La solicitud de radio no es válida..
+        /// </summary>
+        public static string Radio_Error_InvalidSubmission {
+            get {
+                return ResourceManager.GetString("Radio_Error_InvalidSubmission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La carta o posición no cumple las reglas de comunicación..
+        /// </summary>
+        public static string Radio_Error_InvalidTokenPositionForCard {
+            get {
+                return ResourceManager.GetString("Radio_Error_InvalidTokenPositionForCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La partida no está disponible..
+        /// </summary>
+        public static string Radio_Error_MatchUnavailable {
+            get {
+                return ResourceManager.GetString("Radio_Error_MatchUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El intento ya terminó..
+        /// </summary>
+        public static string Radio_Error_MissionAttemptFinished {
+            get {
+                return ResourceManager.GetString("Radio_Error_MissionAttemptFinished", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Termina primero la selección de objetivos..
+        /// </summary>
+        public static string Radio_Error_MissionPreparationRequired {
+            get {
+                return ResourceManager.GetString("Radio_Error_MissionPreparationRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo confirmar la comunicación. Puedes comprobar la solicitud pendiente..
+        /// </summary>
+        public static string Radio_Error_OperationUnavailable {
+            get {
+                return ResourceManager.GetString("Radio_Error_OperationUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No puedes comunicar en esta partida..
+        /// </summary>
+        public static string Radio_Error_ParticipantNotAllowed {
+            get {
+                return ResourceManager.GetString("Radio_Error_ParticipantNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Hay demasiadas solicitudes. Espera un momento..
+        /// </summary>
+        public static string Radio_Error_RequestLimitReached {
+            get {
+                return ResourceManager.GetString("Radio_Error_RequestLimitReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El capitán te asignó silencio de radio durante este intento..
+        /// </summary>
+        public static string Radio_Error_SilencedByCaptain {
+            get {
+                return ResourceManager.GetString("Radio_Error_SilencedByCaptain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No puedes revelar una carta K por radio..
+        /// </summary>
+        public static string Radio_Error_SpecialCardNotAllowed {
+            get {
+                return ResourceManager.GetString("Radio_Error_SpecialCardNotAllowed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La mesa cambió. Revisa el estado y selecciona de nuevo..
+        /// </summary>
+        public static string Radio_Error_StaleMatchState {
+            get {
+                return ResourceManager.GetString("Radio_Error_StaleMatchState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La identidad de comunicación no coincide con la solicitud original..
+        /// </summary>
+        public static string Radio_Error_SubmissionIdentityReused {
+            get {
+                return ResourceManager.GetString("Radio_Error_SubmissionIdentityReused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a El intento cambió. Revisa tu mano antes de comunicar..
+        /// </summary>
+        public static string Radio_Error_WrongMissionAttempt {
+            get {
+                return ResourceManager.GetString("Radio_Error_WrongMissionAttempt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Radio — revelar una carta.
+        /// </summary>
+        public static string Radio_Label_Communicate {
+            get {
+                return ResourceManager.GetString("Radio_Label_Communicate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Una vez por intento y antes de comenzar una baza. Selecciona una carta normal mayor, menor o única de su palo; con interferencia se oculta la posición..
+        /// </summary>
+        public static string Radio_Label_Help {
+            get {
+                return ResourceManager.GetString("Radio_Label_Help", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ya jugada.
+        /// </summary>
+        public static string Radio_Label_Played {
+            get {
+                return ResourceManager.GetString("Radio_Label_Played", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Revelar.
+        /// </summary>
+        public static string Radio_Label_Reveal {
+            get {
+                return ResourceManager.GetString("Radio_Label_Reveal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Posición oculta.
+        /// </summary>
+        public static string Radio_Marker_Hidden {
+            get {
+                return ResourceManager.GetString("Radio_Marker_Hidden", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La mayor del palo.
+        /// </summary>
+        public static string Radio_Marker_Highest {
+            get {
+                return ResourceManager.GetString("Radio_Marker_Highest", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La menor del palo.
+        /// </summary>
+        public static string Radio_Marker_Lowest {
+            get {
+                return ResourceManager.GetString("Radio_Marker_Lowest", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a .
+        /// </summary>
+        public static string Radio_Marker_None {
+            get {
+                return ResourceManager.GetString("Radio_Marker_None", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a La única del palo.
+        /// </summary>
+        public static string Radio_Marker_Only {
+            get {
+                return ResourceManager.GetString("Radio_Marker_Only", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Busca una cadena traducida similar a Confirmar.
         /// </summary>
@@ -1103,7 +4289,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("RecoverPassword_ConfirmButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Se envío un correo a tu cuenta para cambiar la contraseña.
         /// </summary>
@@ -1112,7 +4298,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("RecoverPassword_EmailSend", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ingresa el código que llegó a tu correo:.
         /// </summary>
@@ -1121,7 +4307,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("RecoverPassword_Information", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Reenviar código.
         /// </summary>
@@ -1130,7 +4316,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("RecoverPassword_ResendCode", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Recuperar contraseña.
         /// </summary>
@@ -1139,7 +4325,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("RecoverPassword_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Escriba nuevamente la contraseña.
         /// </summary>
@@ -1148,7 +4334,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_ConfirmPassword", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Correo.
         /// </summary>
@@ -1157,7 +4343,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_Email", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * El correo ya se encuentra registrado, ingrese otro.
         /// </summary>
@@ -1166,7 +4352,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_EmailAlreadyRegistered", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Este correo está bloqueado permanentemente y no puede usarse para registrar otra cuenta..
         /// </summary>
@@ -1175,7 +4361,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_EmailPermanentlyBlocked", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Debes ingresar un correo.
         /// </summary>
@@ -1184,7 +4370,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_EmptyEmail", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Debes ingresar una contraseña.
         /// </summary>
@@ -1193,7 +4379,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_EmptyPassword", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Debes ingresar de nuevo la contraseña.
         /// </summary>
@@ -1202,7 +4388,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_EmptyPasswordConfirmation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Debes ingresar un usuario.
         /// </summary>
@@ -1211,7 +4397,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_EmptyUsername", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Ingresa un correo valido.
         /// </summary>
@@ -1220,7 +4406,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_InvalidEmail", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Contraseña.
         /// </summary>
@@ -1229,7 +4415,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_Password", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * Las contraseñas no coinciden.
         /// </summary>
@@ -1238,7 +4424,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_PasswordMismatch", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * La contraseña debe tener al menos 8 caracteres.
         /// </summary>
@@ -1247,7 +4433,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_PasswordRuleLength", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * La contraseña debe tener al menos un número.
         /// </summary>
@@ -1256,7 +4442,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_PasswordRuleNumber", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * La contraseña debe tener al menos un caracter especial.
         /// </summary>
@@ -1265,7 +4451,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_PasswordRuleSpecialChar", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * La contraseña debe tener al menos 8 caracteres
         ///* La contraseña debe tener al menos un caracter especial
@@ -1276,16 +4462,16 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_Restrictions", resourceCulture);
             }
         }
-        
+
         /// <summary>
-        ///   Busca una cadena traducida similar a ENTRAR.
+        ///   Busca una cadena traducida similar a REGISTER.
         /// </summary>
         public static string Register_SubmitButton {
             get {
                 return ResourceManager.GetString("Register_SubmitButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Registro completado exitosamente..
         /// </summary>
@@ -1294,7 +4480,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_Success", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Registrarse.
         /// </summary>
@@ -1303,7 +4489,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Usuario.
         /// </summary>
@@ -1312,7 +4498,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_Username", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a * El nombre de usuario ya se encuentra registrado, ingrese otro.
         /// </summary>
@@ -1321,7 +4507,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("Register_UsernameAlreadyRegistered", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Total de experiencia.
         /// </summary>
@@ -1330,7 +4516,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ScoreBoard_Experience", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Perfil del jugador.
         /// </summary>
@@ -1339,7 +4525,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ScoreBoard_PlayerProfile", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Puesto.
         /// </summary>
@@ -1348,7 +4534,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ScoreBoard_Position", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Tabla de puntuaciones: Mayor número de experiencia.
         /// </summary>
@@ -1357,7 +4543,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("ScoreBoard_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Inglés.
         /// </summary>
@@ -1366,7 +4552,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("SelectLanguage_EnglishButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Español.
         /// </summary>
@@ -1375,7 +4561,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("SelectLanguage_SpanishButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Seleccionar idioma.
         /// </summary>
@@ -1384,7 +4570,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("SelectLanguage_Title", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Ingresa el usuario para enviar la solicitud:.
         /// </summary>
@@ -1393,7 +4579,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("SendFriendRequest_Information", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Solicitudes de amistad enviadas:.
         /// </summary>
@@ -1402,7 +4588,7 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("SendFriendRequest_RequestsSent", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Enviar.
         /// </summary>
@@ -1411,242 +4597,13 @@ namespace View.Properties.Langs {
                 return ResourceManager.GetString("SendFriendRequest_SendButton", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Busca una cadena traducida similar a Enviar solicitud de amistad.
         /// </summary>
-        public static string FriendsBar_InviteButton {
-            get {
-                return ResourceManager.GetString("FriendsBar_InviteButton", resourceCulture);
-            }
-        }
-        
-        public static string FriendsBar_Missions {
-            get {
-                return ResourceManager.GetString("FriendsBar_Missions", resourceCulture);
-            }
-        }
-        
-        public static string FriendsBar_Players {
-            get {
-                return ResourceManager.GetString("FriendsBar_Players", resourceCulture);
-            }
-        }
-        
         public static string SendFriendRequest_Title {
             get {
                 return ResourceManager.GetString("SendFriendRequest_Title", resourceCulture);
-            }
-        }
-
-        public static string Lobby_StartGameButton {
-            get {
-                return ResourceManager.GetString("Lobby_StartGameButton", resourceCulture);
-            }
-        }
-
-        public static string GameMatch_Mission {
-            get {
-                return ResourceManager.GetString("GameMatch_Mission", resourceCulture);
-            }
-        }
-
-        public static string GameMatch_Trick {
-            get {
-                return ResourceManager.GetString("GameMatch_Trick", resourceCulture);
-            }
-        }
-        public static string Profile_Title
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Title", resourceCulture);
-            }
-        }
-
-        public static string Profile_ChangePhoto
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_ChangePhoto", resourceCulture);
-            }
-        }
-
-        public static string Profile_EditBiography
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_EditBiography", resourceCulture);
-            }
-        }
-
-        public static string Profile_EmptyBiography
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_EmptyBiography", resourceCulture);
-            }
-        }
-
-        public static string Profile_EditingPending
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_EditingPending", resourceCulture);
-            }
-        }
-
-        public static string Profile_SelectImage
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_SelectImage", resourceCulture);
-            }
-        }
-
-        public static string Profile_ImageFileFilter
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_ImageFileFilter", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_Uploading
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_Uploading", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_UploadSucceeded
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_UploadSucceeded", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_ImageSizeExceeded
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_ImageSizeExceeded", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_InvalidImageFormat
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_InvalidImageFormat", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_ImageDimensionsExceeded
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_ImageDimensionsExceeded", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_AuthenticationRequired
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_AuthenticationRequired", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_ImageServiceBusy
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_ImageServiceBusy", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_ImageFileUnavailable
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_ImageFileUnavailable", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_ImageStorageUnavailable
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_ImageStorageUnavailable", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_ImageConnectionUnavailable
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_ImageConnectionUnavailable", resourceCulture);
-            }
-        }
-
-        public static string Profile_Image_OperationFailed
-        {
-            get
-            {
-                return ResourceManager.GetString("Profile_Image_OperationFailed", resourceCulture);
-            }
-        }
-
-
-        public static string Common_GameTitle_FirstLineCardLetter_Label {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_FirstLineCardLetter_Label",
-                    resourceCulture);
-            }
-        }
-
-        public static string Common_GameTitle_FirstLinePrefix_Label {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_FirstLinePrefix_Label",
-                    resourceCulture);
-            }
-        }
-
-        public static string Common_GameTitle_FirstLineSuffix_Label {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_FirstLineSuffix_Label",
-                    resourceCulture);
-            }
-        }
-
-        public static string Common_GameTitle_SecondLineCardLetter_Label {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_SecondLineCardLetter_Label",
-                    resourceCulture);
-            }
-        }
-
-        public static string Common_GameTitle_SecondLinePrefix_Label {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_SecondLinePrefix_Label",
-                    resourceCulture);
-            }
-        }
-
-        public static string Common_GameTitle_SecondLineSuffix_Label {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_SecondLineSuffix_Label",
-                    resourceCulture);
-            }
-        }
-
-        public static string Common_GameTitle_Title {
-            get {
-                return ResourceManager.GetString("Common_GameTitle_Title",
-                    resourceCulture);
             }
         }
     }
