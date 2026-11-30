@@ -806,7 +806,7 @@
   <data name="MissionRole_Label_HeartProgress" xml:space="preserve"><value>Hearts captured:</value></data>
   <data name="Match_Tooltip_CommunicationToken" xml:space="preserve"><value>Radio communication token. Click to activate communication mode and select a card.</value></data>
   <data name="Match_Notice_CommunicationActive" xml:space="preserve"><value>Communication mode active: Click a highlighted card to reveal it to the crew.</value></data>
-  <data name="Match_Button_DistressSignal" xml:space="preserve"><value>Distress Signal</value></data>
+  <data name="Match_Button_DistressSignal" xml:space="preserve"><value>Distress signal: exchange one card. Available before the first trick and before anyone communicates a card; once per attempt only.</value></data>
   <data name="Match_Distress_Title" xml:space="preserve"><value>Send Distress Signal</value></data>
   <data name="Match_Distress_Notice" xml:space="preserve"><value>Each crew member will pass one card to their neighbor. Penalty: +1 mission attempt.</value></data>
   <data name="Match_Distress_SelectDirection" xml:space="preserve"><value>Pass direction:</value></data>
@@ -816,23 +816,23 @@
   <data name="Match_Distress_WaitingVotes" xml:space="preserve"><value>Waiting for crew</value></data>
   <data name="Match_Button_Confirm" xml:space="preserve"><value>Confirm Pass</value></data>
   <data name="Match_Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Match_Distress_Vote_Accept" xml:space="preserve"><value>Vote to Accept / Pass</value></data>
-  <data name="Match_Distress_Vote_Reject" xml:space="preserve"><value>Vote Against / Reject</value></data>
+  <data name="Match_Distress_Vote_Accept" xml:space="preserve"><value>Accept exchange</value></data>
+  <data name="Match_Distress_Vote_Reject" xml:space="preserve"><value>Reject exchange</value></data>
   <data name="Match_Distress_Cancel_Proposal" xml:space="preserve"><value>Cancel Proposal</value></data>
   <data name="Match_Distress_Proposed_By" xml:space="preserve"><value>has proposed using the Distress Signal.</value></data>
-  <data name="Match_Distress_Waiting_Progress" xml:space="preserve"><value>Waiting for crew:</value></data>
+  <data name="Match_Distress_Waiting_Progress" xml:space="preserve"><value>Players who completed this step:</value></data>
   <data name="Match_Distress_Vote_Registered" xml:space="preserve"><value>Your vote has been recorded.</value></data>
-  <data name="Match_Distress_RejectedNotice" xml:space="preserve"><value>The distress signal was rejected or cancelled.</value></data>
-  <data name="Match_Distress_ConfirmInitiate" xml:space="preserve"><value>Do you want to initiate a crew vote to use the distress signal (+1 attempt)?</value></data>
+  <data name="Match_Distress_RejectedNotice" xml:space="preserve"><value>The distress signal was rejected or cancelled. No cards were exchanged.</value></data>
+  <data name="Match_Distress_ConfirmInitiate" xml:space="preserve"><value>Propose exchanging one card with the adjacent player. First, everyone votes on using the signal; then they choose a direction. Using it adds 1 mission attempt.</value></data>
   <data name="Match_Distress_Button_Initiate" xml:space="preserve"><value>Start Vote</value></data>
-  <data name="Match_Distress_UsageQuestion" xml:space="preserve"><value>Do you accept using the distress signal to pass 1 card to your neighbor? Penalty: +1 mission attempt.</value></data>
-  <data name="Match_Distress_DirectionQuestion" xml:space="preserve"><value>The crew approved the distress signal! Vote on the direction cards will be passed:</value></data>
-  <data name="Match_Distress_CardSelectPrompt" xml:space="preserve"><value>Agreed direction. Select one card from your hand to transfer (except rockets):</value></data>
+  <data name="Match_Distress_UsageQuestion" xml:space="preserve"><value>Do you accept the exchange? If everyone accepts, you will vote left or right and each player will choose one normal card to pass. Using the signal adds 1 mission attempt.</value></data>
+  <data name="Match_Distress_DirectionQuestion" xml:space="preserve"><value>Everyone accepted. Vote on which direction to pass the cards. Every player will pass one card in the agreed direction.</value></data>
+  <data name="Match_Distress_CardSelectPrompt" xml:space="preserve"><value>Select one normal card from the list. Special K cards cannot be passed. Check your selected card, then press “Confirm card pass”.</value></data>
   <data name="Match_Distress_SelectedCard" xml:space="preserve"><value>Selected card:</value></data>
   <data name="Match_Distress_Button_ConfirmPass" xml:space="preserve"><value>Confirm Card Pass</value></data>
-  <data name="Match_Distress_WaitingUsage" xml:space="preserve"><value>Vote recorded. Waiting for crew votes:</value></data>
-  <data name="Match_Distress_WaitingDirection" xml:space="preserve"><value>Direction voted. Waiting for direction votes:</value></data>
-  <data name="Match_Distress_WaitingCards" xml:space="preserve"><value>Card confirmed. Waiting for all players to select their card:</value></data>
+  <data name="Match_Distress_WaitingUsage" xml:space="preserve"><value>Your vote was recorded. Wait for the other players to vote on the exchange.</value></data>
+  <data name="Match_Distress_WaitingDirection" xml:space="preserve"><value>Your direction was recorded. Wait for the other players to vote left or right.</value></data>
+  <data name="Match_Distress_WaitingCards" xml:space="preserve"><value>Your card is confirmed. The exchange will take place when everyone has confirmed their card.</value></data>
   <data name="Common_GameTitle_FirstLinePrefix_Label" xml:space="preserve">
     <value>Trick-Taking</value>
   </data>
