@@ -61,6 +61,9 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
+    <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
+    <Reference Include="System.ServiceModel" />
+    <ProjectReference Include="..\Server\Services\Services.csproj"><Name>Services</Name></ProjectReference>
     <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
     <ProjectReference Include="..\Client\ViewModel\ViewModel.csproj"><Name>ViewModel</Name></ProjectReference>
     <ProjectReference Include="..\Client\Model\Model.csproj"><Name>Model</Name></ProjectReference>

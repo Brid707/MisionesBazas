@@ -22,14 +22,14 @@ namespace View.Services
             var model = new PasswordResetViewModel(ClientLoggingRuntime.CreateAccountCredentialServices(),
                 authorizationToken);
             Show(new PasswordReset(model));
-            return model.WasPasswordUpdated;
+            return model.RequiresSignIn;
         }
 
         public bool ChangeOwnPassword()
         {
             var model = new ChangePasswordViewModel(ClientLoggingRuntime.CreateAccountCredentialServices());
             Show(new ChangePassword(model));
-            return model.WasPasswordUpdated;
+            return model.RequiresSignIn;
         }
 
         private static void Show(Window window)

@@ -35,6 +35,8 @@ namespace ViewModel.ViewModels
         public event Action RequestClose;
         public bool RequiresCurrentPassword { get; }
         public bool WasPasswordUpdated { get; private set; }
+        public bool IsPasswordUpdateUnconfirmed { get; private set; }
+        public bool RequiresSignIn => WasPasswordUpdated || IsPasswordUpdateUnconfirmed;
 
         public string CurrentPassword
         {
@@ -88,7 +90,7 @@ namespace ViewModel.ViewModels
 
         private bool CanConfirm()
         {
-            return !_isDisposed && !IsBusy && !WasPasswordUpdated && AccountCredentialRules.IsPasswordValid(
+            return !_isDisposed && !IsBusy && !RequiresSignIn && AccountCredentialRules.IsPasswordValid(
                 NewPassword) && NewPassword == ConfirmPassword && (!RequiresCurrentPassword ||
                 !string.IsNullOrEmpty(CurrentPassword));
         }
@@ -125,15 +127,21 @@ namespace ViewModel.ViewModels
             {
                 CompleteUpdate();
             }
+            else if (notice.Status == "PasswordUpdateUnconfirmed")
+            {
+                IsPasswordUpdateUnconfirmed = true;
+                ClearPasswords();
+                OnPropertyChanged(nameof(IsPasswordUpdateUnconfirmed));
+                OnPropertyChanged(nameof(RequiresSignIn));
+            }
         }
 
         private void CompleteUpdate()
         {
             WasPasswordUpdated = true;
-            CurrentPassword = string.Empty;
-            NewPassword = string.Empty;
-            ConfirmPassword = string.Empty;
+            ClearPasswords();
             OnPropertyChanged(nameof(WasPasswordUpdated));
+            OnPropertyChanged(nameof(RequiresSignIn));
         }
 
         private bool CanCloseDialog()
@@ -149,6 +157,11 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _isDisposed = true;
+            ClearPasswords();
+        }
+
+        private void ClearPasswords()
+        {
             CurrentPassword = string.Empty;
             NewPassword = string.Empty;
             ConfirmPassword = string.Empty;

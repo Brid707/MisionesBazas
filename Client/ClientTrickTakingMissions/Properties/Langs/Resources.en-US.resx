@@ -915,4 +915,5 @@
   <data name="Credential_CodeExpired" xml:space="preserve"><value>The code expired. Request a new one.</value></data>
   <data name="Credential_CodeUnavailable" xml:space="preserve"><value>This code is no longer available. Use the most recent code or request another.</value></data>
   <data name="Credential_AttemptsExceeded" xml:space="preserve"><value>The attempt limit for this code was reached. Request a new one after the waiting period.</value></data>
+  <data name="Credential_PasswordUpdateUnconfirmed" xml:space="preserve"><value>We could not confirm the change. Try signing in with the new password. If that does not work, recover your password.</value></data>
 </root>

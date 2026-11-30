@@ -23,8 +23,10 @@ namespace Services.Contracts
         /// <summary>Returns a challenge decision or recovery authorization without infrastructure details.</summary>
         [OperationContract]
         AccountCredentialNotice ConfirmRecoveryCode(AccountCredentialSubmission submission);
+        /// <summary>May return PasswordUpdateUnconfirmed; callers must not automatically resend.</summary>
         [OperationContract]
         AccountCredentialNotice ResetPassword(AccountCredentialSubmission submission);
+        /// <summary>May return PasswordUpdateUnconfirmed without asserting session revocation.</summary>
         [OperationContract]
         AccountCredentialNotice ChangeOwnPassword(AccountCredentialSubmission submission);
     }

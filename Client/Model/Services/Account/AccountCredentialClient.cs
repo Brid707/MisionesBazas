@@ -36,7 +36,8 @@ namespace Model.Services
                 factory = new ChannelFactory<IAccountCredentialService>("AccountCredentialEndpoint");
                 IAccountCredentialService service = factory.CreateChannel();
                 channel = (IClientChannel)service;
-                notice = Invoke(service, operation, submission);
+                channel.Open();
+                notice = ExecuteSubmittedRequest(service, operation, submission);
             }
             catch (CommunicationException)
             {
@@ -61,6 +62,41 @@ namespace Model.Services
             }
 
             return notice;
+        }
+
+        internal AccountCredentialNotice ExecuteSubmittedRequest(IAccountCredentialService service,
+            AccountCredentialOperation operation, AccountCredentialSubmission submission)
+        {
+            var notice = new AccountCredentialNotice { Status = "Unavailable" };
+            try
+            {
+                notice = Invoke(service, operation, submission);
+            }
+            catch (CommunicationException)
+            {
+                notice = UnconfirmedSubmission(operation);
+            }
+            catch (TimeoutException)
+            {
+                notice = UnconfirmedSubmission(operation);
+            }
+            catch (InvalidOperationException)
+            {
+                notice = UnconfirmedSubmission(operation);
+            }
+
+            return notice;
+        }
+
+        private AccountCredentialNotice UnconfirmedSubmission(AccountCredentialOperation operation)
+        {
+            _logger.Warning("Account credential response was not confirmed; request will not be resent.");
+            bool isPasswordUpdate = operation == AccountCredentialOperation.ResetPassword ||
+                operation == AccountCredentialOperation.ChangeOwnPassword;
+            return new AccountCredentialNotice
+            {
+                Status = isPasswordUpdate ? "PasswordUpdateUnconfirmed" : "Unavailable"
+            };
         }
 
         private static AccountCredentialNotice Invoke(IAccountCredentialService service,

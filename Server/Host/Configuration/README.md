@@ -142,3 +142,30 @@ tras un reenvío aceptado. El servidor mantiene las validaciones aun con un clie
 No se publica el contador de intentos ni se añaden tablas o campos WCF.
 Estándar v2.4: 2.14.1 (resultados coherentes), 16.2.2 y 16.2.3 (traducción y rechazos),
 14 y 15 (recursos localizados y MVVM). El enum interno no se serializa ni depende de WCF.
+
+## Desconexión durante el cambio de contraseña
+
+ResetPassword y ChangeOwnPassword pueden devolver PasswordUpdateUnconfirmed. Significa que
+no hay confirmación suficiente: no representa éxito ni acredita que SQL haya revertido.
+El cliente abre el canal antes de invocar; los fallos anteriores a la invocación mantienen
+Unavailable. Una respuesta perdida después de comenzar la llamada se clasifica conservadoramente
+como no confirmada. No se reenvía automáticamente ninguna de las operaciones.
+
+AccountCredentialDatabase ya conserva la excepción interna y registra solo su categoría.
+No se añade una clasificación de precisión ficticia: su envoltura abarca apertura, ejecución
+y Commit, por lo que el servicio clasifica conservadoramente los fallos de almacenamiento
+de las operaciones de contraseña. Los demás flujos conservan sus resultados existentes.
+No se modifica AccountCredentialStorageException ni el esquema SQL.
+
+El ViewModel limpia las entradas y bloquea nuevos envíos cuando el resultado es incierto.
+RequiresSignIn distingue la navegación de WasPasswordUpdated, que solo se activa tras éxito
+confirmado. Los diálogos indican al llamador que salga del flujo; el perfil limpia únicamente
+su sesión local y vuelve al login. No se afirma que el servidor haya revocado una sesión.
+El permiso de recuperación sigue consumiéndose antes de persistir y no vuelve a habilitarse.
+Si la contraseña nueva no funciona, se inicia una recuperación nueva con otro código.
+
+Estándar v2.4: 2.14.1 (resultado coherente), 9.2.1 (causa original en persistencia),
+9.3.3 (fallo específico y respuesta segura), 14 y 15 (localización y MVVM), 16.2.3 (resultado
+público documentado). Se conserva la forma de los contratos WCF y se agrega únicamente un
+valor de Status; deben desplegarse cliente y servidor actualizados para mostrar el aviso.
+Las pruebas simulan pérdida antes y después de persistir sin tocar la base real ni enviar correos.

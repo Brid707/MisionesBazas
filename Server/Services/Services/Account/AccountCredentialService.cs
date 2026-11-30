@@ -61,16 +61,16 @@ namespace Services.Services
 
         public AccountCredentialNotice ResetPassword(AccountCredentialSubmission submission)
         {
-            return Execute(submission, _coordinator.ResetPassword);
+            return Execute(submission, _coordinator.ResetPassword, true);
         }
 
         public AccountCredentialNotice ChangeOwnPassword(AccountCredentialSubmission submission)
         {
-            return Execute(submission, _coordinator.ChangeOwnPassword);
+            return Execute(submission, _coordinator.ChangeOwnPassword, true);
         }
 
         private AccountCredentialNotice Execute(AccountCredentialSubmission submission,
-            Func<AccountCredentialRequest, AccountCredentialOutcome> operation)
+            Func<AccountCredentialRequest, AccountCredentialOutcome> operation, bool isPasswordUpdate = false)
         {
             AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
             try
@@ -89,16 +89,20 @@ namespace Services.Services
             }
             catch (AccountCredentialStorageException)
             {
-                outcome = AccountCredentialOutcome.Rejected("Unavailable");
+                outcome = AccountCredentialOutcome.Rejected(isPasswordUpdate
+                    ? "PasswordUpdateUnconfirmed" : "Unavailable");
             }
             catch (InvalidOperationException)
             {
                 _logger.Warning("Account credential dependency is unavailable.");
-                outcome = AccountCredentialOutcome.Rejected("Unavailable");
+                outcome = AccountCredentialOutcome.Rejected(isPasswordUpdate
+                    ? "PasswordUpdateUnconfirmed" : "Unavailable");
             }
             catch (TimeoutException)
             {
-                outcome = AccountCredentialOutcome.Rejected("Unavailable");
+                _logger.Warning("Account credential operation timed out; result may be unconfirmed.");
+                outcome = AccountCredentialOutcome.Rejected(isPasswordUpdate
+                    ? "PasswordUpdateUnconfirmed" : "Unavailable");
             }
 
             return new AccountCredentialNotice
