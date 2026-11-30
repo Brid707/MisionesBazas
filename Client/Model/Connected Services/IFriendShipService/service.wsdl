@@ -38,7 +38,7 @@
       <xsd:import namespace="http://tempuri.org/" />
       <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
       <xsd:import namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts.Friendship" />
-      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Services.DTO" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IFriendshipService_SubscribeSocialEvents_InputMessage">

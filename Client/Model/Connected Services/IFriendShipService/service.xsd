@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts.Friendship" />
-  <xs:import namespace="http://schemas.datacontract.org/2004/07/Services.DTO" />
+  <xs:import namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts" />
   <xs:element name="SubscribeSocialEvents">
     <xs:complexType>
       <xs:sequence>
@@ -41,7 +41,7 @@
   <xs:element name="BlockPlayerResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Services.DTO" minOccurs="0" name="BlockPlayerResult" nillable="true" type="q2:OperationResult" />
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Services.DataContracts" minOccurs="0" name="BlockPlayerResult" nillable="true" type="q2:OperationResult" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -56,7 +56,7 @@
   <xs:element name="UnblockPlayerResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Services.DTO" minOccurs="0" name="UnblockPlayerResult" nillable="true" type="q3:OperationResult" />
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Services.DataContracts" minOccurs="0" name="UnblockPlayerResult" nillable="true" type="q3:OperationResult" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -71,7 +71,7 @@
   <xs:element name="RemoveFriendResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Services.DTO" minOccurs="0" name="RemoveFriendResult" nillable="true" type="q4:OperationResult" />
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Services.DataContracts" minOccurs="0" name="RemoveFriendResult" nillable="true" type="q4:OperationResult" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
