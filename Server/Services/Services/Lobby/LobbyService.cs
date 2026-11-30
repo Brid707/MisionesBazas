@@ -94,7 +94,7 @@ namespace Services.Services
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
             _distressSignalService = new LobbyDistressSignalService(_lobbyUseCase, PublishMatchStateChange,
-                EnsureMatchActionSessionBudget, EnsureMatchParticipantAllowed);
+                EnsureDistressRequestAllowed);
             _matchDepartureService = new LobbyMatchDepartureService(_lobbyUseCase, new LobbyMatchDepartureCallbacks
             {
                 BroadcastMatchStateChanged = PublishMatchStateChange,
@@ -885,6 +885,12 @@ namespace Services.Services
             DepartureResolutionVoteSubmission submission, int participantUserId)
         {
             return _matchDepartureService.SubmitDepartureResolutionVote(submission, participantUserId);
+        }
+
+        private void EnsureDistressRequestAllowed(string lobbyCode, int participantUserId)
+        {
+            EnsureMatchActionSessionBudget();
+            EnsureMatchParticipantAllowed(lobbyCode, participantUserId);
         }
 
         private void EnsureMatchActionSessionBudget()

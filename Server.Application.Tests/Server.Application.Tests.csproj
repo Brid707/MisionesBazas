@@ -67,6 +67,8 @@
     <Reference Include="System.Xml.Linq" />
     <Compile Include="Match\TestsMissionEvaluationMapping.cs" />
     <Compile Include="Match\TestsMatchGameplayEnumMapping.cs" />
+    <Compile Include="Match\TestsDistressSignalCorrections.cs" />
+    <ProjectReference Include="..\Client\ClientTrickTakingMissions\View.csproj"><Name>View</Name></ProjectReference>
     <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
     <Compile Include="AccountCredentials\TestsCredentialClientFailures.cs" />
     <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />

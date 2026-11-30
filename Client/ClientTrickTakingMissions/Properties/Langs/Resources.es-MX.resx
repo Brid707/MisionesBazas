@@ -966,4 +966,17 @@
   <data name="Profile_ConnectionFailed" xml:space="preserve"><value>No pudimos conectar para cargar este perfil. Comprueba tu conexión e inténtalo nuevamente.</value></data>
   <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en cargar el perfil. Inténtalo nuevamente.</value></data>
   <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión del perfil por un problema de configuración del cliente.</value></data>
+  <data name="Distress_Error_InvalidSubmission" xml:space="preserve"><value>No se pudo procesar la solicitud de socorro. Actualiza la partida e inténtalo de nuevo.</value></data>
+  <data name="Distress_Error_MatchUnavailable" xml:space="preserve"><value>La partida ya no está disponible. Regresa a la sala.</value></data>
+  <data name="Distress_Error_ParticipantNotAllowed" xml:space="preserve"><value>No tienes permiso para usar la señal en esta partida.</value></data>
+  <data name="Distress_Error_WrongMissionAttempt" xml:space="preserve"><value>La misión cambió. Espera a que se actualice la partida.</value></data>
+  <data name="Distress_Error_MissionPreparationRequired" xml:space="preserve"><value>La señal sólo se puede usar después de preparar la misión y antes de jugar la primera carta.</value></data>
+  <data name="Distress_Error_MissionAttemptFinished" xml:space="preserve"><value>Este intento ya terminó. Espera al siguiente intento o misión.</value></data>
+  <data name="Distress_Error_DistressAlreadyUsed" xml:space="preserve"><value>La señal de socorro ya se utilizó en este intento.</value></data>
+  <data name="Distress_Error_TrickAlreadyStarted" xml:space="preserve"><value>Ya comenzó la primera baza. La señal de socorro no está disponible.</value></data>
+  <data name="Distress_Error_RadioAlreadyUsed" xml:space="preserve"><value>Alguien ya comunicó una carta. La señal de socorro no está disponible en este intento.</value></data>
+  <data name="Distress_Error_CardNotInHand" xml:space="preserve"><value>La carta elegida ya no está en tu mano. Selecciona otra carta de la lista actualizada.</value></data>
+  <data name="Distress_Error_SpecialCardNotAllowed" xml:space="preserve"><value>No puedes pasar una K especial. Elige una carta normal.</value></data>
+  <data name="Distress_Error_InvalidStepTransition" xml:space="preserve"><value>La votación o el intercambio avanzó a otro paso. Espera a que se actualice la partida.</value></data>
+  <data name="Distress_Error_OperationUnavailable" xml:space="preserve"><value>La señal de socorro no está disponible en este momento. Inténtalo de nuevo más tarde.</value></data>
 </root>

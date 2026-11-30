@@ -124,7 +124,6 @@
     <Compile Include="DataContracts\Match\Tricks\MatchCardPlay.cs" />
     <Compile Include="DataContracts\Match\Tricks\MatchRejectionReason.cs" />
     <Compile Include="DataContracts\Match\Tricks\PlayerMatchSnapshot.cs" />
-    <Compile Include="Mapping\MatchEnumMapper.cs" />
     <Compile Include="Mapping\MatchGameplayMapper.cs" />
     <Compile Include="Mapping\MatchGameplayContractEnumMapper.cs" />
     <Compile Include="Mapping\MissionEvaluationContractMapper.cs" />

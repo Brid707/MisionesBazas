@@ -14,18 +14,16 @@ namespace Services.Services
         private const int MaximumMatchActionLobbyCodeLength = 16;
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action _ensureSessionBudget;
-        private readonly Action<string, int> _ensureParticipantAllowed;
+        private readonly Action<string, int> _ensureRequestAllowed;
 
         public LobbyDistressSignalService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
-            Action ensureSessionBudget, Action<string, int> ensureParticipantAllowed)
+            Action<string, int> ensureRequestAllowed)
         {
             _lobbyUseCase = lobbyUseCase ?? throw new ArgumentNullException(nameof(lobbyUseCase));
             _broadcastMatchStateChanged = broadcastMatchStateChanged ??
                 throw new ArgumentNullException(nameof(broadcastMatchStateChanged));
-            _ensureSessionBudget = ensureSessionBudget ?? throw new ArgumentNullException(nameof(ensureSessionBudget));
-            _ensureParticipantAllowed = ensureParticipantAllowed ??
-                throw new ArgumentNullException(nameof(ensureParticipantAllowed));
+            _ensureRequestAllowed = ensureRequestAllowed ??
+                throw new ArgumentNullException(nameof(ensureRequestAllowed));
         }
 
         public DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission,
@@ -36,8 +34,7 @@ namespace Services.Services
                 throw CreateDistressFault(DistressSignalFailureReason.InvalidSubmission);
             }
 
-            _ensureSessionBudget();
-            _ensureParticipantAllowed(submission.LobbyCode, participantUserId);
+            _ensureRequestAllowed(submission.LobbyCode, participantUserId);
 
             DistressSignalCommit signalCommit = ExecuteDistressSignal(submission, participantUserId);
 

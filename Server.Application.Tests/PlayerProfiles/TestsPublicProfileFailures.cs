@@ -67,7 +67,7 @@ namespace Server.Application.Tests.PlayerProfiles
                 await model.LoadPublicProfileAsync();
                 Assert.That(model.ProfileDetails, Is.Null);
                 Assert.That(model.ProfileImage, Is.Null);
-                Assert.That(model.FeedbackResourceKey, Is.EqualTo("Profile_" + reason));
+                Assert.That(model.FeedbackResourceKey, Is.EqualTo("Profile_Error_" + reason));
                 Assert.That(model.ReloadProfileCommand.CanExecute(null), Is.True);
                 cache.Received(1).UnregisterPlayer(7);
             }
@@ -107,7 +107,7 @@ namespace Server.Application.Tests.PlayerProfiles
                 new PublicPlayerProfileLookup { ProfileOwnerUserId = 7 }))
             {
                 await model.LoadPublicProfileAsync();
-                Assert.That(model.FeedbackResourceKey, Is.EqualTo("Profile_ProfileUnavailable"));
+                Assert.That(model.FeedbackResourceKey, Is.EqualTo("Profile_Error_ProfileUnavailable"));
                 Assert.That(model.IsBusy, Is.False);
             }
         }

@@ -966,4 +966,17 @@
   <data name="Profile_ConnectionFailed" xml:space="preserve"><value>We could not connect to load this profile. Check your connection and try again.</value></data>
   <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>The server took too long to load the profile. Try again.</value></data>
   <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>The profile connection could not start because of a client configuration problem.</value></data>
+  <data name="Distress_Error_InvalidSubmission" xml:space="preserve"><value>We could not process the distress request. Refresh the match and try again.</value></data>
+  <data name="Distress_Error_MatchUnavailable" xml:space="preserve"><value>The match is no longer available. Return to the lobby.</value></data>
+  <data name="Distress_Error_ParticipantNotAllowed" xml:space="preserve"><value>You are not allowed to use the signal in this match.</value></data>
+  <data name="Distress_Error_WrongMissionAttempt" xml:space="preserve"><value>The mission changed. Wait for the match to refresh.</value></data>
+  <data name="Distress_Error_MissionPreparationRequired" xml:space="preserve"><value>The signal is only available after mission preparation and before the first card is played.</value></data>
+  <data name="Distress_Error_MissionAttemptFinished" xml:space="preserve"><value>This attempt has ended. Wait for the next attempt or mission.</value></data>
+  <data name="Distress_Error_DistressAlreadyUsed" xml:space="preserve"><value>The distress signal has already been used in this attempt.</value></data>
+  <data name="Distress_Error_TrickAlreadyStarted" xml:space="preserve"><value>The first trick has started. The distress signal is no longer available.</value></data>
+  <data name="Distress_Error_RadioAlreadyUsed" xml:space="preserve"><value>Someone has already communicated a card. The distress signal is unavailable in this attempt.</value></data>
+  <data name="Distress_Error_CardNotInHand" xml:space="preserve"><value>The selected card is no longer in your hand. Choose another card from the refreshed list.</value></data>
+  <data name="Distress_Error_SpecialCardNotAllowed" xml:space="preserve"><value>You cannot pass a special K card. Choose a normal card.</value></data>
+  <data name="Distress_Error_InvalidStepTransition" xml:space="preserve"><value>The vote or exchange moved to another step. Wait for the match to refresh.</value></data>
+  <data name="Distress_Error_OperationUnavailable" xml:space="preserve"><value>The distress signal is unavailable right now. Please try again later.</value></data>
 </root>
