@@ -7,7 +7,7 @@
         xmlns:controls="clr-namespace:View.Controls"
              xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="ManageFriendRequestWindow"
+        Title="{x:Static language:Resources.ManageFriendRequest_Title}"
         Height="550" Width="440"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -49,18 +49,20 @@
 
                     <Border Grid.Column="0" Width="44" />
 
-                    <TextBlock
+                    <TextBlock Grid.Column="1"
                                Text="{x:Static language:Resources.ManageFriendRequest_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
                                FontWeight="Bold"
-                               HorizontalAlignment="Center"
+                               HorizontalAlignment="Stretch"
+                               TextWrapping="Wrap"
                                TextAlignment="Center"
                                VerticalAlignment="Center"
                                LineHeight="34" />
 
                     <Button x:Name="CloseButton"
+                            AutomationProperties.Name="{x:Static language:PlayerProfileResources.Profile_ClosePublicProfile}"
                             Grid.Column="2"
                             Width="38" Height="38"
                             HorizontalAlignment="Right"
@@ -72,14 +74,9 @@
                         <Grid Width="36" Height="36">
                             <Ellipse Stroke="{StaticResource BrushTextDark}"
                                      StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
-                            <TextBlock Text="ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¢"
-                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                       FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource BrushTextDark}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Margin="0,-1,0,0" />
+                            <Path Data="{StaticResource SocialCloseIconGeometry}" Width="16" Height="16"
+                                  Stretch="Uniform" Stroke="{StaticResource BrushTextDark}" StrokeThickness="2"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                 </Grid>

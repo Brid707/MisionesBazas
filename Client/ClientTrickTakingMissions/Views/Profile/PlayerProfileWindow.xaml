@@ -21,15 +21,20 @@
                 <TextBlock Text="{x:Static language:PlayerProfileResources.Profile_PublicTitle}"
                            Style="{StaticResource ProfileLabelStyle}" FontWeight="Bold" />
             </DockPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
                 <ContentControl Width="112" Height="112" Content="{Binding ProfileImage, Mode=OneWay}"
                                 ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
-                <TextBlock Margin="20,0,0,0" VerticalAlignment="Center"
+                <TextBlock Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center"
+                           TextWrapping="Wrap"
                            Text="{Binding ProfileDetails.Username, Mode=OneWay,
                            TargetNullValue={x:Static language:PlayerProfileResources.Profile_Unavailable},
                            FallbackValue={x:Static language:PlayerProfileResources.Profile_Unavailable}}"
                            Style="{StaticResource ProfileLabelStyle}" FontWeight="Bold" />
-            </StackPanel>
+            </Grid>
             <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,0,12">
                 <Run Text="{x:Static language:Resources.Profile_AccountCreation}" />
                 <Run Text="{Binding ProfileDetails.AccountCreatedAtUtc, Mode=OneWay, StringFormat={}{0:d},
