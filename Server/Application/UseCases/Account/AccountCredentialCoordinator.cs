@@ -1,0 +1,218 @@
+using System;
+using Application.Models;
+using Application.Ports;
+using Domain;
+using TrickTakingMissions.Rules.Rules;
+
+namespace Application.UseCases
+{
+    /// <summary>Coordinates separate purpose-bound email and password workflows using only application ports.</summary>
+    public sealed class AccountCredentialCoordinator
+    {
+        private const byte RegistrationPurpose = AccountCredentialRules.RegistrationVerificationPurpose;
+        private const byte RecoveryPurpose = AccountCredentialRules.PasswordRecoveryPurpose;
+        private readonly AccountCredentialDependencies _dependencies;
+        private readonly ITransactionalEmailSender _emailSender;
+        public AccountCredentialCoordinator(AccountCredentialDependencies dependencies,
+            ITransactionalEmailSender emailSender)
+        {
+            _dependencies = dependencies;
+            _emailSender = emailSender;
+        }
+
+        public AccountCredentialOutcome RegisterPendingAccount(AccountCredentialRequest request, string origin)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            if (IsEmailRequestValid(request) && UserAccountRules.IsUsernameValid(request.Username) &&
+                AccountCredentialRules.IsPasswordValid(request.NewPassword))
+            {
+                outcome = RegisterValidatedAccount(request, origin);
+            }
+
+            return outcome;
+        }
+
+        private AccountCredentialOutcome RegisterValidatedAccount(AccountCredentialRequest request, string origin)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("Unavailable");
+            if (_emailSender.IsConfigured)
+            {
+                outcome = AccountCredentialOutcome.Rejected("AccountUnavailable");
+                if (!_dependencies.BlockedEmails.IsAccountEmailPermanentlyBlocked(request.Email))
+                {
+                    int createdUserId = _dependencies.Repository.RegisterPendingAccount(
+                        new PendingAccountRegistration { Username = request.Username, Email = request.Email,
+                        PasswordHash = _dependencies.Cryptography.ComputePasswordHash(request.NewPassword) });
+                    if (createdUserId > 0)
+                    {
+                        outcome = IssueCode(request, origin, RegistrationPurpose);
+                    }
+                }
+            }
+
+            return outcome;
+        }
+
+        public AccountCredentialOutcome RequestRegistrationVerification(AccountCredentialRequest request, string origin)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            if (IsEmailRequestValid(request))
+            {
+                outcome = IssueCode(request, origin, RegistrationPurpose);
+            }
+
+            return outcome;
+        }
+
+        public AccountCredentialOutcome RequestRecovery(AccountCredentialRequest request, string origin)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            if (IsEmailRequestValid(request))
+            {
+                outcome = IssueCode(request, origin, RecoveryPurpose);
+            }
+
+            return outcome;
+        }
+
+        public AccountCredentialOutcome ResendCode(AccountCredentialRequest request, string origin, bool isRegistration)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            if (IsEmailRequestValid(request))
+            {
+                outcome = IssueCode(request, origin, isRegistration ? RegistrationPurpose : RecoveryPurpose);
+            }
+
+            return outcome;
+        }
+
+        private AccountCredentialOutcome IssueCode(AccountCredentialRequest request, string origin, byte purpose)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("Unavailable");
+            if (_emailSender.IsConfigured)
+            {
+                Guid challengeId = Guid.NewGuid();
+                string code = _dependencies.Cryptography.GenerateVerificationCode();
+                int? eligibleAccountUserId = _dependencies.Repository.FindEligibleAccountUserId(request.Email,
+                    purpose == RegistrationPurpose);
+                AccountEmailChallengeState state = _dependencies.Challenges.IssueChallenge(
+                    new AccountEmailChallengeIssue { ChallengeId = challengeId, Email = request.Email,
+                    RecipientEmailDigest = EmailDigest(request.Email),
+                    RequesterDigest = _dependencies.Cryptography.ComputeDigest("origin:" + origin),
+                    VerificationCodeDigest = _dependencies.Cryptography.ComputeDigest(challengeId + ":" + code),
+                    Purpose = purpose, RequestedAtUtc = DateTime.UtcNow }, eligibleAccountUserId);
+                outcome = CreateIssuedOutcome(request, code, state);
+            }
+
+            return outcome;
+        }
+
+        private AccountCredentialOutcome CreateIssuedOutcome(AccountCredentialRequest request, string code,
+            AccountEmailChallengeState state)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("RetryLater");
+            if (state != null)
+            {
+                if (state.AccountUserId.HasValue)
+                {
+                    _emailSender.TryEnqueue(new TransactionalEmailMessage { RecipientAddress = request.Email,
+                        EmailCultureName = request.EmailCultureName, Purpose = state.Purpose,
+                        VerificationCode = code });
+                }
+
+                outcome = AccountCredentialOutcome.Issued(state, AccountCredentialRules.MaskEmail(request.Email));
+            }
+
+            return outcome;
+        }
+
+        public AccountCredentialOutcome ConfirmCode(AccountCredentialRequest request, bool isRegistration)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidCode");
+            if (request != null && request.ChallengeId != Guid.Empty &&
+                AccountCredentialRules.IsVerificationCodeValid(request.VerificationCode))
+            {
+                string resetToken = _dependencies.Cryptography.GenerateAuthorizationToken();
+                bool confirmed = _dependencies.Challenges.ConfirmChallenge(
+                    new AccountEmailChallengeConfirmation { ChallengeId = request.ChallengeId,
+                    Purpose = isRegistration ? RegistrationPurpose : RecoveryPurpose,
+                    VerificationCodeDigest = _dependencies.Cryptography.ComputeDigest(request.ChallengeId + ":"
+                    + request.VerificationCode),
+                    ResetAuthorizationDigest = _dependencies.Cryptography.ComputeDigest(resetToken),
+                    EvaluatedAtUtc = DateTime.UtcNow }, _dependencies.Repository.MarkEmailVerified);
+                if (confirmed)
+                {
+                    outcome = isRegistration ? AccountCredentialOutcome.Completed("EmailVerified")
+                        : AccountCredentialOutcome.Authorized(resetToken);
+                }
+            }
+
+            return outcome;
+        }
+
+        public AccountCredentialOutcome ResetPassword(AccountCredentialRequest request)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            if (request != null && AccountCredentialRules.IsPasswordValid(request.NewPassword) &&
+                !string.IsNullOrEmpty(request.PasswordResetAuthorizationToken) &&
+                request.PasswordResetAuthorizationToken.Length <=
+                    AccountCredentialRules.MaximumResetAuthorizationTokenLength)
+            {
+                outcome = ReplacePassword(
+                    new AccountPasswordReplacement
+                    {
+                        NewPasswordHash = _dependencies.Cryptography.ComputePasswordHash(request.NewPassword),
+                        PasswordResetAuthorizationDigest = _dependencies.Cryptography.ComputeDigest(
+                            request.PasswordResetAuthorizationToken)
+                    });
+            }
+
+            return outcome;
+        }
+
+        public AccountCredentialOutcome ChangeOwnPassword(AccountCredentialRequest request)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("NotAllowed");
+            if (request != null && AccountCredentialRules.IsPasswordValid(request.NewPassword) &&
+                !string.IsNullOrEmpty(request.CurrentPassword) &&
+                request.CurrentPassword.Length <= AccountCredentialRules.MaximumPasswordLength &&
+                !string.IsNullOrEmpty(request.AccountSessionToken) &&
+                request.AccountSessionToken.Length <= AccountCredentialRules.MaximumAccountSessionTokenLength)
+            {
+                int userId = _dependencies.AccountAccess.ResolveAllowedAccountUserId(request.AccountSessionToken);
+                if (userId > 0)
+                {
+                    outcome = ReplacePassword(new AccountPasswordReplacement { AccountUserId = userId,
+                        CurrentPasswordHash = _dependencies.Cryptography.ComputePasswordHash(
+                        request.CurrentPassword), NewPasswordHash = _dependencies.Cryptography.ComputePasswordHash(
+                        request.NewPassword) });
+                }
+            }
+
+            return outcome;
+        }
+
+        private AccountCredentialOutcome ReplacePassword(AccountPasswordReplacement replacement)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("NotAllowed");
+            if (_dependencies.Challenges.ReplacePassword(replacement, _dependencies.Repository.ReplacePassword))
+            {
+                _dependencies.AccountAccess.RevokeAccountSessions(replacement.AccountUserId);
+                outcome = AccountCredentialOutcome.Completed("PasswordUpdated");
+            }
+
+            return outcome;
+        }
+
+        private byte[] EmailDigest(string email)
+        {
+            return _dependencies.Cryptography.ComputeDigest("email:" + email.Trim().ToUpperInvariant());
+        }
+
+        private static bool IsEmailRequestValid(AccountCredentialRequest request)
+        {
+            return request != null && AccountCredentialRules.IsEmailValid(request.Email) &&
+                AccountCredentialRules.IsSupportedCulture(request.EmailCultureName);
+        }
+    }
+}

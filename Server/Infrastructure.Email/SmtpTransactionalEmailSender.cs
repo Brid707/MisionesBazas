@@ -1,0 +1,107 @@
+using System.Collections.Concurrent;
+using System.Net.Mail;
+using System.Net;
+using System.Threading.Tasks;
+using System;
+using Application.Models;
+using Application.Ports;
+using TrickTakingMissions.Logging.Abstractions.Ports;
+
+namespace Infrastructure.Email
+{
+    /// <summary>Bounds SMTP work on a dedicated worker; STARTTLS and local credentials are mandatory.</summary>
+    public sealed class SmtpTransactionalEmailSender : ITransactionalEmailSender, IDisposable
+    {
+        private const int MaximumQueuedEmails = 32;
+        private const int GmailSubmissionPort = 587;
+        private const string GmailSubmissionHost = "smtp.gmail.com";
+        private const int SmtpTimeoutMilliseconds = 5000;
+        private readonly BlockingCollection<TransactionalEmailMessage> _messages =
+            new BlockingCollection<TransactionalEmailMessage>(MaximumQueuedEmails);
+        private readonly SmtpDeliveryOptions _options;
+        private readonly ILoggerService _logger;
+        private readonly Task _worker;
+        private readonly object _lifecycleLock = new object ();
+        private bool _isDisposed;
+        public SmtpTransactionalEmailSender(SmtpDeliveryOptions options, ILoggerService logger)
+        {
+            _options = options;
+            _logger = logger;
+            _worker = Task.Factory.StartNew(ProcessQueue, TaskCreationOptions.LongRunning);
+        }
+
+        public bool IsConfigured => _options.IsConfigured;
+
+        public bool TryEnqueue(TransactionalEmailMessage message)
+        {
+            bool accepted = false;
+            lock (_lifecycleLock)
+            {
+                if (IsConfigured && !_isDisposed && message != null)
+                {
+                    accepted = _messages.TryAdd(
+                        new TransactionalEmailMessage { RecipientAddress = message.RecipientAddress,
+                        EmailCultureName = message.EmailCultureName, Purpose = message.Purpose,
+                        VerificationCode = message.VerificationCode });
+                }
+            }
+
+            if (!accepted)
+            {
+                _logger.Warning("Transactional email job was not accepted by the bounded sender.");
+            }
+
+            return accepted;
+        }
+
+        private void ProcessQueue()
+        {
+            foreach (TransactionalEmailMessage message in _messages.GetConsumingEnumerable())
+            {
+                SendMessage(message);
+            }
+        }
+
+        private void SendMessage(TransactionalEmailMessage message)
+        {
+            try
+            {
+                using (MailMessage email = TransactionalEmailComposer.Compose(message, _options.SenderAddress))
+                using (var smtp = new SmtpClient(GmailSubmissionHost, GmailSubmissionPort))
+                {
+                    smtp.UseDefaultCredentials = false;
+                    smtp.Credentials = new NetworkCredential(_options.Username, _options.ApplicationPassword);
+                    smtp.EnableSsl = true;
+                    smtp.Timeout = SmtpTimeoutMilliseconds;
+                    smtp.Send(email);
+                }
+
+                _logger.Information("Transactional email submission completed.");
+            }
+            catch (SmtpException ex)
+            {
+                _logger.Warning("Transactional SMTP submission failed with status {SmtpStatus}.", ex.StatusCode);
+            }
+            catch (FormatException)
+            {
+                _logger.Warning("Transactional email configuration has an invalid address.");
+            }
+            catch (InvalidOperationException)
+            {
+                _logger.Warning("Transactional email submission is unavailable.");
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_lifecycleLock)
+            {
+                if (!_isDisposed)
+                {
+                    _isDisposed = true;
+                    _messages.CompleteAdding();
+                }
+            }
+        }
+    }
+}

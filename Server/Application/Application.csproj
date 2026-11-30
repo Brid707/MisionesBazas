@@ -74,7 +74,7 @@
     <Compile Include="Models\Lobby\LobbyRoomData.cs" />
     <Compile Include="Models\Account\UserAccount.cs" />
     <Compile Include="Models\Account\UserRegistrationOutcome.cs" />
-    <Compile Include="Ports\Email\IEmailService.cs" />
+
     <Compile Include="Models\Friends\FriendRequestData.cs" />
     <Compile Include="Models\Friends\FriendSummaryData.cs" />
     <Compile Include="Models\Friends\FriendshipActionOutcome.cs" />
@@ -264,5 +264,25 @@
     <Compile Include="Models\PlayerProfiles\PublicPlayerProfile.cs" />
     <Compile Include="Models\PlayerProfiles\GuestLobbyProfileAccessRequest.cs" />
     <Compile Include="Ports\Account\IGuestLobbyProfileAccess.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Models\AccountCredentials\AccountCredentialDependencies.cs" />
+    <Compile Include="Models\AccountCredentials\AccountCredentialOutcome.cs" />
+    <Compile Include="Models\AccountCredentials\AccountCredentialRequest.cs" />
+    <Compile Include="Models\AccountCredentials\AccountCredentialStorageException.cs" />
+    <Compile Include="Models\AccountCredentials\AccountEmailChallengeConfirmation.cs" />
+    <Compile Include="Models\AccountCredentials\AccountEmailChallengeIssue.cs" />
+    <Compile Include="Models\AccountCredentials\AccountEmailChallengeState.cs" />
+    <Compile Include="Models\AccountCredentials\AccountPasswordReplacement.cs" />
+    <Compile Include="Models\AccountCredentials\PendingAccountRegistration.cs" />
+    <Compile Include="Models\AccountCredentials\TransactionalEmailMessage.cs" />
+    <Compile Include="Ports\Account\IAccountCredentialCryptography.cs" />
+    <Compile Include="Ports\Account\IAccountCredentialRepository.cs" />
+    <Compile Include="Ports\Email\ITransactionalEmailSender.cs" />
+    <Compile Include="UseCases\Account\AccountCredentialCoordinator.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Ports\Account\IAccountCredentialChallengeStore.cs" />
+    <Compile Include="Models\AccountCredentials\AccountPasswordResetAuthorizationState.cs" />
   </ItemGroup>
 </Project>

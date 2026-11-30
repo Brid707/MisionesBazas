@@ -4,12 +4,16 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:language="clr-namespace:View.Properties.Langs"
+    xmlns:converters="clr-namespace:View.Converters"
     xmlns:styles="clr-namespace:View.Styles"
     x:Class="View.Views.RegisterPage"
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"
     Title="{x:Static language:Resources.Register_Title}">
+    <Page.Resources>
+        <converters:ProfileFeedbackKeyToStringConverter x:Key="CredentialTextConverter" />
+    </Page.Resources>
     <Grid Background="{StaticResource BrushTextDark}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
@@ -142,6 +146,8 @@
                             FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
                             FontWeight="Bold"
                             Command="{Binding SubmitCommand}"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource BrushTextLight}" Margin="0,12,0,0"
+                            Text="{Binding FeedbackResourceKey, Converter={StaticResource CredentialTextConverter}}" />
                     </StackPanel>
                 </Grid>
                 <Border

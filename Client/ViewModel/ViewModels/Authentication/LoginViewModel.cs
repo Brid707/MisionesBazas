@@ -1,15 +1,19 @@
-using System;
 using System.Diagnostics;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using System.Threading;
 using System.Windows.Input;
+using System;
 
+using Model.AccountCredentialService;
 using Model.GameServices;
 using Model.Security;
+using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -40,6 +44,10 @@ namespace ViewModel.ViewModels
         private UserLoginClient _loginServiceClient;
         private bool _isLoginDisposed;
 
+        private readonly AccountCredentialUiServices _accountCredentials;
+        private readonly ICommand _resumeVerificationCommand;
+        private string _submittedLoginEmail;
+        private string _emailVerificationFeedbackKey = string.Empty;
         private string _email;
         private string _password;
         private bool _isLoading;
@@ -49,13 +57,16 @@ namespace ViewModel.ViewModels
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         /// <param name="chatModerationPresenter">Formats private account restrictions in the selected language.</param>
-        public LoginViewModel(ViewModelUiServices uiServices, IChatModerationPresenter chatModerationPresenter)
+        public LoginViewModel(ViewModelUiServices uiServices, IChatModerationPresenter chatModerationPresenter,
+            AccountCredentialUiServices accountCredentials)
         {
             if (uiServices == null)
             {
                 throw new ArgumentNullException(nameof(uiServices));
             }
 
+            _accountCredentials = accountCredentials;
+            _resumeVerificationCommand = new AsyncRelayCommand(ResumeEmailVerificationAsync, CanExecuteLogin);
             _navigationService = uiServices.NavigationService;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
@@ -65,6 +76,12 @@ namespace ViewModel.ViewModels
             LoginCommand = new RelayCommand(ExecuteLogin, CanExecuteLogin);
             BackCommand = new RelayCommand(ExecuteBack);
             ForgotPasswordCommand = new RelayCommand(ExecuteForgotPassword);
+        }
+
+        public string EmailVerificationFeedbackKey
+        {
+            get => _emailVerificationFeedbackKey;
+            private set => SetProperty(ref _emailVerificationFeedbackKey, value);
         }
 
         public string AccountBanFeedbackText
@@ -162,7 +179,11 @@ namespace ViewModel.ViewModels
 
         private void ProcessLoginRejection(string rejectionReason, ChatAccountBanNotice accountBanNotice)
         {
-            if (accountBanNotice != null)
+            if (rejectionReason == "EmailVerificationRequired")
+            {
+                RequestEmailVerification();
+            }
+            else if (accountBanNotice != null)
             {
                 _logger.Warning(LogLoginRejectedWithBan, accountBanNotice.ChatAccountBanType);
                 _accountBanNotice = accountBanNotice;
@@ -185,6 +206,62 @@ namespace ViewModel.ViewModels
 
                 _logger.Warning(LogLoginRejected, loginWarningCode);
                 _dialogService.ShowWarning(loginWarningCode);
+            }
+        }
+
+        private void RequestEmailVerification()
+        {
+            if (_loginSynchronizationContext != null)
+            {
+                // Return the duplex callback before displaying a modal verification window.
+                _loginSynchronizationContext.Post(_ => ExecuteEmailVerificationRequest(), null);
+            }
+            else
+            {
+                ExecuteEmailVerificationRequest();
+            }
+        }
+
+        private void ExecuteEmailVerificationRequest()
+        {
+            if (!_isLoginDisposed && _resumeVerificationCommand.CanExecute(null))
+            {
+                _resumeVerificationCommand.Execute(null);
+            }
+        }
+
+        private async Task ResumeEmailVerificationAsync()
+        {
+            IsLoading = true;
+            EmailVerificationFeedbackKey = "Credential_RegistrationPending";
+            try
+            {
+                AccountCredentialNotice notice = await _accountCredentials.Client.ExecuteAsync(
+                    AccountCredentialOperation.RequestRegistrationVerification, new AccountCredentialSubmission
+                    {
+                        Email = _submittedLoginEmail ?? Email?.Trim(),
+                        EmailCultureName = _accountCredentials.GetCultureName()
+                    });
+                if (!_isLoginDisposed)
+                {
+                    ApplyEmailVerificationNotice(notice);
+                }
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        private void ApplyEmailVerificationNotice(AccountCredentialNotice notice)
+        {
+            EmailVerificationFeedbackKey = "Credential_" + notice.Status;
+            if (notice.Status == "ChallengeIssued")
+            {
+                bool isVerified = _accountCredentials.Dialogs.VerifyRegistration(new AccountEmailChallengeContext(
+                    notice, _submittedLoginEmail ?? Email?.Trim(), true));
+                EmailVerificationFeedbackKey = isVerified ? "Credential_EmailVerified"
+                    : "Credential_RegistrationPending";
             }
         }
 
@@ -233,6 +310,8 @@ namespace ViewModel.ViewModels
                 try
                 {
                     IsLoading = true;
+                    _submittedLoginEmail = email;
+                    EmailVerificationFeedbackKey = string.Empty;
                     string passwordHash = PasswordHasher.ComputeSha256Hash(password);
                     InstanceContext context = new InstanceContext(this);
                     _accountBanCountdownTimer?.Dispose();

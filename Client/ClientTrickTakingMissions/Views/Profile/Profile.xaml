@@ -197,6 +197,12 @@
                                          Converter={StaticResource ProfileBooleanVisibilityConverter}}"
                             Content="{x:Static language:PlayerProfileResources.Profile_RetryLoad}" />
 
+                    <Button Margin="0,0,0,16" HorizontalAlignment="Left"
+                            Style="{StaticResource ProfileActionButtonStyle}"
+                            Command="{Binding ChangeOwnPasswordCommand}"
+                            Visibility="{Binding BiographyEditor.IsRegisteredAccount,
+                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}"
+                            Content="{x:Static language:CredentialResources.Credential_ChangeTitle}" />
                     <TextBlock Text="{x:Static language:Resources.Profile_Email}"
                                Style="{StaticResource ProfileLabelStyle}" FontWeight="SemiBold" />
                     <TextBlock x:Name="EmailValueTextBlock" Text="{Binding Email}"

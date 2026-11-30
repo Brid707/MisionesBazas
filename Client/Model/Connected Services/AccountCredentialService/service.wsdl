@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://tempuri.org/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" name="service" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsp:Policy wsu:Id="NetTcpBinding_IAccountCredentialService_policy">
+    <wsp:ExactlyOne>
+      <wsp:All>
+        <msb:BinaryEncoding xmlns:msb="http://schemas.microsoft.com/ws/06/2004/mspolicy/netbinary1" />
+        <sp:TransportBinding xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+          <wsp:Policy>
+            <sp:TransportToken>
+              <wsp:Policy>
+                <msf:WindowsTransportSecurity xmlns:msf="http://schemas.microsoft.com/ws/2006/05/framing/policy">
+                  <msf:ProtectionLevel>EncryptAndSign</msf:ProtectionLevel>
+                </msf:WindowsTransportSecurity>
+              </wsp:Policy>
+            </sp:TransportToken>
+            <sp:AlgorithmSuite>
+              <wsp:Policy>
+                <sp:Basic256 />
+              </wsp:Policy>
+            </sp:AlgorithmSuite>
+            <sp:Layout>
+              <wsp:Policy>
+                <sp:Strict />
+              </wsp:Policy>
+            </sp:Layout>
+          </wsp:Policy>
+        </sp:TransportBinding>
+        <wsaw:UsingAddressing />
+      </wsp:All>
+    </wsp:ExactlyOne>
+  </wsp:Policy>
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://tempuri.org/Imports">
+      <xsd:import namespace="http://tempuri.org/" />
+      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IAccountCredentialService_RegisterPendingAccount_InputMessage">
+    <wsdl:part name="parameters" element="tns:RegisterPendingAccount" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_RegisterPendingAccount_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RegisterPendingAccountResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_RequestRegistrationVerification_InputMessage">
+    <wsdl:part name="parameters" element="tns:RequestRegistrationVerification" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_RequestRegistrationVerification_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RequestRegistrationVerificationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_RequestPasswordRecovery_InputMessage">
+    <wsdl:part name="parameters" element="tns:RequestPasswordRecovery" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_RequestPasswordRecovery_OutputMessage">
+    <wsdl:part name="parameters" element="tns:RequestPasswordRecoveryResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ResendRegistrationCode_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResendRegistrationCode" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ResendRegistrationCode_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResendRegistrationCodeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ResendRecoveryCode_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResendRecoveryCode" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ResendRecoveryCode_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResendRecoveryCodeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ConfirmRegistrationEmail_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmRegistrationEmail" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ConfirmRegistrationEmail_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmRegistrationEmailResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ConfirmRecoveryCode_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmRecoveryCode" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ConfirmRecoveryCode_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConfirmRecoveryCodeResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ResetPassword_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResetPassword" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ResetPassword_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResetPasswordResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ChangeOwnPassword_InputMessage">
+    <wsdl:part name="parameters" element="tns:ChangeOwnPassword" />
+  </wsdl:message>
+  <wsdl:message name="IAccountCredentialService_ChangeOwnPassword_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ChangeOwnPasswordResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IAccountCredentialService">
+    <wsdl:operation name="RegisterPendingAccount">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/RegisterPendingAccount" message="tns:IAccountCredentialService_RegisterPendingAccount_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/RegisterPendingAccountResponse" message="tns:IAccountCredentialService_RegisterPendingAccount_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="RequestRegistrationVerification">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/RequestRegistrationVerification" message="tns:IAccountCredentialService_RequestRegistrationVerification_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/RequestRegistrationVerificationResponse" message="tns:IAccountCredentialService_RequestRegistrationVerification_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="RequestPasswordRecovery">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/RequestPasswordRecovery" message="tns:IAccountCredentialService_RequestPasswordRecovery_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/RequestPasswordRecoveryResponse" message="tns:IAccountCredentialService_RequestPasswordRecovery_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResendRegistrationCode">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/ResendRegistrationCode" message="tns:IAccountCredentialService_ResendRegistrationCode_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/ResendRegistrationCodeResponse" message="tns:IAccountCredentialService_ResendRegistrationCode_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResendRecoveryCode">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/ResendRecoveryCode" message="tns:IAccountCredentialService_ResendRecoveryCode_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/ResendRecoveryCodeResponse" message="tns:IAccountCredentialService_ResendRecoveryCode_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmRegistrationEmail">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/ConfirmRegistrationEmail" message="tns:IAccountCredentialService_ConfirmRegistrationEmail_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/ConfirmRegistrationEmailResponse" message="tns:IAccountCredentialService_ConfirmRegistrationEmail_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmRecoveryCode">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/ConfirmRecoveryCode" message="tns:IAccountCredentialService_ConfirmRecoveryCode_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/ConfirmRecoveryCodeResponse" message="tns:IAccountCredentialService_ConfirmRecoveryCode_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResetPassword">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/ResetPassword" message="tns:IAccountCredentialService_ResetPassword_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/ResetPasswordResponse" message="tns:IAccountCredentialService_ResetPassword_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ChangeOwnPassword">
+      <wsdl:input wsaw:Action="http://tempuri.org/IAccountCredentialService/ChangeOwnPassword" message="tns:IAccountCredentialService_ChangeOwnPassword_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IAccountCredentialService/ChangeOwnPasswordResponse" message="tns:IAccountCredentialService_ChangeOwnPassword_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="NetTcpBinding_IAccountCredentialService" type="tns:IAccountCredentialService">
+    <wsp:PolicyReference URI="#NetTcpBinding_IAccountCredentialService_policy" />
+    <soap12:binding transport="http://schemas.microsoft.com/soap/tcp" />
+    <wsdl:operation name="RegisterPendingAccount">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/RegisterPendingAccount" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RequestRegistrationVerification">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/RequestRegistrationVerification" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RequestPasswordRecovery">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/RequestPasswordRecovery" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ResendRegistrationCode">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/ResendRegistrationCode" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ResendRecoveryCode">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/ResendRecoveryCode" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmRegistrationEmail">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/ConfirmRegistrationEmail" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConfirmRecoveryCode">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/ConfirmRecoveryCode" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ResetPassword">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/ResetPassword" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ChangeOwnPassword">
+      <soap12:operation soapAction="http://tempuri.org/IAccountCredentialService/ChangeOwnPassword" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="service">
+    <wsdl:port name="NetTcpBinding_IAccountCredentialService" binding="tns:NetTcpBinding_IAccountCredentialService">
+      <soap12:address location="net.tcp://localhost:8090/AccountCredentialService" />
+      <wsa10:EndpointReference>
+        <wsa10:Address>net.tcp://localhost:8090/AccountCredentialService</wsa10:Address>
+      </wsa10:EndpointReference>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

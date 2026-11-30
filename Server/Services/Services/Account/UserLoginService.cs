@@ -1,5 +1,5 @@
-using System;
 using System.ServiceModel;
+using System;
 
 using Application.Models;
 using Application.Ports;
@@ -18,15 +18,16 @@ namespace Services.Services
     {
         private const string LoginSuccessMessage = "Login successful.";
         private const string InvalidCredentialsMessage = "Invalid email or password.";
+        private const string MessageEmailVerificationRequired = "EmailVerificationRequired";
         private const string MessageStorageUnavailable = "ChatStorageUnavailable";
         private const string MessageChatAccountBanned = "ChatAccountBanned";
 
         private const string LoginPersistenceFailureTemplate =
-            "Storage error occurred during authentication for email {Email}.";
+            "Storage error occurred during authentication for email [redacted].";
         private const string LoginCallbackCommunicationFailureTemplate =
-            "Login callback communication faulted for email {Email}.";
+            "Login callback communication faulted for email [redacted].";
         private const string LoginCallbackTimeoutFailureTemplate =
-            "Login callback timed out for email {Email}.";
+            "Login callback timed out for email [redacted].";
 
         private readonly IUserLoginUseCase _userLoginUseCase;
         private readonly IAccountAccessPolicy _accountAccessPolicy;
@@ -51,24 +52,28 @@ namespace Services.Services
             {
                 AuthenticateAndNotifyAccount(email, password);
             }
+            catch (AccountCredentialStorageException)
+            {
+                NotifyLoginStorageFailure();
+            }
             catch (InvalidOperationException ex)
             {
-                _logger.Error(ex, LoginPersistenceFailureTemplate, email);
-                NotifyLoginStorageFailure(email);
+                _logger.Error(ex, LoginPersistenceFailureTemplate);
+                NotifyLoginStorageFailure();
             }
             catch (TimeoutException ex)
             {
-                _logger.Error(ex, LoginPersistenceFailureTemplate, email);
-                NotifyLoginStorageFailure(email);
+                _logger.Error(ex, LoginPersistenceFailureTemplate);
+                NotifyLoginStorageFailure();
             }
         }
 
-        private void NotifyLoginStorageFailure(string email)
+        private void NotifyLoginStorageFailure()
         {
-            SafeNotifyLoginResult(email, false, MessageStorageUnavailable, null);
+            SafeNotifyLoginResult(false, MessageStorageUnavailable, null);
         }
 
-        private void SafeNotifyLoginResult(string email, bool isLoginSuccessful, string responseMessage, User user)
+        private void SafeNotifyLoginResult(bool isLoginSuccessful, string responseMessage, User user)
         {
             try
             {
@@ -78,11 +83,11 @@ namespace Services.Services
             }
             catch (CommunicationException)
             {
-                _logger.Warning(LoginCallbackCommunicationFailureTemplate, email);
+                _logger.Warning(LoginCallbackCommunicationFailureTemplate);
             }
             catch (TimeoutException)
             {
-                _logger.Warning(LoginCallbackTimeoutFailureTemplate, email);
+                _logger.Warning(LoginCallbackTimeoutFailureTemplate);
             }
         }
 
@@ -110,7 +115,7 @@ namespace Services.Services
         {
             AuthenticatedUserData user = _userLoginUseCase.AuthenticateUser(email, password);
             string accountSessionToken = null;
-            if (user != null)
+            if (user != null && user.IsEmailVerified)
             {
                 accountSessionToken = _accountAccessPolicy.CreateAllowedAccountSession(user.IdUser);
             }
@@ -135,12 +140,16 @@ namespace Services.Services
                 responseMessage = InvalidCredentialsMessage;
                 if (user != null)
                 {
-                    responseMessage = MessageChatAccountBanned;
-                    userDto = CreateRestrictedLoginNotice(user.IdUser);
+                    responseMessage = MessageEmailVerificationRequired;
+                    if (user.IsEmailVerified)
+                    {
+                        responseMessage = MessageChatAccountBanned;
+                        userDto = CreateRestrictedLoginNotice(user.IdUser);
+                    }
                 }
             }
 
-            SafeNotifyLoginResult(email, isLoginSuccessful, responseMessage, userDto);
+            SafeNotifyLoginResult(isLoginSuccessful, responseMessage, userDto);
         }
     }
 }

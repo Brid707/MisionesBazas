@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts" />
+  <xs:element name="RegisterPendingAccount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q1="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q1:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RegisterPendingAccountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="RegisterPendingAccountResult" nillable="true" xmlns:q2="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q2:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RequestRegistrationVerification">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q3="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q3:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RequestRegistrationVerificationResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="RequestRegistrationVerificationResult" nillable="true" xmlns:q4="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q4:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RequestPasswordRecovery">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q5="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q5:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RequestPasswordRecoveryResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="RequestPasswordRecoveryResult" nillable="true" xmlns:q6="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q6:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResendRegistrationCode">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q7="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q7:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResendRegistrationCodeResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ResendRegistrationCodeResult" nillable="true" xmlns:q8="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q8:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResendRecoveryCode">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q9="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q9:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResendRecoveryCodeResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ResendRecoveryCodeResult" nillable="true" xmlns:q10="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q10:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ConfirmRegistrationEmail">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q11="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q11:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ConfirmRegistrationEmailResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ConfirmRegistrationEmailResult" nillable="true" xmlns:q12="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q12:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ConfirmRecoveryCode">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q13="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q13:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ConfirmRecoveryCodeResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ConfirmRecoveryCodeResult" nillable="true" xmlns:q14="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q14:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResetPassword">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q15="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q15:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ResetPasswordResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ResetPasswordResult" nillable="true" xmlns:q16="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q16:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ChangeOwnPassword">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="submission" nillable="true" xmlns:q17="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q17:AccountCredentialSubmission" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ChangeOwnPasswordResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="ChangeOwnPasswordResult" nillable="true" xmlns:q18="http://schemas.datacontract.org/2004/07/Services.DataContracts" type="q18:AccountCredentialNotice" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

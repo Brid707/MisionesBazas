@@ -38,7 +38,7 @@
     <Reference Include="System.Core" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="EmailService.cs" />
+
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -51,4 +51,23 @@
     <None Include="App.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\TransactionalEmailTexts.en-US.resx" />
+    <EmbeddedResource Include="Resources\TransactionalEmailTexts.es-MX.resx" />
+    <EmbeddedResource Include="Resources\TransactionalEmailTexts.resx" />
+    <Compile Include="SmtpDeliveryOptions.cs" />
+    <Compile Include="SmtpTransactionalEmailSender.cs" />
+    <Compile Include="TransactionalEmailComposer.cs" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj"><Name>TrickTakingMissions.Logging.Abstractions</Name></ProjectReference>
+    <Reference Include="System.Security" />
+  </ItemGroup>
+  <ItemGroup><Reference Include="System.Xml" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj">
+      <Name>TrickTakingMissions.Rules</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="MemoryAccountCredentialChallengeStore.cs" />
+  </ItemGroup>
 </Project>

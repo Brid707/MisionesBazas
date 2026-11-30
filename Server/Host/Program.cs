@@ -1,21 +1,22 @@
-using System;
 using System.Globalization;
 using System.IO;
-using System.ServiceModel;
 using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
-using Application;
+using System.ServiceModel;
+using System;
+
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
+using Application;
 using Host.DependencyInjection;
 using Host.Gameplay;
 using Infrastructure.Moderation;
 using Persistence.Repository;
 using Services.Security;
 using Services.Services;
-using TrickTakingMissions.Logging;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using TrickTakingMissions.Logging;
 
 namespace Host
 {
@@ -47,6 +48,7 @@ namespace Host
             CultureInfo.DefaultThreadCurrentCulture = serverCulture;
             CultureInfo.DefaultThreadCurrentUICulture = serverCulture;
 
+            ServiceHost credentialHost = null;
             ServiceHost playerProfileHost = null;
             ServiceHost profileImageHost = null;
             ServiceHost loginHost = null;
@@ -88,6 +90,7 @@ namespace Host
                     moderationPreparation,
                     chatInfractionRepository,
                     loggerFactory.CreateLogger<LobbyChatMessageUseCase>());
+                credentialHost = AccountCredentialHosting.Create(accountAccessPolicy, loggerFactory);
                 playerProfileHost = PlayerProfileHosting.Create(accountAccessPolicy, loggerFactory);
                 profileImageHost = ProfileImageHosting.Create(accountAccessPolicy, loggerFactory);
                 loginHost = CreateUserLoginServiceHost(userRepository, accountAccessPolicy, loggerFactory);
@@ -102,6 +105,7 @@ namespace Host
                 friendshipHost = CreateFriendshipServiceHost(friendshipUseCase, loggerFactory);
                 friendsRequestHost = CreateFriendsRequestServiceHost(friendshipUseCase, loggerFactory);
 
+                credentialHost.Open();
                 playerProfileHost.Open();
                 profileImageHost.Open();
                 loginHost.Open();
@@ -121,6 +125,7 @@ namespace Host
                 Console.WriteLine("Press [Enter] to terminate the server.");
                 Console.ReadLine();
 
+                credentialHost.Close();
                 playerProfileHost.Close();
                 profileImageHost.Close();
                 friendsRequestHost.Close();
@@ -133,6 +138,7 @@ namespace Host
             }
             catch (TimeoutException ex)
             {
+                credentialHost?.Abort();
                 playerProfileHost?.Abort();
                 profileImageHost?.Abort();
                 friendsRequestHost?.Abort();
@@ -145,6 +151,7 @@ namespace Host
             }
             catch (CommunicationException ex)
             {
+                credentialHost?.Abort();
                 playerProfileHost?.Abort();
                 profileImageHost?.Abort();
                 friendsRequestHost?.Abort();
@@ -157,6 +164,7 @@ namespace Host
             }
             catch (InvalidOperationException ex)
             {
+                credentialHost?.Abort();
                 playerProfileHost?.Abort();
                 profileImageHost?.Abort();
                 friendsRequestHost?.Abort();
@@ -174,7 +182,8 @@ namespace Host
         {
             IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(
                 userRepository,
-                loggerFactory.CreateLogger<UserLoginUseCase>());
+                loggerFactory.CreateLogger<UserLoginUseCase>(),
+                new AccountCredentialRepository(loggerFactory.CreateLogger<AccountCredentialRepository>()));
             ILoggerService userLoginServiceLogger = loggerFactory.CreateLogger<UserLoginService>();
             var instanceProvider = new FuncInstanceProvider<UserLoginService>(
                 () => new UserLoginService(userLoginUseCase, accountAccessPolicy, userLoginServiceLogger));

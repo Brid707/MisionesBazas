@@ -230,4 +230,13 @@
     <Compile Include="DataContracts\PlayerProfiles\PublicPlayerProfileLookup.cs" />
     <Compile Include="DataContracts\PlayerProfiles\PublicPlayerProfileDetails.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Contracts\Account\IAccountCredentialService.cs" />
+    <Compile Include="DataContracts\Account\AccountCredentialNotice.cs" />
+    <Compile Include="DataContracts\Account\AccountCredentialSubmission.cs" />
+    <Compile Include="Services\Account\AccountCredentialService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Services\Account\AccountCredentialAdmissionGate.cs" />
+  </ItemGroup>
 </Project>

@@ -14,16 +14,18 @@ namespace Application
         private const string LoginRejectedInvalidParametersTemplate =
             "Authentication rejected due to missing or empty credentials.";
         private const string LoginRejectedUserNotFoundTemplate =
-            "Authentication failed: no account exists with email {Email}.";
+            "Authentication failed: no account exists with email [redacted].";
         private const string LoginRejectedInvalidCredentialsTemplate =
-            "Authentication failed: invalid password credentials provided for email {Email}.";
+            "Authentication failed: invalid password credentials provided for email [redacted].";
         private const string UserAuthenticatedSuccessfullyTemplate =
             "User {Username} (id {UserId}) authenticated successfully.";
 
         private readonly IUserRepository _userRepository;
+        private readonly IAccountCredentialRepository _credentialRepository;
         private readonly ILoggerService _logger;
 
-        public UserLoginUseCase(IUserRepository userRepository, ILoggerService logger)
+        public UserLoginUseCase(IUserRepository userRepository, ILoggerService logger,
+            IAccountCredentialRepository credentialRepository)
         {
             if (userRepository == null)
             {
@@ -31,6 +33,7 @@ namespace Application
             }
 
             _userRepository = userRepository;
+            _credentialRepository = credentialRepository;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -41,25 +44,7 @@ namespace Application
             if (IsValidParameter(email) && IsValidParameter(passwordHash))
             {
                 UserAccount user = _userRepository.GetUserByEmail(email);
-                if (user == null)
-                {
-                    _logger.Warning(LoginRejectedUserNotFoundTemplate, email);
-                }
-                else if (!string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
-                {
-                    _logger.Warning(LoginRejectedInvalidCredentialsTemplate, email);
-                }
-                else
-                {
-                    _userRepository.UpdateLastLogin(user.IdUser);
-                    _logger.Information(UserAuthenticatedSuccessfullyTemplate, user.Username, user.IdUser);
-                    authenticatedUser = new AuthenticatedUserData
-                    {
-                        IdUser = user.IdUser,
-                        Username = user.Username,
-                        Email = user.Email
-                    };
-                }
+                authenticatedUser = EvaluatePasswordMatchedAccount(user, passwordHash);
             }
             else
             {
@@ -69,10 +54,45 @@ namespace Application
             return authenticatedUser;
         }
 
+        private AuthenticatedUserData EvaluatePasswordMatchedAccount(UserAccount user, string passwordHash)
+        {
+            AuthenticatedUserData authenticatedUser = null;
+            if (user == null)
+            {
+                _logger.Warning(LoginRejectedUserNotFoundTemplate);
+            }
+            else if (!string.Equals(user.PasswordHash, passwordHash, StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.Warning(LoginRejectedInvalidCredentialsTemplate);
+            }
+            else
+            {
+                authenticatedUser = CreatePasswordMatchedAccount(user);
+            }
+            return authenticatedUser;
+        }
+
+        private AuthenticatedUserData CreatePasswordMatchedAccount(UserAccount user)
+        {
+            bool isEmailVerified = _credentialRepository.IsEmailVerified(user.IdUser);
+            if (isEmailVerified)
+            {
+                _userRepository.UpdateLastLogin(user.IdUser);
+                _logger.Information(UserAuthenticatedSuccessfullyTemplate, user.Username, user.IdUser);
+            }
+            return new AuthenticatedUserData
+            {
+                IdUser = user.IdUser,
+                Username = user.Username,
+                Email = user.Email,
+                IsEmailVerified = isEmailVerified
+            };
+        }
+
         public bool IsLoginSuccessful(string email, string passwordHash)
         {
             AuthenticatedUserData user = AuthenticateUser(email, passwordHash);
-            return user != null;
+            return user != null && user.IsEmailVerified;
         }
 
         private bool IsValidParameter(string parameter)

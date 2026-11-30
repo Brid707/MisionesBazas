@@ -242,4 +242,14 @@
     <Compile Include="Services\PlayerProfiles\PlayerProfileClient.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <None Include="Connected Services\AccountCredentialService\AccountCredentials.xsd" />
+    <Compile Include="Connected Services\AccountCredentialService\Reference.cs" />
+    <None Include="Connected Services\AccountCredentialService\serialization.xsd" />
+    <None Include="Connected Services\AccountCredentialService\service.wsdl" />
+    <None Include="Connected Services\AccountCredentialService\service2.xsd" />
+    <Compile Include="Services\Account\AccountCredentialClient.cs" />
+    <Compile Include="Services\Account\AccountCredentialOperation.cs" />
+    <Compile Include="Services\Account\IAccountCredentialClient.cs" />
+  </ItemGroup>
 </Project>

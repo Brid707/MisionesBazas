@@ -1,8 +1,10 @@
-using System;
 using System.ComponentModel;
 using System.Windows;
-using TrickTakingMissions.Logging.Abstractions;
+using System;
+
+using Model.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using TrickTakingMissions.Logging.Abstractions;
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -16,9 +18,9 @@ namespace View.Services
         private const string RuntimeNotInitializedMessage =
             "ClientLoggingRuntime must be initialized during App.OnStartup before creating views.";
 
-        private static readonly object s_syncRoot = new object();
-        private static readonly DependencyObject s_designModeProbe = new DependencyObject();
-        private static ILoggerFactory s_loggerFactory;
+        private static readonly object SyncRoot = new object();
+        private static readonly DependencyObject DesignModeProbe = new DependencyObject();
+        private static ILoggerFactory _loggerFactory;
 
         public static void Initialize(ILoggerFactory loggerFactory)
         {
@@ -27,28 +29,46 @@ namespace View.Services
                 throw new ArgumentNullException(nameof(loggerFactory));
             }
 
-            lock (s_syncRoot)
+            lock (SyncRoot)
             {
-                s_loggerFactory = loggerFactory;
+                _loggerFactory = loggerFactory;
             }
         }
 
         public static ILoggerService CreateLogger<TCaller>()
         {
-            lock (s_syncRoot)
+            ILoggerService logger = null;
+            bool isRuntimeInitialized;
+            lock (SyncRoot)
             {
-                if (s_loggerFactory != null)
+                isRuntimeInitialized = _loggerFactory != null;
+                if (isRuntimeInitialized)
                 {
-                    return s_loggerFactory.CreateLogger<TCaller>();
+                    logger = _loggerFactory.CreateLogger<TCaller>();
                 }
             }
-
-            if (DesignerProperties.GetIsInDesignMode(s_designModeProbe))
+            if (!isRuntimeInitialized)
             {
-                return NullLoggerService.Instance;
+                if (DesignerProperties.GetIsInDesignMode(DesignModeProbe))
+                {
+                    logger = NullLoggerService.Instance;
+                }
+                else
+                {
+                    throw new InvalidOperationException(RuntimeNotInitializedMessage);
+                }
             }
+            return logger;
+        }
 
-            throw new InvalidOperationException(RuntimeNotInitializedMessage);
+        public static AccountCredentialUiServices CreateAccountCredentialServices()
+        {
+            return new AccountCredentialUiServices
+            {
+                Client = new AccountCredentialClient(CreateLogger<AccountCredentialClient>()),
+                Dialogs = new WpfAccountCredentialDialogs(),
+                GetCultureName = () => Properties.Settings.Default.LanguageCode
+            };
         }
 
         public static PlayerProfileCommands CreatePlayerProfileCommands(bool allowsGuestLobbyAccess)

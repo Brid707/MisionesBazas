@@ -1,7 +1,9 @@
+using System.Windows;
 using System.Windows.Controls;
+
 using Model.Services;
-using ViewModel.Models;
 using View.Services;
+using ViewModel.Models;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -22,6 +24,7 @@ namespace View.Views
                 new WpfProfileImagePicker(),
                 new ProfileInteractionDependencies
                 {
+                    AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
                     ProfileImages = ((App)System.Windows.Application.Current).ProfileImages,
                     PlayerProfileClient = new PlayerProfileClient(
                         ClientLoggingRuntime.CreateLogger<PlayerProfileClient>())
@@ -39,9 +42,19 @@ namespace View.Views
 
             _viewModel = viewModel;
             DataContext = _viewModel;
-            Loaded += (_, __) => _viewModel.ActivateProfileImage();
-            Loaded += (_, __) => _viewModel.BiographyEditor.ReloadProfileCommand.Execute(null);
-            Unloaded += (_, __) => _viewModel.DeactivateProfileImage();
+            Loaded += OnProfileLoaded;
+            Unloaded += OnProfileUnloaded;
+        }
+
+        private void OnProfileLoaded(object sender, RoutedEventArgs e)
+        {
+            _viewModel.ActivateProfileImage();
+            _viewModel.BiographyEditor.ReloadProfileCommand.Execute(null);
+        }
+
+        private void OnProfileUnloaded(object sender, RoutedEventArgs e)
+        {
+            _viewModel.DeactivateProfileImage();
         }
     }
 }

@@ -52,3 +52,11 @@ msbuild.log
 
 # Entity Framework temporary files
 *.edmx.diagram.user
+
+# Private local server email/challenge configuration
+smtp.config
+smtp-secret.bin
+account-challenge-secret.bin
+
+# Machine-specific database connection overrides
+App.local.config

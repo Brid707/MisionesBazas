@@ -1,5 +1,7 @@
 using System.Windows;
+
 using View.Services;
+using ViewModel.Models;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -15,7 +17,7 @@ namespace View.Views
         /// Initializes a new instance of the <see cref="ForgotPassword"/> class with default UI services.
         /// </summary>
         public ForgotPassword()
-            : this(new ForgotPasswordViewModel(new WpfDialogService()))
+            : this(new ForgotPasswordViewModel(ClientLoggingRuntime.CreateAccountCredentialServices()))
         {
         }
 
@@ -32,8 +34,9 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.RequestClose += () => this.Close();
+                _viewModel.RequestClose += Close;
                 _viewModel.EmailSubmitted += OnEmailSubmitted;
+                Closed += OnDialogClosed;
             }
         }
 
@@ -47,11 +50,18 @@ namespace View.Views
             MainBorder.Visibility = Visibility.Visible;
         }
 
-        private void OnEmailSubmitted(string email)
+        private void OnDialogClosed(object sender, System.EventArgs e)
+        {
+            _viewModel.RequestClose -= Close;
+            _viewModel.EmailSubmitted -= OnEmailSubmitted;
+            _viewModel.Dispose();
+        }
+
+        private void OnEmailSubmitted(AccountEmailChallengeContext context)
         {
             MainBorder.Visibility = Visibility.Collapsed;
             ContentFrame.Visibility = Visibility.Visible;
-            ContentFrame.Navigate(new RecoverPassword(email));
+            ContentFrame.Navigate(new RecoverPassword(context));
         }
     }
 }

@@ -1,0 +1,109 @@
+# Configuración local del correo del servidor
+
+Estos archivos se pueden compartir por Git. No contienen una contraseña de Google.
+
+## En la computadora que ejecutará Host.exe
+
+1. Detén el servidor.
+2. Abre PowerShell con la misma cuenta de Windows que ejecutará Host.exe.
+3. Desde esta carpeta ejecuta `./Configure-GmailLocal.ps1`.
+4. Introduce el correo remitente y, en la entrada oculta, la contraseña de aplicación de Google.
+5. Reinicia el servidor y prueba el registro con una cuenta de prueba.
+
+No se necesita ejecutar el script en computadoras que sólo usan el cliente. Si Windows bloquea
+scripts descargados, revisa el archivo y utiliza `Unblock-File ./Configure-GmailLocal.ps1`.
+Las políticas de una computadora administrada pueden requerir asistencia de su administrador;
+no cambies permanentemente la política global de PowerShell para ejecutar este archivo.
+
+## Dónde se guarda cada dato
+
+| Archivo | Ubicación | ¿Se comparte por Git? |
+| --- | --- | --- |
+| Configure-GmailLocal.ps1 | Esta carpeta | Sí; sólo contiene el procedimiento |
+| smtp.config.example | Esta carpeta | Sí; sólo contiene un remitente ficticio |
+| smtp.config | %LOCALAPPDATA%/MisionesBazas/Server/Configuration | No |
+| smtp-secret.bin | La misma carpeta local externa | No; contraseña protegida con DPAPI |
+| account-challenge-secret.bin | La misma carpeta local externa | No; clave de retos creada por el servidor |
+
+El script crea los archivos locales; no carga automáticamente `smtp.config.example`.
+La plantilla sólo documenta el formato editable. Para cambiar el correo o la contraseña,
+ejecuta el script nuevamente en la computadora del servidor. No agregues un atributo de
+contraseña a la plantilla ni a App.config.
+
+DPAPI CurrentUser vincula el secreto a la identidad de Windows de ese equipo. No copies
+smtp-secret.bin desde otra computadora esperando que funcione. El administrador del servidor
+puede acceder a credenciales usadas por su proceso; esta protección no lo impide.
+
+## Conexión y requisitos
+
+El adaptador existente usa smtp.gmail.com, puerto 587 y STARTTLS. No permite un canal SMTP
+sin protección ni deshabilita la validación del certificado. Las plantillas de correo se
+seleccionan mediante es-MX/en-US por solicitud, de forma independiente entre jugadores.
+
+El script no envía correos, no aplica migraciones y no cambia la conexión SQL. Antes de
+probar el flujo real, se debe revisar y aplicar por separado la migración
+`Server/Persistence/Migrations/003_AccountEmailCredentials.sql` en la base del servidor.
+La migración añade únicamente User.IsEmailVerified: conserva verificadas las cuentas existentes
+y deja pendientes las nuevas. No crea tablas de códigos ni de autorizaciones. No se ejecuta
+automáticamente al compilar ni al iniciar el servidor.
+
+Los códigos, sus intentos, los límites de reenvío y las autorizaciones de recuperación viven
+sólo en memoria del servidor. Un reinicio los invalida y restablece los contadores temporales.
+Se puede solicitar un código nuevo desde la ventana existente; al iniciar sesión con una
+cuenta pendiente y contraseña correcta, el cliente retoma la verificación sin crear sesión.
+
+También se deben desplegar juntos el servidor y cliente compatibles con los nuevos contratos.
+
+Las claves concretas y los archivos locales nunca deben incluirse en un commit. .gitignore
+excluye los tres nombres privados, incluso si se copian accidentalmente al repositorio.
+Las exclusiones no protegen un secreto pegado en otro archivo ni uno que ya estuviera versionado.
+
+## Límites y verificación del estándar v2.4
+
+| Regla | Aplicación en este cambio |
+| --- | --- |
+| 2.2.2, 4.1.1, 4.3.1 | Hasta tres parámetros propios, tres niveles de control y un retorno por método. |
+| 2.3.3, 2.10.1 | Capacidades y tiempos nombrados, con rechazo definido al agotarse. |
+| 3.1–3.7, 6.3 | Allman, cuatro espacios, líneas de hasta 120 caracteres, imports ordenados y .editorconfig. |
+| 4.5.1, 10.1 | Controles compartidos y puertos para SQL, memoria, criptografía y correo. |
+| 9 y 11 | Excepciones específicas, causa conservada y diagnóstico sin contraseñas, códigos o correos completos. |
+| 13 | Una columna bit en User, sin duplicar el correo ni crear tablas de códigos. |
+| 14 y 15 | Recursos español/inglés, colores existentes, comandos MVVM y code-behind de presentación. |
+| 16 | DTO WCF explícitos, límites de entrada, autorización y transporte protegido. |
+
+Los valores son límites iniciales para este proyecto, no una certificación de rendimiento:
+
+- Memoria: 2048 retos retenidos hasta una hora y 1024 permisos de recuperación. El tamaño
+  queda acotado; al llenarse se rechazan nuevas solicitudes. Se verificó la saturación de
+  retos con 2049 solicitudes distintas y el rechazo de la adicional.
+- Sincronización: 64 objetos reutilizados por cuenta; SQL no mantiene el bloqueo global
+  de la colección. Se verificó que otra cuenta avanza mientras una operación SQL espera.
+- Códigos: seis dígitos, diez minutos y cinco intentos; reenvío tras 60 segundos. Límites
+  de cinco solicitudes por correo/hora y veinte por origen/diez minutos, en memoria.
+- Admisión: 120 operaciones por minuto por instancia; WCF admite ocho llamadas concurrentes,
+  32 sesiones y mensajes de hasta 8192 bytes. Evita trabajo y asignaciones sin límite;
+  la capacidad real bajo carga debe medirse antes de ampliar el despliegue.
+- SMTP: 32 mensajes en cola y un trabajador; timeout configurado de cinco segundos.
+  La espera incluye comportamiento del sistema/proveedor y no garantiza un tiempo absoluto.
+- SQL: conexión con timeout de cuatro segundos, sin reconexión automática; comandos con
+  timeout de cinco segundos. Una indisponibilidad devuelve un resultado público controlado.
+- Configuración SMTP local: documento y archivo protegido acotados a 4096 bytes/caracteres
+  según el lector; exceder el límite deja el correo sin configurar, sin usar secretos del cliente.
+
+El correo en confirmaciones conserva hasta tres caracteres iniciales y el dominio:
+`menbridget@example.com` se presenta como `men***@example.com`. Las partes locales cortas
+ocultan al menos un carácter. Las entradas del formulario siguen siendo visibles al escribir.
+
+La tríada CIA se aplica mediante confidencialidad del canal y de las credenciales, integridad
+por propósito/consumo único y disponibilidad por límites y respuestas controladas. SHA-256
+hexadecimal se mantiene por compatibilidad con las cuentas existentes. El SAD se actualizará
+por separado. Estas decisiones no se presentan como mandatos específicos de Gmail del estándar.
+
+## Configuración local de WCF
+
+Si existe `Server/Host/App.local.config`, `Server/Directory.Build.targets` lo usa como
+configuración completa al compilar. Un archivo local antiguo puede ocultar los bindings
+nuevos de App.config. Conserva tu sección connectionStrings, pero mantén system.serviceModel
+sincronizado con App.config, incluido PlayerProfileBinding con Transport y EncryptAndSign.
+No copies la conexión privada de otra computadora ni cambies a SecurityMode.None para evitar
+el error. Después recompila y reinicia Host; un proceso abierto no recarga esa configuración.

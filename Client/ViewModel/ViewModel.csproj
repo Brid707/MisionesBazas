@@ -160,4 +160,13 @@
     <Compile Include="ViewModels\Profile\PlayerProfileCommands.cs" />
     <Compile Include="ViewModels\Profile\PlayerProfileViewModel.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Models\Account\AccountEmailChallengeContext.cs" />
+    <Compile Include="Services\AccountCredentialUiServices.cs" />
+    <Compile Include="Services\IAccountCredentialDialogs.cs" />
+    <Compile Include="ViewModels\Authentication\AccountPasswordEntryViewModel.cs" />
+    <Compile Include="ViewModels\Authentication\EmailChallengeViewModel.cs" />
+    <Compile Include="ViewModels\Authentication\EmailVerificationViewModel.cs" />
+    <Compile Include="ViewModels\Authentication\PasswordResetViewModel.cs" />
+  </ItemGroup>
 </Project>

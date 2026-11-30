@@ -1,8 +1,9 @@
-using System;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
+using System;
+
 using Application.Models;
 using Application.Ports;
 using Persistence.Entities;
@@ -17,9 +18,9 @@ namespace Persistence.Repository
     {
         private readonly ILoggerService _logger;
         private const string GetUserByEmailEntityFailureTemplate =
-            "Entity Framework connection failed while querying user by email {Email}.";
+            "Entity Framework connection failed while querying user by email [redacted].";
         private const string GetUserByEmailSqlFailureTemplate =
-            "SQL execution failed while querying user by email {Email}.";
+            "SQL execution failed while querying user by email [redacted].";
 
         private const string GetUserByIdEntityFailureTemplate =
             "Entity Framework connection failed while querying user by id {UserId}.";
@@ -74,12 +75,12 @@ namespace Persistence.Repository
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, GetUserByEmailEntityFailureTemplate, email);
+                _logger.Error(ex, GetUserByEmailEntityFailureTemplate);
                 throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, GetUserByEmailSqlFailureTemplate, email);
+                _logger.Error(ex, GetUserByEmailSqlFailureTemplate);
                 throw new InvalidOperationException(DatabaseQueryFailureMessage, ex);
             }
 
@@ -169,6 +170,17 @@ namespace Persistence.Repository
             }
         }
 
+        private static void UpdateInitialDisplayName(TrickTakingMissionsBDEntities context, int accountUserId,
+            string displayName)
+        {
+            PlayerProfile profile = context.PlayerProfile.Find(accountUserId);
+            if (profile != null)
+            {
+                profile.DisplayName = displayName;
+                context.SaveChanges();
+            }
+        }
+
         public int CreateUser(UserAccount user, string displayName)
         {
             if (user == null)
@@ -197,12 +209,7 @@ namespace Persistence.Repository
                     if (!string.IsNullOrWhiteSpace(displayName) && !string.Equals(displayName, user.Username,
                         StringComparison.Ordinal))
                     {
-                        PlayerProfile profile = context.PlayerProfile.Find(userEntity.IdUser);
-                        if (profile != null)
-                        {
-                            profile.DisplayName = displayName;
-                            context.SaveChanges();
-                        }
+                        UpdateInitialDisplayName(context, userEntity.IdUser, displayName);
                     }
 
                     createdUserId = userEntity.IdUser;

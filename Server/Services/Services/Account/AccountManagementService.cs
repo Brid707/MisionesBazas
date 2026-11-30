@@ -1,5 +1,6 @@
-using System;
 using System.ServiceModel;
+using System;
+
 using Application.Models;
 using Application.Ports;
 using Services.Contracts;
@@ -9,7 +10,8 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 namespace Services.Services
 {
     /// <summary>
-    /// Implements the <see cref="IAccountManagementService"/> WCF contract for user registration and account operations.
+    /// Implements the <see cref="IAccountManagementService"/> WCF contract for user registration and account
+    /// operations.
     /// </summary>
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountManagementService : IAccountManagementService
@@ -24,7 +26,7 @@ namespace Services.Services
         private const string RegisterUserNullPayloadTemplate =
             "User registration request rejected: payload is null.";
         private const string UnexpectedRegistrationFaultTemplate =
-            "Unexpected server fault during registration for username {Username} (Email: {Email}).";
+            "Unexpected server fault during registration for username {Username} (Email: [redacted]).";
 
         private readonly IAccountManagementUseCase _accountManagementUseCase;
         private readonly ILoggerService _logger;
@@ -44,50 +46,15 @@ namespace Services.Services
         /// <inheritdoc />
         public OperationResult RegisterUser(UserRegister user)
         {
-            OperationResult result;
-
-            if (user == null)
+            return new OperationResult
             {
-                _logger.Warning(RegisterUserNullPayloadTemplate);
-                result = new OperationResult
-                {
-                    IsSuccess = false,
-                    ErrorCode = ErrorCodeValidationFailed,
-                    Message = MessageNullPayload
-                };
-            }
-            else
-            {
-                try
-                {
-                    UserRegistrationOutcome outcome = _accountManagementUseCase.RegisterUser(
-                        user.Username,
-                        user.Email,
-                        user.PasswordHash);
-
-                    result = new OperationResult
-                    {
-                        IsSuccess = outcome.IsSuccess,
-                        ErrorCode = outcome.ErrorCode,
-                        Message = outcome.Message
-                    };
-                }
-                catch (InvalidOperationException ex)
-                {
-                    result = HandleRegistrationFault(ex, user);
-                }
-                catch (TimeoutException ex)
-                {
-                    result = HandleRegistrationFault(ex, user);
-                }
-            }
-
-            return result;
+                IsSuccess = false, ErrorCode = 1024, Message = "AccountCredentialClientRequired"
+            };
         }
 
         private OperationResult HandleRegistrationFault(Exception ex, UserRegister user)
         {
-            _logger.Error(ex, UnexpectedRegistrationFaultTemplate, user.Username, user.Email);
+            _logger.Error(ex, UnexpectedRegistrationFaultTemplate);
             return new OperationResult
             {
                 IsSuccess = false,

@@ -1,0 +1,45 @@
+<UserControl x:Class="View.Controls.EmailChallengeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rules="clr-namespace:TrickTakingMissions.Rules.Rules;assembly=TrickTakingMissions.Rules"
+    xmlns:language="clr-namespace:View.Properties.Langs"
+    xmlns:converters="clr-namespace:View.Converters">
+    <UserControl.Resources>
+        <converters:ProfileFeedbackKeyToStringConverter x:Key="CredentialTextConverter" />
+    </UserControl.Resources>
+    <StackPanel Margin="24">
+        <StackPanel.Resources>
+            <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Resources>
+        <TextBlock Style="{StaticResource CredentialTitleStyle}"
+            Text="{Binding TitleResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
+        <TextBlock Style="{StaticResource CredentialLabelStyle}" Text="{Binding MaskedEmail, Mode=OneWay}" />
+        <TextBlock Style="{StaticResource CredentialLabelStyle}"
+            Text="{x:Static language:CredentialResources.Credential_VerificationCodeLabel}" />
+        <PasswordBox x:Name="VerificationCodePasswordBox" MaxLength="{x:Static rules:AccountCredentialRules.VerificationCodeDigitCount}"
+            PasswordChanged="OnVerificationCodeChanged" />
+        <TextBlock Style="{StaticResource CredentialLabelStyle}">
+            <Run Text="{x:Static language:CredentialResources.Credential_ResendWaitLabel}" />
+            <Run Text="{Binding RemainingResendSeconds, Mode=OneWay}" />
+        </TextBlock>
+        <Button Style="{StaticResource CredentialActionButtonStyle}" HorizontalAlignment="Left"
+            Content="{x:Static language:CredentialResources.Credential_ResendCode}"
+            Command="{Binding ResendCodeCommand, Mode=OneWay}" />
+        <TextBlock Style="{StaticResource CredentialLabelStyle}" AutomationProperties.LiveSetting="Polite"
+            Text="{Binding FeedbackResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
+        <WrapPanel>
+            <Button Style="{StaticResource CredentialActionButtonStyle}"
+                Content="{x:Static language:CredentialResources.Credential_ConfirmCode}"
+                Command="{Binding ConfirmCodeCommand, Mode=OneWay}" />
+            <Button Style="{StaticResource CredentialActionButtonStyle}"
+                Content="{x:Static language:CredentialResources.Credential_Close}"
+                Command="{Binding CloseCommand, Mode=OneWay}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

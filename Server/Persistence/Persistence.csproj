@@ -43,6 +43,7 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
     <Reference Include="System.Runtime.Serialization" />
@@ -214,7 +215,7 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
-      <ErrorText>Este proyecto hace referencia a los paquetes NuGet que faltan en este equipo. Use la restauración de paquetes NuGet para descargarlos. Para obtener más información, consulte http://go.microsoft.com/fwlink/?LinkID=322105. El archivo que falta es {0}.</ErrorText>
+      <ErrorText>Este proyecto hace referencia a los paquetes NuGet que faltan en este equipo. Use la restauraciÃƒÂ³n de paquetes NuGet para descargarlos. Para obtener mÃƒÂ¡s informaciÃƒÂ³n, consulte http://go.microsoft.com/fwlink/?LinkID=322105. El archivo que falta es {0}.</ErrorText>
     </PropertyGroup>
     <Error Condition="!Exists('..\Host\packages\EntityFramework.6.5.2\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\Host\packages\EntityFramework.6.5.2\build\EntityFramework.props'))" />
     <Error Condition="!Exists('..\Host\packages\EntityFramework.6.5.2\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\Host\packages\EntityFramework.6.5.2\build\EntityFramework.targets'))" />
@@ -229,4 +230,12 @@
     <None Include="Migrations\002_PermanentlyBlockedAccountEmail.sql" />
     <None Include="Migrations\001_ChatModeration.sql" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Repository\AccountCredentialDatabase.cs" />
+    <Compile Include="Repository\AccountCredentialRepository.cs" />
+    <Compile Include="Repository\AccountCredentialSqlSession.cs" />
+    <Compile Include="Security\AccountCredentialCryptography.cs" />
+    <Reference Include="System.Security" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj"><Name>TrickTakingMissions.Rules</Name></ProjectReference></ItemGroup>
 </Project>

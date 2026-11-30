@@ -1,0 +1,166 @@
+using System.ServiceModel.Channels;
+using System.ServiceModel;
+using System;
+using Application.Models;
+using Application.UseCases;
+using Domain;
+using Services.Contracts;
+using Services.DataContracts;
+using TrickTakingMissions.Logging.Abstractions.Ports;
+using TrickTakingMissions.Rules.Rules;
+
+namespace Services.Services
+{
+    /// <summary>Maps bounded external requests to purpose-specific workflows and returns sanitized outcomes.</summary>
+    [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
+    public sealed class AccountCredentialService : IAccountCredentialService
+    {
+        private readonly AccountCredentialCoordinator _coordinator;
+        private readonly ILoggerService _logger;
+        private readonly AccountCredentialAdmissionGate _admission = new AccountCredentialAdmissionGate();
+        public AccountCredentialService(AccountCredentialCoordinator coordinator, ILoggerService logger)
+        {
+            _coordinator = coordinator;
+            _logger = logger;
+        }
+
+        public AccountCredentialNotice RegisterPendingAccount(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.RegisterPendingAccount(request, ReadOrigin()));
+        }
+
+        public AccountCredentialNotice RequestRegistrationVerification(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.RequestRegistrationVerification(request, ReadOrigin()));
+        }
+
+        public AccountCredentialNotice RequestPasswordRecovery(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.RequestRecovery(request, ReadOrigin()));
+        }
+
+        public AccountCredentialNotice ResendRegistrationCode(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.ResendCode(request, ReadOrigin(), true));
+        }
+
+        public AccountCredentialNotice ResendRecoveryCode(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.ResendCode(request, ReadOrigin(), false));
+        }
+
+        public AccountCredentialNotice ConfirmRegistrationEmail(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.ConfirmCode(request, true));
+        }
+
+        public AccountCredentialNotice ConfirmRecoveryCode(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, request => _coordinator.ConfirmCode(request, false));
+        }
+
+        public AccountCredentialNotice ResetPassword(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, _coordinator.ResetPassword);
+        }
+
+        public AccountCredentialNotice ChangeOwnPassword(AccountCredentialSubmission submission)
+        {
+            return Execute(submission, _coordinator.ChangeOwnPassword);
+        }
+
+        private AccountCredentialNotice Execute(AccountCredentialSubmission submission,
+            Func<AccountCredentialRequest, AccountCredentialOutcome> operation)
+        {
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            try
+            {
+                if (_admission.TryEnter())
+                {
+                    if (IsPayloadBounded(submission))
+                    {
+                        outcome = operation(MapRequest(submission));
+                    }
+                }
+                else
+                {
+                    outcome = AccountCredentialOutcome.Rejected("RetryLater");
+                }
+            }
+            catch (AccountCredentialStorageException)
+            {
+                outcome = AccountCredentialOutcome.Rejected("Unavailable");
+            }
+            catch (InvalidOperationException)
+            {
+                _logger.Warning("Account credential dependency is unavailable.");
+                outcome = AccountCredentialOutcome.Rejected("Unavailable");
+            }
+            catch (TimeoutException)
+            {
+                outcome = AccountCredentialOutcome.Rejected("Unavailable");
+            }
+
+            return new AccountCredentialNotice
+            {
+                Status = outcome.Status,
+                ChallengeId = outcome.ChallengeId,
+                MaskedEmail = outcome.MaskedEmail,
+                PasswordResetAuthorizationToken = outcome.PasswordResetAuthorizationToken,
+                NextResendAllowedAtUtc = outcome.NextResendAllowedAtUtc
+            };
+        }
+
+        private static bool IsPayloadBounded(AccountCredentialSubmission submission)
+        {
+            return submission != null && AreIdentityFieldsBounded(submission) &&
+                AreCredentialFieldsBounded(submission);
+        }
+
+        private static bool AreIdentityFieldsBounded(AccountCredentialSubmission submission)
+        {
+            return (submission.Email?.Length ?? 0) <= AccountCredentialRules.MaximumEmailLength && (
+                submission.Username?.Length ?? 0) <= UserAccountRules.MaximumUsernameLength && (
+                submission.EmailCultureName?.Length ?? 0) <= AccountCredentialRules.MaximumEmailCultureNameLength;
+        }
+
+        private static bool AreCredentialFieldsBounded(AccountCredentialSubmission submission)
+        {
+            return (submission.NewPassword?.Length ?? 0) <= AccountCredentialRules.MaximumPasswordLength && (
+                submission.CurrentPassword?.Length ?? 0) <= AccountCredentialRules.MaximumPasswordLength && (
+                submission.VerificationCode?.Length ?? 0) <= AccountCredentialRules.VerificationCodeDigitCount && (
+                submission.PasswordResetAuthorizationToken?.Length ?? 0) <=
+                    AccountCredentialRules.MaximumResetAuthorizationTokenLength &&
+                (submission.AccountSessionToken?.Length ?? 0) <=
+                    AccountCredentialRules.MaximumAccountSessionTokenLength;
+        }
+
+        private static AccountCredentialRequest MapRequest(AccountCredentialSubmission submission)
+        {
+            return new AccountCredentialRequest
+            {
+                Email = submission.Email?.Trim(),
+                Username = submission.Username?.Trim(),
+                CurrentPassword = submission.CurrentPassword,
+                NewPassword = submission.NewPassword,
+                EmailCultureName = submission.EmailCultureName,
+                ChallengeId = submission.ChallengeId,
+                VerificationCode = submission.VerificationCode,
+                PasswordResetAuthorizationToken = submission.PasswordResetAuthorizationToken,
+                AccountSessionToken = submission.AccountSessionToken
+            };
+        }
+
+        private static string ReadOrigin()
+        {
+            string origin = "local-test";
+            MessageProperties properties = OperationContext.Current?.IncomingMessageProperties;
+            if (properties != null && properties.ContainsKey(RemoteEndpointMessageProperty.Name))
+            {
+                origin = ((RemoteEndpointMessageProperty)properties[RemoteEndpointMessageProperty.Name]).Address;
+            }
+
+            return origin;
+        }
+    }
+}

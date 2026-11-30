@@ -1,0 +1,96 @@
+using System.IO;
+using System.ServiceModel.Description;
+using System.ServiceModel;
+using System;
+using Application.Models;
+using Application.Ports;
+using Application.UseCases;
+using Infrastructure.Email;
+using Persistence.Repository;
+using Persistence.Security;
+using Services.Contracts;
+using Services.Services;
+using TrickTakingMissions.Logging.Abstractions.Ports;
+
+namespace Host
+{
+    /// <summary>Composes local-only SMTP secrets and the protected account-credential endpoint.</summary>
+    internal static class AccountCredentialHosting
+    {
+        private const int MaximumCredentialMessageBytes = 8192;
+        private const int MaximumCredentialStringCharacters = 1024;
+        private const int MaximumConcurrentCredentialCalls = 8;
+        private const int MaximumConcurrentCredentialSessions = 32;
+        private static SmtpDeliveryOptions LoadMailOptions(string directory, ILoggerFactory loggerFactory)
+        {
+            SmtpDeliveryOptions options;
+            try
+            {
+                options = SmtpDeliveryOptions.Load(directory);
+            }
+            catch (IOException)
+            {
+                options = MailConfigurationUnavailable(loggerFactory);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                options = MailConfigurationUnavailable(loggerFactory);
+            }
+            catch (System.Xml.XmlException)
+            {
+                options = MailConfigurationUnavailable(loggerFactory);
+            }
+            catch (System.Security.Cryptography.CryptographicException)
+            {
+                options = MailConfigurationUnavailable(loggerFactory);
+            }
+            catch (FormatException)
+            {
+                options = MailConfigurationUnavailable(loggerFactory);
+            }
+
+            return options;
+        }
+
+        private static SmtpDeliveryOptions MailConfigurationUnavailable(ILoggerFactory loggerFactory)
+        {
+            loggerFactory.CreateLogger<SmtpTransactionalEmailSender>().Warning(
+                "Local SMTP configuration is unavailable; email workflows remain disabled.");
+            return new SmtpDeliveryOptions();
+        }
+
+        internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory)
+        {
+            string directory = Path.Combine(Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData), "MisionesBazas", "Server", "Configuration");
+            var sender = new SmtpTransactionalEmailSender(LoadMailOptions(directory, loggerFactory),
+                loggerFactory.CreateLogger<SmtpTransactionalEmailSender>());
+            var dependencies = new AccountCredentialDependencies
+            {
+                Challenges = new MemoryAccountCredentialChallengeStore(),
+                Repository = new AccountCredentialRepository(loggerFactory.CreateLogger<AccountCredentialRepository>()),
+                Cryptography = new AccountCredentialCryptography(directory),
+                AccountAccess = accessPolicy,
+                BlockedEmails = new BlockedAccountEmailRepository(
+                    loggerFactory.CreateLogger<BlockedAccountEmailRepository>())
+            };
+            var coordinator = new AccountCredentialCoordinator(dependencies, sender);
+            var implementation = new AccountCredentialService(coordinator,
+                loggerFactory.CreateLogger<AccountCredentialService>());
+            var host = new ServiceHost(implementation, new Uri("net.tcp://localhost:8090/AccountCredentialService"));
+            var binding = new NetTcpBinding("PlayerProfileBinding");
+            binding.MaxReceivedMessageSize = MaximumCredentialMessageBytes;
+            binding.ReaderQuotas.MaxStringContentLength = MaximumCredentialStringCharacters;
+            host.AddServiceEndpoint(typeof(IAccountCredentialService), binding, string.Empty);
+            host.Description.Behaviors.Add(new ServiceMetadataBehavior());
+            host.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
+                MetadataExchangeBindings.CreateMexTcpBinding(), "mex");
+            host.Description.Behaviors.Add(
+                new ServiceThrottlingBehavior { MaxConcurrentCalls = MaximumConcurrentCredentialCalls,
+                MaxConcurrentSessions = MaximumConcurrentCredentialSessions, MaxConcurrentInstances = 1 });
+            host.Closed += (_, _) => sender.Dispose();
+            host.Faulted += (_, _) => sender.Dispose();
+            return host;
+        }
+    }
+}
