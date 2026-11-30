@@ -113,14 +113,20 @@ namespace Application.UseCases
             AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("RetryLater");
             if (state != null)
             {
-                if (state.AccountUserId.HasValue)
+                bool accepted = _emailSender.TryEnqueue(
+                    new TransactionalEmailMessage { SuppressDelivery = !state.AccountUserId.HasValue,
+                    RecipientAddress = request.Email,
+                    EmailCultureName = request.EmailCultureName, Purpose = state.Purpose,
+                    VerificationCode = code });
+                if (accepted)
                 {
-                    _emailSender.TryEnqueue(new TransactionalEmailMessage { RecipientAddress = request.Email,
-                        EmailCultureName = request.EmailCultureName, Purpose = state.Purpose,
-                        VerificationCode = code });
+                    outcome = AccountCredentialOutcome.Issued(state, AccountCredentialRules.MaskEmail(request.Email));
                 }
-
-                outcome = AccountCredentialOutcome.Issued(state, AccountCredentialRules.MaskEmail(request.Email));
+                else
+                {
+                    _dependencies.Challenges.CancelChallenge(state.ChallengeId);
+                    outcome = AccountCredentialOutcome.Rejected("Unavailable");
+                }
             }
 
             return outcome;

@@ -107,3 +107,22 @@ nuevos de App.config. Conserva tu sección connectionStrings, pero mantén syste
 sincronizado con App.config, incluido PlayerProfileBinding con Transport y EncryptAndSign.
 No copies la conexión privada de otra computadora ni cambies a SecurityMode.None para evitar
 el error. Después recompila y reinicia Host; un proceso abierto no recarga esa configuración.
+
+## Fallos posteriores a aceptar una solicitud
+
+ChallengeIssued confirma la admisión de la solicitud, no la entrega del correo.
+Las cuentas elegibles y no elegibles usan la misma cola acotada; los trabajos no elegibles
+se descartan sin contactar con SMTP. Una cola llena rechaza ambas clases de solicitud de
+la misma manera y conserva los límites de reenvío. No existe seguimiento público por solicitud.
+
+El trabajador captura fallos SMTP y continúa con el siguiente trabajo, sin reintentar
+automáticamente: un fallo de conexión puede dejar incierto si el proveedor aceptó el mensaje.
+La bitácora contiene únicamente el código SMTP y plantillas estáticas; nunca el mensaje
+original de la excepción, destinatarios, contraseñas ni códigos. Incluso una aceptación SMTP
+no acredita llegada a la bandeja. El usuario puede solicitar otro código tras la espera.
+
+Estándar v2.4: 2.14.1 (resultado coherente), 9.3.3 (absorción específica con diagnóstico y
+continuidad segura), 11 (bitácora estructurada), 14 (recursos de idioma). La separación entre
+el puerto de aplicación y el adaptador SMTP conserva la arquitectura hexagonal. No se agregan
+contratos WCF, tablas, credenciales ni consultas periódicas. No se infiere indisponibilidad
+general del proveedor a partir de un rechazo particular de un destinatario.

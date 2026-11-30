@@ -52,6 +52,20 @@ namespace Server.Application.Tests.AccountCredentials
         }
 
         [Test]
+        public void CancelChallenge_QueueRejected_CodeCannotVerifyAndCooldownRemains()
+        {
+            var store = new MemoryAccountCredentialChallengeStore();
+            DateTime now = DateTime.UtcNow;
+            AccountEmailChallengeIssue issue = CreateIssue(now);
+            store.IssueChallenge(issue, 7);
+            store.CancelChallenge(issue.ChallengeId);
+            bool persisted = false;
+            Assert.That(store.ConfirmChallenge(Confirmation(issue, now), _ => persisted = true), Is.False);
+            Assert.That(persisted, Is.False);
+            Assert.That(store.IssueChallenge(CreateIssue(now.AddSeconds(1)), 7), Is.Null);
+        }
+
+        [Test]
         public void ConfirmChallenge_AfterServerRestart_RejectsOldCode()
         {
             DateTime now = DateTime.UtcNow;

@@ -899,10 +899,10 @@
   <data name="Credential_RegistrationInstructions" xml:space="preserve"><value>La cuenta quedará pendiente hasta confirmar el correo.</value></data>
   <data name="Credential_RegistrationPending" xml:space="preserve"><value>Cuenta pendiente de verificación. Introduce el código solicitado.</value></data>
   <data name="Credential_RecoveryInstructions" xml:space="preserve"><value>Si el correo corresponde a una cuenta, recibirás instrucciones para recuperar el acceso.</value></data>
-  <data name="Credential_RecoveryRequested" xml:space="preserve"><value>Si el correo corresponde a una cuenta, recibirás un código. Comprueba también el correo no deseado.</value></data>
-  <data name="Credential_ResendRequested" xml:space="preserve"><value>Solicitud recibida. Utiliza el código más reciente.</value></data>
+  <data name="Credential_RecoveryRequested" xml:space="preserve"><value>Solicitud recibida. Si el correo corresponde a una cuenta elegible, intentaremos enviar un código. Si no llega, solicita otro después del tiempo de espera.</value></data>
+  <data name="Credential_ResendRequested" xml:space="preserve"><value>Solicitud recibida. Si corresponde, intentaremos enviar un código nuevo. Utiliza el más reciente.</value></data>
   <data name="Credential_PasswordInstructions" xml:space="preserve"><value>Mínimo 8 caracteres, un número y un carácter especial. Las contraseñas deben coincidir.</value></data>
-  <data name="Credential_ChallengeIssued" xml:space="preserve"><value>Solicitud recibida. Revisa el correo para continuar.</value></data>
+  <data name="Credential_ChallengeIssued" xml:space="preserve"><value>Solicitud recibida. Esto no confirma la entrega del correo.</value></data>
   <data name="Credential_EmailVerified" xml:space="preserve"><value>Correo verificado. Ya puedes iniciar sesión.</value></data>
   <data name="Credential_CodeConfirmed" xml:space="preserve"><value>Código validado. Establece una contraseña nueva.</value></data>
   <data name="Credential_PasswordUpdated" xml:space="preserve"><value>Contraseña actualizada. Inicia sesión nuevamente con la contraseña nueva.</value></data>

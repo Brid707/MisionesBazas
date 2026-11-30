@@ -121,6 +121,18 @@ namespace Infrastructure.Email
             };
         }
 
+        public void CancelChallenge(Guid challengeId)
+        {
+            lock (_stateLock)
+            {
+                if (_challenges.TryGetValue(challengeId, out AccountEmailChallengeState challenge))
+                {
+                    // Preserve rate-limit history even when the email queue rejects this challenge.
+                    challenge.IsConsumed = true;
+                }
+            }
+        }
+
         public bool ConfirmChallenge(AccountEmailChallengeConfirmation confirmation, Func<int, bool> markEmailVerified)
         {
             bool isConfirmed = false;

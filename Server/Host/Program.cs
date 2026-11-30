@@ -26,6 +26,7 @@ namespace Host
     internal static class Program
     {
         private const int Port = 8090;
+        private const int StartupFailureExitCode = 1;
         private const string LogsDirectoryName = "Logs";
         private const string ServerLogFileName = "ServerTrickTakingMissions.log";
         private const string ServerStartedTemplate =
@@ -138,31 +139,45 @@ namespace Host
             }
             catch (TimeoutException ex)
             {
-                credentialHost?.Abort();
-                playerProfileHost?.Abort();
-                profileImageHost?.Abort();
-                friendsRequestHost?.Abort();
-                friendshipHost?.Abort();
-                accountManagementHost?.Abort();
-                lobbyHost?.Abort();
-                loginHost?.Abort();
-
+                Environment.ExitCode = StartupFailureExitCode;
                 hostLogger.Fatal(ex, TimeoutFatalTemplate, Port);
             }
             catch (CommunicationException ex)
             {
-                credentialHost?.Abort();
-                playerProfileHost?.Abort();
-                profileImageHost?.Abort();
-                friendsRequestHost?.Abort();
-                friendshipHost?.Abort();
-                accountManagementHost?.Abort();
-                lobbyHost?.Abort();
-                loginHost?.Abort();
-
+                Environment.ExitCode = StartupFailureExitCode;
                 hostLogger.Fatal(ex, CommunicationFatalTemplate, Port);
             }
             catch (InvalidOperationException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal(ex, InvalidOperationFatalTemplate, Port);
+            }
+            catch (System.Configuration.ConfigurationErrorsException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (IOException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (System.Security.Cryptography.CryptographicException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            catch (System.Security.SecurityException ex)
+            {
+                Environment.ExitCode = StartupFailureExitCode;
+                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+            }
+            finally
             {
                 credentialHost?.Abort();
                 playerProfileHost?.Abort();
@@ -172,8 +187,6 @@ namespace Host
                 accountManagementHost?.Abort();
                 lobbyHost?.Abort();
                 loginHost?.Abort();
-
-                hostLogger.Fatal(ex, InvalidOperationFatalTemplate, Port);
             }
         }
 

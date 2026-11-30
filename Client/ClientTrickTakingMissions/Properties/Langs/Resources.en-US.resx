@@ -899,10 +899,10 @@
   <data name="Credential_RegistrationInstructions" xml:space="preserve"><value>The account will remain pending until its email is verified.</value></data>
   <data name="Credential_RegistrationPending" xml:space="preserve"><value>Account pending verification. Enter the requested code.</value></data>
   <data name="Credential_RecoveryInstructions" xml:space="preserve"><value>If the email matches an account, you will receive recovery instructions.</value></data>
-  <data name="Credential_RecoveryRequested" xml:space="preserve"><value>If the email matches an account, you will receive a code. Check your spam folder too.</value></data>
-  <data name="Credential_ResendRequested" xml:space="preserve"><value>Request received. Use the most recent code.</value></data>
+  <data name="Credential_RecoveryRequested" xml:space="preserve"><value>Request received. If the email matches an eligible account, we will attempt to send a code. If it does not arrive, request another after the waiting period.</value></data>
+  <data name="Credential_ResendRequested" xml:space="preserve"><value>Request received. If eligible, we will attempt to send a new code. Use the most recent one.</value></data>
   <data name="Credential_PasswordInstructions" xml:space="preserve"><value>Use at least 8 characters, a number and a special character. Passwords must match.</value></data>
-  <data name="Credential_ChallengeIssued" xml:space="preserve"><value>Request received. Check your email to continue.</value></data>
+  <data name="Credential_ChallengeIssued" xml:space="preserve"><value>Request received. This does not confirm email delivery.</value></data>
   <data name="Credential_EmailVerified" xml:space="preserve"><value>Email verified. You can sign in now.</value></data>
   <data name="Credential_CodeConfirmed" xml:space="preserve"><value>Code verified. Choose a new password.</value></data>
   <data name="Credential_PasswordUpdated" xml:space="preserve"><value>Password updated. Sign in again with your new password.</value></data>

@@ -63,33 +63,55 @@ namespace Host
         {
             string directory = Path.Combine(Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData), "MisionesBazas", "Server", "Configuration");
+            return Create(accessPolicy, loggerFactory, directory);
+        }
+
+        internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory,
+            string directory)
+        {
             var sender = new SmtpTransactionalEmailSender(LoadMailOptions(directory, loggerFactory),
                 loggerFactory.CreateLogger<SmtpTransactionalEmailSender>());
-            var dependencies = new AccountCredentialDependencies
+            ServiceHost host = null;
+            bool isCreated = false;
+            try
             {
-                Challenges = new MemoryAccountCredentialChallengeStore(),
-                Repository = new AccountCredentialRepository(loggerFactory.CreateLogger<AccountCredentialRepository>()),
-                Cryptography = new AccountCredentialCryptography(directory),
-                AccountAccess = accessPolicy,
-                BlockedEmails = new BlockedAccountEmailRepository(
-                    loggerFactory.CreateLogger<BlockedAccountEmailRepository>())
-            };
-            var coordinator = new AccountCredentialCoordinator(dependencies, sender);
-            var implementation = new AccountCredentialService(coordinator,
-                loggerFactory.CreateLogger<AccountCredentialService>());
-            var host = new ServiceHost(implementation, new Uri("net.tcp://localhost:8090/AccountCredentialService"));
-            var binding = new NetTcpBinding("PlayerProfileBinding");
-            binding.MaxReceivedMessageSize = MaximumCredentialMessageBytes;
-            binding.ReaderQuotas.MaxStringContentLength = MaximumCredentialStringCharacters;
-            host.AddServiceEndpoint(typeof(IAccountCredentialService), binding, string.Empty);
-            host.Description.Behaviors.Add(new ServiceMetadataBehavior());
-            host.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
-                MetadataExchangeBindings.CreateMexTcpBinding(), "mex");
-            host.Description.Behaviors.Add(
-                new ServiceThrottlingBehavior { MaxConcurrentCalls = MaximumConcurrentCredentialCalls,
-                MaxConcurrentSessions = MaximumConcurrentCredentialSessions, MaxConcurrentInstances = 1 });
-            host.Closed += (_, _) => sender.Dispose();
-            host.Faulted += (_, _) => sender.Dispose();
+                var dependencies = new AccountCredentialDependencies
+                {
+                    Challenges = new MemoryAccountCredentialChallengeStore(),
+                    Repository = new AccountCredentialRepository(
+                        loggerFactory.CreateLogger<AccountCredentialRepository>()),
+                    Cryptography = new AccountCredentialCryptography(directory),
+                    AccountAccess = accessPolicy,
+                    BlockedEmails = new BlockedAccountEmailRepository(
+                        loggerFactory.CreateLogger<BlockedAccountEmailRepository>())
+                };
+                var coordinator = new AccountCredentialCoordinator(dependencies, sender);
+                var implementation = new AccountCredentialService(coordinator,
+                    loggerFactory.CreateLogger<AccountCredentialService>());
+                host = new ServiceHost(implementation, new Uri("net.tcp://localhost:8090/AccountCredentialService"));
+                var binding = new NetTcpBinding("PlayerProfileBinding");
+                binding.MaxReceivedMessageSize = MaximumCredentialMessageBytes;
+                binding.ReaderQuotas.MaxStringContentLength = MaximumCredentialStringCharacters;
+                host.AddServiceEndpoint(typeof(IAccountCredentialService), binding, string.Empty);
+                host.Description.Behaviors.Add(new ServiceMetadataBehavior());
+                host.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
+                    MetadataExchangeBindings.CreateMexTcpBinding(), "mex");
+                host.Description.Behaviors.Add(
+                    new ServiceThrottlingBehavior { MaxConcurrentCalls = MaximumConcurrentCredentialCalls,
+                    MaxConcurrentSessions = MaximumConcurrentCredentialSessions, MaxConcurrentInstances = 1 });
+                host.Closed += (_, _) => sender.Dispose();
+                host.Faulted += (_, _) => sender.Dispose();
+                isCreated = true;
+            }
+            finally
+            {
+                if (!isCreated)
+                {
+                    sender.Dispose();
+                    host?.Abort();
+                }
+            }
+
             return host;
         }
     }

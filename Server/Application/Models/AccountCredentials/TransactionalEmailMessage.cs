@@ -5,6 +5,7 @@ namespace Application.Models
     /// <summary>Contains TransactionalEmailMessage data without transport or persistence dependencies.</summary>
     public sealed class TransactionalEmailMessage
     {
+        public bool SuppressDelivery { get; set; }
         public string RecipientAddress { get; set; }
         public string EmailCultureName { get; set; }
         public byte Purpose { get; set; }

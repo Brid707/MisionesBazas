@@ -61,6 +61,8 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
+    <Compile Include="AccountCredentials\TestsCredentialDeliveryFailures.cs" />
+    <ProjectReference Include="..\Server\Host\Host.csproj"><Name>Host</Name></ProjectReference>
     <Compile Include="AccountCredentials\TestsMemoryAccountCredentialChallengeStore.cs" />
     <ProjectReference Include="..\Server\Infrastructure.Email\Infrastructure.Email.csproj">
       <Name>Infrastructure.Email</Name>
