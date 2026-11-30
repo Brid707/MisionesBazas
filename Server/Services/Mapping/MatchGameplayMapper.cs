@@ -83,7 +83,8 @@ namespace Services.Mapping
             };
         }
 
-        private static Contract.PlayerCapturedCardsSnapshot MapCapturedCards(AppModels.PlayerCapturedCardsSnapshot captured)
+        private static Contract.PlayerCapturedCardsSnapshot MapCapturedCards(
+            AppModels.PlayerCapturedCardsSnapshot captured)
         {
             return new Contract.PlayerCapturedCardsSnapshot
             {
@@ -134,7 +135,7 @@ namespace Services.Mapping
                 Token = (Contract.MissionObjectiveToken)(int)objective.Token,
                 AssignedPlayerUserId = objective.AssignedPlayerUserId,
                 IsRevealed = objective.IsRevealed,
-                Status = (Contract.MissionObjectiveStatus)(int)objective.Status,
+                Status = MissionEvaluationContractMapper.MapObjectiveStatus(objective.Status),
                 CompletedAtTrickNumber = objective.CompletedAtTrickNumber
             };
         }
@@ -151,17 +152,20 @@ namespace Services.Mapping
 
         private static Contract.MissionEvaluationSnapshot MapEvaluation(AppModels.MissionEvaluationSnapshot evaluation)
         {
-            if (evaluation == null)
+            Contract.MissionEvaluationSnapshot mappedEvaluation = null;
+            if (evaluation != null)
             {
-                return null;
+                mappedEvaluation = new Contract.MissionEvaluationSnapshot
+                {
+                    MissionAttemptId = evaluation.MissionAttemptId,
+                    LastEvaluatedTrickNumber = evaluation.LastEvaluatedTrickNumber,
+                    MissionAttemptStatus = MissionEvaluationContractMapper.MapAttemptStatus(
+                        evaluation.MissionAttemptStatus),
+                    MissionFailureReason = MissionEvaluationContractMapper.MapFailureReason(
+                        evaluation.MissionFailureReason)
+                };
             }
-            return new Contract.MissionEvaluationSnapshot
-            {
-                MissionAttemptId = evaluation.MissionAttemptId,
-                LastEvaluatedTrickNumber = evaluation.LastEvaluatedTrickNumber,
-                MissionAttemptStatus = (Contract.MissionAttemptEvaluationStatus)(int)evaluation.MissionAttemptStatus,
-                MissionFailureReason = (Contract.MissionEvaluationFailureReason)(int)evaluation.MissionFailureReason
-            };
+            return mappedEvaluation;
         }
 
         private static Contract.MissionRetrySnapshot MapRetry(AppModels.MissionRetrySnapshot retry)
