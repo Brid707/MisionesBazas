@@ -42,6 +42,12 @@ namespace Model.Services
                 true));
         }
 
+        public Task<PlayerProfileClientResult> GetExperienceLeaderboardAsync(int maxEntries)
+        {
+            return Task.Run(() => Execute(service => service.GetExperienceLeaderboard(maxEntries),
+                CreateLeaderboardResult, false));
+        }
+
         private PlayerProfileClientResult Execute<T>(Func<IPlayerProfileService, T> operation,
             Func<T, PlayerProfileClientResult> createResult, bool isWriteOperation)
         {
@@ -106,6 +112,11 @@ namespace Model.Services
         private static PlayerProfileClientResult CreateWriteResult(string biography)
         {
             return new PlayerProfileClientResult { SavedBiography = biography };
+        }
+
+        private static PlayerProfileClientResult CreateLeaderboardResult(PlayerLeaderboardEntry[] entries)
+        {
+            return new PlayerProfileClientResult { LeaderboardEntries = entries };
         }
     }
 }

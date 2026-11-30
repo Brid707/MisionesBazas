@@ -10,5 +10,7 @@ namespace Application.Models
         public Application.Ports.IMatchParticipantPresence ParticipantPresence { get; init; }
 
         public TrickTakingMissions.Logging.Abstractions.Ports.ILoggerService Logger { get; init; }
+
+        public Application.Ports.IExperienceRepository ExperienceRepository { get; init; }
     }
 }

@@ -782,6 +782,15 @@
                                    Foreground="{StaticResource BrushTextLight}" TextWrapping="Wrap"
                                    TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                    Visibility="{Binding HasMissionEarnedXp, Mode=OneWay,
+                                        Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,0,4,0" Foreground="{StaticResource BrushGoldAccent}" FontWeight="Bold"
+                                       Text="{Binding Mode=OneWay, Source=MissionEvaluation_Label_EarnedXp,
+                                           Converter={StaticResource MatchTextConverter}}" />
+                            <TextBlock Text="{Binding MissionEarnedXpDisplay, Mode=OneWay}"
+                                       Foreground="{StaticResource BrushGoldAccent}" FontWeight="Bold" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
                                     Visibility="{Binding IsTrickTurnVisible, Mode=OneWay,
                                         Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Margin="0,0,6,0" Foreground="{StaticResource BrushTextLight}"

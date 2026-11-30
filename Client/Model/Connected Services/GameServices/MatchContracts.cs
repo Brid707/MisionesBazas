@@ -698,6 +698,8 @@ namespace Model.GameServices
         
         private Model.GameServices.MissionEvaluationFailureReason MissionFailureReasonField;
         
+        private int EarnedXpField;
+        
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -759,6 +761,19 @@ namespace Model.GameServices
             set
             {
                 this.MissionFailureReasonField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
+        public int EarnedXp
+        {
+            get
+            {
+                return this.EarnedXpField;
+            }
+            set
+            {
+                this.EarnedXpField = value;
             }
         }
     }

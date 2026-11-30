@@ -58,12 +58,16 @@ namespace Persistence.Repository
                 ProfileOwnerUserId = account.IdUser,
                 Username = account.Username,
                 AccountCreatedAtUtc = account.CreatedAt,
-                Biography = account.PlayerProfile == null ? string.Empty : account.PlayerProfile.Biography
+                Biography = account.PlayerProfile == null ? string.Empty : account.PlayerProfile.Biography,
+                TotalXp = account.Experience == null ? 0L : account.Experience.TotalXP
             }).SingleOrDefault();
             if (profile != null)
             {
                 profile.AccountCreatedAtUtc = DateTime.SpecifyKind(profile.AccountCreatedAtUtc, DateTimeKind.Utc);
                 profile.Biography = profile.Biography ?? string.Empty;
+                long totalXp = profile.TotalXp ?? 0L;
+                profile.TotalXp = totalXp;
+                profile.Level = Domain.MissionExperienceRules.CalculateLevelProgress(totalXp).Level;
             }
             return profile;
         }
@@ -89,14 +93,16 @@ namespace Persistence.Repository
                     Username = account.Username,
                     Email = account.Email,
                     AccountCreatedAtUtc = account.CreatedAt,
-                    Biography = account.PlayerProfile == null ? string.Empty : account.PlayerProfile.Biography
+                    Biography = account.PlayerProfile == null ? string.Empty : account.PlayerProfile.Biography,
+                    TotalXp = account.Experience == null ? 0L : account.Experience.TotalXP
                 }).SingleOrDefault();
             if (profile != null)
             {
                 profile.AccountCreatedAtUtc = DateTime.SpecifyKind(profile.AccountCreatedAtUtc, DateTimeKind.Utc);
                 profile.Biography = profile.Biography ?? string.Empty;
-                // The schema does not document the persisted success status; do not invent mission statistics.
-                profile.CompletedMissionCount = null;
+                long totalXp = profile.TotalXp ?? 0L;
+                profile.TotalXp = totalXp;
+                profile.Level = Domain.MissionExperienceRules.CalculateLevelProgress(totalXp).Level;
             }
             return profile;
         }

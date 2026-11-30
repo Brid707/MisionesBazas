@@ -18,6 +18,11 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Gets or sets the total accumulated experience points.
         /// </summary>
-        public int TotalXP { get; set; }
+        public long TotalXP { get; set; }
+
+        /// <summary>
+        /// Gets or sets the player level computed from total experience points.
+        /// </summary>
+        public int Level { get; set; }
     }
 }

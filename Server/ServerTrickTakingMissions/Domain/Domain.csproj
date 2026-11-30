@@ -67,6 +67,8 @@
     <Compile Include="Match\Evaluation\MissionEvaluationRules.cs" />
     <Compile Include="Match\Evaluation\MissionObjectiveEvaluationRules.cs" />
     <Compile Include="Match\Evaluation\MissionFailureReasons.cs" />
+    <Compile Include="Match\Evaluation\MissionExperienceRules.cs" />
+    <Compile Include="Match\Evaluation\PlayerLevelProgress.cs" />
     <Compile Include="Match\Lifecycle\DisconnectionPolicyRules.cs" />
     <Compile Include="Match\Lifecycle\MissionAttemptState.cs" />
     <Compile Include="Match\Lifecycle\MissionProgressionRules.cs" />

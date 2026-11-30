@@ -14,7 +14,6 @@ namespace ViewModel.ViewModels
         private const string ProfileNotLoadedKey = "Profile_Status_NotLoaded";
         private const string ProfileGuestReadOnlyKey = "Profile_Message_GuestReadOnly";
         private const string ProfileLoadingKey = "Profile_Status_Loading";
-        private const string ProfileStatisticsPendingKey = "Profile_Status_StatisticsPending";
         private const string ProfileSaveSucceededKey = "Profile_Message_SaveSucceeded";
         private const string ProfileDraftPreservedKey = "Profile_Message_DraftPreserved";
         private const string ProfileSaveUnconfirmedKey = "Profile_Error_SaveUnconfirmed";
@@ -130,7 +129,7 @@ namespace ViewModel.ViewModels
                 ProfileDetails = profileResult.Profile;
                 Biography = ProfileDetails.Biography ?? string.Empty;
                 HasLoadedProfile = true;
-                FeedbackResourceKey = ProfileStatisticsPendingKey;
+                FeedbackResourceKey = string.Empty;
                 ResolveUnconfirmedSave();
             }
             else
@@ -193,7 +192,7 @@ namespace ViewModel.ViewModels
             {
                 BiographyDraft = Biography;
                 IsBiographyEditing = false;
-                FeedbackResourceKey = _hasUnconfirmedSave ? ProfileSaveUnconfirmedKey : ProfileStatisticsPendingKey;
+                FeedbackResourceKey = _hasUnconfirmedSave ? ProfileSaveUnconfirmedKey : string.Empty;
                 CommandManager.InvalidateRequerySuggested();
             }
         }

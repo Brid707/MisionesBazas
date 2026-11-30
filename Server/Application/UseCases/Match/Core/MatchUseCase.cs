@@ -23,12 +23,15 @@ namespace Application.UseCases
             "Match identity conflict detected for lobby {LobbyCode} (Instance: {LobbyInstanceId}).";
         private const string MatchSubmissionCapacityReachedTemplate =
             "Match {MatchId} reached maximum submission capacity limit of {Limit}.";
+        private const string MissionExperiencePersistenceFailedTemplate =
+            "Failed to persist experience for match {MatchId}, mission {MissionNumber}.";
 
         private readonly IMatchStateStore _matchStateStore;
         private readonly IMissionDeckDealer _missionDeckDealer;
         private readonly ILoggerService _logger;
         private readonly IMatchClock _matchClock;
         private readonly IMatchParticipantPresence _participantPresence;
+        private readonly IExperienceRepository _experienceRepository;
 
         private readonly MatchDistressSignalHandler _distressSignalHandler;
         private readonly MatchObjectiveDraftHandler _objectiveDraftHandler;
@@ -54,6 +57,7 @@ namespace Application.UseCases
                 throw new ArgumentNullException(nameof(executionDependencies.MatchClock));
             _participantPresence = executionDependencies.ParticipantPresence ??
                 throw new ArgumentNullException(nameof(executionDependencies.ParticipantPresence));
+            _experienceRepository = executionDependencies.ExperienceRepository;
 
             _distressSignalHandler = new MatchDistressSignalHandler(_matchStateStore);
             _objectiveDraftHandler = new MatchObjectiveDraftHandler(_matchStateStore);
@@ -130,10 +134,13 @@ namespace Application.UseCases
 
         public CardPlayDecision PlayCard(CardPlaySubmission cardPlaySubmission, int participantUserId)
         {
-            var playDecision = new CardPlayDecision
+            var playOutcome = new PlayProcessingOutcome
             {
-                CardPlaySubmissionId = cardPlaySubmission?.CardPlaySubmissionId ?? Guid.Empty,
-                RejectionReason = MatchRejectionReason.MatchUnavailable
+                Decision = new CardPlayDecision
+                {
+                    CardPlaySubmissionId = cardPlaySubmission?.CardPlaySubmissionId ?? Guid.Empty,
+                    RejectionReason = MatchRejectionReason.MatchUnavailable
+                }
             };
             if (cardPlaySubmission != null && !string.IsNullOrWhiteSpace(cardPlaySubmission.LobbyCode))
             {
@@ -142,11 +149,15 @@ namespace Application.UseCases
                 {
                     lock (matchState)
                     {
-                        playDecision = ProcessPlayUnderLock(matchState, cardPlaySubmission, participantUserId);
+                        playOutcome = ProcessPlayUnderLock(matchState, cardPlaySubmission, participantUserId);
                     }
                 }
             }
-            return playDecision;
+            if (playOutcome.PendingExperienceGrant != null)
+            {
+                PersistMissionExperienceSafely(playOutcome.PendingExperienceGrant);
+            }
+            return playOutcome.Decision;
         }
 
         public DistressSignalCommit SubmitDistressSignal(DistressSignalRequest request, int participantUserId)
@@ -238,7 +249,7 @@ namespace Application.UseCases
             return matchState;
         }
 
-        private CardPlayDecision ProcessPlayUnderLock(MatchState matchState,
+        private PlayProcessingOutcome ProcessPlayUnderLock(MatchState matchState,
             CardPlaySubmission cardPlaySubmission, int participantUserId)
         {
             int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
@@ -247,6 +258,7 @@ namespace Application.UseCases
                 CardPlaySubmissionId = cardPlaySubmission.CardPlaySubmissionId,
                 CommittedMatchStateVersion = matchState.MatchStateVersion
             };
+            PlayProcessingOutcome playOutcome = null;
             if (participantSeat < 0)
             {
                 playDecision.RejectionReason = MatchRejectionReason.ParticipantNotAllowed;
@@ -262,26 +274,29 @@ namespace Application.UseCases
             }
             else
             {
-                playDecision = ProcessIdentifiedPlay(matchState, cardPlaySubmission, participantSeat);
+                playOutcome = ProcessIdentifiedPlay(matchState, cardPlaySubmission, participantSeat);
             }
-            return playDecision;
+            return playOutcome ?? new PlayProcessingOutcome { Decision = playDecision };
         }
 
-        private CardPlayDecision ProcessIdentifiedPlay(MatchState matchState,
+        private PlayProcessingOutcome ProcessIdentifiedPlay(MatchState matchState,
             CardPlaySubmission cardPlaySubmission, int participantSeat)
         {
-            CardPlayDecision playDecision;
+            PlayProcessingOutcome playOutcome;
             if (matchState.ProcessedCardPlayDecisionsBySubmissionId.TryGetValue(cardPlaySubmission.CardPlaySubmissionId,
                 out ProcessedCardPlay processedPlay))
             {
-                playDecision = ResolveRepeatedPlay(processedPlay, cardPlaySubmission,
-                    matchState.ParticipantUserIds[participantSeat]);
+                playOutcome = new PlayProcessingOutcome
+                {
+                    Decision = ResolveRepeatedPlay(processedPlay, cardPlaySubmission,
+                        matchState.ParticipantUserIds[participantSeat])
+                };
             }
             else
             {
-                playDecision = ProcessNewPlay(matchState, cardPlaySubmission, participantSeat);
+                playOutcome = ProcessNewPlay(matchState, cardPlaySubmission, participantSeat);
             }
-            return playDecision;
+            return playOutcome;
         }
 
         private static CardPlayDecision ResolveRepeatedPlay(ProcessedCardPlay processedPlay,
@@ -299,10 +314,11 @@ namespace Application.UseCases
                 };
         }
 
-        private CardPlayDecision ProcessNewPlay(MatchState matchState, CardPlaySubmission cardPlaySubmission,
+        private PlayProcessingOutcome ProcessNewPlay(MatchState matchState, CardPlaySubmission cardPlaySubmission,
             int participantSeat)
         {
             var playDecision = new CardPlayDecision { CardPlaySubmissionId = cardPlaySubmission.CardPlaySubmissionId };
+            MissionExperienceGrantRequest pendingExperienceGrant = null;
             if (matchState.ProcessedCardPlayDecisionsBySubmissionId.Count >= MaximumProcessedSubmissions)
             {
                 _logger.Warning(MatchSubmissionCapacityReachedTemplate, matchState.MatchId,
@@ -315,7 +331,7 @@ namespace Application.UseCases
                     matchState, cardPlaySubmission, participantSeat);
                 if (playDecision.RejectionReason == MatchRejectionReason.None)
                 {
-                    ApplyAcceptedPlay(matchState, cardPlaySubmission.CardId, participantSeat);
+                    pendingExperienceGrant = ApplyAcceptedPlay(matchState, cardPlaySubmission.CardId, participantSeat);
                     playDecision.IsAccepted = true;
                 }
                 playDecision.CommittedMatchStateVersion = matchState.MatchStateVersion;
@@ -329,10 +345,15 @@ namespace Application.UseCases
                         Decision = MatchSnapshotProjection.CloneDecision(playDecision)
                     });
             }
-            return playDecision;
+            return new PlayProcessingOutcome
+            {
+                Decision = playDecision,
+                PendingExperienceGrant = pendingExperienceGrant
+            };
         }
 
-        private static void ApplyAcceptedPlay(MatchState matchState, int playedCardId, int participantSeat)
+        private static MissionExperienceGrantRequest ApplyAcceptedPlay(MatchState matchState, int playedCardId,
+            int participantSeat)
         {
             var acceptedPlay = new MatchCardPlay
             {
@@ -347,9 +368,11 @@ namespace Application.UseCases
                 completedTrick = MatchMissionEvaluationHandler.PrepareCompletedTrick(matchState, candidateTrickPlays);
             }
             matchState.PlayerHandCardIdsBySeat[participantSeat].Remove(playedCardId);
+            MissionExperienceGrantRequest experienceGrant = null;
             if (completedTrick != null)
             {
                 matchState.CommitCompletedTrick(completedTrick);
+                experienceGrant = TryCreateMissionExperienceGrant(matchState);
             }
             else
             {
@@ -358,6 +381,55 @@ namespace Application.UseCases
                     matchState.ParticipantUserIds.Length);
             }
             matchState.MatchStateVersion++;
+            return experienceGrant;
+        }
+
+        private static MissionExperienceGrantRequest TryCreateMissionExperienceGrant(MatchState matchState)
+        {
+            MissionExperienceGrantRequest grantRequest = null;
+            if (matchState.MissionAttempt.Status == TrickTakingMissions.Rules.Enums.MissionAttemptStatus.Succeeded)
+            {
+                int missionNumber = matchState.MissionAttempt.MissionNumber;
+                int attemptNumber = matchState.MissionAttempt.AttemptNumber;
+                int earnedXp = MissionExperienceRules.CalculateMissionXp(missionNumber, attemptNumber);
+
+                if (matchState.TryReserveMissionExperienceReward(missionNumber, earnedXp))
+                {
+                    int[] eligibleUserIds = matchState.ParticipantUserIds
+                        .Where(userId => userId > 0 && !matchState.DepartureState.HasDeparted(userId))
+                        .Distinct()
+                        .OrderBy(userId => userId)
+                        .ToArray();
+
+                    if (eligibleUserIds.Length > 0)
+                    {
+                        grantRequest = new MissionExperienceGrantRequest
+                        {
+                            MatchId = matchState.MatchId,
+                            MissionNumber = missionNumber,
+                            XpPerPlayer = earnedXp,
+                            EligibleUserIds = eligibleUserIds
+                        };
+                    }
+                }
+            }
+            return grantRequest;
+        }
+
+        private void PersistMissionExperienceSafely(MissionExperienceGrantRequest grantRequest)
+        {
+            if (_experienceRepository != null)
+            {
+                try
+                {
+                    _experienceRepository.GrantMissionExperience(grantRequest);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    _logger.Error(ex, MissionExperiencePersistenceFailedTemplate,
+                        grantRequest.MatchId, grantRequest.MissionNumber);
+                }
+            }
         }
     }
 }

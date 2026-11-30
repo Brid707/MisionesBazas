@@ -20,10 +20,11 @@ namespace Host
         private const string ProfileEndpointAddress = "net.tcp://localhost:8090/PlayerProfileService";
         private const string MetadataEndpointAddress = "mex";
 
-        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
+        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy,
+            IExperienceRepository experienceRepository, ILoggerFactory loggerFactory)
         {
             var repository = new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>());
-            var profileUseCase = new PlayerProfileUseCase(repository);
+            var profileUseCase = new PlayerProfileUseCase(repository, experienceRepository);
             var service = new PlayerProfileService(profileUseCase, accountAccessPolicy,
                 new GuestLobbyProfileAccessPolicy());
             var profileHost = new ServiceHost(service, new Uri(ProfileEndpointAddress));

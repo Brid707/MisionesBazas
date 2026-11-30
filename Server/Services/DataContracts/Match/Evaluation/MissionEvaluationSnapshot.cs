@@ -17,5 +17,8 @@ namespace Services.DataContracts
 
         [DataMember(Order = 4)]
         public MissionEvaluationFailureReason MissionFailureReason { get; set; }
+
+        [DataMember(Order = 5)]
+        public int EarnedXp { get; set; }
     }
 }

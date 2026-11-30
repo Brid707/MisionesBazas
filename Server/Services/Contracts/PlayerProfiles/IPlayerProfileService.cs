@@ -18,5 +18,9 @@ namespace Services.Contracts
         [OperationContract]
         [FaultContract(typeof(PlayerProfileFault))]
         string UpdateOwnBiography(ProfileBiographyUpdate biographyUpdate);
+
+        [OperationContract]
+        [FaultContract(typeof(PlayerProfileFault))]
+        PlayerLeaderboardEntry[] GetExperienceLeaderboard(int maxEntries);
     }
 }

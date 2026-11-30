@@ -278,9 +278,6 @@
   <data name="Profile_Label_DatePlaceholder" xml:space="preserve">
     <value>20/09/2026</value>
   </data>
-  <data name="Profile_Label_Missions" xml:space="preserve">
-    <value>Misiones completadas:</value>
-  </data>
   <data name="Profile_Label_Biography" xml:space="preserve">
     <value>Biografía:</value>
   </data>
@@ -866,7 +863,6 @@
   <data name="Profile_Error_AccessDenied" xml:space="preserve"><value>Tu sesión no permite esta operación. Inicia sesión nuevamente.</value></data>
   <data name="Profile_Error_InvalidBiography" xml:space="preserve"><value>La biografía contiene caracteres no permitidos o supera el límite.</value></data>
   <data name="Profile_Error_ProfileNotFound" xml:space="preserve"><value>No pudimos encontrar el perfil de tu cuenta.</value></data>
-  <data name="Profile_Status_StatisticsPending" xml:space="preserve"><value>El contador de misiones completadas no está disponible.</value></data>
   <data name="Profile_Message_SaveSucceeded" xml:space="preserve"><value>Biografía guardada.</value></data>
   <data name="Profile_Error_SaveUnconfirmed" xml:space="preserve"><value>No pudimos confirmar el guardado. Pulsa Actualizar perfil antes de volver a guardar.</value></data>
   <data name="Profile_Message_DraftPreserved" xml:space="preserve"><value>Perfil actualizado. Conservamos tu borrador para que lo revises antes de guardar.</value></data>
@@ -901,4 +897,8 @@
   <data name="HowToPlay_SubitemOne_Label" xml:space="preserve"><value>i.</value></data>
   <data name="HowToPlay_SubitemTwo_Label" xml:space="preserve"><value>ii.</value></data>
   <data name="HowToPlay_SubitemThree_Label" xml:space="preserve"><value>iii.</value></data>
+  <data name="ScoreBoard_Label_Level" xml:space="preserve"><value>Nivel</value></data>
+  <data name="Profile_Label_Level" xml:space="preserve"><value>Nivel:</value></data>
+  <data name="Profile_Label_Experience" xml:space="preserve"><value>Experiencia total:</value></data>
+  <data name="MissionEvaluation_Label_EarnedXp" xml:space="preserve"><value>Experiencia ganada:</value></data>
 </root>

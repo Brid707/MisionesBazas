@@ -132,6 +132,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Repository\PlayerProfileRepository.cs" />
+    <Compile Include="Repository\ExperienceRepository.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Repository\PlayerProfileDatabaseAccess.cs" />
@@ -156,5 +157,6 @@
     <None Include="Migrations\002_PermanentlyBlockedAccountEmail.sql" />
     <None Include="Migrations\003_SchemaCleanup.sql" />
     <None Include="Migrations\004_ChatSanctionAuditAndAccountEvolution.sql" />
+    <None Include="Migrations\005_MissionExperience.sql" />
   </ItemGroup>
 </Project>

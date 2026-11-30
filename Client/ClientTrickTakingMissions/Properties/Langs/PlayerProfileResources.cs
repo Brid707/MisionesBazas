@@ -15,6 +15,9 @@ namespace View.Properties.Langs
         private const string ProfileViewPublicProfileKey = "Profile_Button_ViewPublicProfile";
         private const string ProfilePublicReadOnlyKey = "Profile_Message_PublicReadOnly";
         private const string ProfileGuestHasNoPublicProfileKey = "Profile_Message_GuestHasNoPublicProfile";
+        private const string ScoreBoardLevelKey = "ScoreBoard_Label_Level";
+        private const string ProfileLevelKey = "Profile_Label_Level";
+        private const string ProfileExperienceKey = "Profile_Label_Experience";
 
         public static XmlLanguage InterfaceLanguage =>
             XmlLanguage.GetLanguage(Resources.Culture?.IetfLanguageTag ?? DefaultCultureTag);
@@ -45,5 +48,14 @@ namespace View.Properties.Langs
 
         public static string Profile_Message_GuestHasNoPublicProfile =>
             Resources.ResourceManager.GetString(ProfileGuestHasNoPublicProfileKey, Resources.Culture);
+
+        public static string ScoreBoard_Label_Level =>
+            Resources.ResourceManager.GetString(ScoreBoardLevelKey, Resources.Culture);
+
+        public static string Profile_Label_Level =>
+            Resources.ResourceManager.GetString(ProfileLevelKey, Resources.Culture);
+
+        public static string Profile_Label_Experience =>
+            Resources.ResourceManager.GetString(ProfileExperienceKey, Resources.Culture);
     }
 }

@@ -20,6 +20,9 @@ namespace Application.Models
 
         public int LastEvaluatedTrickNumber { get; private set; }
 
+        public HashSet<int> RewardedMissionNumbers { get; } = new HashSet<int>();
+        public int LastMissionEarnedXp { get; private set; }
+
         public Guid CurrentObjectiveDraftSubmissionId { get; private set; }
         public Dictionary<int, Queue<Guid>> ObjectiveDraftHistoryByParticipant { get; } =
             new Dictionary<int, Queue<Guid>>();
@@ -165,6 +168,16 @@ namespace Application.Models
             MatchStateVersion++;
         }
 
+        internal bool TryReserveMissionExperienceReward(int missionNumber, int earnedXp)
+        {
+            bool reserved = RewardedMissionNumbers.Add(missionNumber);
+            if (reserved)
+            {
+                LastMissionEarnedXp = earnedXp;
+            }
+            return reserved;
+        }
+
         internal void RestartAttemptWithRemainingParticipants(int[] remainingParticipantUserIds,
             PreparedMissionAttempt preparedAttempt)
         {
@@ -198,6 +211,7 @@ namespace Application.Models
             LastTrickWinnerUserId = 0;
             LastEvaluatedTrickNumber = 0;
             LastMissionEvaluation = null;
+            LastMissionEarnedXp = 0;
             IsDealCompleted = false;
             TransitionState.Reset(MissionAttempt.MissionNumber);
             LastCompletedTrickCardPlays = Array.Empty<MatchCardPlay>();

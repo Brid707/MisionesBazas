@@ -1,3 +1,4 @@
+using System.Globalization;
 using Model.GameServices;
 using ViewModel.Base;
 
@@ -16,10 +17,12 @@ namespace ViewModel.ViewModels
         private const string MissionRetryPreparationUnavailableKey = "MissionRetry_Error_PreparationUnavailable";
         private const string RadioErrorPrefix = "Radio_Error_";
         private const string MissionPreparationUnavailableKey = "MissionPreparation_Error_OperationUnavailable";
+        private const string XpGainDisplayFormat = "+{0} XP";
 
         private MissionAttemptEvaluationStatus? _status;
         private string _failureReason;
         private bool _isPreparationComplete;
+        private int _earnedXp;
 
         public bool IsMissionAttemptFinished => IsMissionAttemptSucceeded || IsMissionAttemptFailed;
 
@@ -28,6 +31,14 @@ namespace ViewModel.ViewModels
         public bool IsMissionAttemptFailed => _status == MissionAttemptEvaluationStatus.Failed;
 
         public bool IsTrickTurnVisible => _isPreparationComplete && !IsMissionAttemptFinished;
+
+        public int EarnedXp => _earnedXp;
+
+        public bool HasMissionEarnedXp => IsMissionAttemptSucceeded && _earnedXp > 0;
+
+        public string MissionEarnedXpDisplay => HasMissionEarnedXp
+            ? string.Format(CultureInfo.InvariantCulture, XpGainDisplayFormat, _earnedXp)
+            : string.Empty;
 
         public string MissionEvaluationFeedbackResourceKey
         {
@@ -53,6 +64,9 @@ namespace ViewModel.ViewModels
                 ? evaluation.MissionFailureReason.ToString()
                 : null;
             _isPreparationComplete = isPreparationComplete;
+            _earnedXp = evaluation != null && evaluation.MissionAttemptStatus == MissionAttemptEvaluationStatus.Succeeded
+                ? evaluation.EarnedXp
+                : 0;
             NotifyMissionEvaluationProperties();
         }
 
@@ -91,6 +105,9 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(IsMissionAttemptSucceeded));
             OnPropertyChanged(nameof(IsMissionAttemptFailed));
             OnPropertyChanged(nameof(IsTrickTurnVisible));
+            OnPropertyChanged(nameof(EarnedXp));
+            OnPropertyChanged(nameof(HasMissionEarnedXp));
+            OnPropertyChanged(nameof(MissionEarnedXpDisplay));
             OnPropertyChanged(nameof(MissionEvaluationFeedbackResourceKey));
         }
     }

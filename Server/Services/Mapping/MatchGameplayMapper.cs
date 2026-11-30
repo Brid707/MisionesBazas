@@ -171,7 +171,8 @@ namespace Services.Mapping
                     MissionAttemptId = evaluation.MissionAttemptId,
                     LastEvaluatedTrickNumber = evaluation.LastEvaluatedTrickNumber,
                     MissionAttemptStatus = MatchEnumMapper.MapEvaluationStatus(evaluation.MissionAttemptStatus),
-                    MissionFailureReason = MatchEnumMapper.MapEvaluationFailureReason(evaluation.MissionFailureReason)
+                    MissionFailureReason = MatchEnumMapper.MapEvaluationFailureReason(evaluation.MissionFailureReason),
+                    EarnedXp = evaluation.EarnedXp
                 };
             }
 

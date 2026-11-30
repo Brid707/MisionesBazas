@@ -1,4 +1,5 @@
 using Application.Models;
+using TrickTakingMissions.Rules.Enums;
 
 namespace Application.UseCases
 {
@@ -15,7 +16,10 @@ namespace Application.UseCases
                     : MissionEvaluationMapper.MapAttemptStatus(matchState.MissionAttempt.Status),
                 MissionFailureReason = matchState.LastMissionEvaluation == null
                     ? MissionEvaluationFailureReason.None
-                    : MissionEvaluationMapper.MapFailureReason(matchState.LastMissionEvaluation.FailureCode)
+                    : MissionEvaluationMapper.MapFailureReason(matchState.LastMissionEvaluation.FailureCode),
+                EarnedXp = matchState.MissionAttempt.Status == MissionAttemptStatus.Succeeded
+                    ? matchState.LastMissionEarnedXp
+                    : 0
             };
         }
     }

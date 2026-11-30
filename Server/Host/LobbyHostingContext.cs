@@ -7,6 +7,7 @@ namespace Host
     internal sealed class LobbyHostingContext
     {
         public IUserRepository UserRepository { get; set; }
+        public IExperienceRepository ExperienceRepository { get; set; }
         public ILobbyChatMessageUseCase ChatMessageUseCase { get; set; }
         public IAccountAccessPolicy AccountAccessPolicy { get; set; }
         public ILoggerFactory LoggerFactory { get; set; }

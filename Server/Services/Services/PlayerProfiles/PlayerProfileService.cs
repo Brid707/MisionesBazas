@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
@@ -60,7 +62,8 @@ namespace Services.Services
                 Username = profile.Username,
                 Biography = profile.Biography,
                 AccountCreatedAtUtc = profile.AccountCreatedAtUtc,
-                CompletedMissionCount = profile.CompletedMissionCount
+                TotalXp = profile.TotalXp,
+                Level = profile.Level
             };
         }
 
@@ -103,6 +106,26 @@ namespace Services.Services
                 accountUserId => SaveOwnBiography(accountUserId, biographyUpdate.Biography));
         }
 
+        public PlayerLeaderboardEntry[] GetExperienceLeaderboard(int maxEntries)
+        {
+            return ExecuteProfileBoundary(() => ReadExperienceLeaderboard(maxEntries));
+        }
+
+        private PlayerLeaderboardEntry[] ReadExperienceLeaderboard(int maxEntries)
+        {
+            IReadOnlyList<PlayerLevelRankingEntry> entries =
+                _playerProfileUseCase.GetExperienceLeaderboard(maxEntries);
+            return entries.Select((entry, index) => new PlayerLeaderboardEntry
+            {
+                Position = index + 1,
+                Username = entry.Username,
+                TotalXP = entry.TotalXp,
+                Level = entry.Level,
+                XpInLevel = entry.XpInLevel,
+                RemainingXp = entry.RemainingXp
+            }).ToArray();
+        }
+
         private T ExecuteProfileOperation<T>(string accountSessionToken, Func<int, T> profileOperation)
         {
             return ExecuteProfileBoundary(() => profileOperation(ResolveAccountUserId(accountSessionToken)));
@@ -140,7 +163,8 @@ namespace Services.Services
                 Email = ownProfile.Email,
                 AccountCreatedAtUtc = ownProfile.AccountCreatedAtUtc,
                 Biography = ownProfile.Biography,
-                CompletedMissionCount = ownProfile.CompletedMissionCount
+                TotalXp = ownProfile.TotalXp,
+                Level = ownProfile.Level
             };
         }
 

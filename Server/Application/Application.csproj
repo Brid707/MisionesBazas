@@ -274,5 +274,9 @@
     <Compile Include="Models\PlayerProfiles\PublicPlayerProfile.cs" />
     <Compile Include="Models\PlayerProfiles\GuestLobbyProfileAccessRequest.cs" />
     <Compile Include="Ports\Account\IGuestLobbyProfileAccess.cs" />
+    <Compile Include="Models\Experience\MissionExperienceGrantRequest.cs" />
+    <Compile Include="Models\Experience\PlayerLevelRankingEntry.cs" />
+    <Compile Include="Models\Match\Tricks\PlayProcessingOutcome.cs" />
+    <Compile Include="Ports\Experience\IExperienceRepository.cs" />
   </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Application.Models;
 
 namespace Application.Ports
@@ -10,5 +11,7 @@ namespace Application.Ports
         OwnPlayerProfile GetOwnProfile(int authenticatedAccountUserId);
 
         string UpdateOwnBiography(int authenticatedAccountUserId, string biography);
+
+        IReadOnlyList<PlayerLevelRankingEntry> GetExperienceLeaderboard(int maxEntries);
     }
 }

@@ -11,6 +11,8 @@ namespace Model.Services
 
         public string SavedBiography { get; set; }
 
+        public PlayerLeaderboardEntry[] LeaderboardEntries { get; set; }
+
         public PlayerProfileFailureReason? FailureReason { get; set; }
 
         public bool IsSaveUnconfirmed { get; set; }

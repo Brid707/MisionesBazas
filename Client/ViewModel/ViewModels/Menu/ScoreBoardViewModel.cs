@@ -1,6 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 using System.Windows.Input;
+using Model.PlayerProfileService;
+using Model.Services;
 using ViewModel.Base;
 
 namespace ViewModel.ViewModels
@@ -10,15 +13,10 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class ScoreBoardViewModel : ViewModelBase
     {
-        private const int FirstPlacePosition = 1;
-        private const int SecondPlacePosition = 2;
-        private const int ThirdPlacePosition = 3;
-        private const string FirstPlaceSampleUsername = "ChampionPlayer";
-        private const string SecondPlaceSampleUsername = "AceCardMaster";
-        private const string ThirdPlaceSampleUsername = "TrickWinner";
-        private const int FirstPlaceSampleXp = 5200;
-        private const int SecondPlaceSampleXp = 4350;
-        private const int ThirdPlaceSampleXp = 3100;
+        private const int DefaultLeaderboardLimit = 20;
+
+        private readonly IPlayerProfileClient _playerProfileClient;
+        private bool _isBusy;
 
         /// <summary>
         /// Occurs when the scoreboard requests to close.
@@ -29,12 +27,20 @@ namespace ViewModel.ViewModels
         /// Initializes a new instance of the <see cref="ScoreBoardViewModel"/> class.
         /// </summary>
         public ScoreBoardViewModel()
+            : this(null)
         {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ScoreBoardViewModel"/> class with a profile service client.
+        /// </summary>
+        /// <param name="playerProfileClient">Client used to query experience rankings from the server.</param>
+        public ScoreBoardViewModel(IPlayerProfileClient playerProfileClient)
+        {
+            _playerProfileClient = playerProfileClient;
             Rankings = new ObservableCollection<UserRankingItem>();
-
+            LoadLeaderboardCommand = new AsyncRelayCommand(LoadLeaderboardAsync, CanLoadLeaderboard);
             CloseCommand = new RelayCommand(ExecuteClose);
-
-            LoadSampleRankings();
         }
 
         /// <summary>
@@ -43,31 +49,67 @@ namespace ViewModel.ViewModels
         public ObservableCollection<UserRankingItem> Rankings { get; }
 
         /// <summary>
+        /// Gets the command that loads experience rankings from the server.
+        /// </summary>
+        public ICommand LoadLeaderboardCommand { get; }
+
+        /// <summary>
         /// Gets the command that dismisses the scoreboard dialog.
         /// </summary>
         public ICommand CloseCommand { get; }
 
-        private void LoadSampleRankings()
+        /// <summary>
+        /// Gets a value indicating whether the leaderboard request is currently running.
+        /// </summary>
+        public bool IsBusy
         {
-            // TODO: Retrieve global user rankings from backend service.
-            Rankings.Add(new UserRankingItem
+            get => _isBusy;
+            private set
             {
-                Position = FirstPlacePosition,
-                Username = FirstPlaceSampleUsername,
-                TotalXP = FirstPlaceSampleXp
-            });
-            Rankings.Add(new UserRankingItem
+                SetProperty(ref _isBusy, value);
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private bool CanLoadLeaderboard()
+        {
+            return !IsBusy && _playerProfileClient != null;
+        }
+
+        private async Task LoadLeaderboardAsync()
+        {
+            if (CanLoadLeaderboard())
             {
-                Position = SecondPlacePosition,
-                Username = SecondPlaceSampleUsername,
-                TotalXP = SecondPlaceSampleXp
-            });
-            Rankings.Add(new UserRankingItem
+                IsBusy = true;
+                try
+                {
+                    PlayerProfileClientResult result =
+                        await _playerProfileClient.GetExperienceLeaderboardAsync(DefaultLeaderboardLimit);
+                    ApplyLeaderboardResult(result);
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
+            }
+        }
+
+        private void ApplyLeaderboardResult(PlayerProfileClientResult result)
+        {
+            if (result != null && result.IsSuccessful && result.LeaderboardEntries != null)
             {
-                Position = ThirdPlacePosition,
-                Username = ThirdPlaceSampleUsername,
-                TotalXP = ThirdPlaceSampleXp
-            });
+                Rankings.Clear();
+                foreach (PlayerLeaderboardEntry entry in result.LeaderboardEntries)
+                {
+                    Rankings.Add(new UserRankingItem
+                    {
+                        Position = entry.Position,
+                        Username = entry.Username,
+                        TotalXP = entry.TotalXP,
+                        Level = entry.Level
+                    });
+                }
+            }
         }
 
         private void ExecuteClose()

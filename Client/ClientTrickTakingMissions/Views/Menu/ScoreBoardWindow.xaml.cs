@@ -1,4 +1,6 @@
 using System.Windows;
+using Model.Services;
+using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -14,7 +16,8 @@ namespace View.Views
         /// Initializes a new instance of the <see cref="ScoreBoardWindow"/> class with default ViewModel.
         /// </summary>
         public ScoreBoardWindow()
-            : this(new ScoreBoardViewModel())
+            : this(new ScoreBoardViewModel(
+                new PlayerProfileClient(ClientLoggingRuntime.CreateLogger<PlayerProfileClient>())))
         {
         }
 
@@ -32,6 +35,7 @@ namespace View.Views
             if (_viewModel != null)
             {
                 _viewModel.RequestClose += (sender, e) => Close();
+                Loaded += (_, __) => _viewModel.LoadLeaderboardCommand.Execute(null);
             }
         }
     }

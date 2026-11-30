@@ -13,6 +13,8 @@ namespace Application.Models
 
         public string Biography { get; set; }
 
-        public int? CompletedMissionCount { get; set; }
+        public long? TotalXp { get; set; }
+
+        public int? Level { get; set; }
     }
 }

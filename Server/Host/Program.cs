@@ -76,6 +76,8 @@ namespace Host
             try
             {
                 IUserRepository userRepository = new UserRepository(loggerFactory.CreateLogger<UserRepository>());
+                IExperienceRepository experienceRepository = new ExperienceRepository(
+                    loggerFactory.CreateLogger<ExperienceRepository>());
                 IFriendshipRepository friendshipRepository = new FriendshipRepository(
                     loggerFactory.CreateLogger<FriendshipRepository>());
                 IFriendshipUseCase friendshipUseCase = new FriendshipUseCase(
@@ -101,12 +103,14 @@ namespace Host
                     moderationPreparation,
                     chatInfractionRepository,
                     loggerFactory.CreateLogger<LobbyChatMessageUseCase>());
-                playerProfileHost = PlayerProfileHosting.Create(accountAccessPolicy, loggerFactory);
+                playerProfileHost = PlayerProfileHosting.Create(accountAccessPolicy, experienceRepository,
+                    loggerFactory);
                 profileImageHost = ProfileImageHosting.Create(accountAccessPolicy, loggerFactory);
                 loginHost = CreateUserLoginServiceHost(userRepository, accountAccessPolicy, loggerFactory);
                 lobbyHost = CreateLobbyServiceHost(new LobbyHostingContext
                 {
                     UserRepository = userRepository,
+                    ExperienceRepository = experienceRepository,
                     ChatMessageUseCase = lobbyChatMessageUseCase,
                     AccountAccessPolicy = accountAccessPolicy,
                     LoggerFactory = loggerFactory
@@ -209,7 +213,8 @@ namespace Host
                 {
                     Logger = loggerFactory.CreateLogger<MatchUseCase>(),
                     MatchClock = new MonotonicMatchClock(),
-                    ParticipantPresence = new LobbyMatchPresence(loggerFactory.CreateLogger<LobbyMatchPresence>())
+                    ParticipantPresence = new LobbyMatchPresence(loggerFactory.CreateLogger<LobbyMatchPresence>()),
+                    ExperienceRepository = context.ExperienceRepository
                 });
             var lobbyUseCase = new LobbyUseCase(userRepository, new LobbyHostSelection(), matchUseCase,
                 loggerFactory.CreateLogger<LobbyUseCase>());

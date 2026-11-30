@@ -278,9 +278,6 @@
   <data name="Profile_Label_DatePlaceholder" xml:space="preserve">
     <value>09/20/26</value>
   </data>
-  <data name="Profile_Label_Missions" xml:space="preserve">
-    <value>Missions completed:</value>
-  </data>
   <data name="Profile_Label_Biography" xml:space="preserve">
     <value>Biography:</value>
   </data>
@@ -866,7 +863,6 @@
   <data name="Profile_Error_AccessDenied" xml:space="preserve"><value>Your session does not allow this operation. Please sign in again.</value></data>
   <data name="Profile_Error_InvalidBiography" xml:space="preserve"><value>The biography contains unsupported characters or exceeds the allowed length.</value></data>
   <data name="Profile_Error_ProfileNotFound" xml:space="preserve"><value>Your account profile could not be found.</value></data>
-  <data name="Profile_Status_StatisticsPending" xml:space="preserve"><value>The completed mission count is unavailable.</value></data>
   <data name="Profile_Message_SaveSucceeded" xml:space="preserve"><value>Biography saved.</value></data>
   <data name="Profile_Error_SaveUnconfirmed" xml:space="preserve"><value>The save could not be confirmed. Select Refresh profile before saving again.</value></data>
   <data name="Profile_Message_DraftPreserved" xml:space="preserve"><value>Profile refreshed. Your draft was kept for review before saving.</value></data>
@@ -901,4 +897,8 @@
   <data name="HowToPlay_SubitemOne_Label" xml:space="preserve"><value>i.</value></data>
   <data name="HowToPlay_SubitemTwo_Label" xml:space="preserve"><value>ii.</value></data>
   <data name="HowToPlay_SubitemThree_Label" xml:space="preserve"><value>iii.</value></data>
+  <data name="ScoreBoard_Label_Level" xml:space="preserve"><value>Level</value></data>
+  <data name="Profile_Label_Level" xml:space="preserve"><value>Level:</value></data>
+  <data name="Profile_Label_Experience" xml:space="preserve"><value>Total experience:</value></data>
+  <data name="MissionEvaluation_Label_EarnedXp" xml:space="preserve"><value>Experience earned:</value></data>
 </root>

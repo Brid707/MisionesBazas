@@ -20,6 +20,9 @@ namespace Services.DataContracts
         public string Biography { get; set; }
 
         [DataMember(Order = 5)]
-        public int? CompletedMissionCount { get; set; }
+        public long? TotalXp { get; set; }
+
+        [DataMember(Order = 6)]
+        public int? Level { get; set; }
     }
 }

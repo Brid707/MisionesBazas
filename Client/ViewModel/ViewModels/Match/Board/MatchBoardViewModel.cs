@@ -230,6 +230,9 @@ namespace ViewModel.ViewModels
         public bool IsMissionAttemptSucceeded => Evaluation.IsMissionAttemptSucceeded;
         public bool IsMissionAttemptFailed => Evaluation.IsMissionAttemptFailed;
         public bool IsTrickTurnVisible => Evaluation.IsTrickTurnVisible;
+        public int MissionEarnedXp => Evaluation.EarnedXp;
+        public bool HasMissionEarnedXp => Evaluation.HasMissionEarnedXp;
+        public string MissionEarnedXpDisplay => Evaluation.MissionEarnedXpDisplay;
         public string MissionEvaluationFeedbackResourceKey => Evaluation.MissionEvaluationFeedbackResourceKey;
 
         // Passthroughs: Transition

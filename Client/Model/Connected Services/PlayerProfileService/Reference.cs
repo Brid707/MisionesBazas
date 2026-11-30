@@ -29,7 +29,9 @@ namespace Model.PlayerProfileService
 
         private string BiographyField;
 
-        private System.Nullable<int> CompletedMissionCountField;
+        private System.Nullable<long> TotalXpField;
+
+        private System.Nullable<int> LevelField;
 
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
@@ -96,15 +98,28 @@ namespace Model.PlayerProfileService
         }
 
         [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
-        public System.Nullable<int> CompletedMissionCount
+        public System.Nullable<long> TotalXp
         {
             get
             {
-                return this.CompletedMissionCountField;
+                return this.TotalXpField;
             }
             set
             {
-                this.CompletedMissionCountField = value;
+                this.TotalXpField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=5)]
+        public System.Nullable<int> Level
+        {
+            get
+            {
+                return this.LevelField;
+            }
+            set
+            {
+                this.LevelField = value;
             }
         }
     }
@@ -236,7 +251,9 @@ namespace Model.PlayerProfileService
 
         private System.DateTime AccountCreatedAtUtcField;
 
-        private System.Nullable<int> CompletedMissionCountField;
+        private System.Nullable<long> TotalXpField;
+
+        private System.Nullable<int> LevelField;
 
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
@@ -303,15 +320,139 @@ namespace Model.PlayerProfileService
         }
 
         [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
-        public System.Nullable<int> CompletedMissionCount
+        public System.Nullable<long> TotalXp
         {
             get
             {
-                return this.CompletedMissionCountField;
+                return this.TotalXpField;
             }
             set
             {
-                this.CompletedMissionCountField = value;
+                this.TotalXpField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=5)]
+        public System.Nullable<int> Level
+        {
+            get
+            {
+                return this.LevelField;
+            }
+            set
+            {
+                this.LevelField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerLeaderboardEntry", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+    public partial class PlayerLeaderboardEntry : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private int PositionField;
+
+        private string UsernameField;
+
+        private long TotalXPField;
+
+        private int LevelField;
+
+        private long XpInLevelField;
+
+        private long RemainingXpField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=0)]
+        public int Position
+        {
+            get
+            {
+                return this.PositionField;
+            }
+            set
+            {
+                this.PositionField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public string Username
+        {
+            get
+            {
+                return this.UsernameField;
+            }
+            set
+            {
+                this.UsernameField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=2)]
+        public long TotalXP
+        {
+            get
+            {
+                return this.TotalXPField;
+            }
+            set
+            {
+                this.TotalXPField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=3)]
+        public int Level
+        {
+            get
+            {
+                return this.LevelField;
+            }
+            set
+            {
+                this.LevelField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=4)]
+        public long XpInLevel
+        {
+            get
+            {
+                return this.XpInLevelField;
+            }
+            set
+            {
+                this.XpInLevelField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=5)]
+        public long RemainingXp
+        {
+            get
+            {
+                return this.RemainingXpField;
+            }
+            set
+            {
+                this.RemainingXpField = value;
             }
         }
     }
@@ -447,6 +588,13 @@ namespace Model.PlayerProfileService
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/UpdateOwnBiography", ReplyAction="http://tempuri.org/IPlayerProfileService/UpdateOwnBiographyResponse")]
         System.Threading.Tasks.Task<string> UpdateOwnBiographyAsync(Model.PlayerProfileService.ProfileBiographyUpdate biographyUpdate);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboard", ReplyAction="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboardResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.PlayerProfileService.PlayerProfileFault), Action="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboardPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+        Model.PlayerProfileService.PlayerLeaderboardEntry[] GetExperienceLeaderboard(int maxEntries);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboard", ReplyAction="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboardResponse")]
+        System.Threading.Tasks.Task<Model.PlayerProfileService.PlayerLeaderboardEntry[]> GetExperienceLeaderboardAsync(int maxEntries);
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -511,6 +659,16 @@ namespace Model.PlayerProfileService
         public System.Threading.Tasks.Task<string> UpdateOwnBiographyAsync(Model.PlayerProfileService.ProfileBiographyUpdate biographyUpdate)
         {
             return base.Channel.UpdateOwnBiographyAsync(biographyUpdate);
+        }
+
+        public Model.PlayerProfileService.PlayerLeaderboardEntry[] GetExperienceLeaderboard(int maxEntries)
+        {
+            return base.Channel.GetExperienceLeaderboard(maxEntries);
+        }
+
+        public System.Threading.Tasks.Task<Model.PlayerProfileService.PlayerLeaderboardEntry[]> GetExperienceLeaderboardAsync(int maxEntries)
+        {
+            return base.Channel.GetExperienceLeaderboardAsync(maxEntries);
         }
     }
 }

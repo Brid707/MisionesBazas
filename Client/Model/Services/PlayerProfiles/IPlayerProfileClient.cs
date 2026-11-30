@@ -11,5 +11,7 @@ namespace Model.Services
         Task<PlayerProfileClientResult> GetOwnProfileAsync(string accountSessionToken);
 
         Task<PlayerProfileClientResult> UpdateOwnBiographyAsync(ProfileBiographyUpdate biographyUpdate);
+
+        Task<PlayerProfileClientResult> GetExperienceLeaderboardAsync(int maxEntries);
     }
 }

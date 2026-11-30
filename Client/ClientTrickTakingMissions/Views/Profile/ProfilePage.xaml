@@ -97,9 +97,15 @@
                                    StringFormat={}{0:d}, TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
                                    FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" FontWeight="SemiBold" />
                     </TextBlock>
+                    <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,44,12">
+                        <Run Text="{x:Static language:PlayerProfileResources.Profile_Label_Level}" />
+                        <Run Text="{Binding BiographyEditor.ProfileDetails.Level, Mode=OneWay,
+                                   TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                   FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" FontWeight="SemiBold" />
+                    </TextBlock>
                     <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,0,12">
-                        <Run Text="{x:Static language:Resources.Profile_Label_Missions}" />
-                        <Run Text="{Binding BiographyEditor.ProfileDetails.CompletedMissionCount, Mode=OneWay,
+                        <Run Text="{x:Static language:PlayerProfileResources.Profile_Label_Experience}" />
+                        <Run Text="{Binding BiographyEditor.ProfileDetails.TotalXp, Mode=OneWay,
                                    TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
                                    FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" FontWeight="SemiBold" />
                     </TextBlock>
