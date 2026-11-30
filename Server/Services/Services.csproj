@@ -126,6 +126,7 @@
     <Compile Include="DataContracts\Match\Tricks\PlayerMatchSnapshot.cs" />
     <Compile Include="Mapping\MatchEnumMapper.cs" />
     <Compile Include="Mapping\MatchGameplayMapper.cs" />
+    <Compile Include="Mapping\MatchGameplayContractEnumMapper.cs" />
     <Compile Include="Mapping\MissionEvaluationContractMapper.cs" />
 <Compile Include="Contracts\Match\IMatchService.cs" />
     <Compile Include="Contracts\Account\IAccountManagementService.cs" />
