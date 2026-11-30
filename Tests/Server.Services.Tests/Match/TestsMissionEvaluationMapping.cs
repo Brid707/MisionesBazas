@@ -1,16 +1,16 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
-using System.Xml;
 using System.Xml.Linq;
+using System.Xml;
+using System;
 using NUnit.Framework;
 using AppModels = Application.Models;
 using Contract = Services.DataContracts;
 
-namespace Server.Application.Tests.Match
+namespace Server.Services.Tests
 {
     [TestFixture]
     public sealed class TestsMissionEvaluationMapping
@@ -171,7 +171,7 @@ namespace Server.Application.Tests.Match
 
         private static Contract.PlayerMatchSnapshot MapSnapshot(AppModels.PlayerMatchSnapshot snapshot)
         {
-            Type mapper = typeof(Services.Services.LobbyService).Assembly
+            Type mapper = typeof(global::Services.Services.LobbyService).Assembly
                 .GetType("Services.Mapping.MatchGameplayMapper", true);
             return (Contract.PlayerMatchSnapshot)mapper.GetMethod("MapSnapshot",
                 BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { snapshot });
@@ -179,7 +179,7 @@ namespace Server.Application.Tests.Match
 
         private static Type GetMapper(bool isContractBoundary)
         {
-            Assembly assembly = isContractBoundary ? typeof(Services.Services.LobbyService).Assembly
+            Assembly assembly = isContractBoundary ? typeof(global::Services.Services.LobbyService).Assembly
                 : typeof(global::Application.UseCases.MatchUseCase).Assembly;
             string typeName = isContractBoundary ? "Services.Mapping.MissionEvaluationContractMapper"
                 : "Application.UseCases.MissionEvaluationMapper";

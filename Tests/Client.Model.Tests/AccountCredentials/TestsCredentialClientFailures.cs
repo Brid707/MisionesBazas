@@ -1,14 +1,14 @@
-using System;
 using System.Linq;
 using System.Reflection;
 using System.ServiceModel;
+using System;
 using Model.AccountCredentialService;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
-namespace Server.Application.Tests.AccountCredentials
+namespace Client.Model.Tests
 {
     [TestFixture]
     public sealed class TestsCredentialClientFailures
@@ -68,28 +68,6 @@ namespace Server.Application.Tests.AccountCredentials
                 throw new TimeoutException("private@example.com opaque-token");
             }
             throw new CommunicationException("private@example.com opaque-token");
-        }
-
-        [TestCase("ConnectionFailed")]
-        [TestCase("ConnectionTimeout")]
-        [TestCase("ClientConfigurationInvalid")]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void LoginFailure_ShowsLocalizedFeedbackAndAllowsManualRetry(string status)
-        {
-            var uiServices = new ViewModel.Services.ViewModelUiServices(
-                Substitute.For<ViewModel.Services.INavigationService>(),
-                Substitute.For<ViewModel.Services.IDialogService>(), Substitute.For<ILoggerService>());
-            using (var model = new ViewModel.ViewModels.LoginViewModel(uiServices,
-                Substitute.For<ViewModel.Services.IChatModerationPresenter>(),
-                new ViewModel.Services.AccountCredentialUiServices()))
-            {
-                MethodInfo handle = typeof(ViewModel.ViewModels.LoginViewModel).GetMethod("HandleLoginFailure",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-                handle.Invoke(model, new object[] { status, "FixtureCategory", "ChannelOpening" });
-                Assert.That(model.EmailVerificationFeedbackKey, Is.EqualTo("Credential_" + status));
-                Assert.That(model.IsLoading, Is.False);
-                Assert.That(model.LoginCommand.CanExecute(null), Is.True);
-            }
         }
 
         [TestCase(true)]
