@@ -6,5 +6,5 @@
     Title="{x:Static language:CredentialResources.Credential_VerifyEmailTitle}"
     Width="650" Height="680" MinWidth="520" MinHeight="480"
     WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBurgundySurface}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><controls:EmailChallengeView /></ScrollViewer>
+    <controls:EmailChallengeView />
 </Window>

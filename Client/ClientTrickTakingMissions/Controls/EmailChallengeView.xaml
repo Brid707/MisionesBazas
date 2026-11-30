@@ -7,8 +7,8 @@
     <UserControl.Resources>
         <converters:ProfileFeedbackKeyToStringConverter x:Key="CredentialTextConverter" />
     </UserControl.Resources>
-    <StackPanel Margin="24">
-        <StackPanel.Resources>
+    <Grid Margin="16" VerticalAlignment="Top">
+        <Grid.Resources>
             <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsBusy}" Value="True">
@@ -16,24 +16,34 @@
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
-        </StackPanel.Resources>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <TextBlock Style="{StaticResource CredentialTitleStyle}"
             Text="{Binding TitleResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
-        <TextBlock Style="{StaticResource CredentialLabelStyle}" Text="{Binding MaskedEmail, Mode=OneWay}" />
-        <TextBlock Style="{StaticResource CredentialLabelStyle}"
-            Text="{x:Static language:CredentialResources.Credential_VerificationCodeLabel}" />
-        <PasswordBox x:Name="VerificationCodePasswordBox" MaxLength="{x:Static rules:AccountCredentialRules.VerificationCodeDigitCount}"
-            PasswordChanged="OnVerificationCodeChanged" />
-        <TextBlock Style="{StaticResource CredentialLabelStyle}">
-            <Run Text="{x:Static language:CredentialResources.Credential_ResendWaitLabel}" />
-            <Run Text="{Binding RemainingResendSeconds, Mode=OneWay}" />
-        </TextBlock>
-        <Button Style="{StaticResource CredentialActionButtonStyle}" HorizontalAlignment="Left"
-            Content="{x:Static language:CredentialResources.Credential_ResendCode}"
-            Command="{Binding ResendCodeCommand, Mode=OneWay}" />
-        <TextBlock Style="{StaticResource CredentialLabelStyle}" AutomationProperties.LiveSetting="Polite"
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Style="{StaticResource CredentialLabelStyle}" Text="{Binding MaskedEmail, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource CredentialLabelStyle}"
+                    Text="{x:Static language:CredentialResources.Credential_VerificationCodeLabel}" />
+                <PasswordBox x:Name="VerificationCodePasswordBox" MaxLength="{x:Static rules:AccountCredentialRules.VerificationCodeDigitCount}"
+                    PasswordChanged="OnVerificationCodeChanged" />
+                <TextBlock Style="{StaticResource CredentialLabelStyle}">
+                    <Run Text="{x:Static language:CredentialResources.Credential_ResendWaitLabel}" />
+                    <Run Text="{Binding RemainingResendSeconds, Mode=OneWay}" />
+                </TextBlock>
+                <Button Style="{StaticResource CredentialActionButtonStyle}" HorizontalAlignment="Left"
+                    Content="{x:Static language:CredentialResources.Credential_ResendCode}"
+                    Command="{Binding ResendCodeCommand, Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Grid.Row="2" Style="{StaticResource CredentialFeedbackStyle}" AutomationProperties.LiveSetting="Polite"
             Text="{Binding FeedbackResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
-        <WrapPanel>
+        <WrapPanel Grid.Row="3">
             <Button Style="{StaticResource CredentialActionButtonStyle}"
                 Content="{x:Static language:CredentialResources.Credential_ConfirmCode}"
                 Command="{Binding ConfirmCodeCommand, Mode=OneWay}" />
@@ -41,5 +51,5 @@
                 Content="{x:Static language:CredentialResources.Credential_Close}"
                 Command="{Binding CloseCommand, Mode=OneWay}" />
         </WrapPanel>
-    </StackPanel>
+    </Grid>
 </UserControl>

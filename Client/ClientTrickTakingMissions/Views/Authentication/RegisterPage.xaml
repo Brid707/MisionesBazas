@@ -146,7 +146,7 @@
                             FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
                             FontWeight="Bold"
                             Command="{Binding SubmitCommand}"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource BrushTextLight}" Margin="0,12,0,0"
+                        <TextBlock Style="{StaticResource CredentialFeedbackStyle}"
                             Text="{Binding FeedbackResourceKey, Converter={StaticResource CredentialTextConverter}}" />
                     </StackPanel>
                 </Grid>
