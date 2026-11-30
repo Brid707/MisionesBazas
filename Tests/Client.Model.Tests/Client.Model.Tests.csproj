@@ -40,5 +40,8 @@
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

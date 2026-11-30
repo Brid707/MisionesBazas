@@ -1,7 +1,8 @@
+using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using System;
+
 using Application.Ports;
 using TrickTakingMissions.Rules.Rules;
 

@@ -1,5 +1,6 @@
-using System.Data.SqlClient;
 using System;
+using System.Data.SqlClient;
+
 using Application.Models;
 using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;

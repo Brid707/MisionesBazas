@@ -48,5 +48,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Tests\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

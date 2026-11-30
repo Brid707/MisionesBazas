@@ -1,5 +1,5 @@
-using System.ServiceModel;
 using System;
+using System.ServiceModel;
 
 using Application.Models;
 using Application.Ports;

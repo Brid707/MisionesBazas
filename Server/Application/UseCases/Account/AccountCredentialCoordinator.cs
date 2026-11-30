@@ -1,4 +1,5 @@
 using System;
+
 using Application.Models;
 using Application.Ports;
 using Domain;
@@ -113,12 +114,12 @@ namespace Application.UseCases
             AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("RetryLater");
             if (state != null)
             {
-                bool accepted = _emailSender.TryEnqueue(
-                    new TransactionalEmailMessage { SuppressDelivery = !state.AccountUserId.HasValue,
+                bool isAccepted = _emailSender.TryEnqueue(
+                    new TransactionalEmailMessage { ShouldSuppressDelivery = !state.AccountUserId.HasValue,
                     RecipientAddress = request.Email,
                     EmailCultureName = request.EmailCultureName, Purpose = state.Purpose,
                     VerificationCode = code });
-                if (accepted)
+                if (isAccepted)
                 {
                     outcome = AccountCredentialOutcome.Issued(state, AccountCredentialRules.MaskEmail(request.Email));
                 }

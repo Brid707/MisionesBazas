@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Application.Models;
 using Domain;
 using TrickTakingMissions.Rules.Enums;
@@ -10,19 +11,19 @@ namespace Application.UseCases
 {
     internal sealed class MatchSpecialPreparationHandler
     {
+        private const int MaximumPreparationRequestsPerSecond = 4;
+        private const int MaximumPreparationLobbyCodeLength = 16;
         private readonly Ports.IMatchStateStore _matchStateStore;
 
         public MatchSpecialPreparationHandler(Ports.IMatchStateStore matchStateStore)
         {
             _matchStateStore = matchStateStore;
         }
-        private const int MaximumPreparationRequestsPerSecond = 4;
-        private const int MaximumPreparationLobbyCodeLength = 16;
 
         public MissionPreparationCommit ProcessMissionPreparation(MissionPreparationRequest request, int
             participantUserId)
         {
-            var commit = RejectPreparation(request, MissionPreparationRejection.InvalidSubmission);
+            MissionPreparationCommit commit = RejectPreparation(request, MissionPreparationRejection.InvalidSubmission);
             if (request != null && !string.IsNullOrWhiteSpace(request.LobbyCode) &&
                 request.LobbyCode.Length <= MaximumPreparationLobbyCodeLength)
             {
@@ -207,7 +208,7 @@ namespace Application.UseCases
         {
             int actorSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
             int targetSeat = Array.IndexOf(matchState.ParticipantUserIds, request.SelectedParticipantUserId);
-            var context = CreateRoleContext(matchState, actorSeat, targetSeat);
+            MissionRoleAssignmentContext context = CreateRoleContext(matchState, actorSeat, targetSeat);
             MissionPreparationRejection rejection = MissionPreparationRejection.InvalidTarget;
             MissionPreparationCommit commit = null;
             if (actorSeat != matchState.MissionCaptainSeat)
@@ -257,10 +258,11 @@ namespace Application.UseCases
                 rejection = matchState.BlindResponsesBySeat.ContainsKey(seat)
                     ? MissionPreparationRejection.AlreadyAnswered : MissionPreparationRejection.None;
             }
-            var commit = RejectPreparation(request, rejection);
+            MissionPreparationCommit commit = RejectPreparation(request, rejection);
             if (rejection == MissionPreparationRejection.None)
             {
-                var responses = matchState.BlindResponsesBySeat.ToDictionary(entry => entry.Key, entry => entry.Value);
+                Dictionary<byte, BlindObjectiveCapableResponse> responses = matchState.BlindResponsesBySeat
+                    .ToDictionary(entry => entry.Key, entry => entry.Value);
                 responses.Add(seat, request.Response);
                 bool isComplete = MissionSetupRules.AreAllBlindResponsesRecorded(responses,
                     matchState.ParticipantUserIds.Length, (byte)matchState.MissionCaptainSeat);

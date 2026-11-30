@@ -36,11 +36,15 @@
     <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
     <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
     <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
+    <Compile Include="Match\TestsMatchBoardReconnection.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

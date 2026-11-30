@@ -54,25 +54,25 @@ namespace Application.Models
         public bool MarkReconnected(int participantUserId, long timestampMilliseconds)
         {
             _lastSeenMillisecondsByUserId[participantUserId] = timestampMilliseconds;
-            bool wasParticipantInGrace = _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
-            if (wasParticipantInGrace && _graceDeadlineMillisecondsByUserId.Count == 0)
+            bool hasParticipantBeenInGrace = _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
+            if (hasParticipantBeenInGrace && _graceDeadlineMillisecondsByUserId.Count == 0)
             {
                 IsPauseActive = false;
             }
 
-            return wasParticipantInGrace;
+            return hasParticipantBeenInGrace;
         }
 
         public bool RemoveParticipant(int participantUserId)
         {
             _lastSeenMillisecondsByUserId.Remove(participantUserId);
-            bool wasGracePeriodRemoved = _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
+            bool hasGracePeriodBeenRemoved = _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
             if (_graceDeadlineMillisecondsByUserId.Count == 0)
             {
                 IsPauseActive = false;
             }
 
-            return wasGracePeriodRemoved;
+            return hasGracePeriodBeenRemoved;
         }
 
         public int[] GetExpiredParticipantUserIds(long currentTimestampMilliseconds)

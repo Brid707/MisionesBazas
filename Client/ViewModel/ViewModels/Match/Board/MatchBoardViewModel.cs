@@ -7,6 +7,7 @@ using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.GameServices;
 using Model.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -413,6 +414,17 @@ namespace ViewModel.ViewModels
             _confirmedMatchSnapshot?.MissionTransition?.Status == MissionTransitionStatus.AttemptLimitReached ||
             _confirmedMatchSnapshot?.MissionTransition?.Status == MissionTransitionStatus.MissionUnavailable;
 
+        private bool IsMatchInPlayableState
+        {
+            get
+            {
+                bool isSessionActive = !_isDisposed && _isMatchConnected && !IsDepartureVoteVisible &&
+                    !IsReconnectionOverlayVisible;
+                bool isMatchLive = _confirmedMatchSnapshot != null && !_confirmedMatchSnapshot.IsDealCompleted;
+                return isSessionActive && isMatchLive;
+            }
+        }
+
         public void ConfigureParticipantNames(IEnumerable<LobbyPlayerItemViewModel> participants)
         {
             _seatedPlayers.Clear();
@@ -545,17 +557,6 @@ namespace ViewModel.ViewModels
             }
 
             return canPlay;
-        }
-
-        private bool IsMatchInPlayableState
-        {
-            get
-            {
-                bool isSessionActive = !_isDisposed && _isMatchConnected && !IsDepartureVoteVisible &&
-                    !IsReconnectionOverlayVisible;
-                bool isMatchLive = _confirmedMatchSnapshot != null && !_confirmedMatchSnapshot.IsDealCompleted;
-                return isSessionActive && isMatchLive;
-            }
         }
 
         private bool CanPlayCurrentTurn()

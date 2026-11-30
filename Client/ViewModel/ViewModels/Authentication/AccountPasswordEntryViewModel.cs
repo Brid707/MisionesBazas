@@ -1,6 +1,7 @@
+using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using System;
+
 using Model.AccountCredentialService;
 using Model.Services;
 using Model.Session;
@@ -22,21 +23,21 @@ namespace ViewModel.ViewModels
         private bool _isBusy;
         private bool _isDisposed;
         private string _feedbackResourceKey = "Credential_PasswordInstructions";
-        protected AccountPasswordEntryViewModel(AccountCredentialUiServices services, bool requiresCurrentPassword,
+        protected AccountPasswordEntryViewModel(AccountCredentialUiServices services, bool isCurrentPasswordRequired,
             string resetAuthorizationToken)
         {
             _services = services;
-            RequiresCurrentPassword = requiresCurrentPassword;
+            IsCurrentPasswordRequired = isCurrentPasswordRequired;
             _resetAuthorizationToken = resetAuthorizationToken;
             ConfirmCommand = new AsyncRelayCommand(ConfirmAsync, CanConfirm);
             CloseCommand = new RelayCommand(CloseDialog, CanCloseDialog);
         }
 
         public event Action RequestClose;
-        public bool RequiresCurrentPassword { get; }
-        public bool WasPasswordUpdated { get; private set; }
+        public bool IsCurrentPasswordRequired { get; }
+        public bool HasPasswordBeenUpdated { get; private set; }
         public bool IsPasswordUpdateUnconfirmed { get; private set; }
-        public bool RequiresSignIn => WasPasswordUpdated || IsPasswordUpdateUnconfirmed;
+        public bool IsSignInRequired => HasPasswordBeenUpdated || IsPasswordUpdateUnconfirmed;
 
         public string CurrentPassword
         {
@@ -90,8 +91,8 @@ namespace ViewModel.ViewModels
 
         private bool CanConfirm()
         {
-            return !_isDisposed && !IsBusy && !RequiresSignIn && AccountCredentialRules.IsPasswordValid(
-                NewPassword) && NewPassword == ConfirmPassword && (!RequiresCurrentPassword ||
+            return !_isDisposed && !IsBusy && !IsSignInRequired && AccountCredentialRules.IsPasswordValid(
+                NewPassword) && NewPassword == ConfirmPassword && (!IsCurrentPasswordRequired ||
                 !string.IsNullOrEmpty(CurrentPassword));
         }
 
@@ -102,10 +103,10 @@ namespace ViewModel.ViewModels
                 IsBusy = true;
                 try
                 {
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(RequiresCurrentPassword
+                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(IsCurrentPasswordRequired
                         ? AccountCredentialOperation.ChangeOwnPassword : AccountCredentialOperation.ResetPassword,
                         new AccountCredentialSubmission { CurrentPassword = CurrentPassword,
-                        NewPassword = NewPassword, AccountSessionToken = RequiresCurrentPassword
+                        NewPassword = NewPassword, AccountSessionToken = IsCurrentPasswordRequired
                         ? UserSession.Current.CurrentUser?.AccountSessionToken : null,
                         PasswordResetAuthorizationToken = _resetAuthorizationToken });
                     if (!_isDisposed)
@@ -132,16 +133,16 @@ namespace ViewModel.ViewModels
                 IsPasswordUpdateUnconfirmed = true;
                 ClearPasswords();
                 OnPropertyChanged(nameof(IsPasswordUpdateUnconfirmed));
-                OnPropertyChanged(nameof(RequiresSignIn));
+                OnPropertyChanged(nameof(IsSignInRequired));
             }
         }
 
         private void CompleteUpdate()
         {
-            WasPasswordUpdated = true;
+            HasPasswordBeenUpdated = true;
             ClearPasswords();
-            OnPropertyChanged(nameof(WasPasswordUpdated));
-            OnPropertyChanged(nameof(RequiresSignIn));
+            OnPropertyChanged(nameof(HasPasswordBeenUpdated));
+            OnPropertyChanged(nameof(IsSignInRequired));
         }
 
         private bool CanCloseDialog()

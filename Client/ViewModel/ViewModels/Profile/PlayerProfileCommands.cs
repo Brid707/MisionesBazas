@@ -1,4 +1,5 @@
 using System.Windows.Input;
+
 using Model.Session;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
@@ -10,12 +11,12 @@ namespace ViewModel.ViewModels
     public sealed class PlayerProfileCommands
     {
         private readonly IPlayerProfileNavigation _profileNavigation;
-        private readonly bool _allowsGuestLobbyAccess;
+        private readonly bool _canGuestsAccessLobby;
 
-        public PlayerProfileCommands(IPlayerProfileNavigation profileNavigation, bool allowsGuestLobbyAccess)
+        public PlayerProfileCommands(IPlayerProfileNavigation profileNavigation, bool canGuestsAccessLobby)
         {
             _profileNavigation = profileNavigation;
-            _allowsGuestLobbyAccess = allowsGuestLobbyAccess;
+            _canGuestsAccessLobby = canGuestsAccessLobby;
             OpenByUserIdCommand = new RelayCommand(OpenByUserId, CanOpenByUserId);
             OpenByUsernameCommand = new RelayCommand(OpenByUsername, CanOpenByUsername);
         }
@@ -28,7 +29,7 @@ namespace ViewModel.ViewModels
 
         private bool CanOpenByUserId(object parameter)
         {
-            bool hasActiveGuestLobby = _allowsGuestLobbyAccess && LobbySession.Current.HasActiveLobby &&
+            bool hasActiveGuestLobby = _canGuestsAccessLobby && LobbySession.Current.HasActiveLobby &&
                 !string.IsNullOrEmpty(UserSession.Current.CurrentUser?.GuestSessionToken);
             return _profileNavigation != null && parameter is int profileOwnerUserId && profileOwnerUserId != 0 &&
                 (HasRegisteredAccount() || hasActiveGuestLobby);

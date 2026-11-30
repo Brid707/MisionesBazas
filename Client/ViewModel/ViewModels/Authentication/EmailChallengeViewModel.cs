@@ -1,7 +1,8 @@
-using System.Threading.Tasks;
-using System.Threading;
-using System.Windows.Input;
 using System;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
+
 using Model.AccountCredentialService;
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
@@ -23,7 +24,7 @@ namespace ViewModel.ViewModels
         private string _feedbackResourceKey;
         private bool _isBusy;
         private bool _isDisposed;
-        private bool _requiresNewCode;
+        private bool _isNewCodeRequired;
         public EmailChallengeViewModel(AccountCredentialUiServices services, AccountEmailChallengeContext context)
         {
             _services = services;
@@ -39,7 +40,7 @@ namespace ViewModel.ViewModels
 
         public event Action RequestClose;
         public event Action<string> RecoveryAuthorized;
-        public bool WasEmailVerified { get; private set; }
+        public bool HasEmailBeenVerified { get; private set; }
         public string MaskedEmail => _context.Notice.MaskedEmail;
         public string TitleResourceKey => _context.IsRegistrationVerification ? "Credential_VerifyEmailTitle"
             : "Credential_RecoveryCodeTitle";
@@ -75,7 +76,7 @@ namespace ViewModel.ViewModels
 
         private bool CanConfirm()
         {
-            return !IsBusy && !_isDisposed && !_requiresNewCode &&
+            return !IsBusy && !_isDisposed && !_isNewCodeRequired &&
                 AccountCredentialRules.IsVerificationCodeValid(VerificationCode);
         }
 
@@ -112,11 +113,11 @@ namespace ViewModel.ViewModels
         private void ApplyConfirmation(AccountCredentialNotice notice)
         {
             FeedbackResourceKey = "Credential_" + notice.Status;
-            _requiresNewCode = notice.Status == "CodeExpired" || notice.Status == "CodeUnavailable" ||
+            _isNewCodeRequired = notice.Status == "CodeExpired" || notice.Status == "CodeUnavailable" ||
                 notice.Status == "AttemptsExceeded";
             if (notice.Status == "EmailVerified")
             {
-                WasEmailVerified = true;
+                HasEmailBeenVerified = true;
                 RequestDialogClose();
             }
             else if (notice.Status == "CodeConfirmed")
@@ -154,7 +155,7 @@ namespace ViewModel.ViewModels
             if (notice.Status == "ChallengeIssued")
             {
                 _context.Notice = notice;
-                _requiresNewCode = false;
+                _isNewCodeRequired = false;
                 VerificationCode = string.Empty;
                 FeedbackResourceKey = "Credential_ResendRequested";
                 OnPropertyChanged(nameof(MaskedEmail));

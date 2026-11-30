@@ -1,5 +1,6 @@
 using System;
 using System.ServiceModel;
+
 using Model.GameServices;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
@@ -111,9 +112,9 @@ namespace Model.Services
             }
         }
 
-        private void Dispose(bool disposing)
+        private void Dispose(bool shouldDispose)
         {
-            if (disposing && _client != null)
+            if (shouldDispose && _client != null)
             {
                 try
                 {

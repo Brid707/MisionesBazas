@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
 
@@ -14,6 +15,9 @@ namespace Domain
         private const int FirstMissionTrickNumber = 1;
         private const int RequiredSingleTrickWinCount = 1;
         private const int FirstSpecialCardRank = (int)SpecialCardSymbol.Diamond;
+
+        private static readonly int RequiredHeartCardCount =
+            TrickTakingMissions.Rules.Rules.DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
         /// <summary>
         /// Evaluates a completed trick, verifying captured objectives and evaluating active special mission rules.
         /// </summary>
@@ -376,9 +380,6 @@ namespace Domain
             }
             return result;
         }
-
-        private static readonly int RequiredHeartCardCount =
-            TrickTakingMissions.Rules.Rules.DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
 
         private static string GetHeartCaptureFailure(MissionEvaluationContext context)
         {

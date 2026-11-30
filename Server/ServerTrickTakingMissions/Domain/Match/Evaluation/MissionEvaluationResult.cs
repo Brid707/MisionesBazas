@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
 
@@ -10,13 +11,6 @@ namespace Domain
     /// </summary>
     public sealed record MissionEvaluationResult
     {
-        public MissionAttemptStatus OverallStatus { get; init; }
-
-        public IReadOnlyList<MissionObjective> UpdatedObjectives { get; init; }
-
-        public string Message { get; init; }
-
-        public MissionEvaluationFailureCode FailureCode { get; init; }
 
         private static readonly IReadOnlyDictionary<string, MissionEvaluationFailureCode> FailureCodes =
             new Dictionary<string, MissionEvaluationFailureCode>
@@ -99,6 +93,13 @@ namespace Domain
                 { MissionFailureReasons.Mission48PendingNonOmegaBeforeLastTrick,
                     MissionEvaluationFailureCode.Mission48PendingNonOmegaBeforeLastTrick }
             };
+        public MissionAttemptStatus OverallStatus { get; init; }
+
+        public IReadOnlyList<MissionObjective> UpdatedObjectives { get; init; }
+
+        public string Message { get; init; }
+
+        public MissionEvaluationFailureCode FailureCode { get; init; }
 
         public static MissionEvaluationResult Success(IReadOnlyList<MissionObjective> objectives, string message = null)
         {

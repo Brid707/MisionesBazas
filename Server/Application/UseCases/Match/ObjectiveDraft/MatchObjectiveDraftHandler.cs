@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Application.Models;
 using Domain;
 using TrickTakingMissions.Rules.Enums;
@@ -11,14 +12,14 @@ namespace Application.UseCases
 {
     internal sealed class MatchObjectiveDraftHandler
     {
+        private const int MaximumObjectiveDraftRequestsPerSecond = 4;
+        private const int MaximumRetainedObjectiveDraftDecisionsPerParticipant = 128;
         private readonly Ports.IMatchStateStore _matchStateStore;
 
         public MatchObjectiveDraftHandler(Ports.IMatchStateStore matchStateStore)
         {
             _matchStateStore = matchStateStore;
         }
-        private const int MaximumObjectiveDraftRequestsPerSecond = 4;
-        private const int MaximumRetainedObjectiveDraftDecisionsPerParticipant = 128;
 
         public ObjectiveDraftDecision ProcessObjectiveDraftAction(
             ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)

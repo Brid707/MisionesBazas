@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Application.Models;
 using Domain;
 using TrickTakingMissions.Rules.Enums;
@@ -11,13 +12,13 @@ namespace Application.UseCases
 {
     internal sealed class MatchDistressSignalHandler
     {
+        private const int MaximumDistressLobbyCodeLength = 16;
         private readonly Ports.IMatchStateStore _matchStateStore;
 
         public MatchDistressSignalHandler(Ports.IMatchStateStore matchStateStore)
         {
             _matchStateStore = matchStateStore;
         }
-        private const int MaximumDistressLobbyCodeLength = 16;
 
         /// <summary>
         /// Processes a player's distress signal action, executing card exchange once all players unanimously agree.

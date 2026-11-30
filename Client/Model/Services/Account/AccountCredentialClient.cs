@@ -1,7 +1,8 @@
+using System;
 using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using System;
+
 using Model.AccountCredentialService;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 

@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Input;
+
 using ViewModel.Base;
 
 namespace ViewModel.ViewModels
@@ -9,10 +10,6 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class HowToPlayViewModel : ViewModelBase
     {
-        /// <summary>
-        /// Occurs when the dialog requests to close.
-        /// </summary>
-        public event EventHandler RequestClose;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="HowToPlayViewModel"/> class.
@@ -21,6 +18,10 @@ namespace ViewModel.ViewModels
         {
             CloseCommand = new RelayCommand(ExecuteClose);
         }
+        /// <summary>
+        /// Occurs when the dialog requests to close.
+        /// </summary>
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Gets the command that dismisses the rules dialog.

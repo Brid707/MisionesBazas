@@ -1,29 +1,29 @@
 using System;
 using System.Linq;
+
 using Application.Models;
+using Domain;
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
 using TrickTakingMissions.Rules.Rules;
-
-using Domain;
 
 namespace Application.UseCases
 {
     internal sealed class MatchRadioCommunicationHandler
     {
+        private const int MaximumRadioRequestsPerSecond = 4;
+        private const int MaximumRadioLobbyCodeLength = 16;
         private readonly Ports.IMatchStateStore _matchStateStore;
 
         public MatchRadioCommunicationHandler(Ports.IMatchStateStore matchStateStore)
         {
             _matchStateStore = matchStateStore;
         }
-        private const int MaximumRadioRequestsPerSecond = 4;
-        private const int MaximumRadioLobbyCodeLength = 16;
 
         public RadioCommunicationCommit SubmitRadioCommunication(
             RadioCommunicationRequest request, int participantUserId)
         {
-            var result = RejectRadio(request, RadioCommunicationRejection.InvalidSubmission);
+            RadioCommunicationCommit result = RejectRadio(request, RadioCommunicationRejection.InvalidSubmission);
             if (request != null && !string.IsNullOrWhiteSpace(request.LobbyCode) &&
                 request.LobbyCode.Length <= MaximumRadioLobbyCodeLength)
             {

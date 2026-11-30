@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.PlayerProfileService;
 using Model.Services;
 using ViewModel.Base;
@@ -17,11 +18,6 @@ namespace ViewModel.ViewModels
 
         private readonly IPlayerProfileClient _playerProfileClient;
         private bool _isBusy;
-
-        /// <summary>
-        /// Occurs when the scoreboard requests to close.
-        /// </summary>
-        public event EventHandler RequestClose;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScoreBoardViewModel"/> class.
@@ -42,6 +38,11 @@ namespace ViewModel.ViewModels
             LoadLeaderboardCommand = new AsyncRelayCommand(LoadLeaderboardAsync, CanLoadLeaderboard);
             CloseCommand = new RelayCommand(ExecuteClose);
         }
+
+        /// <summary>
+        /// Occurs when the scoreboard requests to close.
+        /// </summary>
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Gets the collection of ranked players to display in the leaderboard.

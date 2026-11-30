@@ -2,6 +2,7 @@ using System;
 using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
+
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
@@ -134,9 +135,9 @@ namespace Model.Services
             }
         }
 
-        private void Dispose(bool disposing)
+        private void Dispose(bool shouldDispose)
         {
-            if (disposing && _channelFactory != null)
+            if (shouldDispose && _channelFactory != null)
             {
                 GameChannelCloser.CloseChannel(_channelFactory, _logger);
                 _channelFactory = null;

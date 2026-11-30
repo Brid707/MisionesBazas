@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Input;
+
 using ViewModel.Base;
 using ViewModel.Services;
 
@@ -16,11 +17,6 @@ namespace ViewModel.ViewModels
         private readonly ILanguageService _languageService;
 
         /// <summary>
-        /// Occurs when the dialog requests to be closed following a selection or cancel action.
-        /// </summary>
-        public event EventHandler RequestClose;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="SelectLanguageViewModel"/> class with the language service.
         /// </summary>
         /// <param name="languageService">The language management service.</param>
@@ -32,6 +28,11 @@ namespace ViewModel.ViewModels
             SelectEnglishCommand = new RelayCommand(ExecuteSelectEnglish);
             CloseCommand = new RelayCommand(ExecuteClose);
         }
+
+        /// <summary>
+        /// Occurs when the dialog requests to be closed following a selection or cancel action.
+        /// </summary>
+        public event EventHandler RequestClose;
 
         /// <summary>
         /// Gets the command that sets the application language to Spanish.

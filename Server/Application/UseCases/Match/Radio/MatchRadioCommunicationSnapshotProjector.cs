@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Application.Models;
+using Domain;
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Rules;
-
-using Domain;
 
 namespace Application.UseCases
 {

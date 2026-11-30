@@ -1,10 +1,10 @@
+using System;
 using System.ComponentModel;
 using System.Windows;
-using System;
 
 using Model.Services;
-using TrickTakingMissions.Logging.Abstractions.Ports;
 using TrickTakingMissions.Logging.Abstractions;
+using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -66,19 +66,19 @@ namespace View.Services
             };
         }
 
-        public static PlayerProfileCommands CreatePlayerProfileCommands(bool allowsGuestLobbyAccess)
+        public static PlayerProfileCommands CreatePlayerProfileCommands(bool canGuestsAccessLobby)
         {
-            return new PlayerProfileCommands(new WpfPlayerProfileNavigation(), allowsGuestLobbyAccess);
+            return new PlayerProfileCommands(new WpfPlayerProfileNavigation(), canGuestsAccessLobby);
         }
 
-        public static ViewModelUiServices CreateUiServices<TCaller>(bool allowsGuestLobbyAccess = false)
+        public static ViewModelUiServices CreateUiServices<TCaller>(bool canGuestsAccessLobby = false)
         {
             return new ViewModelUiServices(
                 new WpfNavigationService(),
                 new WpfDialogService(),
                 CreateLogger<TCaller>())
             {
-                PlayerProfiles = CreatePlayerProfileCommands(allowsGuestLobbyAccess)
+                PlayerProfiles = CreatePlayerProfileCommands(canGuestsAccessLobby)
             };
         }
 

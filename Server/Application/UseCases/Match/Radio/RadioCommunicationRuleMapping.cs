@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 using Application.Models;
 using TrickTakingMissions.Rules.Enums;
 
@@ -14,6 +15,26 @@ namespace Application.UseCases
                 { RadioPublicMarker.Only, RadioTokenPosition.Only },
                 { RadioPublicMarker.Lowest, RadioTokenPosition.Lowest },
                 { RadioPublicMarker.Hidden, RadioTokenPosition.Interference }
+            };
+
+        private static readonly IReadOnlyDictionary<RadioCommunicationRejectionReason,
+            RadioCommunicationRejection> Rejections =
+            new Dictionary<RadioCommunicationRejectionReason, RadioCommunicationRejection>
+            {
+                { RadioCommunicationRejectionReason.DisruptedUntilTrick,
+                    RadioCommunicationRejection.DisruptedUntilTrick },
+                { RadioCommunicationRejectionReason.SilencedByCaptain,
+                    RadioCommunicationRejection.SilencedByCaptain },
+                { RadioCommunicationRejectionReason.None, RadioCommunicationRejection.None },
+                { RadioCommunicationRejectionReason.CardNotInHand, RadioCommunicationRejection.CardNotInHand },
+                { RadioCommunicationRejectionReason.SpecialCardNotAllowed,
+                    RadioCommunicationRejection.SpecialCardNotAllowed },
+                { RadioCommunicationRejectionReason.AlreadyCommunicatedThisAttempt,
+                    RadioCommunicationRejection.AlreadyCommunicatedThisAttempt },
+                { RadioCommunicationRejectionReason.CannotCommunicateDuringActiveTrick,
+                    RadioCommunicationRejection.CannotCommunicateDuringActiveTrick },
+                { RadioCommunicationRejectionReason.InvalidTokenPositionForCard,
+                    RadioCommunicationRejection.InvalidTokenPositionForCard }
             };
 
         internal static RadioTokenPosition MapRequestedMarker(RadioPublicMarker marker) => Positions[marker];
@@ -35,25 +56,5 @@ namespace Application.UseCases
         {
             return Rejections[reason];
         }
-
-        private static readonly IReadOnlyDictionary<RadioCommunicationRejectionReason,
-            RadioCommunicationRejection> Rejections =
-            new Dictionary<RadioCommunicationRejectionReason, RadioCommunicationRejection>
-            {
-                { RadioCommunicationRejectionReason.DisruptedUntilTrick,
-                    RadioCommunicationRejection.DisruptedUntilTrick },
-                { RadioCommunicationRejectionReason.SilencedByCaptain,
-                    RadioCommunicationRejection.SilencedByCaptain },
-                { RadioCommunicationRejectionReason.None, RadioCommunicationRejection.None },
-                { RadioCommunicationRejectionReason.CardNotInHand, RadioCommunicationRejection.CardNotInHand },
-                { RadioCommunicationRejectionReason.SpecialCardNotAllowed,
-                    RadioCommunicationRejection.SpecialCardNotAllowed },
-                { RadioCommunicationRejectionReason.AlreadyCommunicatedThisAttempt,
-                    RadioCommunicationRejection.AlreadyCommunicatedThisAttempt },
-                { RadioCommunicationRejectionReason.CannotCommunicateDuringActiveTrick,
-                    RadioCommunicationRejection.CannotCommunicateDuringActiveTrick },
-                { RadioCommunicationRejectionReason.InvalidTokenPositionForCard,
-                    RadioCommunicationRejection.InvalidTokenPositionForCard }
-            };
     }
 }

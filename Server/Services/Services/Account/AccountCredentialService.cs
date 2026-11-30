@@ -1,6 +1,7 @@
-using System.ServiceModel.Channels;
-using System.ServiceModel;
 using System;
+using System.ServiceModel;
+using System.ServiceModel.Channels;
+
 using Application.Models;
 using Application.UseCases;
 using Domain;

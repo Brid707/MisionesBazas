@@ -163,12 +163,12 @@ namespace Domain
         private static string MaskOriginalCharacters(string originalChatMessageText, bool[] censoredOriginalCharacters)
         {
             StringBuilder censoredChatMessageText = new StringBuilder();
-            bool wasPreviousCharacterCensored = false;
+            bool hasPreviousCharacterBeenCensored = false;
             for (int originalCharacterIndex = 0; originalCharacterIndex < originalChatMessageText.Length;
                 originalCharacterIndex++)
             {
                 bool isCurrentCharacterCensored = censoredOriginalCharacters[originalCharacterIndex];
-                if (isCurrentCharacterCensored && !wasPreviousCharacterCensored)
+                if (isCurrentCharacterCensored && !hasPreviousCharacterBeenCensored)
                 {
                     censoredChatMessageText.Append(CensoredMaskToken);
                 }
@@ -177,7 +177,7 @@ namespace Domain
                     censoredChatMessageText.Append(originalChatMessageText[originalCharacterIndex]);
                 }
 
-                wasPreviousCharacterCensored = isCurrentCharacterCensored;
+                hasPreviousCharacterBeenCensored = isCurrentCharacterCensored;
             }
 
             return censoredChatMessageText.ToString();

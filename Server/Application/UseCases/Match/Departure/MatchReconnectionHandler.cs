@@ -71,9 +71,9 @@ namespace Application.UseCases
 
             if (participantSeat >= 0 && !matchState.DepartureState.HasDeparted(participantUserId))
             {
-                bool wasParticipantInGrace = matchState.ReconnectionState.MarkReconnected(
+                bool hasParticipantBeenInGrace = matchState.ReconnectionState.MarkReconnected(
                     participantUserId, nowMilliseconds);
-                if (wasParticipantInGrace)
+                if (hasParticipantBeenInGrace)
                 {
                     ResumePhaseOrBumpVersionUnderLock(matchState);
                     reconnectionCommit = CreateReconnectionCommit(true, matchState.MatchStateVersion);

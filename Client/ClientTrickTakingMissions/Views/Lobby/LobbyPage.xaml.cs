@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+
 using Model.Session;
 using View.Services;
 using ViewModel.ViewModels;
@@ -18,7 +19,7 @@ namespace View.Views
             InitializeComponent();
 
             LobbyViewModel viewModel = new LobbyViewModel(
-                ClientLoggingRuntime.CreateUiServices<LobbyViewModel>(allowsGuestLobbyAccess: true),
+                ClientLoggingRuntime.CreateUiServices<LobbyViewModel>(canGuestsAccessLobby: true),
                 LobbySession.Current,
                 new ChatModerationPresenter());
             Loaded += (_, __) =>

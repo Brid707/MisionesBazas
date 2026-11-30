@@ -1,6 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
+
 using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Rules.Rules;
@@ -171,11 +172,11 @@ namespace Infrastructure.Email
 
             if (result == EmailChallengeConfirmationResult.Confirmed)
             {
-                bool persisted = confirmation.Purpose != AccountCredentialRules.RegistrationVerificationPurpose ||
+                bool isPersisted = confirmation.Purpose != AccountCredentialRules.RegistrationVerificationPurpose ||
                     markEmailVerified(challenge.AccountUserId.Value);
-                result = persisted ? EmailChallengeConfirmationResult.Confirmed
+                result = isPersisted ? EmailChallengeConfirmationResult.Confirmed
                     : EmailChallengeConfirmationResult.Unavailable;
-                if (persisted)
+                if (isPersisted)
                 {
                     lock (_stateLock)
                     {
@@ -209,8 +210,8 @@ namespace Infrastructure.Email
             EmailChallengeConfirmationResult result = EmailChallengeConfirmationResult.AttemptsExceeded;
             if (challenge.RemainingVerificationAttempts > 0)
             {
-                bool matches = DigestsMatch(challenge.VerificationCodeDigest, confirmation.VerificationCodeDigest);
-                if (!matches || !challenge.AccountUserId.HasValue)
+                bool isMatch = DigestsMatch(challenge.VerificationCodeDigest, confirmation.VerificationCodeDigest);
+                if (!isMatch || !challenge.AccountUserId.HasValue)
                 {
                     challenge.RemainingVerificationAttempts--;
                     result = challenge.RemainingVerificationAttempts == 0

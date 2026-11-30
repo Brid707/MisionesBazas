@@ -1,8 +1,9 @@
 using System.Linq;
 using System.Windows;
+
+using Model.PlayerProfileService;
 using Model.Services;
 using Model.Session;
-using Model.PlayerProfileService;
 using View.Views;
 using ViewModel.Services;
 using ViewModel.ViewModels;

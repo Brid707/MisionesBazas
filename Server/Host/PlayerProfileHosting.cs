@@ -1,12 +1,13 @@
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Description;
+
 using Application.Ports;
 using Application.UseCases;
 using Persistence.Repository;
 using Services.Contracts;
-using Services.Services;
 using Services.Security;
+using Services.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Host

@@ -1,7 +1,7 @@
 using System;
-using TrickTakingMissions.Rules.Enums;
 
 using Domain;
+using TrickTakingMissions.Rules.Enums;
 
 namespace Application.Models
 {

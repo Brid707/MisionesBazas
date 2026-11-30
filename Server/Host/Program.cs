@@ -1,22 +1,22 @@
+using System;
 using System.Globalization;
 using System.IO;
+using System.ServiceModel;
 using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
-using System.ServiceModel;
-using System;
 
+using Application;
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
-using Application;
 using Host.DependencyInjection;
 using Host.Gameplay;
 using Infrastructure.Moderation;
 using Persistence.Repository;
 using Services.Security;
 using Services.Services;
-using TrickTakingMissions.Logging.Abstractions.Ports;
 using TrickTakingMissions.Logging;
+using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Host
 {

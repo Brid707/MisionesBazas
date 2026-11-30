@@ -1,13 +1,15 @@
+using System;
 using System.Configuration;
 using System.Reflection;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using System;
+
 using Application.Models;
 using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
 using Services.Services;
+using TestSupport;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Server.Services.Tests
@@ -16,55 +18,87 @@ namespace Server.Services.Tests
     public sealed class TestsPublicProfileFailures
     {
         [Test]
-        public void PublicProfile_GuestOutsideLobby_IsDeniedBeforeReadingData()
+        public void GetPublicProfile_GuestOutsideLobby_ReturnsAccessDenied()
         {
-            var useCase = Substitute.For<IPlayerProfileUseCase>();
+            IPlayerProfileUseCase useCase = Substitute.For<IPlayerProfileUseCase>();
             var service = new PlayerProfileService(useCase, Substitute.For<IAccountAccessPolicy>(),
                 Substitute.For<IGuestLobbyProfileAccess>());
-            var failure = Assert.Throws<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() =>
-                service.GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
-                {
-                    ProfileOwnerUserId = 7, GuestViewerUserId = -1,
-                    GuestSessionToken = "fixture-token", LobbyCode = "ROOM1"
-                }));
+
+            FaultException<global::Services.DataContracts.PlayerProfileFault> failure = ExceptionCapture
+                .Capture<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() => service
+                .GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
+            {
+                ProfileOwnerUserId = 7,
+                GuestViewerUserId = -1,
+                GuestSessionToken = "fixture-token",
+                LobbyCode = "ROOM1"
+            }));
+
             Assert.That(failure.Detail.FailureReason,
                 Is.EqualTo(global::Services.DataContracts.PlayerProfileFailureReason.AccessDenied));
-            useCase.DidNotReceive().GetPublicProfile(Arg.Any<int>(), Arg.Any<string>());
+        }
+
+        [Test]
+        public void GetPublicProfile_GuestOutsideLobby_DoesNotReadProfile()
+        {
+            IPlayerProfileUseCase useCase = Substitute.For<IPlayerProfileUseCase>();
+            var service = new PlayerProfileService(useCase, Substitute.For<IAccountAccessPolicy>(),
+                Substitute.For<IGuestLobbyProfileAccess>());
+
+            FaultException<global::Services.DataContracts.PlayerProfileFault> failure = ExceptionCapture
+                .Capture<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() => service
+                .GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
+            {
+                ProfileOwnerUserId = 7,
+                GuestViewerUserId = -1,
+                GuestSessionToken = "fixture-token",
+                LobbyCode = "ROOM1"
+            }));
+
+            Assert.That(useCase.ReceivedCalls(), Is.Empty);
         }
 
         [Test]
         public void PublicProfile_DatabaseUnavailable_ReturnsDeclaredFault()
         {
-            var useCase = Substitute.For<IPlayerProfileUseCase>();
+            IPlayerProfileUseCase useCase = Substitute.For<IPlayerProfileUseCase>();
             useCase.GetPublicProfile(7, Arg.Any<string>()).Returns(_ => throw new PlayerProfileUnavailableException());
-            var access = Substitute.For<IAccountAccessPolicy>();
+            IAccountAccessPolicy access = Substitute.For<IAccountAccessPolicy>();
             access.ResolveAllowedAccountUserId("fixture-token").Returns(1);
             var service = new PlayerProfileService(useCase, access, Substitute.For<IGuestLobbyProfileAccess>());
-            var failure = Assert.Throws<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() =>
-                service.GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
-                {
-                    ProfileOwnerUserId = 7, AccountSessionToken = "fixture-token"
-                }));
+
+            FaultException<global::Services.DataContracts.PlayerProfileFault> failure = ExceptionCapture
+                .Capture<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() => service
+                .GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
+            {
+                ProfileOwnerUserId = 7,
+                AccountSessionToken = "fixture-token"
+            }));
+
             Assert.That(failure.Detail.FailureReason,
                 Is.EqualTo(global::Services.DataContracts.PlayerProfileFailureReason.ProfileUnavailable));
         }
 
         [TestCase(false)]
         [TestCase(true)]
-        public void PublicProfile_ExpiredSessionOrMissingAccount_ReturnsControlledFault(bool sessionAllowed)
+        public void PublicProfile_ExpiredSessionOrMissingAccount_ReturnsControlledFault(bool isSessionAllowed)
         {
-            var useCase = Substitute.For<IPlayerProfileUseCase>();
-            var access = Substitute.For<IAccountAccessPolicy>();
-            access.ResolveAllowedAccountUserId("fixture-token").Returns(sessionAllowed ? 1 : 0);
+            IPlayerProfileUseCase useCase = Substitute.For<IPlayerProfileUseCase>();
+            IAccountAccessPolicy access = Substitute.For<IAccountAccessPolicy>();
+            access.ResolveAllowedAccountUserId("fixture-token").Returns(isSessionAllowed ? 1 : 0);
             var service = new PlayerProfileService(useCase, access, Substitute.For<IGuestLobbyProfileAccess>());
-            var failure = Assert.Throws<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() =>
-                service.GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
-                {
-                    ProfileOwnerUserId = 7, AccountSessionToken = "fixture-token"
-                }));
-            Assert.That(failure.Detail.FailureReason, Is.EqualTo(sessionAllowed
-                ? global::Services.DataContracts.PlayerProfileFailureReason.ProfileNotFound
-                : global::Services.DataContracts.PlayerProfileFailureReason.AccessDenied));
+
+            FaultException<global::Services.DataContracts.PlayerProfileFault> failure = ExceptionCapture
+                .Capture<FaultException<global::Services.DataContracts.PlayerProfileFault>>(() => service
+                .GetPublicProfile(new global::Services.DataContracts.PublicPlayerProfileLookup
+            {
+                ProfileOwnerUserId = 7,
+                AccountSessionToken = "fixture-token"
+            }));
+
+            Assert.That(failure.Detail.FailureReason,
+                Is.EqualTo(isSessionAllowed ? global::Services.DataContracts.PlayerProfileFailureReason
+                .ProfileNotFound : global::Services.DataContracts.PlayerProfileFailureReason.AccessDenied));
         }
     }
 }

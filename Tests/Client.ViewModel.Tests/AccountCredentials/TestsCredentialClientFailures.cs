@@ -1,7 +1,8 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using System.ServiceModel;
-using System;
+
 using Model.AccountCredentialService;
 using Model.Services;
 using NSubstitute;
@@ -17,20 +18,64 @@ namespace Client.ViewModel.Tests
         [TestCase("ConnectionTimeout")]
         [TestCase("ClientConfigurationInvalid")]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void LoginFailure_ShowsLocalizedFeedbackAndAllowsManualRetry(string status)
+        public void HandleLoginFailure_ConnectionFailure_ShowsLocalizedFeedback(string status)
         {
-            var uiServices = new global::ViewModel.Services.ViewModelUiServices(
-                Substitute.For<global::ViewModel.Services.INavigationService>(),
-                Substitute.For<global::ViewModel.Services.IDialogService>(), Substitute.For<ILoggerService>());
+            var uiServices = new global::ViewModel.Services.ViewModelUiServices(Substitute.For<global::ViewModel
+                .Services.INavigationService>(), Substitute.For<global::ViewModel.Services.IDialogService>(),
+                Substitute.For<ILoggerService>());
             using (var model = new global::ViewModel.ViewModels.LoginViewModel(uiServices,
                 Substitute.For<global::ViewModel.Services.IChatModerationPresenter>(),
                 new global::ViewModel.Services.AccountCredentialUiServices()))
             {
-                MethodInfo handle = typeof(global::ViewModel.ViewModels.LoginViewModel).GetMethod("HandleLoginFailure",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
+                MethodInfo handle = typeof(global::ViewModel.ViewModels.LoginViewModel)
+                    .GetMethod("HandleLoginFailure", BindingFlags.Instance | BindingFlags.NonPublic);
+
                 handle.Invoke(model, new object[] { status, "FixtureCategory", "ChannelOpening" });
+
                 Assert.That(model.EmailVerificationFeedbackKey, Is.EqualTo("Credential_" + status));
+            }
+        }
+
+        [TestCase("ConnectionFailed")]
+        [TestCase("ConnectionTimeout")]
+        [TestCase("ClientConfigurationInvalid")]
+        [Apartment(System.Threading.ApartmentState.STA)]
+        public void HandleLoginFailure_ConnectionFailure_ReleasesLoadingState(string status)
+        {
+            var uiServices = new global::ViewModel.Services.ViewModelUiServices(Substitute.For<global::ViewModel
+                .Services.INavigationService>(), Substitute.For<global::ViewModel.Services.IDialogService>(),
+                Substitute.For<ILoggerService>());
+            using (var model = new global::ViewModel.ViewModels.LoginViewModel(uiServices,
+                Substitute.For<global::ViewModel.Services.IChatModerationPresenter>(),
+                new global::ViewModel.Services.AccountCredentialUiServices()))
+            {
+                MethodInfo handle = typeof(global::ViewModel.ViewModels.LoginViewModel)
+                    .GetMethod("HandleLoginFailure", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                handle.Invoke(model, new object[] { status, "FixtureCategory", "ChannelOpening" });
+
                 Assert.That(model.IsLoading, Is.False);
+            }
+        }
+
+        [TestCase("ConnectionFailed")]
+        [TestCase("ConnectionTimeout")]
+        [TestCase("ClientConfigurationInvalid")]
+        [Apartment(System.Threading.ApartmentState.STA)]
+        public void HandleLoginFailure_ConnectionFailure_AllowsManualRetry(string status)
+        {
+            var uiServices = new global::ViewModel.Services.ViewModelUiServices(Substitute.For<global::ViewModel
+                .Services.INavigationService>(), Substitute.For<global::ViewModel.Services.IDialogService>(),
+                Substitute.For<ILoggerService>());
+            using (var model = new global::ViewModel.ViewModels.LoginViewModel(uiServices,
+                Substitute.For<global::ViewModel.Services.IChatModerationPresenter>(),
+                new global::ViewModel.Services.AccountCredentialUiServices()))
+            {
+                MethodInfo handle = typeof(global::ViewModel.ViewModels.LoginViewModel)
+                    .GetMethod("HandleLoginFailure", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                handle.Invoke(model, new object[] { status, "FixtureCategory", "ChannelOpening" });
+
                 Assert.That(model.LoginCommand.CanExecute(null), Is.True);
             }
         }

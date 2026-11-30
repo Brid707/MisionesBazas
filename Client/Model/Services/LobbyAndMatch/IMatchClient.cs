@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+
 using Model.GameServices;
 
 namespace Model.Services
@@ -7,6 +8,8 @@ namespace Model.Services
     /// <summary>Provides recipient-specific match state and retry-safe play requests on the lobby channel.</summary>
     public interface IMatchClient
     {
+        event EventHandler<MatchStateChangedEventArgs> MatchStateChanged;
+
         Task<MissionPreparationConfirmation> IdentifyHeartNineOwnerAsync(
             HeartNineIdentificationSubmission submission, int participantUserId);
         Task<MissionPreparationConfirmation> AssignMissionTrickDistributionAsync(
@@ -15,7 +18,6 @@ namespace Model.Services
             MissionRoleAssignmentSubmission submission, int participantUserId);
         Task<MissionPreparationConfirmation> RespondToBlindObjectivesAsync(
             BlindObjectiveResponseSubmission submission, int participantUserId);
-        event EventHandler<MatchStateChangedEventArgs> MatchStateChanged;
         Task<RadioCommunicationConfirmation> SubmitRadioCommunicationAsync(
             RadioCommunicationSubmission submission, int participantUserId);
         Task<MissionObjectiveDraftDecision> ProcessObjectiveDraftActionAsync(

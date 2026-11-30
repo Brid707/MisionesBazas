@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+
 using Model.ProfileImageService;
 using ProfileImages;
 
@@ -91,13 +92,13 @@ namespace Model.Services
                 await _refreshGate.WaitAsync().ConfigureAwait(false);
                 try
                 {
-                    bool needsRefresh;
+                    bool shouldRefresh;
                     lock (_entryLock)
                     {
-                        needsRefresh = EnsureCacheEntry(profileOwnerUserId).LastValidatedAtUtc <
+                        shouldRefresh = EnsureCacheEntry(profileOwnerUserId).LastValidatedAtUtc <
                             DateTime.UtcNow.AddMinutes(-1);
                     }
-                    if (needsRefresh)
+                    if (shouldRefresh)
                     {
                         await RefreshActiveImagesAsync(profileOwnerUserId).ConfigureAwait(false);
                     }

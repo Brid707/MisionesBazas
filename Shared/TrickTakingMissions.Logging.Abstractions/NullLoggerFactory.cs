@@ -1,4 +1,5 @@
 using System;
+
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace TrickTakingMissions.Logging.Abstractions
@@ -8,11 +9,11 @@ namespace TrickTakingMissions.Logging.Abstractions
     /// </summary>
     public sealed class NullLoggerFactory : ILoggerFactory
     {
-        public static ILoggerFactory Instance { get; } = new NullLoggerFactory();
 
         private NullLoggerFactory()
         {
         }
+        public static ILoggerFactory Instance { get; } = new NullLoggerFactory();
 
         public ILoggerService CreateLogger(Type callerType)
         {

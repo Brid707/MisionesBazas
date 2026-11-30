@@ -1,6 +1,7 @@
 using System;
-using System.Windows.Controls;
 using System.Windows;
+using System.Windows.Controls;
+
 using Model.AccountCredentialService;
 using View.Services;
 using ViewModel.Models;

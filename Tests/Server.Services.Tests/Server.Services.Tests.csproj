@@ -33,6 +33,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
+    <Compile Include="AccountCredentials\TestsEmailCallbackContract.cs" />
     <Compile Include="Match\TestsDistressSignalCorrections.cs" />
     <Compile Include="Match\TestsMatchGameplayEnumMapping.cs" />
     <Compile Include="Match\TestsMissionEvaluationMapping.cs" />
@@ -45,6 +46,9 @@
     <ProjectReference Include="..\..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,7 +1,7 @@
+using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using System;
 
 using Model.Services;
 using Model.Session;

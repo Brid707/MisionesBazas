@@ -2,6 +2,7 @@ using System;
 using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
+
 using Model.PlayerProfileService;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
@@ -56,7 +57,7 @@ namespace Model.Services
             ChannelFactory<IPlayerProfileService> channelFactory = null;
             IClientChannel channel = null;
             PlayerProfileClientResult operationResult;
-            bool requestStarted = false;
+            bool hasRequestStarted = false;
             try
             {
                 EndpointAddress endpointAddress = new EndpointAddress(
@@ -65,7 +66,7 @@ namespace Model.Services
                     EndpointConfigurationName, endpointAddress);
                 IPlayerProfileService service = channelFactory.CreateChannel();
                 channel = (IClientChannel)service;
-                requestStarted = true;
+                hasRequestStarted = true;
                 operationResult = createResult(operation(service));
             }
             catch (FaultException<PlayerProfileFault> ex)
@@ -79,27 +80,27 @@ namespace Model.Services
             }
             catch (CommunicationException ex)
             {
-                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             catch (TimeoutException ex)
             {
-                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             catch (ConfigurationErrorsException ex)
             {
-                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             catch (UriFormatException ex)
             {
-                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             catch (ArgumentException ex)
             {
-                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             catch (InvalidOperationException ex)
             {
-                operationResult = CreateConnectionFailure(ex, isWriteOperation, requestStarted);
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             finally
             {
@@ -110,12 +111,12 @@ namespace Model.Services
         }
 
         private PlayerProfileClientResult CreateConnectionFailure(Exception failure, bool isWriteOperation,
-            bool requestStarted)
+            bool hasRequestStarted)
         {
             _logger.Warning(ConnectionFailureTemplate, failure.GetType().Name);
             string feedbackKey = "Profile_ConnectionFailed";
             bool isConfigurationFailure = failure is ConfigurationErrorsException || failure is ArgumentException ||
-                failure is UriFormatException || (!requestStarted && failure is InvalidOperationException);
+                failure is UriFormatException || (!hasRequestStarted && failure is InvalidOperationException);
             if (failure is TimeoutException)
             {
                 feedbackKey = "Profile_ConnectionTimeout";
@@ -128,7 +129,7 @@ namespace Model.Services
             {
                 FailureReason = PlayerProfileFailureReason.ProfileUnavailable,
                 FeedbackResourceKey = feedbackKey,
-                IsSaveUnconfirmed = isWriteOperation && requestStarted && !isConfigurationFailure
+                IsSaveUnconfirmed = isWriteOperation && hasRequestStarted && !isConfigurationFailure
             };
         }
 

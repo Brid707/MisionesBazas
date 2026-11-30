@@ -1,9 +1,9 @@
+using System;
 using System.Diagnostics;
 using System.ServiceModel;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Input;
-using System;
 
 using Model.AccountCredentialService;
 using Model.GameServices;

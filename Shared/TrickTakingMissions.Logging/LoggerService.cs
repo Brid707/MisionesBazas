@@ -1,9 +1,10 @@
 using System;
 using System.Text;
 using System.Text.RegularExpressions;
+
+using TrickTakingMissions.Logging.Abstractions.Ports;
 using log4net;
 using log4net.Core;
-using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace TrickTakingMissions.Logging
 {

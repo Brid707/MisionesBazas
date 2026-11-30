@@ -196,8 +196,8 @@ namespace Application.UseCases
 
             try
             {
-                bool wasDeactivated = _userRepository.DeactivateAccount(userId);
-                if (!wasDeactivated)
+                bool hasBeenDeactivated = _userRepository.DeactivateAccount(userId);
+                if (!hasBeenDeactivated)
                 {
                     _logger.Warning(DeactivationAccountNotFoundTemplate, userId);
                     return CreateDeactivationOutcome(false, ErrorCodeValidationFailed, MessageDeactivationNotFound);

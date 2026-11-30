@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TrickTakingMissions.Rules.Enums;
 
 using Domain;
+using TrickTakingMissions.Rules.Enums;
 
 namespace Application.Models
 {
@@ -81,12 +81,6 @@ namespace Application.Models
         public Dictionary<int, MatchActionRequestBudget> RadioBudgetsByParticipantUserId =>
             RadioState.RadioBudgetsByParticipantUserId;
 
-        internal RadioCommunicationCommit CommitRadioCommunication(CommittedRadioCommunication communication)
-        {
-            MatchStateVersion++;
-            return RadioState.CommitRadioCommunication(communication, MatchStateVersion);
-        }
-
         // Special Preparation Passthroughs
         public Guid MissionPreparationStageId => SpecialPreparationState.MissionPreparationStageId;
         public long PreparationStageOpenedVersion => SpecialPreparationState.PreparationStageOpenedVersion;
@@ -96,6 +90,22 @@ namespace Application.Models
             SpecialPreparationState.ProcessedPreparationSubmissions;
         public Dictionary<int, MatchActionRequestBudget> PreparationBudgetsByParticipant =>
             SpecialPreparationState.PreparationBudgetsByParticipant;
+
+        // Transition Passthroughs
+        public MissionTransitionScheduleStatus MissionTransitionStatus => TransitionState.MissionTransitionStatus;
+        public MissionTransitionAction TransitionAction => TransitionState.TransitionAction;
+        public int DestinationMissionNumber => TransitionState.DestinationMissionNumber;
+        public bool HasStartedTransitionExecution => TransitionState.HasStartedTransitionExecution;
+        public Guid MissionTransitionScheduleId => TransitionState.MissionTransitionScheduleId;
+        public long MissionTransitionDeadlineMilliseconds => TransitionState.MissionTransitionDeadlineMilliseconds;
+        public long MissionTransitionConnectionVersion => TransitionState.MissionTransitionConnectionVersion;
+        public int[] MissingTransitionParticipantUserIds => TransitionState.MissingTransitionParticipantUserIds;
+
+        internal RadioCommunicationCommit CommitRadioCommunication(CommittedRadioCommunication communication)
+        {
+            MatchStateVersion++;
+            return RadioState.CommitRadioCommunication(communication, MatchStateVersion);
+        }
 
         internal MissionPreparationCommit CommitSpecialPreparation(MissionPreparationRequest request,
             int participantUserId, SpecialPreparationChange preparedChange)
@@ -119,16 +129,6 @@ namespace Application.Models
             TrickStatistics = new MissionTrickStatistics();
             SpecialPreparationState.ResetSpecialPreparationState(MatchStateVersion, isInitialAttempt);
         }
-
-        // Transition Passthroughs
-        public MissionTransitionScheduleStatus MissionTransitionStatus => TransitionState.MissionTransitionStatus;
-        public MissionTransitionAction TransitionAction => TransitionState.TransitionAction;
-        public int DestinationMissionNumber => TransitionState.DestinationMissionNumber;
-        public bool HasStartedTransitionExecution => TransitionState.HasStartedTransitionExecution;
-        public Guid MissionTransitionScheduleId => TransitionState.MissionTransitionScheduleId;
-        public long MissionTransitionDeadlineMilliseconds => TransitionState.MissionTransitionDeadlineMilliseconds;
-        public long MissionTransitionConnectionVersion => TransitionState.MissionTransitionConnectionVersion;
-        public int[] MissingTransitionParticipantUserIds => TransitionState.MissingTransitionParticipantUserIds;
 
         internal void InitializePreparedMissionAttempt(PreparedMissionAttempt preparedAttempt)
         {
@@ -167,12 +167,12 @@ namespace Application.Models
 
         internal bool TryReserveMissionExperienceReward(int missionNumber, int earnedXp)
         {
-            bool reserved = RewardedMissionNumbers.Add(missionNumber);
-            if (reserved)
+            bool hasReservedReward = RewardedMissionNumbers.Add(missionNumber);
+            if (hasReservedReward)
             {
                 LastMissionEarnedXp = earnedXp;
             }
-            return reserved;
+            return hasReservedReward;
         }
 
         internal void RestartAttemptWithRemainingParticipants(int[] remainingParticipantUserIds,

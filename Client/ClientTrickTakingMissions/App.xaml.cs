@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging;
@@ -73,7 +74,7 @@ namespace View
             ILoggerFactory loggerFactory = ConfigureClientLogging();
             InitializeProfileImageCache(loggerFactory);
 
-            var languageCode = View.Properties.Settings.Default.LanguageCode;
+            string languageCode = View.Properties.Settings.Default.LanguageCode;
             ApplyCulture(languageCode);
 
             _applicationLogger.Information(ClientStartedTemplate);

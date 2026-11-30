@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
+
 using Application.Models;
+using Domain;
 using TrickTakingMissions.Rules.Models;
 using TrickTakingMissions.Rules.Rules;
-
-using Domain;
 
 namespace Application.UseCases
 {
@@ -14,7 +14,7 @@ namespace Application.UseCases
             RadioCommunicationRequest request = null)
         {
             int seat = Array.IndexOf(state.ParticipantUserIds, participantUserId);
-            var hand = state.PlayerHandCardIdsBySeat[seat].Select(DeckRules.GetCardById).ToArray();
+            Card[] hand = state.PlayerHandCardIdsBySeat[seat].Select(DeckRules.GetCardById).ToArray();
             return new RadioCommunicationContext
             {
                 HandCards = hand,

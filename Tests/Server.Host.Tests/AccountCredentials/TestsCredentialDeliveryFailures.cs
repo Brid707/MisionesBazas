@@ -1,7 +1,8 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System;
+
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
@@ -20,9 +21,11 @@ namespace Server.Host.Tests
             string configurationPath = Path.GetTempFileName();
             try
             {
-                TargetInvocationException failure = Assert.Throws<TargetInvocationException>(() =>
-                    CreateHost(configurationPath));
-                Assert.That(failure.InnerException, Is.TypeOf<IOException>());
+
+                TestDelegate createHost = () => CreateHost(configurationPath);
+
+                Assert.That(createHost,
+                    Throws.TypeOf<TargetInvocationException>().With.InnerException.TypeOf<IOException>());
             }
             finally
             {
@@ -38,9 +41,12 @@ namespace Server.Host.Tests
             try
             {
                 File.WriteAllBytes(Path.Combine(directory, "account-challenge-secret.bin"), new byte[] { 1 });
-                TargetInvocationException failure = Assert.Throws<TargetInvocationException>(() =>
-                    CreateHost(directory));
-                Assert.That(failure.InnerException, Is.TypeOf<System.Security.Cryptography.CryptographicException>());
+
+                TestDelegate createHost = () => CreateHost(directory);
+
+                Assert.That(createHost,
+                    Throws.TypeOf<TargetInvocationException>().With.InnerException.TypeOf<System.Security
+                    .Cryptography.CryptographicException>());
             }
             finally
             {
@@ -51,11 +57,11 @@ namespace Server.Host.Tests
 
         private static void CreateHost(string directory)
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
             loggerFactory.CreateLogger(Arg.Any<Type>()).Returns(Substitute.For<ILoggerService>());
             Type hosting = Assembly.Load("Host").GetType("Host.AccountCredentialHosting", true);
-            MethodInfo create = hosting.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic,
-                null, new[] { typeof(IAccountAccessPolicy), typeof(ILoggerFactory), typeof(string) }, null);
+            MethodInfo create = hosting.GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic, null,
+                new[] { typeof(IAccountAccessPolicy), typeof(ILoggerFactory), typeof(string) }, null);
             create.Invoke(null, new object[] { Substitute.For<IAccountAccessPolicy>(), loggerFactory, directory });
         }
     }

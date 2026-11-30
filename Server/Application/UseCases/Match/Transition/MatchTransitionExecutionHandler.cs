@@ -1,6 +1,7 @@
 using System;
 using System.Security.Cryptography;
 using System.Threading;
+
 using Application.Models;
 using Domain;
 
@@ -8,6 +9,10 @@ namespace Application.UseCases
 {
     internal sealed class MatchTransitionExecutionHandler
     {
+        private const string ScheduledTransitionFailureTemplate =
+            "Automatic mission transition preparation failed. ExceptionType={ExceptionType}.";
+        private const string ScheduledTransitionCompletedTemplate =
+            "Match {MatchId} applied mission attempt {MissionAttemptId} automatically.";
         private readonly Ports.IMatchStateStore _matchStateStore;
         private readonly Ports.IMissionDeckDealer _missionDeckDealer;
         private readonly Ports.IMatchClock _matchClock;
@@ -25,10 +30,6 @@ namespace Application.UseCases
             _participantPresence = participantPresence;
             _logger = logger;
         }
-        private const string ScheduledTransitionFailureTemplate =
-            "Automatic mission transition preparation failed. ExceptionType={ExceptionType}.";
-        private const string ScheduledTransitionCompletedTemplate =
-            "Match {MatchId} applied mission attempt {MissionAttemptId} automatically.";
 
         public MissionTransitionExecutionResult ExecuteScheduledMissionTransition(MissionTransitionWork transitionWork,
             CancellationToken cancellationToken)

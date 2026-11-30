@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.ServiceModel;
+
 using Application.Models;
 using Application.Ports;
 using Services.Contracts;
@@ -23,12 +24,12 @@ namespace Services.Services
         private static long _connectionVersion;
         private readonly ILoggerService _logger;
 
-        internal static object RegistryGate { get; } = new object();
-
         public LobbyMatchPresence(ILoggerService logger)
         {
             _logger = logger;
         }
+
+        internal static object RegistryGate { get; } = new object();
 
         internal static void MarkConnectionsChanged(string lobbyCode)
         {

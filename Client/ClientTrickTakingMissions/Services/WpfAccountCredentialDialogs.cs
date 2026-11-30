@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Windows;
+
 using View.Views;
 using ViewModel.Models;
 using ViewModel.Services;
@@ -14,7 +15,7 @@ namespace View.Services
         {
             var model = new EmailVerificationViewModel(ClientLoggingRuntime.CreateAccountCredentialServices(), context);
             Show(new EmailVerification(model));
-            return model.WasEmailVerified;
+            return model.HasEmailBeenVerified;
         }
 
         public bool ResetPassword(string authorizationToken)
@@ -22,14 +23,14 @@ namespace View.Services
             var model = new PasswordResetViewModel(ClientLoggingRuntime.CreateAccountCredentialServices(),
                 authorizationToken);
             Show(new PasswordReset(model));
-            return model.RequiresSignIn;
+            return model.IsSignInRequired;
         }
 
         public bool ChangeOwnPassword()
         {
             var model = new ChangePasswordViewModel(ClientLoggingRuntime.CreateAccountCredentialServices());
             Show(new ChangePasswordWindow(model));
-            return model.RequiresSignIn;
+            return model.IsSignInRequired;
         }
 
         private static void Show(Window window)

@@ -1,8 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.Services;
+
 using Model.PlayerProfileService;
+using Model.Services;
 using ViewModel.Base;
 
 namespace ViewModel.ViewModels

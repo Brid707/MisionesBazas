@@ -1,4 +1,5 @@
 using System;
+
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace TrickTakingMissions.Logging.Abstractions
@@ -6,11 +7,11 @@ namespace TrickTakingMissions.Logging.Abstractions
     /// <summary>No-op logger implementation reserved for isolated unit tests and XAML design-time rendering.</summary>
     public sealed class NullLoggerService : ILoggerService
     {
-        public static ILoggerService Instance { get; } = new NullLoggerService();
 
         private NullLoggerService()
         {
         }
+        public static ILoggerService Instance { get; } = new NullLoggerService();
 
         public void Trace(string messageTemplate, params object[] messageArguments)
         {

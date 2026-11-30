@@ -1,8 +1,9 @@
+using System;
 using System.Configuration;
 using System.Reflection;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using System;
+
 using Model.PlayerProfileService;
 using Model.Services;
 using NSubstitute;
@@ -20,10 +21,10 @@ namespace Client.View.Tests
         {
             Type converterType = Assembly.Load("View").GetType("View.Converters.ByteArrayToImageSourceConverter", true);
             object converter = Activator.CreateInstance(converterType);
-            object image = converterType.GetMethod("Convert").Invoke(converter, new object[]
-            {
-                new byte[] { 1, 2, 3, 4 }, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture
-            });
+
+            object image = converterType.GetMethod("Convert").Invoke(converter, new object[] { new byte[] { 1, 2,
+                    3, 4 }, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture });
+
             Assert.That(image, Is.Null);
         }
     }

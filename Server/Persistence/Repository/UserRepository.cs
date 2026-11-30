@@ -1,8 +1,8 @@
+using System;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
-using System;
 
 using Application.Models;
 using Application.Ports;
@@ -16,7 +16,6 @@ namespace Persistence.Repository
     /// </summary>
     public sealed class UserRepository : IUserRepository
     {
-        private readonly ILoggerService _logger;
 
         private const byte ActiveUserStatus = 1;
         private const byte DeletedUserStatus = 2;
@@ -58,6 +57,7 @@ namespace Persistence.Repository
             "the database.";
         private const string ExecuteInsertQueryFailureMessage = "Failed to execute insert query in the database.";
         private const string DeactivateAccountFailureMessage = "Failed to deactivate user account in the database.";
+        private readonly ILoggerService _logger;
 
         public UserRepository(ILoggerService logger)
         {
@@ -257,7 +257,7 @@ namespace Persistence.Repository
 
         public bool DeactivateAccount(int userId)
         {
-            bool wasDeactivated = false;
+            bool hasBeenDeactivated = false;
 
             try
             {
@@ -274,7 +274,7 @@ namespace Persistence.Repository
                         foundUser.Email = null;
                         foundUser.PasswordHash = null;
                         context.SaveChanges();
-                        wasDeactivated = true;
+                        hasBeenDeactivated = true;
                     }
                 }
             }
@@ -289,7 +289,7 @@ namespace Persistence.Repository
                 throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
             }
 
-            return wasDeactivated;
+            return hasBeenDeactivated;
         }
 
         private static UserAccount MapToDomainModel(User entity)

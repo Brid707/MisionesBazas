@@ -1,8 +1,9 @@
-using System.Collections.Concurrent;
-using System.Net.Mail;
-using System.Net;
-using System.Threading.Tasks;
 using System;
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Mail;
+using System.Threading.Tasks;
+
 using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -42,24 +43,29 @@ namespace Infrastructure.Email
 
         public bool TryEnqueue(TransactionalEmailMessage message)
         {
-            bool accepted = false;
+            bool isAccepted = false;
             lock (_lifecycleLock)
             {
                 if (IsConfigured && !_isDisposed && message != null)
                 {
-                    accepted = _messages.TryAdd(
-                        new TransactionalEmailMessage { RecipientAddress = message.RecipientAddress,
-                        EmailCultureName = message.EmailCultureName, Purpose = message.Purpose,
-                        VerificationCode = message.VerificationCode, SuppressDelivery = message.SuppressDelivery });
+                    isAccepted = _messages.TryAdd(
+                        new TransactionalEmailMessage
+                        {
+                            RecipientAddress = message.RecipientAddress,
+                            EmailCultureName = message.EmailCultureName,
+                            Purpose = message.Purpose,
+                            VerificationCode = message.VerificationCode,
+                            ShouldSuppressDelivery = message.ShouldSuppressDelivery
+                        });
                 }
             }
 
-            if (!accepted)
+            if (!isAccepted)
             {
                 _logger.Warning("Transactional email job was not accepted by the bounded sender.");
             }
 
-            return accepted;
+            return isAccepted;
         }
 
         private void ProcessQueue()
@@ -67,7 +73,7 @@ namespace Infrastructure.Email
             foreach (TransactionalEmailMessage message in _messages.GetConsumingEnumerable())
             {
                 // All requests share admission; ineligible recipients never reach SMTP.
-                if (!message.SuppressDelivery)
+                if (!message.ShouldSuppressDelivery)
                 {
                     SendMessage(message);
                 }
