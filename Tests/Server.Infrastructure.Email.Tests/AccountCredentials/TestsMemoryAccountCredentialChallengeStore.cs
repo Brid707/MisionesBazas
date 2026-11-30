@@ -8,9 +8,8 @@ using Infrastructure.Email;
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Rules;
 
-namespace Server.Application.Tests.AccountCredentials
+namespace Server.Infrastructure.Email.Tests
 {
-    /// <summary>Verifies process-local lifetime, bounds and single-use credential transitions.</summary>
     [TestFixture]
     public sealed class TestsMemoryAccountCredentialChallengeStore
     {

@@ -1,15 +1,15 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Serialization;
-using System.Xml;
 using System.Xml.Linq;
+using System.Xml;
+using System;
 using NUnit.Framework;
 using AppModels = Application.Models;
 using Contract = Services.DataContracts;
 
-namespace Server.Application.Tests.Match
+namespace Server.Services.Tests
 {
     [TestFixture]
     public sealed class TestsMatchGameplayEnumMapping
@@ -182,7 +182,7 @@ namespace Server.Application.Tests.Match
 
         private static object ProjectEnum(string methodName, string propertyName, object sourceValue)
         {
-            Type mapperType = typeof(Services.Services.LobbyService).Assembly
+            Type mapperType = typeof(global::Services.Services.LobbyService).Assembly
                 .GetType("Services.Mapping.MatchGameplayMapper", true);
             MethodInfo projection = mapperType.GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic);
             object applicationModel = Activator.CreateInstance(projection.GetParameters()[0].ParameterType);

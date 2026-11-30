@@ -67,23 +67,28 @@
         </DataTemplate>
         <DataTemplate x:Key="PlayerIdentityTemplate">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <ScrollViewer MaxWidth="116" MaxHeight="164" HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding MissionObjectives, Mode=OneWay}"
-                                  VerticalAlignment="Center" Margin="0,0,8,0">
+                <Viewbox MaxWidth="108" MaxHeight="164" Margin="0,0,8,0"
+                         Stretch="Uniform" StretchDirection="DownOnly">
+                    <ItemsControl ItemsSource="{Binding MissionObjectives, Mode=OneWay}">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><UniformGrid /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Viewbox Width="104" Height="158" Stretch="Uniform">
+                                    <Viewbox.ToolTip>
+                                        <Border Padding="6" Background="{StaticResource BrushBurgundySurface}">
+                                            <ContentControl Content="{Binding Mode=OneWay}"
+                                                ContentTemplate="{StaticResource MissionObjectiveArtworkTemplate}" />
+                                        </Border>
+                                    </Viewbox.ToolTip>
                                     <ContentControl Content="{Binding Mode=OneWay}"
                                         ContentTemplate="{StaticResource MissionObjectiveArtworkTemplate}" />
                                 </Viewbox>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    </ScrollViewer>
+                </Viewbox>
                 <StackPanel HorizontalAlignment="Center">
                     <Grid Width="72" Height="72" HorizontalAlignment="Center">
                         <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
