@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using System.Xml;
 
 using Application.Models;
 using Application.Ports;
@@ -35,10 +33,10 @@ namespace Application.UseCases
             _moderationLogger = moderationLogger;
         }
 
-        public ChatModerationPreparation PrepareChatModeration(string catalogDirectory)
+        public ChatModerationPreparation PrepareChatModeration()
         {
             ChatModerationPreparation moderationPreparation = TryPrepareCatalog(
-                () => _moderationCatalogBackup.LoadEditableCatalog(catalogDirectory), CatalogSourceEditableCatalog);
+                _moderationCatalogBackup.LoadEditableCatalog, CatalogSourceEditableCatalog);
             if (moderationPreparation.IsChatSendingAvailable)
             {
                 TrySaveValidatedBackup(moderationPreparation);
@@ -62,21 +60,9 @@ namespace Application.UseCases
             {
                 moderationPreparation = prepareCatalog();
             }
-            catch (InvalidDataException ex)
+            catch (ChatModerationCatalogException ex)
             {
-                LogCatalogFailure(catalogSource, ex.GetType().Name, ex.Message);
-            }
-            catch (IOException ex)
-            {
-                LogCatalogFailure(catalogSource, ex.GetType().Name, ex.Message);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                LogCatalogFailure(catalogSource, ex.GetType().Name, ex.Message);
-            }
-            catch (XmlException ex)
-            {
-                LogCatalogFailure(catalogSource, ex.GetType().Name, ex.Message);
+                LogCatalogFailure(catalogSource, ex.FailureType, ex.Message);
             }
             catch (FormatException ex)
             {
@@ -100,13 +86,9 @@ namespace Application.UseCases
             {
                 _moderationCatalogBackup.SaveValidatedBackup(moderationPreparation);
             }
-            catch (IOException ex)
+            catch (ChatModerationCatalogException ex)
             {
-                LogCatalogFailure(CatalogSourceBackupPublication, ex.GetType().Name, ex.Message);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                LogCatalogFailure(CatalogSourceBackupPublication, ex.GetType().Name, ex.Message);
+                LogCatalogFailure(CatalogSourceBackupPublication, ex.FailureType, ex.Message);
             }
         }
 

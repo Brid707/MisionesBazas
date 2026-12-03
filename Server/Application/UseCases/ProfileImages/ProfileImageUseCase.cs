@@ -12,7 +12,7 @@ namespace Application.UseCases
     /// <summary>
     /// Coordinates bounded image processing and replacement through secondary ports.
     /// </summary>
-    public sealed class ProfileImageUseCase
+    public sealed class ProfileImageUseCase : IProfileImageUseCase
     {
         private const int AccountUpdateLockStripeCount = 64;
         private const int MaximumConcurrentUploadSlots = 2;
@@ -28,19 +28,19 @@ namespace Application.UseCases
         private readonly IProfileImageProcessor _profileImageProcessor;
         private readonly IProfileImageStorage _profileImageStorage;
         private readonly IPlayerProfileRepository _playerProfileRepository;
+        private readonly IIdentifierGenerator _identifierGenerator;
         private readonly ILoggerService _logger;
         private readonly object[] _accountUpdateLocks =
             Enumerable.Range(0, AccountUpdateLockStripeCount).Select(_ => new object()).ToArray();
         private readonly SemaphoreSlim _uploadSlots =
             new SemaphoreSlim(MaximumConcurrentUploadSlots, MaximumConcurrentUploadSlots);
 
-        public ProfileImageUseCase(IProfileImageProcessor profileImageProcessor,
-            IProfileImageStorage profileImageStorage, IPlayerProfileRepository playerProfileRepository,
-            ILoggerService logger = null)
+        public ProfileImageUseCase(ProfileImageDependencies dependencies, ILoggerService logger = null)
         {
-            _profileImageProcessor = profileImageProcessor;
-            _profileImageStorage = profileImageStorage;
-            _playerProfileRepository = playerProfileRepository;
+            _profileImageProcessor = dependencies.ProfileImageProcessor;
+            _profileImageStorage = dependencies.ProfileImageStorage;
+            _playerProfileRepository = dependencies.PlayerProfileRepository;
+            _identifierGenerator = dependencies.IdentifierGenerator;
             _logger = logger ?? NullLoggerService.Instance;
         }
 
@@ -75,7 +75,7 @@ namespace Application.UseCases
 
         private PlayerProfileImageData PersistProfileImage(int accountUserId, byte[] normalizedImageBytes)
         {
-            Guid profileImageId = Guid.NewGuid();
+            Guid profileImageId = _identifierGenerator.NewGuid();
             _profileImageStorage.SaveProfileImage(profileImageId, normalizedImageBytes);
             Guid previousProfileImageId;
             try

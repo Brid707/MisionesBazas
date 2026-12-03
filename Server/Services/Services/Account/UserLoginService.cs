@@ -3,7 +3,6 @@ using System.ServiceModel;
 
 using Application.Models;
 using Application.Ports;
-using Domain;
 using Services.Contracts;
 using Services.DataContracts;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -30,14 +29,11 @@ namespace Services.Services
             "Login callback timed out for email [redacted].";
 
         private readonly IUserLoginUseCase _userLoginUseCase;
-        private readonly IAccountAccessPolicy _accountAccessPolicy;
         private readonly ILoggerService _logger;
 
-        public UserLoginService(IUserLoginUseCase userLoginUseCase, IAccountAccessPolicy accountAccessPolicy,
-            ILoggerService logger)
+        public UserLoginService(IUserLoginUseCase userLoginUseCase, ILoggerService logger)
         {
             _userLoginUseCase = userLoginUseCase;
-            _accountAccessPolicy = accountAccessPolicy;
             _logger = logger;
         }
 
@@ -51,6 +47,11 @@ namespace Services.Services
             {
                 NotifyLoginStorageFailure();
             }
+            catch (ChatModerationPersistenceException ex)
+            {
+                _logger.Error(ex, LoginPersistenceFailureTemplate);
+                NotifyLoginStorageFailure();
+            }
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LoginPersistenceFailureTemplate);
@@ -61,6 +62,16 @@ namespace Services.Services
                 _logger.Error(ex, LoginPersistenceFailureTemplate);
                 NotifyLoginStorageFailure();
             }
+        }
+
+        private void AuthenticateAndNotifyAccount(string email, string password)
+        {
+            LoginAuthenticationOutcome outcome = _userLoginUseCase.AuthenticateSession(email, password);
+            bool isLoginSuccessful = outcome.Status == LoginAuthenticationStatus.Succeeded;
+            string responseMessage = ResolveLoginResponseMessage(outcome.Status);
+            User userDto = MapOutcomeUser(outcome);
+
+            SafeNotifyLoginResult(isLoginSuccessful, responseMessage, userDto);
         }
 
         private void NotifyLoginStorageFailure()
@@ -86,65 +97,58 @@ namespace Services.Services
             }
         }
 
-        private User CreateRestrictedLoginNotice(int accountUserId)
+        private static string ResolveLoginResponseMessage(LoginAuthenticationStatus status)
         {
-            ChatAccountInfractionState accountBanState = _accountAccessPolicy.GetAccountBanState(accountUserId);
-            ChatAccountBanType accountBanType = ChatAccountBanType.Temporary;
-            if (accountBanState.IsChatAccountPermanentlyBanned)
+            string responseMessage;
+            switch (status)
             {
-                accountBanType = ChatAccountBanType.Permanent;
+                case LoginAuthenticationStatus.Succeeded:
+                    responseMessage = LoginSuccessMessage;
+                    break;
+                case LoginAuthenticationStatus.EmailVerificationRequired:
+                    responseMessage = MessageEmailVerificationRequired;
+                    break;
+                case LoginAuthenticationStatus.AccountBanned:
+                    responseMessage = MessageChatAccountBanned;
+                    break;
+                default:
+                    responseMessage = InvalidCredentialsMessage;
+                    break;
             }
 
-            return new User
-            {
-                ChatAccountBanNotice = new ChatAccountBanNotice
-                {
-                    ChatAccountBanType = accountBanType,
-                    ChatAccountBanEndsAtUtc = accountBanState.ChatAccountBanEndsAtUtc,
-                    EvaluatedAtUtc = DateTime.UtcNow
-                }
-            };
+            return responseMessage;
         }
 
-        private void AuthenticateAndNotifyAccount(string email, string password)
+        private static User MapOutcomeUser(LoginAuthenticationOutcome outcome)
         {
-            AuthenticatedUserData user = _userLoginUseCase.AuthenticateUser(email, password);
-            string accountSessionToken = null;
-            if (user != null && user.IsEmailVerified)
-            {
-                accountSessionToken = _accountAccessPolicy.CreateAllowedAccountSession(user.IdUser);
-            }
-
-            bool isLoginSuccessful = !string.IsNullOrEmpty(accountSessionToken);
             User userDto = null;
-            string responseMessage;
-
-            if (isLoginSuccessful)
+            if (outcome.Status == LoginAuthenticationStatus.Succeeded)
             {
-                responseMessage = LoginSuccessMessage;
                 userDto = new User
                 {
-                    IdUser = user.IdUser,
-                    Username = user.Username,
-                    Email = user.Email,
-                    AccountSessionToken = accountSessionToken
+                    IdUser = outcome.User.IdUser,
+                    Username = outcome.User.Username,
+                    Email = outcome.User.Email,
+                    AccountSessionToken = outcome.AccountSessionToken
                 };
             }
-            else
+            else if (outcome.Status == LoginAuthenticationStatus.AccountBanned)
             {
-                responseMessage = InvalidCredentialsMessage;
-                if (user != null)
+                ChatAccountBanType accountBanType = outcome.IsPermanentBan
+                    ? ChatAccountBanType.Permanent
+                    : ChatAccountBanType.Temporary;
+                userDto = new User
                 {
-                    responseMessage = MessageEmailVerificationRequired;
-                    if (user.IsEmailVerified)
+                    ChatAccountBanNotice = new ChatAccountBanNotice
                     {
-                        responseMessage = MessageChatAccountBanned;
-                        userDto = CreateRestrictedLoginNotice(user.IdUser);
+                        ChatAccountBanType = accountBanType,
+                        ChatAccountBanEndsAtUtc = outcome.BanEndsAtUtc,
+                        EvaluatedAtUtc = outcome.EvaluatedAtUtc
                     }
-                }
+                };
             }
 
-            SafeNotifyLoginResult(isLoginSuccessful, responseMessage, userDto);
+            return userDto;
         }
     }
 }

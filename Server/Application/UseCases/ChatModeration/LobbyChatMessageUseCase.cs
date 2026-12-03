@@ -13,6 +13,8 @@ namespace Application
     /// <summary>Moderates both languages and persists the sanction decision before permitting publication.</summary>
     public sealed class LobbyChatMessageUseCase : ILobbyChatMessageUseCase
     {
+        private const int MinimumAuditableInfractionPoints = 0;
+        private const int MinimumRemainingInfractionPoints = 0;
         private const string MessageDigestSeparator = "\n";
         private const string ChatModerationMatchingTimeoutTemplate =
             "Chat moderation exceeded regex matching budget for user {UserId} in lobby {LobbyCode}. Failure " +
@@ -71,6 +73,13 @@ namespace Application
                     chatMessageProcessing.ChatMessageRejectionReason =
                         ChatMessageRejectionReason.ChatModerationUnavailable;
                 }
+                catch (ChatModerationPersistenceException)
+                {
+                    _moderationLogger.Warning(ChatInfractionPersistenceFailureTemplate,
+                        chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
+                    chatMessageProcessing.ChatMessageRejectionReason =
+                        ChatMessageRejectionReason.ChatModerationUnavailable;
+                }
                 catch (InvalidOperationException)
                 {
                     _moderationLogger.Warning(ChatInfractionPersistenceFailureTemplate,
@@ -110,8 +119,7 @@ namespace Application
                 infractionSubmission.OriginalChatMessageText = chatMessageSubmission.OriginalChatMessageText;
             }
 
-            ChatInfractionRecord recordedChatInfraction = _chatInfractionRepository.RecordChatMessageInfraction(
-                infractionSubmission);
+            ChatInfractionRecord recordedChatInfraction = RecordChatMessageInfraction(infractionSubmission);
             if (moderationDecision.DetectedInfractionCategory != ChatInfractionCategory.None)
             {
                 _moderationLogger.Warning(ChatInfractionDetectedTemplate,
@@ -141,6 +149,73 @@ namespace Application
                 CensoredChatMessageText = moderationDecision.CensoredChatMessageText,
                 RecordedChatInfraction = recordedChatInfraction
             };
+        }
+
+        private ChatInfractionRecord RecordChatMessageInfraction(ChatInfractionSubmission infractionSubmission)
+        {
+            return _chatInfractionRepository.ExecuteUnderAccountLock(infractionSubmission.AccountUserId,
+                transactionContext => RecordInfractionUnderLock(transactionContext, infractionSubmission));
+        }
+
+        private static ChatInfractionRecord RecordInfractionUnderLock(
+            IChatInfractionTransactionContext transactionContext, ChatInfractionSubmission infractionSubmission)
+        {
+            ChatAccountInfractionState accountState = transactionContext.LoadAccountState(
+                infractionSubmission.AccountUserId);
+            DateTime evaluatedAtUtc = transactionContext.GetCurrentUtcTime();
+
+            ChatInfractionRules.ResetExpiredCycle(accountState, evaluatedAtUtc);
+            ChatInfractionRecord recordedInfraction = transactionContext.FindPreviousSubmission(infractionSubmission);
+            recordedInfraction.AccountInfractionState = accountState;
+
+            bool shouldApplyInfraction = !recordedInfraction.IsRepeatedChatMessageSubmission &&
+                !ChatInfractionRules.IsAccountBanned(accountState, evaluatedAtUtc);
+            if (shouldApplyInfraction)
+            {
+                ChatInfractionRules.ApplyMessageInfraction(accountState,
+                    infractionSubmission.DetectedInfractionCategory, evaluatedAtUtc);
+                PersistAppliedInfraction(transactionContext, infractionSubmission, recordedInfraction);
+            }
+
+            recordedInfraction.IsAccountBanned = ChatInfractionRules.IsAccountBanned(accountState, evaluatedAtUtc);
+            PopulateInfractionSummary(recordedInfraction, accountState, evaluatedAtUtc);
+            transactionContext.SaveAccountState(infractionSubmission.AccountUserId, accountState);
+
+            if (accountState.IsChatAccountPermanentlyBanned)
+            {
+                transactionContext.BlockAccountEmail(infractionSubmission.AccountUserId);
+            }
+
+            return recordedInfraction;
+        }
+
+        private static void PopulateInfractionSummary(ChatInfractionRecord recordedInfraction,
+            ChatAccountInfractionState accountState, DateTime evaluatedAtUtc)
+        {
+            recordedInfraction.AccumulatedChatInfractionPoints = accountState.AccumulatedChatInfractionPoints;
+            recordedInfraction.ChatInfractionPointThreshold = ChatInfractionRules.ChatInfractionPointThreshold;
+            recordedInfraction.RemainingChatInfractionPointsBeforeBan = Math.Max(MinimumRemainingInfractionPoints,
+                ChatInfractionRules.ChatInfractionPointThreshold - accountState.AccumulatedChatInfractionPoints);
+            recordedInfraction.ThreateningChatMessageCount = accountState.ThreateningChatMessageCount;
+            recordedInfraction.IsPermanentBan = accountState.IsChatAccountPermanentlyBanned;
+            recordedInfraction.ChatAccountBanEndsAtUtc = accountState.ChatAccountBanEndsAtUtc;
+            recordedInfraction.EvaluatedAtUtc = evaluatedAtUtc;
+        }
+
+        private static void PersistAppliedInfraction(IChatInfractionTransactionContext transactionContext,
+            ChatInfractionSubmission infractionSubmission, ChatInfractionRecord recordedInfraction)
+        {
+            recordedInfraction.CurrentMessageInfractionPoints = ChatInfractionRules.GetMessageInfractionPoints(
+                infractionSubmission.DetectedInfractionCategory);
+            transactionContext.SaveSubmission(infractionSubmission, recordedInfraction);
+
+            bool shouldAuditSanction =
+                recordedInfraction.CurrentMessageInfractionPoints > MinimumAuditableInfractionPoints &&
+                !string.IsNullOrEmpty(infractionSubmission.OriginalChatMessageText);
+            if (shouldAuditSanction)
+            {
+                transactionContext.SaveSanctionAudit(infractionSubmission, recordedInfraction);
+            }
         }
 
         private static string ComputeChatMessageContentDigest(AuthenticatedChatMessageSubmission chatMessageSubmission)

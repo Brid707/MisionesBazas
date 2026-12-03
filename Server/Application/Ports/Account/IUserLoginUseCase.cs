@@ -16,6 +16,16 @@ namespace Application.Ports
         AuthenticatedUserData AuthenticateUser(string email, string passwordHash);
 
         /// <summary>
+        /// Authenticates credentials, verifies email and ban policies, and issues an account session when allowed.
+        /// </summary>
+        /// <param name="email">The user's registered email address.</param>
+        /// <param name="passwordHash">The SHA-256 hash of the password.</param>
+        /// <returns>
+        /// A <see cref="LoginAuthenticationOutcome"/> describing access status and session or ban details.
+        /// </returns>
+        LoginAuthenticationOutcome AuthenticateSession(string email, string passwordHash);
+
+        /// <summary>
         /// Verifies whether the provided credentials correspond to an authentic user.
         /// </summary>
         /// <param name="email">The user's email address.</param>

@@ -58,21 +58,19 @@ namespace Application.UseCases
 
         private readonly IUserRepository _userRepository;
         private readonly IBlockedAccountEmailRepository _blockedAccountEmailRepository;
+        private readonly ISystemClock _systemClock;
         private readonly ILoggerService _logger;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="AccountManagementUseCase"/> class with the user repository.
+        /// Initializes a new instance of the <see cref="AccountManagementUseCase"/> class.
         /// </summary>
-        /// <param name="userRepository">The secondary port for user data persistence.</param>
-        /// <param name="blockedAccountEmailRepository">The persistent restriction check
-        /// for registration emails.</param>
+        /// <param name="dependencies">The persistence and clock ports required by account management.</param>
         /// <param name="logger">The logger used to record account registration events and failures.</param>
-        public AccountManagementUseCase(IUserRepository userRepository,
-            IBlockedAccountEmailRepository blockedAccountEmailRepository,
-            ILoggerService logger)
+        public AccountManagementUseCase(AccountManagementDependencies dependencies, ILoggerService logger)
         {
-            _userRepository = userRepository;
-            _blockedAccountEmailRepository = blockedAccountEmailRepository;
+            _userRepository = dependencies.UserRepository;
+            _blockedAccountEmailRepository = dependencies.BlockedAccountEmailRepository;
+            _systemClock = dependencies.SystemClock;
             _logger = logger;
         }
 
@@ -164,7 +162,7 @@ namespace Application.UseCases
                 Email = email,
                 PasswordHash = passwordHash,
                 Status = ActiveUserStatus,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = _systemClock.UtcNow
             };
 
             int createdUserId = _userRepository.CreateUser(newUser, username);

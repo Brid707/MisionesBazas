@@ -20,6 +20,8 @@ namespace Application.Models
 
         public byte Status { get; set; }
 
+        public bool IsInGame { get; set; }
+
         public bool IsPrivate { get; set; } = true;
 
         public long StateVersion { get; set; }

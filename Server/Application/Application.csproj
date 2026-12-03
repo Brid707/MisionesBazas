@@ -36,15 +36,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\ChatModeration\ChatModerationPreparation.cs" />
@@ -63,13 +56,21 @@
     <Compile Include="Ports\ChatModeration\IProhibitedChatExpressionCatalog.cs" />
     <Compile Include="Ports\ChatModeration\ILobbyChatMessageUseCase.cs" />
     <Compile Include="Ports\ChatModeration\IChatInfractionRepository.cs" />
+    <Compile Include="Ports\ChatModeration\IChatInfractionTransactionContext.cs" />
+    <Compile Include="Models\ChatModeration\ChatModerationPersistenceException.cs" />
+    <Compile Include="Models\ChatModeration\ChatModerationCatalogException.cs" />
+    <Compile Include="Models\Match\MatchDeckDealException.cs" />
     <Compile Include="Ports\Account\IAuthenticatedAccountSessionRegistry.cs" />
     <Compile Include="Models\ChatModeration\LobbyChatMessageProcessing.cs" />
     <Compile Include="Models\ChatModeration\ChatInfractionSubmission.cs" />
     <Compile Include="Models\ChatModeration\ChatInfractionRecord.cs" />
     <Compile Include="Models\ChatModeration\AuthenticatedChatMessageSubmission.cs" />
     <Compile Include="Models\Account\AuthenticatedUserData.cs" />
+    <Compile Include="Models\Account\LoginAuthenticationStatus.cs" />
+    <Compile Include="Models\Account\LoginAuthenticationOutcome.cs" />
+    <Compile Include="Models\Account\UserLoginDependencies.cs" />
     <Compile Include="Models\Lobby\LobbyActionOutcome.cs" />
+    <Compile Include="Models\Lobby\LobbyMatchStartOutcome.cs" />
     <Compile Include="Models\Lobby\LobbyParticipantData.cs" />
     <Compile Include="Models\Lobby\LobbyRoomData.cs" />
     <Compile Include="Models\Account\UserAccount.cs" />
@@ -83,11 +84,22 @@
     <Compile Include="Ports\Friends\IFriendshipUseCase.cs" />
     <Compile Include="Ports\Lobby\ILobbyUseCase.cs" />
     <Compile Include="Ports\Account\IUserLoginUseCase.cs" />
+    <Compile Include="Ports\Account\IAccountCredentialUseCase.cs" />
+    <Compile Include="Ports\ProfileImages\IProfileImageUseCase.cs" />
+    <Compile Include="Ports\Match\IMatchPresenceNotificationPort.cs" />
+    <Compile Include="Ports\Common\ISystemClock.cs" />
+    <Compile Include="Ports\Common\IIdentifierGenerator.cs" />
+    <Compile Include="Ports\Lobby\ILobbyCodeGenerator.cs" />
+    <Compile Include="Models\Account\AccountAccessDependencies.cs" />
+    <Compile Include="Models\Account\AccountManagementDependencies.cs" />
+    <Compile Include="Models\ProfileImages\ProfileImageDependencies.cs" />
+    <Compile Include="Models\Lobby\LobbyUseCaseDependencies.cs" />
     <Compile Include="Ports\Account\IAccountManagementUseCase.cs" />
     <Compile Include="Ports\Account\IUserRepository.cs" />
     <Compile Include="UseCases\Friends\FriendshipUseCase.cs" />
     <Compile Include="UseCases\Lobby\LobbyUseCase.cs" />
     <Compile Include="UseCases\Account\AccountManagementUseCase.cs" />
+    <Compile Include="UseCases\Account\AccountCredentialChallengePolicy.cs" />
     <Compile Include="UseCases\Account\UserLoginUseCase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -105,9 +117,7 @@
       <Name>Domain</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="App.config" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup />
   <ItemGroup>
     <Compile Include="Models\ProfileImages\PlayerProfileImageData.cs" />

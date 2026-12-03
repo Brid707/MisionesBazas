@@ -10,12 +10,26 @@ namespace Shared.Rules.Tests.Rules
     [TestFixture]
     public sealed class TestsRadioCommunicationRules
     {
-        [TestCase(CommunicationRuleType.Standard, 1)]
-        [TestCase(CommunicationRuleType.Interference, 1)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, 2)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, 3)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, 3)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, 4)]
+        private const int TrickZero = 0;
+        private const int TrickOne = 1;
+        private const int TrickTwo = 2;
+        private const int TrickThree = 3;
+        private const int TrickFour = 4;
+        private const int DiamondTwoCardId = 2;
+        private const int DiamondFourCardId = 4;
+        private const int DiamondFiveCardId = 5;
+        private const int DiamondEightCardId = 8;
+        private const int ClubOneCardId = 10;
+        private const int ClubThreeCardId = 12;
+        private const int HeartOneCardId = 19;
+        private const int SpecialSpadeCardId = 37;
+
+        [TestCase(CommunicationRuleType.Standard, TrickOne)]
+        [TestCase(CommunicationRuleType.Interference, TrickOne)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, TrickTwo)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, TrickThree)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickThree)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickFour)]
         public void GetAvailabilityRejection_AllowedTrickAndState_ReturnsNone(
             CommunicationRuleType communicationRule,
             int currentTrickNumber)
@@ -29,10 +43,10 @@ namespace Shared.Rules.Tests.Rules
             Assert.That(reason, Is.EqualTo(RadioCommunicationRejectionReason.None));
         }
 
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, 0)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, 1)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, 1)]
-        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, 2)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, TrickZero)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick2, TrickOne)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickOne)]
+        [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickTwo)]
         public void GetAvailabilityRejection_DisruptedTrick_ReturnsDisruptedUntilTrick(
             CommunicationRuleType communicationRule,
             int currentTrickNumber)
@@ -81,7 +95,7 @@ namespace Shared.Rules.Tests.Rules
         {
             RadioCommunicationContext context = CreateContext(
                 communicationRule: CommunicationRuleType.DisruptionUntilTrick3,
-                currentTrickNumber: 1,
+                currentTrickNumber: TrickOne,
                 isTrickInProgress: true);
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
@@ -106,7 +120,7 @@ namespace Shared.Rules.Tests.Rules
         {
             RadioCommunicationContext context = CreateContext(
                 communicationRule: CommunicationRuleType.DisruptionUntilTrick3,
-                currentTrickNumber: 1,
+                currentTrickNumber: TrickOne,
                 isTrickInProgress: true,
                 isSilencedByCaptain: true,
                 hasCommunicatedThisAttempt: true);
@@ -151,9 +165,9 @@ namespace Shared.Rules.Tests.Rules
         {
             RadioCommunicationContext context = new RadioCommunicationContext
             {
-                CurrentTrickNumber = 1,
+                CurrentTrickNumber = TrickOne,
                 CommunicationRule = CommunicationRuleType.Standard,
-                HandCards = new[] { DeckRules.GetCardById(5) },
+                HandCards = new[] { DeckRules.GetCardById(DiamondFiveCardId) },
                 CardToCommunicate = null,
                 SelectedPosition = RadioTokenPosition.Only
             };
@@ -168,10 +182,10 @@ namespace Shared.Rules.Tests.Rules
         {
             RadioCommunicationContext context = new RadioCommunicationContext
             {
-                CurrentTrickNumber = 1,
+                CurrentTrickNumber = TrickOne,
                 CommunicationRule = CommunicationRuleType.Standard,
                 HandCards = null,
-                CardToCommunicate = DeckRules.GetCardById(5),
+                CardToCommunicate = DeckRules.GetCardById(DiamondFiveCardId),
                 SelectedPosition = RadioTokenPosition.Only
             };
 
@@ -184,8 +198,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_CardMissingFromHand_ReturnsCardNotInHand()
         {
             RadioCommunicationContext context = CreateContext(
-                handCards: new[] { DeckRules.GetCardById(2), DeckRules.GetCardById(10) },
-                cardToCommunicate: DeckRules.GetCardById(5));
+                handCards: new[]
+                {
+                    DeckRules.GetCardById(DiamondTwoCardId),
+                    DeckRules.GetCardById(ClubOneCardId)
+                },
+                cardToCommunicate: DeckRules.GetCardById(DiamondFiveCardId));
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -195,9 +213,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_SpecialCardInHand_ReturnsSpecialCardNotAllowed()
         {
-            Card specialCard = DeckRules.GetCardById(37);
+            Card specialCard = DeckRules.GetCardById(SpecialSpadeCardId);
             RadioCommunicationContext context = CreateContext(
-                handCards: new[] { DeckRules.GetCardById(2), specialCard },
+                handCards: new[] { DeckRules.GetCardById(DiamondTwoCardId), specialCard },
                 cardToCommunicate: specialCard,
                 selectedPosition: RadioTokenPosition.Only);
 
@@ -209,9 +227,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_SingleCardOfSuitWithOnlyPosition_IsValid()
         {
-            Card onlyDiamond = DeckRules.GetCardById(4);
+            Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
             RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(12) },
+                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
                 cardToCommunicate: onlyDiamond,
                 selectedPosition: RadioTokenPosition.Only);
 
@@ -223,9 +241,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_SingleCardOfSuitWithOnlyPosition_ResolvesOnlyPosition()
         {
-            Card onlyDiamond = DeckRules.GetCardById(4);
+            Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
             RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(12) },
+                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
                 cardToCommunicate: onlyDiamond,
                 selectedPosition: RadioTokenPosition.Only);
 
@@ -237,9 +255,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_SingleCardOfSuitWithOnlyPosition_ReturnsNoneRejectionReason()
         {
-            Card onlyDiamond = DeckRules.GetCardById(4);
+            Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
             RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(12) },
+                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
                 cardToCommunicate: onlyDiamond,
                 selectedPosition: RadioTokenPosition.Only);
 
@@ -255,9 +273,9 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_SingleCardOfSuitWithWrongPosition_ReturnsInvalidTokenPositionForCard(
             RadioTokenPosition selectedPosition)
         {
-            Card onlyDiamond = DeckRules.GetCardById(4);
+            Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
             RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(12) },
+                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
                 cardToCommunicate: onlyDiamond,
                 selectedPosition: selectedPosition);
 
@@ -271,7 +289,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_HighestCardInSuitWithHighestPosition_IsValid()
         {
-            Card highestDiamond = DeckRules.GetCardById(8);
+            Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: highestDiamond,
@@ -285,7 +303,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_HighestCardInSuitWithHighestPosition_ResolvesHighestPosition()
         {
-            Card highestDiamond = DeckRules.GetCardById(8);
+            Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: highestDiamond,
@@ -302,7 +320,7 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_HighestCardInSuitWithWrongPosition_ReturnsInvalidTokenPositionForCard(
             RadioTokenPosition selectedPosition)
         {
-            Card highestDiamond = DeckRules.GetCardById(8);
+            Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: highestDiamond,
@@ -318,7 +336,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_LowestCardInSuitWithLowestPosition_IsValid()
         {
-            Card lowestDiamond = DeckRules.GetCardById(2);
+            Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: lowestDiamond,
@@ -332,7 +350,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_LowestCardInSuitWithLowestPosition_ResolvesLowestPosition()
         {
-            Card lowestDiamond = DeckRules.GetCardById(2);
+            Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: lowestDiamond,
@@ -349,7 +367,7 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_LowestCardInSuitWithWrongPosition_ReturnsInvalidTokenPositionForCard(
             RadioTokenPosition selectedPosition)
         {
-            Card lowestDiamond = DeckRules.GetCardById(2);
+            Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: lowestDiamond,
@@ -369,7 +387,7 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_MiddleCardInSuit_ReturnsInvalidTokenPositionForCard(
             RadioTokenPosition selectedPosition)
         {
-            Card middleDiamond = DeckRules.GetCardById(5);
+            Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
             RadioCommunicationContext context = CreateContext(
                 handCards: CreateDiamondSpreadHand(),
                 cardToCommunicate: middleDiamond,
@@ -382,9 +400,9 @@ namespace Shared.Rules.Tests.Rules
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
-        [TestCase(2)]
-        [TestCase(8)]
-        [TestCase(12)]
+        [TestCase(DiamondTwoCardId)]
+        [TestCase(DiamondEightCardId)]
+        [TestCase(ClubThreeCardId)]
         public void ValidateCommunication_InterferenceModeWithEligibleCardAndInterferencePosition_IsValid(int cardId)
         {
             Card candidateCard = DeckRules.GetCardById(cardId);
@@ -402,7 +420,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_InterferenceModeWithEligibleCard_ResolvesInterferencePosition()
         {
-            Card candidateCard = DeckRules.GetCardById(8);
+            Card candidateCard = DeckRules.GetCardById(DiamondEightCardId);
             RadioCommunicationContext context = CreateContext(
                 communicationRule: CommunicationRuleType.Interference,
                 handCards: CreateDiamondSpreadHand(),
@@ -420,7 +438,7 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_InterferenceModeWithNonInterferencePosition_RejectsTokenPosition(
             RadioTokenPosition selectedPosition)
         {
-            Card candidateCard = DeckRules.GetCardById(8);
+            Card candidateCard = DeckRules.GetCardById(DiamondEightCardId);
             RadioCommunicationContext context = CreateContext(
                 communicationRule: CommunicationRuleType.Interference,
                 handCards: CreateDiamondSpreadHand(),
@@ -437,7 +455,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_InterferenceModeWithMiddleCard_ReturnsInvalidTokenPositionForCard()
         {
-            Card middleDiamond = DeckRules.GetCardById(5);
+            Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
             RadioCommunicationContext context = CreateContext(
                 communicationRule: CommunicationRuleType.Interference,
                 handCards: CreateDiamondSpreadHand(),
@@ -456,7 +474,7 @@ namespace Shared.Rules.Tests.Rules
         {
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 null,
-                DeckRules.GetCardById(2),
+                DeckRules.GetCardById(DiamondTwoCardId),
                 CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
@@ -476,8 +494,8 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetValidPositionsForCard_SpecialCardInHand_ReturnsEmptyCollection()
         {
-            Card specialCard = DeckRules.GetCardById(37);
-            Card[] hand = { DeckRules.GetCardById(2), specialCard };
+            Card specialCard = DeckRules.GetCardById(SpecialSpadeCardId);
+            Card[] hand = { DeckRules.GetCardById(DiamondTwoCardId), specialCard };
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 hand,
@@ -492,7 +510,7 @@ namespace Shared.Rules.Tests.Rules
         {
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 CreateDiamondSpreadHand(),
-                DeckRules.GetCardById(19),
+                DeckRules.GetCardById(HeartOneCardId),
                 CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
@@ -501,7 +519,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetValidPositionsForCard_SingleCardOfSuitInStandardMode_ReturnsOnly()
         {
-            Card singleClub = DeckRules.GetCardById(12);
+            Card singleClub = DeckRules.GetCardById(ClubThreeCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 CreateDiamondSpreadHand(),
@@ -514,7 +532,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetValidPositionsForCard_HighestCardInSuitInStandardMode_ReturnsHighest()
         {
-            Card highestDiamond = DeckRules.GetCardById(8);
+            Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 CreateDiamondSpreadHand(),
@@ -527,7 +545,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetValidPositionsForCard_LowestCardInSuitInStandardMode_ReturnsLowest()
         {
-            Card lowestDiamond = DeckRules.GetCardById(2);
+            Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 CreateDiamondSpreadHand(),
@@ -540,7 +558,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetValidPositionsForCard_MiddleCardInSuitInStandardMode_ReturnsEmptyCollection()
         {
-            Card middleDiamond = DeckRules.GetCardById(5);
+            Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 CreateDiamondSpreadHand(),
@@ -550,9 +568,9 @@ namespace Shared.Rules.Tests.Rules
             Assert.That(positions, Is.Empty);
         }
 
-        [TestCase(2)]
-        [TestCase(8)]
-        [TestCase(12)]
+        [TestCase(DiamondTwoCardId)]
+        [TestCase(DiamondEightCardId)]
+        [TestCase(ClubThreeCardId)]
         public void GetValidPositionsForCard_EligibleCardInInterferenceMode_ReturnsInterference(int cardId)
         {
             Card candidateCard = DeckRules.GetCardById(cardId);
@@ -568,7 +586,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetValidPositionsForCard_MiddleCardInInterferenceMode_ReturnsEmptyCollection()
         {
-            Card middleDiamond = DeckRules.GetCardById(5);
+            Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
                 CreateDiamondSpreadHand(),
@@ -582,15 +600,15 @@ namespace Shared.Rules.Tests.Rules
         {
             return new[]
             {
-                DeckRules.GetCardById(2),
-                DeckRules.GetCardById(5),
-                DeckRules.GetCardById(8),
-                DeckRules.GetCardById(12)
+                DeckRules.GetCardById(DiamondTwoCardId),
+                DeckRules.GetCardById(DiamondFiveCardId),
+                DeckRules.GetCardById(DiamondEightCardId),
+                DeckRules.GetCardById(ClubThreeCardId)
             };
         }
 
         private static RadioCommunicationContext CreateContext(
-            int currentTrickNumber = 1,
+            int currentTrickNumber = TrickOne,
             bool isTrickInProgress = false,
             bool hasCommunicatedThisAttempt = false,
             bool isSilencedByCaptain = false,
@@ -599,7 +617,7 @@ namespace Shared.Rules.Tests.Rules
             Card cardToCommunicate = null,
             RadioTokenPosition selectedPosition = RadioTokenPosition.Only)
         {
-            Card defaultCard = DeckRules.GetCardById(12);
+            Card defaultCard = DeckRules.GetCardById(ClubThreeCardId);
             return new RadioCommunicationContext
             {
                 CurrentTrickNumber = currentTrickNumber,

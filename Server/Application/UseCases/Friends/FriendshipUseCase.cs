@@ -96,6 +96,34 @@ namespace Application.UseCases
             _logger = logger;
         }
 
+        public bool CanSendGameInvitation(int senderUserId, int receiverUserId)
+        {
+            bool canSendInvitation = false;
+
+            if (IsValidUserId(senderUserId) && IsValidUserId(receiverUserId) &&
+                AreDistinctUserIds(senderUserId, receiverUserId))
+            {
+                try
+                {
+                    bool isBlocked = _friendshipRepository.IsPlayerBlockedByPlayerA(senderUserId, receiverUserId) ||
+                        _friendshipRepository.IsPlayerBlockedByPlayerA(receiverUserId, senderUserId);
+                    if (!isBlocked)
+                    {
+                        List<FriendSummaryData> senderFriends =
+                            _friendshipRepository.GetFriendsListByUserId(senderUserId);
+                        canSendInvitation = senderFriends != null &&
+                            senderFriends.Exists(friend => friend.IdUser == receiverUserId);
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    _logger.Warning(FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, senderUserId);
+                }
+            }
+
+            return canSendInvitation;
+        }
+
         public async Task<FriendshipActionOutcome> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
             FriendshipActionOutcome friendshipActionOutcome;

@@ -63,6 +63,7 @@
     <Compile Include="Security\AccountSessionHeader.cs" />
     <Compile Include="Contracts\Lobby\ILobbyCallback.cs" />
     <Compile Include="Contracts\Lobby\ILobbyService.cs" />
+    <Compile Include="Services\Lobby\LobbyCallbackRegistry.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionConfirmation.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionFailureReason.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionFault.cs" />

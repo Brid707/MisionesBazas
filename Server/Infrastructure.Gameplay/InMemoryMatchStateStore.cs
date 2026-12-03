@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Application.Models;
 using Application.Ports;
 
-namespace Host.Gameplay
+namespace Infrastructure.Gameplay
 {
     /// <summary>Bounds process-local matches without evicting live hands or replay decisions.</summary>
-    internal sealed class InMemoryMatchStateStore : IMatchStateStore
+    public sealed class InMemoryMatchStateStore : IMatchStateStore
     {
         private const int MaximumRetainedMatches = 128;
         private const string MatchCapacityReachedMessage = "MatchCapacityReached";
+
         private readonly Dictionary<string, MatchState> _matchesByLobbyCode =
             new Dictionary<string, MatchState>(StringComparer.OrdinalIgnoreCase);
 
@@ -29,6 +31,7 @@ namespace Host.Gameplay
                     _matchesByLobbyCode.Add(lobbyCode, matchState);
                 }
             }
+
             return matchState;
         }
 
@@ -39,6 +42,7 @@ namespace Host.Gameplay
             {
                 matches = _matchesByLobbyCode.ToArray();
             }
+
             return matches;
         }
 
@@ -49,6 +53,7 @@ namespace Host.Gameplay
             {
                 _matchesByLobbyCode.TryGetValue(lobbyCode, out matchState);
             }
+
             return matchState;
         }
 

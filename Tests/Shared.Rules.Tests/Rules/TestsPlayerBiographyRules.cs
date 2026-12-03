@@ -6,6 +6,21 @@ namespace Shared.Rules.Tests.Rules
     [TestFixture]
     public sealed class TestsPlayerBiographyRules
     {
+        private const int OverflowDelta = 1;
+        private const int NullControlCodePoint = 0x00;
+        private const int StartOfHeadingCodePoint = 0x01;
+        private const int VerticalTabCodePoint = 0x0B;
+        private const int UnitSeparatorCodePoint = 0x1F;
+        private const char FillChar = 'a';
+        private const char RegularLetterChar = 'A';
+        private const char HighSurrogateChar = '\uD83D';
+        private const char LowSurrogateChar = '\uDE80';
+        private const string AccentedBiographyWithXmlWhitespace = "Capitán listo\tpara la misión.\r\nSiguiente baza.";
+        private const string BiographyWithValidSurrogatePair = "Misión espacial \U0001F680 lista";
+        private const string BiographyPrefix = "Bio";
+        private const string BiographySuffix = "Text";
+        private const string SampleText = "Text";
+
         [Test]
         public void IsBiographyValid_EmptyString_ReturnsTrue()
         {
@@ -17,9 +32,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_AccentedTextWithAllowedXmlWhitespace_ReturnsTrue()
         {
-            string biography = "Capitán listo\tpara la misión.\r\nSiguiente baza.";
-
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyRules.IsBiographyValid(AccentedBiographyWithXmlWhitespace);
 
             Assert.That(isValid, Is.True);
         }
@@ -27,7 +40,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_ExactMaximumLength_ReturnsTrue()
         {
-            string biography = new string('a', PlayerBiographyRules.MaximumBiographyLength);
+            string biography = new string(FillChar, PlayerBiographyRules.MaximumBiographyLength);
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -37,9 +50,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_ValidSurrogatePairWithinLimit_ReturnsTrue()
         {
-            string biography = "Misión espacial \U0001F680 lista";
-
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyRules.IsBiographyValid(BiographyWithValidSurrogatePair);
 
             Assert.That(isValid, Is.True);
         }
@@ -55,20 +66,20 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_ExceedingMaximumLength_ReturnsFalse()
         {
-            string biography = new string('a', PlayerBiographyRules.MaximumBiographyLength + 1);
+            string biography = new string(FillChar, PlayerBiographyRules.MaximumBiographyLength + OverflowDelta);
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
 
-        [TestCase(0x00)]
-        [TestCase(0x01)]
-        [TestCase(0x0B)]
-        [TestCase(0x1F)]
+        [TestCase(NullControlCodePoint)]
+        [TestCase(StartOfHeadingCodePoint)]
+        [TestCase(VerticalTabCodePoint)]
+        [TestCase(UnitSeparatorCodePoint)]
         public void IsBiographyValid_DisallowedXmlControlCharacter_ReturnsFalse(int controlCodePoint)
         {
-            string biography = "Bio" + (char)controlCodePoint + "Text";
+            string biography = BiographyPrefix + (char)controlCodePoint + BiographySuffix;
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -78,7 +89,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_LoneHighSurrogate_ReturnsFalse()
         {
-            string biography = new string(new[] { '\uD83D' });
+            string biography = new string(new[] { HighSurrogateChar });
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -88,7 +99,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_HighSurrogateAtEndOfString_ReturnsFalse()
         {
-            string biography = "Texto" + '\uD83D';
+            string biography = SampleText + HighSurrogateChar;
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -98,7 +109,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_HighSurrogateFollowedByRegularCharacter_ReturnsFalse()
         {
-            string biography = new string(new[] { '\uD83D', 'A' });
+            string biography = new string(new[] { HighSurrogateChar, RegularLetterChar });
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -108,7 +119,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_LoneLowSurrogate_ReturnsFalse()
         {
-            string biography = new string(new[] { '\uDE80' });
+            string biography = new string(new[] { LowSurrogateChar });
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -118,7 +129,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_LowSurrogateAtStartOfString_ReturnsFalse()
         {
-            string biography = '\uDE80' + "Texto";
+            string biography = LowSurrogateChar + SampleText;
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 
@@ -128,7 +139,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_LowSurrogatePrecededByRegularCharacter_ReturnsFalse()
         {
-            string biography = new string(new[] { 'A', '\uDE80' });
+            string biography = new string(new[] { RegularLetterChar, LowSurrogateChar });
 
             bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
 

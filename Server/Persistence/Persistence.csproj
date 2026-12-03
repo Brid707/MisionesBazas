@@ -92,6 +92,7 @@
     </Compile>
     <Compile Include="Repository\UserRepository.cs" />
     <Compile Include="Repository\ChatInfractionRepository.cs" />
+    <Compile Include="Repository\SqlChatInfractionTransactionContext.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

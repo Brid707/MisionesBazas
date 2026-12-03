@@ -3,10 +3,8 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
-using System.Text.RegularExpressions;
 using Application.Models;
 using Application.Ports;
-using Domain;
 using Services.Contracts;
 using Services.DataContracts;
 using Services.Mapping;
@@ -20,7 +18,7 @@ namespace Services.Services
     /// WCF service implementation for managing multiplayer lobby rooms and dispatching real-time callbacks.
     /// </summary>
     [ServiceBehavior(ConcurrencyMode = ConcurrencyMode.Reentrant)]
-    public sealed class LobbyService : ILobbyService, IMatchStateChangePublisher
+    public sealed class LobbyService : ILobbyService, IMatchPresenceNotificationPort
     {
         private const string PlayerLeftReason = "Player left the lobby.";
         private const string PlayerKickedReason = "Player was kicked by the host.";
@@ -42,8 +40,6 @@ namespace Services.Services
 
         private const string ChatStorageFailureTemplate =
             "Storage error occurred during chat message submission for room {LobbyCode}.";
-        private const string ChatModerationTimeoutTemplate =
-            "Moderation regex matching timed out for room {LobbyCode}.";
         private const string ChatSubmissionInvalidTemplate =
             "Invalid chat submission arguments for room {LobbyCode}.";
 
@@ -60,9 +56,8 @@ namespace Services.Services
         private const byte UnspecifiedSettingValue = 0;
         private const int MaximumMatchActionMessagesPerSecond = 8;
 
-        private static readonly ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> RoomCallbacks =
-                new ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>>(
-                    StringComparer.OrdinalIgnoreCase);
+        private static ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> RoomCallbacks =>
+            LobbyCallbackRegistry.Shared.Rooms;
 
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly ILobbyChatMessageUseCase _lobbyChatMessageUseCase;
@@ -280,7 +275,7 @@ namespace Services.Services
             string canonicalCode = joinOutcome.Lobby.LobbyCode;
             RegisterCurrentCallback(canonicalCode, joinedUserId);
 
-            if (joinOutcome.Lobby.Status == LobbyRoomRules.StatusInGame)
+            if (joinOutcome.Lobby.IsInGame)
             {
                 PublishInGameReconnectionIfChanged(canonicalCode, joinedUserId);
             }
@@ -369,12 +364,6 @@ namespace Services.Services
                 _logger.Error(ex, ChatStorageFailureTemplate, chatMessageSubmission?.LobbyCode);
                 chatMessageSubmissionOutcome.ChatMessageRejectionReason =
                     LobbyChatMessageRejectionReason.ChatStorageUnavailable;
-            }
-            catch (RegexMatchTimeoutException)
-            {
-                _logger.Warning(ChatModerationTimeoutTemplate, chatMessageSubmission?.LobbyCode);
-                chatMessageSubmissionOutcome.ChatMessageRejectionReason =
-                    LobbyChatMessageRejectionReason.ChatModerationUnavailable;
             }
             catch (ArgumentException)
             {
@@ -474,7 +463,7 @@ namespace Services.Services
                 if (recordedInfraction.IsAccountBanned)
                 {
                     chatMessageSubmissionOutcome.ChatAccountBanNotice = CreateChatAccountBanNotice(
-                        chatMessageSubmission.ChatMessageSubmissionId, recordedInfraction.AccountInfractionState);
+                        chatMessageSubmission.ChatMessageSubmissionId, recordedInfraction);
                 }
             }
 
@@ -484,36 +473,30 @@ namespace Services.Services
         private static ChatInfractionNotice CreateChatInfractionNotice(Guid chatMessageSubmissionId,
             ChatInfractionRecord recordedInfraction)
         {
-            ChatAccountInfractionState accountInfractionState = recordedInfraction.AccountInfractionState;
-
             return new ChatInfractionNotice
             {
                 ChatMessageSubmissionId = chatMessageSubmissionId,
                 CurrentMessageInfractionPoints = recordedInfraction.CurrentMessageInfractionPoints,
-                AccumulatedChatInfractionPoints = accountInfractionState.AccumulatedChatInfractionPoints,
-                ChatInfractionPointThreshold = ChatInfractionRules.ChatInfractionPointThreshold,
-                RemainingChatInfractionPointsBeforeBan = Math.Max(0, ChatInfractionRules.ChatInfractionPointThreshold -
-                    accountInfractionState.AccumulatedChatInfractionPoints),
-                ThreateningChatMessageCount = accountInfractionState.ThreateningChatMessageCount
+                AccumulatedChatInfractionPoints = recordedInfraction.AccumulatedChatInfractionPoints,
+                ChatInfractionPointThreshold = recordedInfraction.ChatInfractionPointThreshold,
+                RemainingChatInfractionPointsBeforeBan = recordedInfraction.RemainingChatInfractionPointsBeforeBan,
+                ThreateningChatMessageCount = recordedInfraction.ThreateningChatMessageCount
             };
         }
 
         private static ChatAccountBanNotice CreateChatAccountBanNotice(Guid chatMessageSubmissionId,
-            ChatAccountInfractionState accountInfractionState)
+            ChatInfractionRecord recordedInfraction)
         {
-            ChatAccountBanType chatAccountBanType = ChatAccountBanType.Temporary;
-
-            if (accountInfractionState.IsChatAccountPermanentlyBanned)
-            {
-                chatAccountBanType = ChatAccountBanType.Permanent;
-            }
+            ChatAccountBanType chatAccountBanType = recordedInfraction.IsPermanentBan
+                ? ChatAccountBanType.Permanent
+                : ChatAccountBanType.Temporary;
 
             return new ChatAccountBanNotice
             {
                 ChatMessageSubmissionId = chatMessageSubmissionId,
                 ChatAccountBanType = chatAccountBanType,
-                EvaluatedAtUtc = DateTime.UtcNow,
-                ChatAccountBanEndsAtUtc = accountInfractionState.ChatAccountBanEndsAtUtc
+                EvaluatedAtUtc = recordedInfraction.EvaluatedAtUtc,
+                ChatAccountBanEndsAtUtc = recordedInfraction.ChatAccountBanEndsAtUtc
             };
         }
 
@@ -569,11 +552,11 @@ namespace Services.Services
         {
             EnsureParticipantOperationAllowed(hostUserId);
             EnsureRegisteredRoomChannel(lobbyCode, hostUserId);
-            bool canStart;
+            LobbyMatchStartOutcome startOutcome;
 
             try
             {
-                canStart = _lobbyUseCase.CanTransitionLobbyToGame(lobbyCode, hostUserId);
+                startOutcome = _lobbyUseCase.StartMatchFromLobby(lobbyCode, hostUserId);
             }
             catch (InvalidOperationException ex)
             {
@@ -581,13 +564,12 @@ namespace Services.Services
                 throw new FaultException(FaultMatchUnavailable);
             }
 
-            if (canStart)
+            if (startOutcome.IsStarted)
             {
-                int generatedGameId = NormalizeRoomKey(lobbyCode).GetHashCode() & int.MaxValue;
                 BroadcastToRoom(
                     lobbyCode,
                     excludedUserId: null,
-                    callback => callback.OnGameStarting(generatedGameId));
+                    callback => callback.OnGameStarting(startOutcome.GameId));
             }
             else
             {
@@ -599,7 +581,7 @@ namespace Services.Services
         {
             if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null)
             {
-                bool isMatchRoom = lobbyActionOutcome.Lobby.Status == LobbyRoomRules.StatusInGame ||
+                bool isMatchRoom = lobbyActionOutcome.Lobby.IsInGame ||
                     lobbyActionOutcome.IsRoomDisbanded;
 
                 if (isMatchRoom)
@@ -717,19 +699,6 @@ namespace Services.Services
                     }
                 }
             }
-        }
-
-        internal static KeyValuePair<int, ILobbyCallback>[] GetMatchCallbacks(string lobbyCode)
-        {
-            KeyValuePair<int, ILobbyCallback>[] callbacks = Array.Empty<KeyValuePair<int, ILobbyCallback>>();
-
-            if (RoomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
-                out ConcurrentDictionary<int, ILobbyCallback> participants))
-            {
-                callbacks = participants.ToArray();
-            }
-
-            return callbacks;
         }
 
         public void PublishMatchStateChange(string lobbyCode, long matchStateVersion)

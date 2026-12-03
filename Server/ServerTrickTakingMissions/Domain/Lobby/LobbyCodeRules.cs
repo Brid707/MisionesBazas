@@ -9,26 +9,21 @@ namespace Domain
     public static class LobbyCodeRules
     {
         public const int CodeLength = 5;
+        private const int FirstCharacterIndex = 0;
         private const string AllowedCharacters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-        private static readonly Random CodeGenerator = new Random();
-        private static readonly object GeneratorSyncRoot = new object();
 
         /// <summary>
         /// Generates a candidate alphanumeric lobby code excluding visually ambiguous characters.
         /// </summary>
+        /// <param name="nextCharacterIndex">Provides an index in [0, exclusiveUpperBound) for each character.</param>
         /// <returns>A newly generated uppercase lobby invitation code of length <see cref="CodeLength"/>.</returns>
-        public static string GenerateCode()
+        public static string GenerateCode(Func<int, int> nextCharacterIndex)
         {
             char[] buffer = new char[CodeLength];
-
-            lock (GeneratorSyncRoot)
+            for (int index = FirstCharacterIndex; index < CodeLength; index++)
             {
-                for (int index = 0; index < CodeLength; index++)
-                {
-                    int charIndex = CodeGenerator.Next(AllowedCharacters.Length);
-                    buffer[index] = AllowedCharacters[charIndex];
-                }
+                int charIndex = nextCharacterIndex(AllowedCharacters.Length);
+                buffer[index] = AllowedCharacters[charIndex];
             }
 
             return new string(buffer);
@@ -62,7 +57,7 @@ namespace Domain
 
         private static bool IsAllowedCharacter(char character)
         {
-            return AllowedCharacters.IndexOf(character) >= 0;
+            return AllowedCharacters.IndexOf(character) >= FirstCharacterIndex;
         }
     }
 }

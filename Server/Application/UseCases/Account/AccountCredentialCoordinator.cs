@@ -8,16 +8,19 @@ using TrickTakingMissions.Rules.Rules;
 namespace Application.UseCases
 {
     /// <summary>Coordinates separate purpose-bound email and password workflows using only application ports.</summary>
-    public sealed class AccountCredentialCoordinator
+    public sealed class AccountCredentialCoordinator : IAccountCredentialUseCase
     {
         private const byte RegistrationPurpose = AccountCredentialRules.RegistrationVerificationPurpose;
         private const byte RecoveryPurpose = AccountCredentialRules.PasswordRecoveryPurpose;
         private readonly AccountCredentialDependencies _dependencies;
+        private readonly AccountCredentialChallengePolicy _challengePolicy;
         private readonly ITransactionalEmailSender _emailSender;
+
         public AccountCredentialCoordinator(AccountCredentialDependencies dependencies,
             ITransactionalEmailSender emailSender)
         {
             _dependencies = dependencies;
+            _challengePolicy = new AccountCredentialChallengePolicy(dependencies.Challenges, dependencies.SystemClock);
             _emailSender = emailSender;
         }
 
@@ -92,16 +95,16 @@ namespace Application.UseCases
             AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("Unavailable");
             if (_emailSender.IsConfigured)
             {
-                Guid challengeId = Guid.NewGuid();
+                Guid challengeId = _dependencies.IdentifierGenerator.NewGuid();
                 string code = _dependencies.Cryptography.GenerateVerificationCode();
                 int? eligibleAccountUserId = _dependencies.Repository.FindEligibleAccountUserId(request.Email,
                     purpose == RegistrationPurpose);
-                AccountEmailChallengeState state = _dependencies.Challenges.IssueChallenge(
+                AccountEmailChallengeState state = _challengePolicy.IssueChallenge(
                     new AccountEmailChallengeIssue { ChallengeId = challengeId, Email = request.Email,
                     RecipientEmailDigest = EmailDigest(request.Email),
                     RequesterDigest = _dependencies.Cryptography.ComputeDigest("origin:" + origin),
                     VerificationCodeDigest = _dependencies.Cryptography.ComputeDigest(challengeId + ":" + code),
-                    Purpose = purpose, RequestedAtUtc = DateTime.UtcNow }, eligibleAccountUserId);
+                    Purpose = purpose, RequestedAtUtc = _dependencies.SystemClock.UtcNow }, eligibleAccountUserId);
                 outcome = CreateIssuedOutcome(request, code, state);
             }
 
@@ -125,7 +128,7 @@ namespace Application.UseCases
                 }
                 else
                 {
-                    _dependencies.Challenges.CancelChallenge(state.ChallengeId);
+                    _challengePolicy.CancelChallenge(state.ChallengeId);
                     outcome = AccountCredentialOutcome.Rejected("Unavailable");
                 }
             }
@@ -140,13 +143,13 @@ namespace Application.UseCases
                 AccountCredentialRules.IsVerificationCodeValid(request.VerificationCode))
             {
                 string resetToken = _dependencies.Cryptography.GenerateAuthorizationToken();
-                EmailChallengeConfirmationResult confirmation = _dependencies.Challenges.ConfirmChallenge(
+                EmailChallengeConfirmationResult confirmation = _challengePolicy.ConfirmChallenge(
                     new AccountEmailChallengeConfirmation { ChallengeId = request.ChallengeId,
                     Purpose = isRegistration ? RegistrationPurpose : RecoveryPurpose,
                     VerificationCodeDigest = _dependencies.Cryptography.ComputeDigest(request.ChallengeId + ":"
                     + request.VerificationCode),
                     ResetAuthorizationDigest = _dependencies.Cryptography.ComputeDigest(resetToken),
-                    EvaluatedAtUtc = DateTime.UtcNow }, _dependencies.Repository.MarkEmailVerified);
+                    EvaluatedAtUtc = _dependencies.SystemClock.UtcNow }, _dependencies.Repository.MarkEmailVerified);
                 outcome = MapConfirmation(confirmation);
                 if (confirmation == EmailChallengeConfirmationResult.Confirmed)
                 {
@@ -228,7 +231,7 @@ namespace Application.UseCases
         private AccountCredentialOutcome ReplacePassword(AccountPasswordReplacement replacement)
         {
             AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("NotAllowed");
-            if (_dependencies.Challenges.ReplacePassword(replacement, _dependencies.Repository.ReplacePassword))
+            if (_challengePolicy.ReplacePassword(replacement, _dependencies.Repository.ReplacePassword))
             {
                 _dependencies.AccountAccess.RevokeAccountSessions(replacement.AccountUserId);
                 outcome = AccountCredentialOutcome.Completed("PasswordUpdated");

@@ -70,15 +70,16 @@ namespace Application
 
         private readonly IUserRepository _userRepository;
         private readonly ILobbyHostSelection _lobbyHostSelection;
+        private readonly ILobbyCodeGenerator _lobbyCodeGenerator;
         private readonly ILoggerService _logger;
         private readonly ConcurrentDictionary<string, LobbyRoomData> _activeLobbies;
 
-        public LobbyUseCase(IUserRepository userRepository, ILobbyHostSelection lobbyHostSelection,
-            IMatchUseCase matchUseCase = null, ILoggerService logger = null)
+        public LobbyUseCase(LobbyUseCaseDependencies dependencies, ILoggerService logger = null)
         {
-            Match = matchUseCase;
-            _userRepository = userRepository;
-            _lobbyHostSelection = lobbyHostSelection;
+            Match = dependencies.MatchUseCase;
+            _userRepository = dependencies.UserRepository;
+            _lobbyHostSelection = dependencies.LobbyHostSelection;
+            _lobbyCodeGenerator = dependencies.LobbyCodeGenerator;
             _logger = logger;
             _activeLobbies = new ConcurrentDictionary<string, LobbyRoomData>(StringComparer.OrdinalIgnoreCase);
         }
@@ -220,6 +221,20 @@ namespace Application
             }
 
             return canStart;
+        }
+
+        public LobbyMatchStartOutcome StartMatchFromLobby(string lobbyCode, int hostUserId)
+        {
+            LobbyMatchStartOutcome startOutcome = new LobbyMatchStartOutcome();
+            string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
+            if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby) &&
+                TryTransitionLobbyToGameUnderLock(lobby, hostUserId))
+            {
+                startOutcome.IsStarted = true;
+                startOutcome.GameId = normalizedCode.GetHashCode() & int.MaxValue;
+            }
+
+            return startOutcome;
         }
 
         private bool TryTransitionLobbyToGameUnderLock(LobbyRoomData lobby, int hostUserId)
@@ -750,7 +765,7 @@ namespace Application
             string candidateCode;
             do
             {
-                candidateCode = LobbyCodeRules.GenerateCode();
+                candidateCode = _lobbyCodeGenerator.GenerateCode();
             }
             while (_activeLobbies.ContainsKey(candidateCode));
 
@@ -770,6 +785,7 @@ namespace Application
                 TargetMissionCount = source.TargetMissionCount,
                 PlayerLimit = source.PlayerLimit,
                 Status = source.Status,
+                IsInGame = source.Status == LobbyRoomRules.StatusInGame,
                 IsPrivate = source.IsPrivate,
                 StateVersion = source.StateVersion,
                 Players = clonedPlayers

@@ -1,10 +1,8 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
-using Application.UseCases;
 using ProfileImages;
 using Services.Contracts;
 using Services.DataContracts;
@@ -26,21 +24,17 @@ namespace Services.Services
             "Profile image operation rejected with failure code {FailureCode}.";
         private const string ProfileImageValidationUnderlyingFailureTemplate =
             "Profile image validation preserved an underlying infrastructure failure.";
-        private const string ProfileImageStorageUnavailableTemplate =
-            "Profile image storage is unavailable.";
-        private const string ProfileImageStoragePermissionDeniedTemplate =
-            "Profile image storage permission was denied.";
         private const string ProfileImageMetadataUnavailableTemplate =
             "Profile image metadata is unavailable.";
         private const string ProfileImageOperationFaultReason =
             "The profile image operation could not be completed.";
 
-        private readonly ProfileImageUseCase _profileImageUseCase;
+        private readonly IProfileImageUseCase _profileImageUseCase;
         private readonly IAccountAccessPolicy _accountAccessPolicy;
         private readonly ILoggerService _logger;
         private readonly ProfileImageSubscriptions _subscriptions;
 
-        public ProfileImageService(ProfileImageUseCase profileImageUseCase,
+        public ProfileImageService(IProfileImageUseCase profileImageUseCase,
             IAccountAccessPolicy accountAccessPolicy, ILoggerService logger)
         {
             _profileImageUseCase = profileImageUseCase;
@@ -106,16 +100,6 @@ namespace Services.Services
                     _logger.Error(ex, ProfileImageValidationUnderlyingFailureTemplate);
                 }
                 throw CreateImageFault(ex.FailureCode);
-            }
-            catch (IOException ex)
-            {
-                _logger.Error(ex, ProfileImageStorageUnavailableTemplate);
-                throw CreateImageFault(ProfileImageFailureCodes.ImageStorageUnavailable);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                _logger.Error(ex, ProfileImageStoragePermissionDeniedTemplate);
-                throw CreateImageFault(ProfileImageFailureCodes.ImageStorageUnavailable);
             }
             catch (InvalidOperationException ex)
             {

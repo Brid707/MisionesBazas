@@ -90,6 +90,14 @@ namespace Application.Ports
         bool CanTransitionLobbyToGame(string lobbyCode, int hostUserId);
 
         /// <summary>
+        /// Transitions a lobby to an active match and returns the generated match identifier when launch succeeds.
+        /// </summary>
+        /// <param name="lobbyCode">The alphanumeric invitation code of the lobby.</param>
+        /// <param name="hostUserId">The unique identifier of the host requesting the launch.</param>
+        /// <returns>A <see cref="LobbyMatchStartOutcome"/> containing launch status and game identifier.</returns>
+        LobbyMatchStartOutcome StartMatchFromLobby(string lobbyCode, int hostUserId);
+
+        /// <summary>
         /// Returns an active in-game lobby back to waiting status after a match ends or is aborted.
         /// </summary>
         /// <param name="lobbyCode">The alphanumeric invitation code of the lobby.</param>

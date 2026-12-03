@@ -22,10 +22,17 @@ namespace Services.Services
         private static readonly Dictionary<string, long> RoomVersions =
             new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         private static long _connectionVersion;
+        private readonly LobbyCallbackRegistry _callbackRegistry;
         private readonly ILoggerService _logger;
 
         public LobbyMatchPresence(ILoggerService logger)
+            : this(LobbyCallbackRegistry.Shared, logger)
         {
+        }
+
+        public LobbyMatchPresence(LobbyCallbackRegistry callbackRegistry, ILoggerService logger)
+        {
+            _callbackRegistry = callbackRegistry;
             _logger = logger;
         }
 
@@ -52,7 +59,7 @@ namespace Services.Services
         {
             lock (RegistryGate)
             {
-                ILobbyCallback callback = LobbyService.GetMatchCallbacks(lobbyCode)
+                ILobbyCallback callback = LobbyCallbackRegistry.Shared.GetRoomCallbacks(lobbyCode)
                     .FirstOrDefault(entry => entry.Key == participantUserId).Value;
                 if (callback is IContextChannel channel && channel.SessionId == sessionId)
                 {
@@ -88,7 +95,7 @@ namespace Services.Services
             MatchParticipantPresence presence;
             lock (RegistryGate)
             {
-                Dictionary<int, ILobbyCallback> callbacks = LobbyService.GetMatchCallbacks(query.LobbyCode)
+                Dictionary<int, ILobbyCallback> callbacks = _callbackRegistry.GetRoomCallbacks(query.LobbyCode)
                     .ToDictionary(entry => entry.Key, entry => entry.Value);
                 int[] missingParticipants = query.ParticipantUserIds.Where(participantUserId =>
                     !HasLiveCallback(query.LobbyCode, callbacks, participantUserId)).ToArray();
@@ -146,7 +153,7 @@ namespace Services.Services
             KeyValuePair<int, ILobbyCallback>[] callbacks;
             lock (RegistryGate)
             {
-                callbacks = LobbyService.GetMatchCallbacks(query.LobbyCode)
+                callbacks = _callbackRegistry.GetRoomCallbacks(query.LobbyCode)
                     .Where(entry => query.ParticipantUserIds.Contains(entry.Key)).ToArray();
             }
             bool hasAllResponses = callbacks.Length == query.ParticipantUserIds.Length;
@@ -207,12 +214,12 @@ namespace Services.Services
             }
         }
 
-        private static void UpdateProbeLease(string lobbyCode, KeyValuePair<int, ILobbyCallback> entry,
+        private void UpdateProbeLease(string lobbyCode, KeyValuePair<int, ILobbyCallback> entry,
             bool hasResponse)
         {
             lock (RegistryGate)
             {
-                ILobbyCallback currentCallback = LobbyService.GetMatchCallbacks(lobbyCode)
+                ILobbyCallback currentCallback = _callbackRegistry.GetRoomCallbacks(lobbyCode)
                     .FirstOrDefault(candidate => candidate.Key == entry.Key).Value;
                 if (ReferenceEquals(currentCallback, entry.Value))
                 {

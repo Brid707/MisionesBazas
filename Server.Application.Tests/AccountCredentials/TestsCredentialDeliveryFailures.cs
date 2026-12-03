@@ -37,11 +37,17 @@ namespace Server.Application.Tests
             ITransactionalEmailSender sender = Substitute.For<ITransactionalEmailSender>();
             sender.IsConfigured.Returns(true);
             sender.TryEnqueue(Arg.Any<TransactionalEmailMessage>()).Returns(isAccepted);
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
+            IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
+            identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
             var coordinator = new AccountCredentialCoordinator(new AccountCredentialDependencies
             {
                 Repository = repository,
                 Cryptography = cryptography,
-                Challenges = store
+                Challenges = store,
+                SystemClock = systemClock,
+                IdentifierGenerator = identifierGenerator
             }, sender);
             var request = new AccountCredentialRequest
             {
@@ -76,11 +82,17 @@ namespace Server.Application.Tests
             ITransactionalEmailSender sender = Substitute.For<ITransactionalEmailSender>();
             sender.IsConfigured.Returns(true);
             sender.TryEnqueue(Arg.Any<TransactionalEmailMessage>()).Returns(isAccepted);
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
+            IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
+            identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
             var coordinator = new AccountCredentialCoordinator(new AccountCredentialDependencies
             {
                 Repository = repository,
                 Cryptography = cryptography,
-                Challenges = store
+                Challenges = store,
+                SystemClock = systemClock,
+                IdentifierGenerator = identifierGenerator
             }, sender);
             var request = new AccountCredentialRequest
             {
@@ -117,11 +129,17 @@ namespace Server.Application.Tests
             ITransactionalEmailSender sender = Substitute.For<ITransactionalEmailSender>();
             sender.IsConfigured.Returns(true);
             sender.TryEnqueue(Arg.Any<TransactionalEmailMessage>()).Returns(isAccepted);
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
+            IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
+            identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
             var coordinator = new AccountCredentialCoordinator(new AccountCredentialDependencies
             {
                 Repository = repository,
                 Cryptography = cryptography,
-                Challenges = store
+                Challenges = store,
+                SystemClock = systemClock,
+                IdentifierGenerator = identifierGenerator
             }, sender);
             var request = new AccountCredentialRequest
             {

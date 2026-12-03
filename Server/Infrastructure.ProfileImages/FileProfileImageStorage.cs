@@ -30,11 +30,11 @@ namespace Infrastructure.ProfileImages
 
         public void SaveProfileImage(Guid profileImageId, byte[] normalizedProfileImageBytes)
         {
-            Directory.CreateDirectory(_profileImagesDirectoryPath);
             string imagePath = GetImagePath(profileImageId);
             string pendingImagePath = imagePath + PendingImageExtension;
             try
             {
+                Directory.CreateDirectory(_profileImagesDirectoryPath);
                 using (var imageStream = new FileStream(pendingImagePath, FileMode.CreateNew,
                     FileAccess.Write, FileShare.None))
                 {
@@ -43,6 +43,14 @@ namespace Infrastructure.ProfileImages
                 }
                 File.Move(pendingImagePath, imagePath);
             }
+            catch (IOException ex)
+            {
+                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+            }
             finally
             {
                 DeleteFileIfPresent(pendingImagePath);
@@ -50,6 +58,25 @@ namespace Infrastructure.ProfileImages
         }
 
         public byte[] ReadProfileImage(Guid profileImageId)
+        {
+            byte[] imageBytes;
+            try
+            {
+                imageBytes = ReadProfileImageCore(profileImageId);
+            }
+            catch (IOException ex)
+            {
+                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+            }
+
+            return imageBytes;
+        }
+
+        private byte[] ReadProfileImageCore(Guid profileImageId)
         {
             string imagePath = GetImagePath(profileImageId);
             var imageFile = new FileInfo(imagePath);

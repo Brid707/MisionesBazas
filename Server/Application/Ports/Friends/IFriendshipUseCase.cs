@@ -28,5 +28,7 @@ namespace Application.Ports
         Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId);
 
         Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId);
+
+        bool CanSendGameInvitation(int senderUserId, int receiverUserId);
     }
 }

@@ -5,7 +5,10 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Application.Models;
+using Application.Ports;
+using Application.UseCases;
 using Infrastructure.Email;
+using NSubstitute;
 using NUnit.Framework;
 using TestSupport;
 using TrickTakingMissions.Rules.Rules;
@@ -15,6 +18,13 @@ namespace Server.Infrastructure.Email.Tests
     [TestFixture]
     public sealed class TestsMemoryAccountCredentialChallengeStore
     {
+        private static AccountCredentialChallengePolicy CreatePolicy()
+        {
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
+            return new AccountCredentialChallengePolicy(new MemoryAccountCredentialChallengeStore(), systemClock);
+        }
+
         private static byte[] Digest(string value)
         {
             byte[] digest;
@@ -68,7 +78,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, hasAccount ? 1 : (int?)null);
             AccountEmailChallengeConfirmation confirmation = Confirmation(issue, now);
             confirmation.VerificationCodeDigest = Digest("wrong");
@@ -91,7 +101,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             int? accountUserId = hasAccount ? 1 : (int?)null;
             store.IssueChallenge(issue, accountUserId);
 
@@ -107,7 +117,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             int? accountUserId = hasAccount ? 1 : (int?)null;
             store.IssueChallenge(issue, accountUserId);
             AccountEmailChallengeIssue replacement = CreateIssue(now.AddSeconds(61));
@@ -124,7 +134,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
 
             EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue, now), _ => false);
@@ -137,7 +147,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             store.ConfirmChallenge(Confirmation(issue, now), _ => false);
 
@@ -149,7 +159,7 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_CancelledChallenge_RejectsCode()
         {
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
             store.IssueChallenge(issue, 7);
@@ -163,7 +173,7 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_CancelledChallenge_DoesNotPersistVerification()
         {
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
             store.IssueChallenge(issue, 7);
@@ -178,7 +188,7 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void IssueChallenge_CancelledPreviousChallenge_PreservesCooldown()
         {
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
             store.IssueChallenge(issue, 7);
@@ -194,9 +204,9 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var originalStore = new MemoryAccountCredentialChallengeStore();
+            var originalStore = CreatePolicy();
             originalStore.IssueChallenge(issue, 1);
-            var restartedStore = new MemoryAccountCredentialChallengeStore();
+            var restartedStore = CreatePolicy();
 
             EmailChallengeConfirmationResult confirmed = restartedStore.ConfirmChallenge(Confirmation(issue, now),
                 _ => true);
@@ -208,9 +218,9 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_AfterServerRestart_AllowsNewCodeForSameAccount()
         {
             DateTime now = DateTime.UtcNow;
-            var originalStore = new MemoryAccountCredentialChallengeStore();
+            var originalStore = CreatePolicy();
             originalStore.IssueChallenge(CreateIssue(now), 1);
-            var restartedStore = new MemoryAccountCredentialChallengeStore();
+            var restartedStore = CreatePolicy();
 
             AccountEmailChallengeState replacement = restartedStore.IssueChallenge(CreateIssue(now), 1);
 
@@ -222,7 +232,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             AccountEmailChallengeState snapshot = store.IssueChallenge(issue, 1);
             issue.VerificationCodeDigest[0] ^= 1;
             snapshot.VerificationCodeDigest[0] ^= 1;
@@ -237,7 +247,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             store.ConfirmChallenge(Confirmation(issue, now), _ => true);
 
@@ -252,7 +262,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now.AddMinutes(-11));
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
 
             EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
@@ -265,7 +275,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             AccountEmailChallengeConfirmation confirmation = Confirmation(issue, now);
             confirmation.Purpose = AccountCredentialRules.PasswordRecoveryPurpose;
@@ -280,7 +290,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             AccountEmailChallengeConfirmation wrongCode = Confirmation(issue, now);
             wrongCode.VerificationCodeDigest = Digest("incorrect-code");
@@ -297,7 +307,7 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_PersistenceFailure_PropagatesStorageException()
         {
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
             store.IssueChallenge(issue, 1);
@@ -311,7 +321,7 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_PreviousPersistenceFailure_AllowsRetry()
         {
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
             store.IssueChallenge(issue, 1);
@@ -328,7 +338,7 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             int writes = 0;
             Func<int, bool> persist = _ => Interlocked.Increment(ref writes) > 0;
@@ -345,7 +355,7 @@ namespace Server.Infrastructure.Email.Tests
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             int writes = 0;
 
@@ -360,7 +370,7 @@ namespace Server.Infrastructure.Email.Tests
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             store.ConfirmChallenge(Confirmation(issue, now), _ => true);
             int writes = 0;
@@ -383,7 +393,7 @@ namespace Server.Infrastructure.Email.Tests
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(issue, 1);
             store.ConfirmChallenge(Confirmation(issue, now), _ => true);
             try
@@ -411,10 +421,10 @@ namespace Server.Infrastructure.Email.Tests
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var originalStore = new MemoryAccountCredentialChallengeStore();
+            var originalStore = CreatePolicy();
             originalStore.IssueChallenge(issue, 1);
             originalStore.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            var restartedStore = new MemoryAccountCredentialChallengeStore();
+            var restartedStore = CreatePolicy();
 
             bool hasReplacedPassword = restartedStore.ReplacePassword(new AccountPasswordReplacement
             {
@@ -428,7 +438,7 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_DuringResendCooldown_RejectsAdditionalCode()
         {
             DateTime now = DateTime.UtcNow;
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             store.IssueChallenge(CreateIssue(now), 1);
 
             AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now), 1);
@@ -440,7 +450,7 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_EmailHourlyBudgetExceeded_RejectsAdditionalCode()
         {
             DateTime now = DateTime.UtcNow;
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             for (int request = 0; request < AccountCredentialRules.MaximumRequestsPerEmailHour; request++)
             {
                 store.IssueChallenge(CreateIssue(now.AddMinutes(request)), 1);
@@ -455,7 +465,7 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_OriginBudgetExceeded_RejectsAdditionalRecipient()
         {
             DateTime now = DateTime.UtcNow;
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             for (int request = 0; request < AccountCredentialRules.MaximumRequestsPerOriginTenMinutes; request++)
             {
                 store.IssueChallenge(CreateIssue(now, "recipient-" + request), request + 1);
@@ -470,7 +480,7 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_RateWindowExpired_AllowsFreshRequest()
         {
             DateTime now = DateTime.UtcNow;
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = CreatePolicy();
             for (int request = 0; request < AccountCredentialRules.MaximumRequestsPerEmailHour; request++)
             {
                 store.IssueChallenge(CreateIssue(now.AddMinutes(request)), 1);

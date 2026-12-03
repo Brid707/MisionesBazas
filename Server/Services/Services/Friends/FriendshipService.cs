@@ -114,13 +114,17 @@ namespace Services.Services
 
         public void SendGameInvitation(GameInvitation gameInvitation)
         {
-            if (gameInvitation != null && IsValidUserId(gameInvitation.ReceiverUserId))
-            {
-                if (OnlineSubscribers.TryGetValue(gameInvitation.ReceiverUserId, 
+            bool isAllowedInvitation = gameInvitation != null &&
+                IsValidUserId(gameInvitation.SenderUserId) &&
+                IsValidUserId(gameInvitation.ReceiverUserId) &&
+                _friendshipUseCase.CanSendGameInvitation(
+                    gameInvitation.SenderUserId, gameInvitation.ReceiverUserId);
+
+            if (isAllowedInvitation &&
+                OnlineSubscribers.TryGetValue(gameInvitation.ReceiverUserId,
                     out IFriendshipServiceCallback receiverCallback))
-                {
-                    TrySendGameInvitationCallback(gameInvitation, receiverCallback);
-                }
+            {
+                TrySendGameInvitationCallback(gameInvitation, receiverCallback);
             }
         }
 

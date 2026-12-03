@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Application.Models;
 using Application.Ports;
-using Services.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Host.Gameplay
@@ -17,7 +16,7 @@ namespace Host.Gameplay
             "Match presence monitor scan failed. ExceptionType={ExceptionType}.";
 
         private readonly IMatchUseCase _matchUseCase;
-        private readonly LobbyService _lobbyService;
+        private readonly IMatchPresenceNotificationPort _presenceNotificationPort;
         private readonly ILoggerService _logger;
         private readonly CancellationTokenSource _shutdown = new CancellationTokenSource();
 
@@ -25,11 +24,11 @@ namespace Host.Gameplay
         private int _isScanning;
         private int _isDisposed;
 
-        public MatchPresenceMonitorScheduler(IMatchUseCase matchUseCase, LobbyService lobbyService,
-            ILoggerService logger)
+        public MatchPresenceMonitorScheduler(IMatchUseCase matchUseCase,
+            IMatchPresenceNotificationPort presenceNotificationPort, ILoggerService logger)
         {
             _matchUseCase = matchUseCase;
-            _lobbyService = lobbyService;
+            _presenceNotificationPort = presenceNotificationPort;
             _logger = logger;
         }
 
@@ -97,7 +96,7 @@ namespace Host.Gameplay
         {
             if (matchPresenceEvaluation.HasStateChanged)
             {
-                _lobbyService.PublishMatchStateChange(matchPresenceEvaluation.LobbyCode,
+                _presenceNotificationPort.PublishMatchStateChange(matchPresenceEvaluation.LobbyCode,
                     matchPresenceEvaluation.CommittedMatchStateVersion);
             }
 
@@ -116,7 +115,7 @@ namespace Host.Gameplay
                         break;
                     }
 
-                    _lobbyService.ExpireDisconnectedMatchParticipant(lobbyCode, expiredParticipantUserId);
+                    _presenceNotificationPort.ExpireDisconnectedMatchParticipant(lobbyCode, expiredParticipantUserId);
                 }
             }
         }

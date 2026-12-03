@@ -9,6 +9,23 @@ namespace Shared.Rules.Tests.Rules
     [TestFixture]
     public sealed class TestsLeadCardResolver
     {
+        private const byte SeatZero = 0;
+        private const byte SeatOne = 1;
+        private const byte SeatTwo = 2;
+        private const byte PlayOrderFirst = 0;
+        private const byte PlayOrderSecond = 1;
+        private const byte PlayOrderThird = 2;
+        private const int DiamondOneCardId = 1;
+        private const int DiamondTwoCardId = 2;
+        private const int DiamondThreeCardId = 3;
+        private const int DiamondFiveCardId = 5;
+        private const int DiamondSevenCardId = 7;
+        private const int ClubOneCardId = 10;
+        private const int ClubThreeCardId = 12;
+        private const int ClubFiveCardId = 14;
+        private const int HeartOneCardId = 19;
+        private const int HeartTwoCardId = 20;
+
         [Test]
         public void GetLeadPlay_NullTrickPlays_ReturnsNull()
         {
@@ -30,7 +47,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetLeadPlay_SingleTrickPlay_ReturnsThatPlay()
         {
-            TrickCardPlay expectedPlay = CreatePlay(1, 5, 0);
+            TrickCardPlay expectedPlay = CreatePlay(SeatOne, DiamondFiveCardId, PlayOrderFirst);
             TrickCardPlay[] trickPlays = { expectedPlay };
 
             TrickCardPlay leadPlay = LeadCardResolver.GetLeadPlay(trickPlays);
@@ -41,9 +58,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetLeadPlay_AscendingPlayOrders_ReturnsLowestPlayOrder()
         {
-            TrickCardPlay firstPlay = CreatePlay(0, 1, 0);
-            TrickCardPlay secondPlay = CreatePlay(1, 10, 1);
-            TrickCardPlay thirdPlay = CreatePlay(2, 19, 2);
+            TrickCardPlay firstPlay = CreatePlay(SeatZero, DiamondOneCardId, PlayOrderFirst);
+            TrickCardPlay secondPlay = CreatePlay(SeatOne, ClubOneCardId, PlayOrderSecond);
+            TrickCardPlay thirdPlay = CreatePlay(SeatTwo, HeartOneCardId, PlayOrderThird);
             TrickCardPlay[] trickPlays = { firstPlay, secondPlay, thirdPlay };
 
             TrickCardPlay leadPlay = LeadCardResolver.GetLeadPlay(trickPlays);
@@ -54,12 +71,12 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetLeadPlay_UnorderedTrickPlays_ReturnsPlayWithLowestPlayOrder()
         {
-            TrickCardPlay expectedLead = CreatePlay(2, 14, 0);
+            TrickCardPlay expectedLead = CreatePlay(SeatTwo, ClubFiveCardId, PlayOrderFirst);
             TrickCardPlay[] trickPlays =
             {
-                CreatePlay(0, 3, 2),
+                CreatePlay(SeatZero, DiamondThreeCardId, PlayOrderThird),
                 expectedLead,
-                CreatePlay(1, 20, 1)
+                CreatePlay(SeatOne, HeartTwoCardId, PlayOrderSecond)
             };
 
             TrickCardPlay leadPlay = LeadCardResolver.GetLeadPlay(trickPlays);
@@ -70,11 +87,11 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetLeadPlay_TiedMinimumPlayOrders_PreservesFirstEncounteredPlay()
         {
-            TrickCardPlay firstMinimumPlay = CreatePlay(1, 7, 1);
-            TrickCardPlay secondMinimumPlay = CreatePlay(2, 12, 1);
+            TrickCardPlay firstMinimumPlay = CreatePlay(SeatOne, DiamondSevenCardId, PlayOrderSecond);
+            TrickCardPlay secondMinimumPlay = CreatePlay(SeatTwo, ClubThreeCardId, PlayOrderSecond);
             TrickCardPlay[] trickPlays =
             {
-                CreatePlay(0, 2, 2),
+                CreatePlay(SeatZero, DiamondTwoCardId, PlayOrderThird),
                 firstMinimumPlay,
                 secondMinimumPlay
             };

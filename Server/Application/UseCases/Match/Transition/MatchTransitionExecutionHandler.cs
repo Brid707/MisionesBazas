@@ -1,5 +1,4 @@
 using System;
-using System.Security.Cryptography;
 using System.Threading;
 
 using Application.Models;
@@ -47,7 +46,7 @@ namespace Application.UseCases
             {
                 result = HandleScheduledTransitionFailure(transitionWork, ex);
             }
-            catch (CryptographicException ex)
+            catch (MatchDeckDealException ex)
             {
                 result = HandleScheduledTransitionFailure(transitionWork, ex);
             }

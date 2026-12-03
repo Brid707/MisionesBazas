@@ -9,6 +9,7 @@ using Application.Models;
 using Application.Ports;
 using Application.UseCases;
 using Host.Security;
+using Infrastructure.Gameplay;
 using Infrastructure.ProfileImages;
 using Persistence.Repository;
 using ProfileImages;
@@ -43,9 +44,15 @@ namespace Host
                     DefaultAppFolderName, DefaultServerFolderName, DefaultProfileImagesFolderName);
             }
             var useCase = new ProfileImageUseCase(
-                new ProfileImageProcessor(),
-                new FileProfileImageStorage(storageDirectory, loggerFactory.CreateLogger<FileProfileImageStorage>()),
-                new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>()),
+                new ProfileImageDependencies
+                {
+                    ProfileImageProcessor = new ProfileImageProcessor(),
+                    ProfileImageStorage = new FileProfileImageStorage(
+                        storageDirectory, loggerFactory.CreateLogger<FileProfileImageStorage>()),
+                    PlayerProfileRepository = new PlayerProfileRepository(
+                        loggerFactory.CreateLogger<PlayerProfileRepository>()),
+                    IdentifierGenerator = new GuidIdentifierGenerator()
+                },
                 loggerFactory.CreateLogger<ProfileImageUseCase>());
             var service = new ProfileImageService(
                 useCase,

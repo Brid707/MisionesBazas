@@ -11,6 +11,7 @@ using Application.Ports;
 using Application.UseCases;
 using Host.DependencyInjection;
 using Host.Gameplay;
+using Infrastructure.Gameplay;
 using Infrastructure.Moderation;
 using Persistence.Repository;
 using Services.Security;
@@ -91,17 +92,21 @@ namespace Host
                 var chatInfractionRepository = new ChatInfractionRepository(
                     loggerFactory.CreateLogger<ChatInfractionRepository>());
                 var accountAccessPolicy = new AccountAccessPolicy(
-                    new AuthenticatedAccountSessionRegistry(),
-                    chatInfractionRepository,
+                    new AccountAccessDependencies
+                    {
+                        AccountSessionRegistry = new AuthenticatedAccountSessionRegistry(),
+                        ChatInfractionRepository = chatInfractionRepository,
+                        SystemClock = new SystemClock()
+                    },
                     loggerFactory.CreateLogger<AccountAccessPolicy>());
                 var catalogBackup = new ChatModerationCatalogBackup(
+                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ModerationCatalogsDirectoryName),
                     Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
                         ModerationCatalogBackupsDirectoryName, ValidatedCatalogFileName));
                 ChatModerationStartup moderationStartup = new ChatModerationStartup(
                     catalogBackup,
                     loggerFactory.CreateLogger<ChatModerationStartup>());
-                ChatModerationPreparation moderationPreparation = moderationStartup.PrepareChatModeration(
-                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ModerationCatalogsDirectoryName));
+                ChatModerationPreparation moderationPreparation = moderationStartup.PrepareChatModeration();
                 var lobbyChatMessageUseCase = new LobbyChatMessageUseCase(
                     moderationPreparation,
                     chatInfractionRepository,
@@ -210,13 +215,20 @@ namespace Host
         private static ServiceHost CreateUserLoginServiceHost(IUserRepository userRepository,
             IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
+            UserLoginDependencies loginDependencies = new UserLoginDependencies
+            {
+                UserRepository = userRepository,
+                CredentialRepository = new AccountCredentialRepository(
+                    loggerFactory.CreateLogger<AccountCredentialRepository>()),
+                AccountAccessPolicy = accountAccessPolicy,
+                SystemClock = new SystemClock()
+            };
             IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(
-                userRepository,
-                loggerFactory.CreateLogger<UserLoginUseCase>(),
-                new AccountCredentialRepository(loggerFactory.CreateLogger<AccountCredentialRepository>()));
+                loginDependencies,
+                loggerFactory.CreateLogger<UserLoginUseCase>());
             ILoggerService userLoginServiceLogger = loggerFactory.CreateLogger<UserLoginService>();
             var instanceProvider = new FuncInstanceProvider<UserLoginService>(
-                () => new UserLoginService(userLoginUseCase, accountAccessPolicy, userLoginServiceLogger));
+                () => new UserLoginService(userLoginUseCase, userLoginServiceLogger));
             IServiceBehavior injectionBehavior = new DependencyInjectionServiceBehavior(instanceProvider);
 
             ServiceHost serviceHost = new ServiceHost(typeof(UserLoginService));
@@ -238,7 +250,14 @@ namespace Host
                     ParticipantPresence = new LobbyMatchPresence(loggerFactory.CreateLogger<LobbyMatchPresence>()),
                     ExperienceRepository = context.ExperienceRepository
                 });
-            var lobbyUseCase = new LobbyUseCase(userRepository, new LobbyHostSelection(), matchUseCase,
+            var lobbyUseCase = new LobbyUseCase(
+                new LobbyUseCaseDependencies
+                {
+                    UserRepository = userRepository,
+                    LobbyHostSelection = new LobbyHostSelection(),
+                    MatchUseCase = matchUseCase,
+                    LobbyCodeGenerator = new RandomLobbyCodeGenerator()
+                },
                 loggerFactory.CreateLogger<LobbyUseCase>());
             ILoggerService lobbyServiceLogger = loggerFactory.CreateLogger<LobbyService>();
             var instanceProvider = new FuncInstanceProvider<LobbyService>(
@@ -270,8 +289,12 @@ namespace Host
             var blockedAccountEmailRepository = new BlockedAccountEmailRepository(
                 loggerFactory.CreateLogger<BlockedAccountEmailRepository>());
             var accountManagementUseCase = new AccountManagementUseCase(
-                userRepository,
-                blockedAccountEmailRepository,
+                new AccountManagementDependencies
+                {
+                    UserRepository = userRepository,
+                    BlockedAccountEmailRepository = blockedAccountEmailRepository,
+                    SystemClock = new SystemClock()
+                },
                 loggerFactory.CreateLogger<AccountManagementUseCase>());
             ILoggerService accountManagementServiceLogger = loggerFactory.CreateLogger<AccountManagementService>();
             var instanceProvider = new FuncInstanceProvider<AccountManagementService>(

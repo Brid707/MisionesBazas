@@ -1,3 +1,4 @@
+using System;
 
 using Application.Models;
 using Domain;
@@ -9,7 +10,8 @@ namespace Application.Ports
     /// </summary>
     public interface IChatInfractionRepository
     {
-        ChatInfractionRecord RecordChatMessageInfraction(ChatInfractionSubmission chatInfractionSubmission);
+        ChatInfractionRecord ExecuteUnderAccountLock(int accountUserId,
+            Func<IChatInfractionTransactionContext, ChatInfractionRecord> transactionOperation);
 
         ChatAccountInfractionState GetAccountInfractionState(int accountUserId);
     }

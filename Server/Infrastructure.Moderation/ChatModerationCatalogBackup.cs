@@ -31,20 +31,53 @@ namespace Infrastructure.Moderation
         private const string InvalidOrRepeatedCultureMessage =
             "The validated backup contains an invalid or repeated culture.";
 
+        private readonly string _editableCatalogDirectory;
         private readonly string _validatedBackupPath;
 
-        public ChatModerationCatalogBackup(string validatedBackupPath)
+        public ChatModerationCatalogBackup(string editableCatalogDirectory, string validatedBackupPath)
         {
+            _editableCatalogDirectory = editableCatalogDirectory;
             _validatedBackupPath = validatedBackupPath;
         }
 
-        public ChatModerationPreparation LoadEditableCatalog(string catalogDirectory)
+        public ChatModerationPreparation LoadEditableCatalog()
         {
-            IProhibitedChatExpressionCatalog catalog = new ProhibitedChatExpressionCatalog(catalogDirectory);
-            return PrepareExpressions(catalog.GetAllSupportedLanguageExpressions());
+            return ExecuteCatalogOperation(LoadEditableCatalogCore);
         }
 
         public ChatModerationPreparation LoadValidatedBackup()
+        {
+            return ExecuteCatalogOperation(LoadValidatedBackupCore);
+        }
+
+        public void SaveValidatedBackup(ChatModerationPreparation moderationPreparation)
+        {
+            if (!moderationPreparation.IsChatSendingAvailable)
+            {
+                throw new ArgumentException(UnavailableFilterMessage);
+            }
+
+            try
+            {
+                SaveValidatedBackupCore(moderationPreparation);
+            }
+            catch (IOException ex)
+            {
+                throw new ChatModerationCatalogException(ex.GetType().Name, ex.Message, ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new ChatModerationCatalogException(ex.GetType().Name, ex.Message, ex);
+            }
+        }
+
+        private ChatModerationPreparation LoadEditableCatalogCore()
+        {
+            IProhibitedChatExpressionCatalog catalog = new ProhibitedChatExpressionCatalog(_editableCatalogDirectory);
+            return PrepareExpressions(catalog.GetAllSupportedLanguageExpressions());
+        }
+
+        private ChatModerationPreparation LoadValidatedBackupCore()
         {
             ChatCatalogReadState catalogState = new ChatCatalogReadState();
             using (XmlReader catalogReader = ChatCatalogXmlReader.OpenReader(_validatedBackupPath, true))
@@ -57,13 +90,8 @@ namespace Infrastructure.Moderation
             return PrepareExpressions(prohibitedChatExpressions);
         }
 
-        public void SaveValidatedBackup(ChatModerationPreparation moderationPreparation)
+        private void SaveValidatedBackupCore(ChatModerationPreparation moderationPreparation)
         {
-            if (!moderationPreparation.IsChatSendingAvailable)
-            {
-                throw new ArgumentException(UnavailableFilterMessage);
-            }
-
             Directory.CreateDirectory(Path.GetDirectoryName(_validatedBackupPath));
             string pendingBackupPath = _validatedBackupPath + BackupExtensionSeparator +
                 Guid.NewGuid().ToString(GuidFormatSpecifier) + PendingBackupExtension;
@@ -77,6 +105,34 @@ namespace Infrastructure.Moderation
             {
                 File.Move(pendingBackupPath, _validatedBackupPath);
             }
+        }
+
+        private static ChatModerationPreparation ExecuteCatalogOperation(
+            Func<ChatModerationPreparation> catalogOperation)
+        {
+            ChatModerationPreparation preparation;
+            try
+            {
+                preparation = catalogOperation();
+            }
+            catch (InvalidDataException ex)
+            {
+                throw new ChatModerationCatalogException(ex.GetType().Name, ex.Message, ex);
+            }
+            catch (IOException ex)
+            {
+                throw new ChatModerationCatalogException(ex.GetType().Name, ex.Message, ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                throw new ChatModerationCatalogException(ex.GetType().Name, ex.Message, ex);
+            }
+            catch (XmlException ex)
+            {
+                throw new ChatModerationCatalogException(ex.GetType().Name, ex.Message, ex);
+            }
+
+            return preparation;
         }
 
         private static ChatModerationPreparation PrepareExpressions(

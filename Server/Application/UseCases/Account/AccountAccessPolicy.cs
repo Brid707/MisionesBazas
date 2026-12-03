@@ -1,5 +1,6 @@
 using System;
 
+using Application.Models;
 using Application.Ports;
 using Domain;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -11,6 +12,7 @@ namespace Application
     /// </summary>
     public sealed class AccountAccessPolicy : IAccountAccessPolicy
     {
+        private const int UnauthenticatedAccountUserId = 0;
         private const string SessionCreatedTemplate =
             "Account session created successfully for user {UserId}.";
         private const string SessionCreationRejectedBannedAccountTemplate =
@@ -22,13 +24,14 @@ namespace Application
 
         private readonly IAuthenticatedAccountSessionRegistry _accountSessionRegistry;
         private readonly IChatInfractionRepository _chatInfractionRepository;
+        private readonly ISystemClock _systemClock;
         private readonly ILoggerService _logger;
 
-        public AccountAccessPolicy(IAuthenticatedAccountSessionRegistry accountSessionRegistry,
-            IChatInfractionRepository chatInfractionRepository, ILoggerService logger)
+        public AccountAccessPolicy(AccountAccessDependencies dependencies, ILoggerService logger)
         {
-            _accountSessionRegistry = accountSessionRegistry;
-            _chatInfractionRepository = chatInfractionRepository;
+            _accountSessionRegistry = dependencies.AccountSessionRegistry;
+            _chatInfractionRepository = dependencies.ChatInfractionRepository;
+            _systemClock = dependencies.SystemClock;
             _logger = logger;
         }
 
@@ -41,7 +44,7 @@ namespace Application
         {
             string accountSessionToken = null;
             if (!ChatInfractionRules.IsAccountBanned(
-                _chatInfractionRepository.GetAccountInfractionState(accountUserId), DateTime.UtcNow))
+                _chatInfractionRepository.GetAccountInfractionState(accountUserId), _systemClock.UtcNow))
             {
                 accountSessionToken = _accountSessionRegistry.CreateAccountSession(accountUserId);
                 _logger.Information(SessionCreatedTemplate, accountUserId);
@@ -56,17 +59,18 @@ namespace Application
 
         public bool IsAccountOperationAllowed(int accountUserId, string accountSessionToken)
         {
-            return accountUserId > 0 && ResolveAllowedAccountUserId(accountSessionToken) == accountUserId;
+            return accountUserId > UnauthenticatedAccountUserId &&
+                ResolveAllowedAccountUserId(accountSessionToken) == accountUserId;
         }
 
         public int ResolveAllowedAccountUserId(string accountSessionToken)
         {
             int accountUserId = _accountSessionRegistry.ResolveAccountUserId(accountSessionToken);
-            if (accountUserId > 0 && ChatInfractionRules.IsAccountBanned(
-                _chatInfractionRepository.GetAccountInfractionState(accountUserId), DateTime.UtcNow))
+            if (accountUserId > UnauthenticatedAccountUserId && ChatInfractionRules.IsAccountBanned(
+                _chatInfractionRepository.GetAccountInfractionState(accountUserId), _systemClock.UtcNow))
             {
                 _logger.Warning(OperationRejectedBannedAccountTemplate, accountUserId);
-                accountUserId = 0;
+                accountUserId = UnauthenticatedAccountUserId;
             }
 
             return accountUserId;

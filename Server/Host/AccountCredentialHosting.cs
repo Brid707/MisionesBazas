@@ -8,6 +8,7 @@ using Application.Ports;
 using Application.UseCases;
 using Host.Security;
 using Infrastructure.Email;
+using Infrastructure.Gameplay;
 using Persistence.Repository;
 using Persistence.Security;
 using Services.Contracts;
@@ -85,7 +86,9 @@ namespace Host
                     Cryptography = new AccountCredentialCryptography(directory),
                     AccountAccess = accessPolicy,
                     BlockedEmails = new BlockedAccountEmailRepository(
-                        loggerFactory.CreateLogger<BlockedAccountEmailRepository>())
+                        loggerFactory.CreateLogger<BlockedAccountEmailRepository>()),
+                    SystemClock = new SystemClock(),
+                    IdentifierGenerator = new GuidIdentifierGenerator()
                 };
                 var coordinator = new AccountCredentialCoordinator(dependencies, sender);
                 var implementation = new AccountCredentialService(coordinator,

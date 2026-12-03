@@ -64,7 +64,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="LobbyHostSelection.cs" />
     <Compile Include="DependencyInjection\DependencyInjectionServiceBehavior.cs" />
     <Compile Include="DependencyInjection\FuncInstanceProvider.cs" />
     <Compile Include="Program.cs" />
@@ -97,6 +96,10 @@
       <Project>{84A9F63D-9B2E-4D1C-8A54-7E319C04E6B2}</Project>
       <Name>Infrastructure.Email</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Infrastructure.Gameplay\Infrastructure.Gameplay.csproj">
+      <Project>{7C4D8E21-6A9B-4F3C-9E12-5B8A3F4D1C2E}</Project>
+      <Name>Infrastructure.Gameplay</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Persistence\Persistence.csproj">
       <Project>{C36681C2-ACEC-4779-B280-E9B8CE8FDAB7}</Project>
       <Name>Persistence</Name>
@@ -113,8 +116,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ProfileImageHosting.cs" />
-    <Compile Include="Gameplay\InMemoryMatchStateStore.cs" />
-    <Compile Include="Gameplay\SecureMissionDeckDealer.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Infrastructure.Moderation\Infrastructure.Moderation.csproj">
@@ -135,7 +136,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Gameplay\MonotonicMatchClock.cs" />
     <Compile Include="Gameplay\MissionTransitionScheduler.cs" />
     <Compile Include="Gameplay\MatchPresenceMonitorScheduler.cs" />
     <Compile Include="LobbyHostingContext.cs" />

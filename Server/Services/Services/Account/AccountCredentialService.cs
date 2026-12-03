@@ -3,7 +3,7 @@ using System.ServiceModel;
 using System.ServiceModel.Channels;
 
 using Application.Models;
-using Application.UseCases;
+using Application.Ports;
 using Domain;
 using Services.Contracts;
 using Services.DataContracts;
@@ -16,10 +16,11 @@ namespace Services.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountCredentialService : IAccountCredentialService
     {
-        private readonly AccountCredentialCoordinator _coordinator;
+        private readonly IAccountCredentialUseCase _coordinator;
         private readonly ILoggerService _logger;
         private readonly AccountCredentialAdmissionGate _admission = new AccountCredentialAdmissionGate();
-        public AccountCredentialService(AccountCredentialCoordinator coordinator, ILoggerService logger)
+
+        public AccountCredentialService(IAccountCredentialUseCase coordinator, ILoggerService logger)
         {
             _coordinator = coordinator;
             _logger = logger;

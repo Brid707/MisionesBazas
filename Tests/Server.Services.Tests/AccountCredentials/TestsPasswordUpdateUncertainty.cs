@@ -23,14 +23,17 @@ namespace Server.Services.Tests
         [TestCase(true)]
         public void ResetPassword_StorageReplyLost_ReportsUnconfirmedResult(bool hasWriteCommitted)
         {
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             var store = new MemoryAccountCredentialChallengeStore();
+            var challengePolicy = new AccountCredentialChallengePolicy(store, systemClock);
             Guid challengeId = Guid.NewGuid();
             DateTime now = DateTime.UtcNow;
             var digest = new byte[]
             {
                 1
             };
-            store.IssueChallenge(new AccountEmailChallengeIssue
+            challengePolicy.IssueChallenge(new AccountEmailChallengeIssue
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -39,7 +42,7 @@ namespace Server.Services.Tests
                 RecipientEmailDigest = digest,
                 RequesterDigest = digest
             }, 7);
-            store.ConfirmChallenge(new AccountEmailChallengeConfirmation
+            challengePolicy.ConfirmChallenge(new AccountEmailChallengeConfirmation
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -58,7 +61,8 @@ namespace Server.Services.Tests
                 Challenges = store,
                 Repository = repository,
                 Cryptography = cryptography,
-                AccountAccess = Substitute.For<IAccountAccessPolicy>()
+                AccountAccess = Substitute.For<IAccountAccessPolicy>(),
+                SystemClock = systemClock
             }, Substitute.For<ITransactionalEmailSender>());
             var service = new AccountCredentialService(coordinator, Substitute.For<ILoggerService>());
             var submission = new global::Services.DataContracts.AccountCredentialSubmission
@@ -77,14 +81,17 @@ namespace Server.Services.Tests
         [TestCase(true)]
         public void ResetPassword_StorageReplyLost_RejectsReusedAuthorization(bool hasWriteCommitted)
         {
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             var store = new MemoryAccountCredentialChallengeStore();
+            var challengePolicy = new AccountCredentialChallengePolicy(store, systemClock);
             Guid challengeId = Guid.NewGuid();
             DateTime now = DateTime.UtcNow;
             var digest = new byte[]
             {
                 1
             };
-            store.IssueChallenge(new AccountEmailChallengeIssue
+            challengePolicy.IssueChallenge(new AccountEmailChallengeIssue
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -93,7 +100,7 @@ namespace Server.Services.Tests
                 RecipientEmailDigest = digest,
                 RequesterDigest = digest
             }, 7);
-            store.ConfirmChallenge(new AccountEmailChallengeConfirmation
+            challengePolicy.ConfirmChallenge(new AccountEmailChallengeConfirmation
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -112,7 +119,8 @@ namespace Server.Services.Tests
                 Challenges = store,
                 Repository = repository,
                 Cryptography = cryptography,
-                AccountAccess = Substitute.For<IAccountAccessPolicy>()
+                AccountAccess = Substitute.For<IAccountAccessPolicy>(),
+                SystemClock = systemClock
             }, Substitute.For<ITransactionalEmailSender>());
             var service = new AccountCredentialService(coordinator, Substitute.For<ILoggerService>());
             var submission = new global::Services.DataContracts.AccountCredentialSubmission
@@ -131,14 +139,17 @@ namespace Server.Services.Tests
         [TestCase(true)]
         public void ResetPassword_StorageReplyLost_DoesNotRepeatPersistence(bool hasWriteCommitted)
         {
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             var store = new MemoryAccountCredentialChallengeStore();
+            var challengePolicy = new AccountCredentialChallengePolicy(store, systemClock);
             Guid challengeId = Guid.NewGuid();
             DateTime now = DateTime.UtcNow;
             var digest = new byte[]
             {
                 1
             };
-            store.IssueChallenge(new AccountEmailChallengeIssue
+            challengePolicy.IssueChallenge(new AccountEmailChallengeIssue
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -147,7 +158,7 @@ namespace Server.Services.Tests
                 RecipientEmailDigest = digest,
                 RequesterDigest = digest
             }, 7);
-            store.ConfirmChallenge(new AccountEmailChallengeConfirmation
+            challengePolicy.ConfirmChallenge(new AccountEmailChallengeConfirmation
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -166,7 +177,8 @@ namespace Server.Services.Tests
                 Challenges = store,
                 Repository = repository,
                 Cryptography = cryptography,
-                AccountAccess = Substitute.For<IAccountAccessPolicy>()
+                AccountAccess = Substitute.For<IAccountAccessPolicy>(),
+                SystemClock = systemClock
             }, Substitute.For<ITransactionalEmailSender>());
             var service = new AccountCredentialService(coordinator, Substitute.For<ILoggerService>());
             var submission = new global::Services.DataContracts.AccountCredentialSubmission
@@ -186,14 +198,17 @@ namespace Server.Services.Tests
         [TestCase(true)]
         public void ResetPassword_StorageReplyLost_PreservesPossibleCommitCount(bool hasWriteCommitted)
         {
+            ISystemClock systemClock = Substitute.For<ISystemClock>();
+            systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             var store = new MemoryAccountCredentialChallengeStore();
+            var challengePolicy = new AccountCredentialChallengePolicy(store, systemClock);
             Guid challengeId = Guid.NewGuid();
             DateTime now = DateTime.UtcNow;
             var digest = new byte[]
             {
                 1
             };
-            store.IssueChallenge(new AccountEmailChallengeIssue
+            challengePolicy.IssueChallenge(new AccountEmailChallengeIssue
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -202,7 +217,7 @@ namespace Server.Services.Tests
                 RecipientEmailDigest = digest,
                 RequesterDigest = digest
             }, 7);
-            store.ConfirmChallenge(new AccountEmailChallengeConfirmation
+            challengePolicy.ConfirmChallenge(new AccountEmailChallengeConfirmation
             {
                 ChallengeId = challengeId,
                 Purpose = AccountCredentialRules.PasswordRecoveryPurpose,
@@ -221,7 +236,8 @@ namespace Server.Services.Tests
                 Challenges = store,
                 Repository = repository,
                 Cryptography = cryptography,
-                AccountAccess = Substitute.For<IAccountAccessPolicy>()
+                AccountAccess = Substitute.For<IAccountAccessPolicy>(),
+                SystemClock = systemClock
             }, Substitute.For<ITransactionalEmailSender>());
             var service = new AccountCredentialService(coordinator, Substitute.For<ILoggerService>());
             var submission = new global::Services.DataContracts.AccountCredentialSubmission

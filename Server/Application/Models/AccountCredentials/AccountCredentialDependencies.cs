@@ -10,5 +10,7 @@ namespace Application.Models
         public IAccountCredentialCryptography Cryptography { get; set; }
         public IAccountAccessPolicy AccountAccess { get; set; }
         public IBlockedAccountEmailRepository BlockedEmails { get; set; }
+        public ISystemClock SystemClock { get; set; }
+        public IIdentifierGenerator IdentifierGenerator { get; set; }
     }
 }

@@ -26,7 +26,15 @@ namespace Server.Application.Tests
             _processor = Substitute.For<IProfileImageProcessor>();
             _storage = Substitute.For<IProfileImageStorage>();
             _repository = Substitute.For<IPlayerProfileRepository>();
-            _imageUseCase = new ProfileImageUseCase(_processor, _storage, _repository);
+            IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
+            identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
+            _imageUseCase = new ProfileImageUseCase(new ProfileImageDependencies
+            {
+                ProfileImageProcessor = _processor,
+                ProfileImageStorage = _storage,
+                PlayerProfileRepository = _repository,
+                IdentifierGenerator = identifierGenerator
+            });
             _profileUseCase = new PlayerProfileUseCase(_repository);
         }
 
