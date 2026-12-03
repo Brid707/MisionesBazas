@@ -46,8 +46,7 @@ namespace View.Services
 
         private readonly ILoggerService _logger;
 
-        public WpfNavigationService()
-            : this(ClientLoggingRuntime.CreateLogger<WpfNavigationService>())
+        public WpfNavigationService() : this(ClientLoggingRuntime.CreateLogger<WpfNavigationService>())
         {
         }
 

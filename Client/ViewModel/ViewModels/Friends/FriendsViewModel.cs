@@ -48,8 +48,8 @@ namespace ViewModel.ViewModels
         /// Initializes a new instance of the <see cref="FriendsViewModel"/> class using default session singletons.
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
-        public FriendsViewModel(ViewModelUiServices uiServices)
-            : this(uiServices, FriendshipSession.Current, LobbySession.Current)
+        public FriendsViewModel(ViewModelUiServices uiServices) : this(uiServices, FriendshipSession.Current,
+            LobbySession.Current)
         {
         }
 
@@ -59,8 +59,8 @@ namespace ViewModel.ViewModels
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         /// <param name="friendshipSession">Active social session providing friendship channels.</param>
         /// <param name="lobbySession">Active lobby session used when dispatching match invitations.</param>
-        public FriendsViewModel(ViewModelUiServices uiServices,
-            IFriendshipSession friendshipSession, ILobbySession lobbySession)
+        public FriendsViewModel(ViewModelUiServices uiServices, IFriendshipSession friendshipSession,
+            ILobbySession lobbySession)
         {
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
@@ -76,8 +76,8 @@ namespace ViewModel.ViewModels
             _isInLobby = false;
             _isFilteringOnlineOnly = false;
 
-            OpenManageFriendRequestsCommand = new AsyncRelayCommand(
-                ExecuteOpenManageFriendRequestsAsync, CanUseSocialFeatures);
+            OpenManageFriendRequestsCommand = new AsyncRelayCommand(ExecuteOpenManageFriendRequestsAsync,
+                CanUseSocialFeatures);
             AddFriendCommand = new RelayCommand(ExecuteAddFriend, CanUseSocialFeatures);
 
             DeleteFriendCommand = new AsyncRelayCommand(ExecuteDeleteFriendAsync);

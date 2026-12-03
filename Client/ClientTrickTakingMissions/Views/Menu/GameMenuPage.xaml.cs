@@ -15,11 +15,8 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="GameMenuPage"/> class with default UI services.
         /// </summary>
-        public GameMenuPage()
-            : this(new GameMenuViewModel(
-                new WpfNavigationService(),
-                LobbySession.Current,
-                ClientLoggingRuntime.CreateLogger<GameMenuViewModel>()))
+        public GameMenuPage() : this(new GameMenuViewModel(new WpfNavigationService(), LobbySession.Current,
+            ClientLoggingRuntime.CreateLogger<GameMenuViewModel>()))
         {
         }
 

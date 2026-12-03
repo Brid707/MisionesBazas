@@ -49,9 +49,7 @@ namespace ViewModel.ViewModels
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         /// <param name="friendshipSession">Active social session providing friend request services.</param>
-        public SendFriendRequestViewModel(
-            ViewModelUiServices uiServices,
-            IFriendshipSession friendshipSession)
+        public SendFriendRequestViewModel(ViewModelUiServices uiServices, IFriendshipSession friendshipSession)
         {
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
