@@ -1,31 +1,48 @@
+using System.Threading.Tasks;
 using System.Windows.Input;
 
+using Model.PlayerProfileService;
+using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
     /// <summary>Shares profile-opening commands and limits guest entry points to the active lobby.</summary>
-    public sealed class PlayerProfileCommands
+    public sealed class PlayerProfileCommands : ViewModelBase
     {
         private const int UnassignedUserId = 0;
 
+        private readonly IDialogService _dialogService;
+        private readonly IPlayerProfileClient _profileClient;
         private readonly IPlayerProfileNavigation _profileNavigation;
         private readonly IUserSession _userSession;
         private readonly ILobbySession _lobbySession;
         private readonly bool _canGuestsAccessLobby;
+        private string _feedbackResourceKey = string.Empty;
+        private int _usernameRevision;
+        private bool _isUsernameLookupInProgress;
 
         public PlayerProfileCommands(PlayerProfileCommandDependencies dependencies)
         {
             _profileNavigation = dependencies?.ProfileNavigation;
+            _profileClient = dependencies?.ProfileClient;
+            _dialogService = dependencies?.DialogService;
             _userSession = dependencies?.UserSession;
             _lobbySession = dependencies?.LobbySession;
             _canGuestsAccessLobby = dependencies != null && dependencies.CanGuestsAccessLobby;
             OpenByUserIdCommand = new RelayCommand(OpenByUserId, CanOpenByUserId);
-            OpenByUsernameCommand = new RelayCommand(OpenByUsername, CanOpenByUsername);
+            OpenByUsernameCommand = new AsyncRelayCommand(OpenByUsernameAsync, CanOpenByUsername);
+        }
+
+        public string FeedbackResourceKey
+        {
+            get => _feedbackResourceKey;
+            private set => SetProperty(ref _feedbackResourceKey, value);
         }
 
         public bool CanUseSocialFeatures => HasRegisteredAccount();
@@ -33,6 +50,19 @@ namespace ViewModel.ViewModels
         public ICommand OpenByUserIdCommand { get; }
 
         public ICommand OpenByUsernameCommand { get; }
+
+        public void NotifyUsernameChanged()
+        {
+            _usernameRevision++;
+            FeedbackResourceKey = string.Empty;
+            NotifyAllCommandsCanExecuteChanged();
+        }
+
+        public void ShowUserNotFound()
+        {
+            FeedbackResourceKey = string.Empty;
+            _dialogService?.ShowWarning(MessageCode.FriendUserNotFound);
+        }
 
         private bool CanOpenByUserId(object parameter)
         {
@@ -46,7 +76,8 @@ namespace ViewModel.ViewModels
 
         private bool CanOpenByUsername(object parameter)
         {
-            return _profileNavigation != null && HasRegisteredAccount() && parameter is string username &&
+            return !_isUsernameLookupInProgress && _profileClient != null && _profileNavigation != null &&
+                HasRegisteredAccount() && parameter is string username &&
                 PlayerProfileLookupRules.IsProfileLookupValid(UnassignedUserId, username.Trim());
         }
 
@@ -58,11 +89,50 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void OpenByUsername(object parameter)
+        public async Task OpenByUsernameAsync(object parameter)
         {
             if (CanOpenByUsername(parameter))
             {
-                _profileNavigation.OpenProfileByUsername(((string)parameter).Trim());
+                int requestedRevision = _usernameRevision;
+                string accountSessionToken = _userSession.CurrentUser.AccountSessionToken;
+                _isUsernameLookupInProgress = true;
+                FeedbackResourceKey = "Profile_Status_Loading";
+                try
+                {
+                    PlayerProfileClientResult result = await _profileClient.GetPublicProfileAsync(
+                        new PublicPlayerProfileLookup
+                        {
+                            ProfileOwnerUsername = ((string)parameter).Trim(),
+                            AccountSessionToken = accountSessionToken
+                        });
+                    if (requestedRevision == _usernameRevision && HasRegisteredAccount() &&
+                        _userSession.CurrentUser.AccountSessionToken == accountSessionToken)
+                    {
+                        CompleteUsernameLookup(result);
+                    }
+                }
+                finally
+                {
+                    _isUsernameLookupInProgress = false;
+                    NotifyAllCommandsCanExecuteChanged();
+                }
+            }
+        }
+
+        private void CompleteUsernameLookup(PlayerProfileClientResult result)
+        {
+            if (result != null && result.IsSuccessful && result.PublicProfile != null)
+            {
+                FeedbackResourceKey = string.Empty;
+                _profileNavigation.OpenLoadedProfile(result.PublicProfile);
+            }
+            else if (result?.FailureReason == PlayerProfileFailureReason.ProfileNotFound)
+            {
+                ShowUserNotFound();
+            }
+            else
+            {
+                FeedbackResourceKey = PlayerProfileViewModel.ResolveFailureFeedback(result);
             }
         }
 

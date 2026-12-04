@@ -989,4 +989,5 @@
   <data name="Distress_Error_SpecialCardNotAllowed" xml:space="preserve"><value>No puedes pasar una K especial. Elige una carta normal.</value></data>
   <data name="Distress_Error_InvalidStepTransition" xml:space="preserve"><value>La votación o el intercambio avanzó a otro paso. Espera a que se actualice la partida.</value></data>
   <data name="Distress_Error_OperationUnavailable" xml:space="preserve"><value>La señal de socorro no está disponible en este momento. Inténtalo de nuevo más tarde.</value></data>
+  <data name="Profile_Lookup_UserNotFound" xml:space="preserve"><value>No encontramos a ese usuario.</value></data>
 </root>

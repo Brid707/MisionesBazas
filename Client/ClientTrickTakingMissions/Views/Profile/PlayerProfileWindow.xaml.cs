@@ -21,7 +21,10 @@ namespace View.Views
 
         private void OnProfileLoaded(object sender, RoutedEventArgs e)
         {
-            _viewModel.ReloadProfileCommand.Execute(null);
+            if (_viewModel.ProfileDetails == null)
+            {
+                _viewModel.ReloadProfileCommand.Execute(null);
+            }
         }
 
         private void OnCloseRequested(object sender, EventArgs e)

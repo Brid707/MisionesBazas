@@ -18,6 +18,7 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class SendFriendRequestViewModel : ViewModelBase
     {
+        private const int TargetUserNotFoundErrorCode = 102;
         private const string LogLoadSentRequestsUnavailable =
             "Could not load sent friend requests for UserId={UserId}: server returned null.";
         private const string LogSendFriendRequestUnavailable =
@@ -54,7 +55,7 @@ namespace ViewModel.ViewModels
             SentRequests = new ObservableCollection<FriendRequestItemViewModel>();
 
             BackCommand = new RelayCommand(ExecuteBack);
-            SendCommand = new AsyncRelayCommand(ExecuteSendAsync);
+            SendCommand = new AsyncRelayCommand(SendRequestAsync);
             CancelSentRequestCommand = new AsyncRelayCommand(ExecuteCancelSentRequestAsync);
 
             _ = LoadSentRequestsAsync();
@@ -74,7 +75,13 @@ namespace ViewModel.ViewModels
         public string Username
         {
             get => _username;
-            set => SetProperty(ref _username, value);
+            set
+            {
+                if (SetProperty(ref _username, value))
+                {
+                    PlayerProfiles.NotifyUsernameChanged();
+                }
+            }
         }
 
         /// <summary>
@@ -137,44 +144,68 @@ namespace ViewModel.ViewModels
             _navigationService.GoBack();
         }
 
-        private async Task ExecuteSendAsync()
+        public async Task SendRequestAsync()
         {
             string trimmedUsername = _username?.Trim();
-
             if (string.IsNullOrWhiteSpace(trimmedUsername))
             {
                 _dialogService.ShowWarning(MessageCode.EmptyFriendUsername);
             }
             else
             {
-                int currentUserId = GetAuthenticatedUserId();
+                await SendToUsernameAsync(trimmedUsername);
+            }
+        }
 
-                if (currentUserId > 0)
-                {
-                    OperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
-                        currentUserId,
-                        trimmedUsername);
+        private async Task SendToUsernameAsync(string targetUsername)
+        {
+            int currentUserId = GetAuthenticatedUserId();
+            if (currentUserId > 0)
+            {
+                OperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
+                    currentUserId, targetUsername);
+                await ApplySendResultAsync(result, currentUserId, targetUsername);
+            }
+            else
+            {
+                _dialogService.ShowWarning(MessageCode.UnexpectedError);
+            }
+        }
 
-                    if (result == null)
-                    {
-                        _logger.Error(LogSendFriendRequestUnavailable, currentUserId);
-                        _dialogService.ShowError(MessageCode.ConnectionFailed);
-                    }
-                    else if (!result.IsSuccess)
-                    {
-                        _logger.Warning(LogSendFriendRequestRejected, currentUserId, result.ErrorCode);
-                        _dialogService.ShowWarning(MessageCode.UnexpectedError);
-                    }
-                    else
-                    {
-                        Username = string.Empty;
-                        await LoadSentRequestsAsync();
-                    }
-                }
-                else
+        private async Task ApplySendResultAsync(OperationResult result, int currentUserId, string targetUsername)
+        {
+            if (result == null)
+            {
+                _logger.Error(LogSendFriendRequestUnavailable, currentUserId);
+                _dialogService.ShowError(MessageCode.ConnectionFailed);
+            }
+            else if (!result.IsSuccess)
+            {
+                _logger.Warning(LogSendFriendRequestRejected, currentUserId, result.ErrorCode);
+                ShowSendRejection(result.ErrorCode, targetUsername);
+            }
+            else
+            {
+                if (Username?.Trim() == targetUsername)
                 {
-                    _dialogService.ShowWarning(MessageCode.UnexpectedError);
+                    Username = string.Empty;
                 }
+                await LoadSentRequestsAsync();
+            }
+        }
+
+        private void ShowSendRejection(int errorCode, string targetUsername)
+        {
+            if (errorCode == TargetUserNotFoundErrorCode)
+            {
+                if (Username?.Trim() == targetUsername)
+                {
+                    PlayerProfiles.ShowUserNotFound();
+                }
+            }
+            else
+            {
+                _dialogService.ShowWarning(MessageCode.UnexpectedError);
             }
         }
 

@@ -78,12 +78,17 @@ namespace View.Composition
             });
         }
 
-        public PlayerProfileWindow CreatePublicProfileWindowByUsername(string profileOwnerUsername)
+        public PlayerProfileWindow CreateLoadedPublicProfileWindow(PublicPlayerProfileDetails profile)
         {
-            return CreatePublicProfileWindow(new PublicPlayerProfileLookup
+            PlayerProfileWindow window = CreatePublicProfileWindow(new PublicPlayerProfileLookup
             {
-                ProfileOwnerUsername = profileOwnerUsername
+                ProfileOwnerUserId = profile.ProfileOwnerUserId
             });
+            ((PlayerProfileViewModel)window.DataContext).ApplyPublicProfile(new PlayerProfileClientResult
+            {
+                PublicProfile = profile
+            });
+            return window;
         }
 
         private PlayerProfileWindow CreatePublicProfileWindow(PublicPlayerProfileLookup profileLookup)

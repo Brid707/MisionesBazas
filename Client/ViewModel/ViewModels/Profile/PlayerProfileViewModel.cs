@@ -106,7 +106,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ApplyPublicProfile(PlayerProfileClientResult profileResult)
+        public void ApplyPublicProfile(PlayerProfileClientResult profileResult)
         {
             if (!_isDisposed)
             {
@@ -120,13 +120,18 @@ namespace ViewModel.ViewModels
                 else
                 {
                     ClearProfile();
-                    string transportFeedbackKey = profileResult != null
-                        ? ResolveTransportFeedbackKey(profileResult.TransportErrorKind)
-                        : null;
-                    string failureReasonName = profileResult?.FailureReason?.ToString() ?? ProfileUnavailableReason;
-                    FeedbackResourceKey = transportFeedbackKey ?? FeedbackKeyPrefix + failureReasonName;
+                    FeedbackResourceKey = ResolveFailureFeedback(profileResult);
                 }
             }
+        }
+
+        public static string ResolveFailureFeedback(PlayerProfileClientResult profileResult)
+        {
+            string transportFeedbackKey = profileResult != null
+                ? ResolveTransportFeedbackKey(profileResult.TransportErrorKind)
+                : null;
+            string failureReasonName = profileResult?.FailureReason?.ToString() ?? ProfileUnavailableReason;
+            return transportFeedbackKey ?? FeedbackKeyPrefix + failureReasonName;
         }
 
         private static string ResolveTransportFeedbackKey(PlayerProfileTransportErrorKind transportErrorKind)

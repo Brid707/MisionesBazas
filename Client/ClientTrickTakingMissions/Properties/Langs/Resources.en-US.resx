@@ -989,4 +989,5 @@
   <data name="Distress_Error_SpecialCardNotAllowed" xml:space="preserve"><value>You cannot pass a special K card. Choose a normal card.</value></data>
   <data name="Distress_Error_InvalidStepTransition" xml:space="preserve"><value>The vote or exchange moved to another step. Wait for the match to refresh.</value></data>
   <data name="Distress_Error_OperationUnavailable" xml:space="preserve"><value>The distress signal is unavailable right now. Please try again later.</value></data>
+  <data name="Profile_Lookup_UserNotFound" xml:space="preserve"><value>User not found.</value></data>
 </root>

@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Windows;
 
+using Model.PlayerProfileService;
 using View.Composition;
 using View.Views;
 using ViewModel.Services;
@@ -18,12 +19,12 @@ namespace View.Services
             }
         }
 
-        public void OpenProfileByUsername(string profileOwnerUsername)
+        public void OpenLoadedProfile(PublicPlayerProfileDetails profile)
         {
             if (ClientCompositionRoot.Current != null)
             {
                 ShowProfileDialog(
-                    ClientCompositionRoot.Current.CreatePublicProfileWindowByUsername(profileOwnerUsername));
+                    ClientCompositionRoot.Current.CreateLoadedPublicProfileWindow(profile));
             }
         }
 

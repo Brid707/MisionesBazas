@@ -36,6 +36,7 @@
     <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
     <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
     <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
+    <Compile Include="PlayerProfiles\TestsUsernameProfileLookup.cs" />
     <Compile Include="Match\TestsMatchBoardReconnection.cs" />
   </ItemGroup>
   <ItemGroup>
