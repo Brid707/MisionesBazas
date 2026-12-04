@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
@@ -30,13 +29,14 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(CommunicationRuleType.DisruptionUntilTrick2, TrickThree)]
         [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickThree)]
         [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickFour)]
-        public void GetAvailabilityRejection_AllowedTrickAndState_ReturnsNone(
-            CommunicationRuleType communicationRule,
+        public void GetAvailabilityRejection_AllowedTrickAndState_ReturnsNone(CommunicationRuleType communicationRule,
             int currentTrickNumber)
         {
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: communicationRule,
-                currentTrickNumber: currentTrickNumber);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = communicationRule,
+                CurrentTrickNumber = currentTrickNumber
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -48,12 +48,13 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickOne)]
         [TestCase(CommunicationRuleType.DisruptionUntilTrick3, TrickTwo)]
         public void GetAvailabilityRejection_DisruptedTrick_ReturnsDisruptedUntilTrick(
-            CommunicationRuleType communicationRule,
-            int currentTrickNumber)
+            CommunicationRuleType communicationRule, int currentTrickNumber)
         {
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: communicationRule,
-                currentTrickNumber: currentTrickNumber);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = communicationRule,
+                CurrentTrickNumber = currentTrickNumber
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -63,7 +64,10 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetAvailabilityRejection_TrickInProgress_ReturnsCannotCommunicateDuringActiveTrick()
         {
-            RadioCommunicationContext context = CreateContext(isTrickInProgress: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                IsTrickInProgress = true
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -73,7 +77,10 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetAvailabilityRejection_SilencedByCaptain_ReturnsSilencedByCaptain()
         {
-            RadioCommunicationContext context = CreateContext(isSilencedByCaptain: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                IsSilencedByCaptain = true
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -83,7 +90,10 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetAvailabilityRejection_AlreadyCommunicated_ReturnsAlreadyCommunicatedThisAttempt()
         {
-            RadioCommunicationContext context = CreateContext(hasCommunicatedThisAttempt: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HasCommunicatedThisAttempt = true
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -93,10 +103,12 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetAvailabilityRejection_DisruptedAndTrickInProgress_PrioritizesActiveTrick()
         {
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: CommunicationRuleType.DisruptionUntilTrick3,
-                currentTrickNumber: TrickOne,
-                isTrickInProgress: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = CommunicationRuleType.DisruptionUntilTrick3,
+                CurrentTrickNumber = TrickOne,
+                IsTrickInProgress = true
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -106,9 +118,11 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetAvailabilityRejection_TrickInProgressAndSilenced_PrioritizesSilencedByCaptain()
         {
-            RadioCommunicationContext context = CreateContext(
-                isTrickInProgress: true,
-                isSilencedByCaptain: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                IsTrickInProgress = true,
+                IsSilencedByCaptain = true
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -118,12 +132,14 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetAvailabilityRejection_AllAvailabilityFlagsSet_PrioritizesAlreadyCommunicated()
         {
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: CommunicationRuleType.DisruptionUntilTrick3,
-                currentTrickNumber: TrickOne,
-                isTrickInProgress: true,
-                isSilencedByCaptain: true,
-                hasCommunicatedThisAttempt: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = CommunicationRuleType.DisruptionUntilTrick3,
+                CurrentTrickNumber = TrickOne,
+                IsTrickInProgress = true,
+                IsSilencedByCaptain = true,
+                HasCommunicatedThisAttempt = true
+            }.Build();
 
             RadioCommunicationRejectionReason reason = RadioCommunicationRules.GetAvailabilityRejection(context);
 
@@ -133,7 +149,10 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_AvailabilityBlocked_IsNotValid()
         {
-            RadioCommunicationContext context = CreateContext(isTrickInProgress: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                IsTrickInProgress = true
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -143,7 +162,10 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_AvailabilityBlocked_ReturnsNoneResolvedPosition()
         {
-            RadioCommunicationContext context = CreateContext(isTrickInProgress: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                IsTrickInProgress = true
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -153,7 +175,10 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_AvailabilityBlocked_PropagatesAvailabilityReason()
         {
-            RadioCommunicationContext context = CreateContext(isSilencedByCaptain: true);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                IsSilencedByCaptain = true
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -165,11 +190,9 @@ namespace Shared.Rules.Tests.Rules
         {
             RadioCommunicationContext context = new RadioCommunicationContext
             {
-                CurrentTrickNumber = TrickOne,
-                CommunicationRule = CommunicationRuleType.Standard,
+                CurrentTrickNumber = TrickOne, CommunicationRule = CommunicationRuleType.Standard,
                 HandCards = new[] { DeckRules.GetCardById(DiamondFiveCardId) },
-                CardToCommunicate = null,
-                SelectedPosition = RadioTokenPosition.Only
+                CardToCommunicate = null, SelectedPosition = RadioTokenPosition.Only
             };
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
@@ -182,11 +205,8 @@ namespace Shared.Rules.Tests.Rules
         {
             RadioCommunicationContext context = new RadioCommunicationContext
             {
-                CurrentTrickNumber = TrickOne,
-                CommunicationRule = CommunicationRuleType.Standard,
-                HandCards = null,
-                CardToCommunicate = DeckRules.GetCardById(DiamondFiveCardId),
-                SelectedPosition = RadioTokenPosition.Only
+                CurrentTrickNumber = TrickOne, CommunicationRule = CommunicationRuleType.Standard, HandCards = null,
+                CardToCommunicate = DeckRules.GetCardById(DiamondFiveCardId), SelectedPosition = RadioTokenPosition.Only
             };
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
@@ -197,13 +217,14 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidateCommunication_CardMissingFromHand_ReturnsCardNotInHand()
         {
-            RadioCommunicationContext context = CreateContext(
-                handCards: new[]
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = new[]
                 {
-                    DeckRules.GetCardById(DiamondTwoCardId),
-                    DeckRules.GetCardById(ClubOneCardId)
+                    DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(ClubOneCardId)
                 },
-                cardToCommunicate: DeckRules.GetCardById(DiamondFiveCardId));
+                CardToCommunicate = DeckRules.GetCardById(DiamondFiveCardId)
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -214,10 +235,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_SpecialCardInHand_ReturnsSpecialCardNotAllowed()
         {
             Card specialCard = DeckRules.GetCardById(SpecialSpadeCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: new[] { DeckRules.GetCardById(DiamondTwoCardId), specialCard },
-                cardToCommunicate: specialCard,
-                selectedPosition: RadioTokenPosition.Only);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = new[] { DeckRules.GetCardById(DiamondTwoCardId), specialCard },
+                CardToCommunicate = specialCard,
+                SelectedPosition = RadioTokenPosition.Only
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -228,10 +251,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_SingleCardOfSuitWithOnlyPosition_IsValid()
         {
             Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
-                cardToCommunicate: onlyDiamond,
-                selectedPosition: RadioTokenPosition.Only);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
+                CardToCommunicate = onlyDiamond,
+                SelectedPosition = RadioTokenPosition.Only
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -242,10 +267,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_SingleCardOfSuitWithOnlyPosition_ResolvesOnlyPosition()
         {
             Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
-                cardToCommunicate: onlyDiamond,
-                selectedPosition: RadioTokenPosition.Only);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
+                CardToCommunicate = onlyDiamond,
+                SelectedPosition = RadioTokenPosition.Only
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -256,10 +283,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_SingleCardOfSuitWithOnlyPosition_ReturnsNoneRejectionReason()
         {
             Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
-                cardToCommunicate: onlyDiamond,
-                selectedPosition: RadioTokenPosition.Only);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
+                CardToCommunicate = onlyDiamond,
+                SelectedPosition = RadioTokenPosition.Only
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -274,15 +303,16 @@ namespace Shared.Rules.Tests.Rules
             RadioTokenPosition selectedPosition)
         {
             Card onlyDiamond = DeckRules.GetCardById(DiamondFourCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
-                cardToCommunicate: onlyDiamond,
-                selectedPosition: selectedPosition);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = new[] { onlyDiamond, DeckRules.GetCardById(ClubThreeCardId) },
+                CardToCommunicate = onlyDiamond,
+                SelectedPosition = selectedPosition
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
-            Assert.That(
-                result.RejectionReason,
+            Assert.That(result.RejectionReason,
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
@@ -290,10 +320,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_HighestCardInSuitWithHighestPosition_IsValid()
         {
             Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: highestDiamond,
-                selectedPosition: RadioTokenPosition.Highest);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = highestDiamond,
+                SelectedPosition = RadioTokenPosition.Highest
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -304,10 +336,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_HighestCardInSuitWithHighestPosition_ResolvesHighestPosition()
         {
             Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: highestDiamond,
-                selectedPosition: RadioTokenPosition.Highest);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = highestDiamond,
+                SelectedPosition = RadioTokenPosition.Highest
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -321,15 +355,16 @@ namespace Shared.Rules.Tests.Rules
             RadioTokenPosition selectedPosition)
         {
             Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: highestDiamond,
-                selectedPosition: selectedPosition);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = highestDiamond,
+                SelectedPosition = selectedPosition
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
-            Assert.That(
-                result.RejectionReason,
+            Assert.That(result.RejectionReason,
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
@@ -337,10 +372,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_LowestCardInSuitWithLowestPosition_IsValid()
         {
             Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: lowestDiamond,
-                selectedPosition: RadioTokenPosition.Lowest);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = lowestDiamond,
+                SelectedPosition = RadioTokenPosition.Lowest
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -351,10 +388,12 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_LowestCardInSuitWithLowestPosition_ResolvesLowestPosition()
         {
             Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: lowestDiamond,
-                selectedPosition: RadioTokenPosition.Lowest);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = lowestDiamond,
+                SelectedPosition = RadioTokenPosition.Lowest
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -368,15 +407,16 @@ namespace Shared.Rules.Tests.Rules
             RadioTokenPosition selectedPosition)
         {
             Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: lowestDiamond,
-                selectedPosition: selectedPosition);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = lowestDiamond,
+                SelectedPosition = selectedPosition
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
-            Assert.That(
-                result.RejectionReason,
+            Assert.That(result.RejectionReason,
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
@@ -388,15 +428,16 @@ namespace Shared.Rules.Tests.Rules
             RadioTokenPosition selectedPosition)
         {
             Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
-            RadioCommunicationContext context = CreateContext(
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: middleDiamond,
-                selectedPosition: selectedPosition);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = middleDiamond,
+                SelectedPosition = selectedPosition
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
-            Assert.That(
-                result.RejectionReason,
+            Assert.That(result.RejectionReason,
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
@@ -406,11 +447,13 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_InterferenceModeWithEligibleCardAndInterferencePosition_IsValid(int cardId)
         {
             Card candidateCard = DeckRules.GetCardById(cardId);
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: CommunicationRuleType.Interference,
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: candidateCard,
-                selectedPosition: RadioTokenPosition.Interference);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = CommunicationRuleType.Interference,
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = candidateCard,
+                SelectedPosition = RadioTokenPosition.Interference
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -421,11 +464,13 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_InterferenceModeWithEligibleCard_ResolvesInterferencePosition()
         {
             Card candidateCard = DeckRules.GetCardById(DiamondEightCardId);
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: CommunicationRuleType.Interference,
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: candidateCard,
-                selectedPosition: RadioTokenPosition.Interference);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = CommunicationRuleType.Interference,
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = candidateCard,
+                SelectedPosition = RadioTokenPosition.Interference
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
@@ -439,16 +484,17 @@ namespace Shared.Rules.Tests.Rules
             RadioTokenPosition selectedPosition)
         {
             Card candidateCard = DeckRules.GetCardById(DiamondEightCardId);
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: CommunicationRuleType.Interference,
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: candidateCard,
-                selectedPosition: selectedPosition);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = CommunicationRuleType.Interference,
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = candidateCard,
+                SelectedPosition = selectedPosition
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
-            Assert.That(
-                result.RejectionReason,
+            Assert.That(result.RejectionReason,
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
@@ -456,26 +502,25 @@ namespace Shared.Rules.Tests.Rules
         public void ValidateCommunication_InterferenceModeWithMiddleCard_ReturnsInvalidTokenPositionForCard()
         {
             Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
-            RadioCommunicationContext context = CreateContext(
-                communicationRule: CommunicationRuleType.Interference,
-                handCards: CreateDiamondSpreadHand(),
-                cardToCommunicate: middleDiamond,
-                selectedPosition: RadioTokenPosition.Interference);
+            RadioCommunicationContext context = new RadioContextBuilder
+            {
+                CommunicationRule = CommunicationRuleType.Interference,
+                HandCards = CreateDiamondSpreadHand(),
+                CardToCommunicate = middleDiamond,
+                SelectedPosition = RadioTokenPosition.Interference
+            }.Build();
 
             RadioCommunicationValidationResult result = RadioCommunicationRules.ValidateCommunication(context);
 
-            Assert.That(
-                result.RejectionReason,
+            Assert.That(result.RejectionReason,
                 Is.EqualTo(RadioCommunicationRejectionReason.InvalidTokenPositionForCard));
         }
 
         [Test]
         public void GetValidPositionsForCard_NullHandCards_ReturnsEmptyCollection()
         {
-            IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                null,
-                DeckRules.GetCardById(DiamondTwoCardId),
-                CommunicationRuleType.Standard);
+            IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(null,
+                DeckRules.GetCardById(DiamondTwoCardId), CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
         }
@@ -484,9 +529,7 @@ namespace Shared.Rules.Tests.Rules
         public void GetValidPositionsForCard_NullCandidateCard_ReturnsEmptyCollection()
         {
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                null,
-                CommunicationRuleType.Standard);
+                CreateDiamondSpreadHand(), null, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
         }
@@ -497,10 +540,8 @@ namespace Shared.Rules.Tests.Rules
             Card specialCard = DeckRules.GetCardById(SpecialSpadeCardId);
             Card[] hand = { DeckRules.GetCardById(DiamondTwoCardId), specialCard };
 
-            IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                hand,
-                specialCard,
-                CommunicationRuleType.Standard);
+            IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(hand,
+                specialCard, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
         }
@@ -509,9 +550,7 @@ namespace Shared.Rules.Tests.Rules
         public void GetValidPositionsForCard_CardNotInHand_ReturnsEmptyCollection()
         {
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                DeckRules.GetCardById(HeartOneCardId),
-                CommunicationRuleType.Standard);
+                CreateDiamondSpreadHand(), DeckRules.GetCardById(HeartOneCardId), CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
         }
@@ -522,9 +561,7 @@ namespace Shared.Rules.Tests.Rules
             Card singleClub = DeckRules.GetCardById(ClubThreeCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                singleClub,
-                CommunicationRuleType.Standard);
+                CreateDiamondSpreadHand(), singleClub, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.EqualTo(new[] { RadioTokenPosition.Only }));
         }
@@ -535,9 +572,7 @@ namespace Shared.Rules.Tests.Rules
             Card highestDiamond = DeckRules.GetCardById(DiamondEightCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                highestDiamond,
-                CommunicationRuleType.Standard);
+                CreateDiamondSpreadHand(), highestDiamond, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.EqualTo(new[] { RadioTokenPosition.Highest }));
         }
@@ -548,9 +583,7 @@ namespace Shared.Rules.Tests.Rules
             Card lowestDiamond = DeckRules.GetCardById(DiamondTwoCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                lowestDiamond,
-                CommunicationRuleType.Standard);
+                CreateDiamondSpreadHand(), lowestDiamond, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.EqualTo(new[] { RadioTokenPosition.Lowest }));
         }
@@ -561,9 +594,7 @@ namespace Shared.Rules.Tests.Rules
             Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                middleDiamond,
-                CommunicationRuleType.Standard);
+                CreateDiamondSpreadHand(), middleDiamond, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
         }
@@ -576,9 +607,7 @@ namespace Shared.Rules.Tests.Rules
             Card candidateCard = DeckRules.GetCardById(cardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                candidateCard,
-                CommunicationRuleType.Interference);
+                CreateDiamondSpreadHand(), candidateCard, CommunicationRuleType.Interference);
 
             Assert.That(positions, Is.EqualTo(new[] { RadioTokenPosition.Interference }));
         }
@@ -589,9 +618,7 @@ namespace Shared.Rules.Tests.Rules
             Card middleDiamond = DeckRules.GetCardById(DiamondFiveCardId);
 
             IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRules.GetValidPositionsForCard(
-                CreateDiamondSpreadHand(),
-                middleDiamond,
-                CommunicationRuleType.Interference);
+                CreateDiamondSpreadHand(), middleDiamond, CommunicationRuleType.Interference);
 
             Assert.That(positions, Is.Empty);
         }
@@ -600,35 +627,36 @@ namespace Shared.Rules.Tests.Rules
         {
             return new[]
             {
-                DeckRules.GetCardById(DiamondTwoCardId),
-                DeckRules.GetCardById(DiamondFiveCardId),
-                DeckRules.GetCardById(DiamondEightCardId),
-                DeckRules.GetCardById(ClubThreeCardId)
+                DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(DiamondFiveCardId),
+                DeckRules.GetCardById(DiamondEightCardId), DeckRules.GetCardById(ClubThreeCardId)
             };
         }
 
-        private static RadioCommunicationContext CreateContext(
-            int currentTrickNumber = TrickOne,
-            bool isTrickInProgress = false,
-            bool hasCommunicatedThisAttempt = false,
-            bool isSilencedByCaptain = false,
-            CommunicationRuleType communicationRule = CommunicationRuleType.Standard,
-            IReadOnlyList<Card> handCards = null,
-            Card cardToCommunicate = null,
-            RadioTokenPosition selectedPosition = RadioTokenPosition.Only)
+        private sealed class RadioContextBuilder
         {
-            Card defaultCard = DeckRules.GetCardById(ClubThreeCardId);
-            return new RadioCommunicationContext
+            public int CurrentTrickNumber { get; set; } = TrickOne;
+            public bool IsTrickInProgress { get; set; }
+            public bool HasCommunicatedThisAttempt { get; set; }
+            public bool IsSilencedByCaptain { get; set; }
+            public CommunicationRuleType CommunicationRule { get; set; } = CommunicationRuleType.Standard;
+            public IReadOnlyList<Card> HandCards { get; set; } = new[] { DeckRules.GetCardById(ClubThreeCardId) };
+            public Card CardToCommunicate { get; set; } = DeckRules.GetCardById(ClubThreeCardId);
+            public RadioTokenPosition SelectedPosition { get; set; } = RadioTokenPosition.Only;
+
+            public RadioCommunicationContext Build()
             {
-                CurrentTrickNumber = currentTrickNumber,
-                IsTrickInProgress = isTrickInProgress,
-                HasCommunicatedThisAttempt = hasCommunicatedThisAttempt,
-                IsSilencedByCaptain = isSilencedByCaptain,
-                CommunicationRule = communicationRule,
-                HandCards = handCards ?? new[] { defaultCard },
-                CardToCommunicate = cardToCommunicate ?? defaultCard,
-                SelectedPosition = selectedPosition
-            };
+                return new RadioCommunicationContext
+                {
+                    CurrentTrickNumber = CurrentTrickNumber,
+                    IsTrickInProgress = IsTrickInProgress,
+                    HasCommunicatedThisAttempt = HasCommunicatedThisAttempt,
+                    IsSilencedByCaptain = IsSilencedByCaptain,
+                    CommunicationRule = CommunicationRule,
+                    HandCards = HandCards,
+                    CardToCommunicate = CardToCommunicate,
+                    SelectedPosition = SelectedPosition
+                };
+            }
         }
     }
 }

@@ -20,8 +20,7 @@ namespace Shared.Rules.Tests.Rules
 
         [TestCase(FirstPositiveUserId, null)]
         [TestCase(SamplePositiveUserId, EmptyUsername)]
-        public void IsProfileLookupValid_PositiveUserIdWithoutUsername_ReturnsTrue(
-            int profileOwnerUserId,
+        public void IsProfileLookupValid_PositiveUserIdWithoutUsername_ReturnsTrue(int profileOwnerUserId,
             string profileOwnerUsername)
         {
             bool isValid = PlayerProfileLookupRules.IsProfileLookupValid(profileOwnerUserId, profileOwnerUsername);
@@ -31,8 +30,7 @@ namespace Shared.Rules.Tests.Rules
 
         [TestCase(FirstPositiveUserId, SampleUsername)]
         [TestCase(SamplePositiveUserId, SingleSpaceUsername)]
-        public void IsProfileLookupValid_PositiveUserIdWithUsername_ReturnsFalse(
-            int profileOwnerUserId,
+        public void IsProfileLookupValid_PositiveUserIdWithUsername_ReturnsFalse(int profileOwnerUserId,
             string profileOwnerUsername)
         {
             bool isValid = PlayerProfileLookupRules.IsProfileLookupValid(profileOwnerUserId, profileOwnerUsername);
@@ -51,8 +49,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsProfileLookupValid_ZeroUserIdWithExactMaximumUsernameLength_ReturnsTrue()
         {
-            string boundaryUsername = new string(
-                UsernameFillChar,
+            string boundaryUsername = new string(UsernameFillChar,
                 PlayerProfileLookupRules.MaximumProfileUsernameLength);
 
             bool isValid = PlayerProfileLookupRules.IsProfileLookupValid(ZeroUserId, boundaryUsername);
@@ -63,8 +60,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsProfileLookupValid_ZeroUserIdWithOversizedUsername_ReturnsFalse()
         {
-            string oversizedUsername = new string(
-                UsernameFillChar,
+            string oversizedUsername = new string(UsernameFillChar,
                 PlayerProfileLookupRules.MaximumProfileUsernameLength + OverflowDelta);
 
             bool isValid = PlayerProfileLookupRules.IsProfileLookupValid(ZeroUserId, oversizedUsername);
@@ -85,8 +81,7 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(NegativeUserId, null)]
         [TestCase(NegativeUserId, EmptyUsername)]
         [TestCase(NegativeUserId, SampleUsername)]
-        public void IsProfileLookupValid_NegativeUserId_ReturnsFalse(
-            int profileOwnerUserId,
+        public void IsProfileLookupValid_NegativeUserId_ReturnsFalse(int profileOwnerUserId,
             string profileOwnerUsername)
         {
             bool isValid = PlayerProfileLookupRules.IsProfileLookupValid(profileOwnerUserId, profileOwnerUsername);

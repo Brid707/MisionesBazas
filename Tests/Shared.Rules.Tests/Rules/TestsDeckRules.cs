@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
@@ -174,9 +173,7 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(SpecialHeartCardId, SpecialCardSymbol.Heart)]
         [TestCase(SpecialClubCardId, SpecialCardSymbol.Club)]
         [TestCase(SpecialDiamondCardId, SpecialCardSymbol.Diamond)]
-        public void GetCardById_ValidCardId_ReturnsExpectedSpecialSymbol(
-            int cardId,
-            SpecialCardSymbol expectedSymbol)
+        public void GetCardById_ValidCardId_ReturnsExpectedSpecialSymbol(int cardId, SpecialCardSymbol expectedSymbol)
         {
             Card card = DeckRules.GetCardById(cardId);
 
@@ -190,8 +187,7 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(int.MaxValue)]
         public void GetCardById_OutOfRangeCardId_ThrowsArgumentOutOfRangeException(int invalidCardId)
         {
-            Assert.That(
-                (TestDelegate)(() => DeckRules.GetCardById(invalidCardId)),
+            Assert.That((TestDelegate)(() => DeckRules.GetCardById(invalidCardId)),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
     }

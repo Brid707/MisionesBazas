@@ -32,7 +32,18 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Match\TestsMissionRules.cs" />
+    <Compile Include="Account\TestsUserAccountRules.cs" />
+    <Compile Include="ChatModeration\TestsChatInfractionRules.cs" />
+    <Compile Include="ChatModeration\TestsChatMessageModerator.cs" />
+    <Compile Include="ChatModeration\TestsChatMessageTextNormalizer.cs" />
+    <Compile Include="Lobby\TestsGuestIdentityRules.cs" />
+    <Compile Include="Lobby\TestsLobbyCodeRules.cs" />
+    <Compile Include="Lobby\TestsLobbyRoomRules.cs" />
+    <Compile Include="Match\TestsDeckDealRules.cs" />
+    <Compile Include="Match\TestsDisconnectionPolicyRules.cs" />
+    <Compile Include="Match\TestsMissionEvaluationRules.cs" />
+    <Compile Include="Match\TestsMissionObjectiveDealRules.cs" />
+    <Compile Include="Match\TestsMissionProgressionRules.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />

@@ -86,8 +86,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsEmailValid_ExactMaximumEmailLength_ReturnsTrue()
         {
-            string localPart = new string(
-                EmailFillChar,
+            string localPart = new string(EmailFillChar,
                 AccountCredentialRules.MaximumEmailLength - ExampleDomain.Length);
             string boundaryEmail = localPart + ExampleDomain;
 
@@ -99,8 +98,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsEmailValid_ExceedingMaximumEmailLength_ReturnsFalse()
         {
-            string localPart = new string(
-                EmailFillChar,
+            string localPart = new string(EmailFillChar,
                 AccountCredentialRules.MaximumEmailLength - ExampleDomain.Length + OverflowDelta);
             string oversizedEmail = localPart + ExampleDomain;
 

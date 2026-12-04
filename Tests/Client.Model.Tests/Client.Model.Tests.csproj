@@ -32,10 +32,13 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AccountCredentials\TestsCredentialClientFailures.cs" />
-    <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
-    <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
-    <Compile Include="Security\TestsClientTransportSecurity.cs" />
+    <Compile Include="AccountCredentials\TestsAccountCredentialClient.cs" />
+    <Compile Include="AccountCredentials\TestsGameChannelCloser.cs" />
+    <Compile Include="PlayerProfiles\TestsPlayerProfileClient.cs" />
+    <Compile Include="PlayerProfiles\TestsProfileImageClient.cs" />
+    <Compile Include="Security\TestsAccountManagementClient.cs" />
+    <Compile Include="Security\TestsClientAppConfig.cs" />
+    <Compile Include="Security\TestsServerEndpointConfig.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
@@ -43,6 +46,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
+    <Compile Include="..\Support\RepositoryPathResolver.cs"><Link>Support\RepositoryPathResolver.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

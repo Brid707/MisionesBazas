@@ -32,11 +32,12 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AccountCredentials\TestsCredentialClientFailures.cs" />
-    <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
-    <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />
-    <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
-    <Compile Include="Match\TestsMatchBoardReconnection.cs" />
+    <Compile Include="AccountCredentials\TestsAccountPasswordEntryViewModel.cs" />
+    <Compile Include="AccountCredentials\TestsEmailChallengeViewModel.cs" />
+    <Compile Include="AccountCredentials\TestsLoginViewModel.cs" />
+    <Compile Include="Match\TestsMatchBoardViewModel.cs" />
+    <Compile Include="PlayerProfiles\TestsPlayerProfileViewModel.cs" />
+    <Compile Include="PlayerProfiles\TestsProfileImageViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />

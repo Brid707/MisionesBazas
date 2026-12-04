@@ -1,5 +1,4 @@
 using System;
-
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Models;
 using TrickTakingMissions.Rules.Rules;

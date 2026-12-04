@@ -32,8 +32,8 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AccountCredentials\TestsCredentialDeliveryFailures.cs" />
     <Compile Include="AccountCredentials\TestsMemoryAccountCredentialChallengeStore.cs" />
+    <Compile Include="AccountCredentials\TestsSmtpTransactionalEmailSender.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
