@@ -35,13 +35,21 @@
     <Compile Include="AccountCredentials\TestsAccountPasswordEntryViewModel.cs" />
     <Compile Include="AccountCredentials\TestsEmailChallengeViewModel.cs" />
     <Compile Include="AccountCredentials\TestsLoginViewModel.cs" />
+    <Compile Include="AccountCredentials\TestsRegisterAndForgotPasswordViewModels.cs" />
+    <Compile Include="Base\TestsViewModelBaseAndCommands.cs" />
+    <Compile Include="Friends\TestsFriendsAndRequestsViewModels.cs" />
+    <Compile Include="Lobby\TestsLobbyChatViewModel.cs" />
+    <Compile Include="Lobby\TestsLobbyViewModel.cs" />
     <Compile Include="Match\TestsMatchBoardViewModel.cs" />
+    <Compile Include="Menu\TestsMenuAndWindowViewModels.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileViewModel.cs" />
+    <Compile Include="PlayerProfiles\TestsProfileAndBiographyViewModels.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>

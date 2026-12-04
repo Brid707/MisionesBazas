@@ -1,0 +1,543 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using Model.Services;
+using Model.Session;
+using NSubstitute;
+using NUnit.Framework;
+using TrickTakingMissions.Logging.Abstractions.Ports;
+using ViewModel.Constants;
+using ViewModel.Models;
+using ViewModel.Services;
+using ViewModel.ViewModels;
+using FriendContract = Model.IFriendShipService;
+using RequestContract = Model.IFriendsRequestService;
+
+namespace Client.ViewModel.Tests.Friends
+{
+    [TestFixture]
+    public sealed class TestsFriendsAndRequestsViewModels
+    {
+        private const string CurrentUsername = "pilot_host";
+        private const string AccountSessionToken = "registered-token";
+        private const string TargetUsername = "pilot_friend";
+        private const string PaddedTargetUsername = "  pilot_friend  ";
+        private const string SecondFriendUsername = "pilot_second";
+        private const string LobbyCode = "FRD14";
+
+        private const int CurrentUserId = 101;
+        private const int TargetUserId = 102;
+        private const int SecondFriendUserId = 103;
+        private const int LobbyFullErrorCode = 104;
+        private const int GenericErrorCode = 500;
+        private const int FourPlayerLimit = 4;
+        private const int FiveMissions = 5;
+        private const int ZeroCount = 0;
+        private const int SingleItemCount = 1;
+        private const int TwoItemsCount = 2;
+
+        private INavigationService _navigationService;
+        private IDialogService _dialogService;
+        private ILoggerService _logger;
+        private IUserSession _userSession;
+        private IFriendshipSession _friendshipSession;
+        private IFriendshipClient _friendshipClient;
+        private IFriendsRequestClient _requestClient;
+        private ILobbySession _lobbySession;
+        private ILobbyClient _lobbyClient;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _navigationService = Substitute.For<INavigationService>();
+            _dialogService = Substitute.For<IDialogService>();
+            _logger = Substitute.For<ILoggerService>();
+            _userSession = Substitute.For<IUserSession>();
+            _userSession.IsAuthenticated.Returns(true);
+            _userSession.EnsureActiveUserId().Returns(CurrentUserId);
+            _userSession.CurrentUser.Returns(new UserSessionData
+            {
+                IdUser = CurrentUserId,
+                Username = CurrentUsername,
+                AccountSessionToken = AccountSessionToken
+            });
+            _friendshipClient = Substitute.For<IFriendshipClient>();
+            _friendshipClient.SubscribeSocialEventsAsync(CurrentUserId).Returns(Task.CompletedTask);
+            _friendshipClient.GetFriendsListByUserIdAsync(CurrentUserId)
+                .Returns(Task.FromResult<IList<FriendContract.Friend>>(new List<FriendContract.Friend>()));
+            _requestClient = Substitute.For<IFriendsRequestClient>();
+            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId)
+                .Returns(Task.FromResult<IList<RequestContract.FriendRequest>>(
+                    new List<RequestContract.FriendRequest>()));
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId)
+                .Returns(Task.FromResult<IList<RequestContract.FriendRequest>>(
+                    new List<RequestContract.FriendRequest>()));
+            _friendshipSession = Substitute.For<IFriendshipSession>();
+            _friendshipSession.Client.Returns(_friendshipClient);
+            _friendshipSession.RequestClient.Returns(_requestClient);
+            _lobbyClient = Substitute.For<ILobbyClient>();
+            _lobbySession = Substitute.For<ILobbySession>();
+            _lobbySession.Client.Returns(_lobbyClient);
+        }
+
+        [Test]
+        public void Constructor_SendFriendRequestAuthenticatedUser_LoadsSentRequests()
+        {
+            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(CurrentUserId, CurrentUsername, TargetUserId, TargetUsername)
+                }));
+
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+
+            Assert.That(viewModel.SentRequests.Count == SingleItemCount &&
+                viewModel.SentRequests[ZeroCount].ReceiverUserId == TargetUserId, Is.True);
+        }
+
+        [Test]
+        public void SendCommand_EmptyUsername_ShowsEmptyFriendUsernameWarning()
+        {
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+
+            viewModel.SendCommand.Execute(null);
+
+            Assert.That(shownWarningCode, Is.EqualTo(MessageCode.EmptyFriendUsername));
+        }
+
+        [Test]
+        public void SendCommand_ServerReturnsNull_ShowsConnectionFailedError()
+        {
+            _requestClient.SendFriendRequestAsync(CurrentUserId, TargetUsername)
+                .Returns(Task.FromResult<RequestContract.OperationResult>(null));
+            int shownErrorCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
+                .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+            viewModel.Username = PaddedTargetUsername;
+
+            viewModel.SendCommand.Execute(null);
+
+            Assert.That(shownErrorCode, Is.EqualTo(MessageCode.ConnectionFailed));
+        }
+
+        [Test]
+        public void SendCommand_SuccessfulSend_ClearsUsernameAndReloadsSentRequests()
+        {
+            _requestClient.SendFriendRequestAsync(CurrentUserId, TargetUsername).Returns(
+                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+            int loadCount = ZeroCount;
+            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(_ =>
+            {
+                loadCount++;
+                return Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>());
+            });
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+            viewModel.Username = PaddedTargetUsername;
+
+            viewModel.SendCommand.Execute(null);
+
+            Assert.That(viewModel.Username == string.Empty && loadCount == TwoItemsCount, Is.True);
+        }
+
+        [Test]
+        public void CancelSentRequestCommand_SuccessfulCancel_RemovesRequestFromCollection()
+        {
+            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(CurrentUserId, CurrentUsername, TargetUserId, TargetUsername)
+                }));
+            _requestClient.CancelFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
+                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+            FriendRequestItemViewModel item = viewModel.SentRequests[ZeroCount];
+
+            viewModel.CancelSentRequestCommand.Execute(item);
+
+            Assert.That(viewModel.SentRequests.Count, Is.EqualTo(ZeroCount));
+        }
+
+        [Test]
+        public void BackCommand_SendFriendRequestViewModel_NavigatesBack()
+        {
+            bool hasNavigatedBack = false;
+            _navigationService.When(nav => nav.GoBack()).Do(_ => hasNavigatedBack = true);
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+
+            viewModel.BackCommand.Execute(null);
+
+            Assert.That(hasNavigatedBack, Is.True);
+        }
+
+        [Test]
+        public void LoadRequestsCommand_AuthenticatedUser_PopulatesPendingRequests()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                }));
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+
+            viewModel.LoadRequestsCommand.Execute(null);
+
+            Assert.That(viewModel.PendingRequests.Count == SingleItemCount &&
+                viewModel.HasPendingRequests && !viewModel.HasNoPendingRequests, Is.True);
+        }
+
+        [Test]
+        public void FriendRequestReceived_DuplicateSenderEvents_DeduplicatesPendingRequests()
+        {
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+            FriendContract.FriendRequest incoming = new FriendContract.FriendRequest
+            {
+                SenderUserId = TargetUserId,
+                SenderUsername = TargetUsername,
+                ReceiverUserId = CurrentUserId,
+                ReceiverUsername = CurrentUsername,
+                RequestedAt = DateTime.UtcNow
+            };
+
+            _friendshipClient.FriendRequestReceived += Raise.EventWith(new FriendRequestReceivedEventArgs(incoming));
+            _friendshipClient.FriendRequestReceived += Raise.EventWith(new FriendRequestReceivedEventArgs(incoming));
+
+            Assert.That(viewModel.PendingRequests.Count == SingleItemCount && viewModel.HasPendingRequests, Is.True);
+        }
+
+        [Test]
+        public void AcceptRequestCommand_SuccessfulAcceptance_RemovesRequestAndNotifiesFriendsListChanged()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                }));
+            _requestClient.AcceptFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
+                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+            bool hasNotifiedFriendsChanged = false;
+            _friendshipSession.When(session => session.NotifyFriendsListChanged())
+                .Do(_ => hasNotifiedFriendsChanged = true);
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+            viewModel.LoadRequestsCommand.Execute(null);
+            FriendRequestItemViewModel item = viewModel.PendingRequests[ZeroCount];
+
+            viewModel.AcceptRequestCommand.Execute(item);
+
+            Assert.That(viewModel.PendingRequests.Count == ZeroCount && !viewModel.HasPendingRequests &&
+                hasNotifiedFriendsChanged, Is.True);
+        }
+
+        [Test]
+        public void RejectRequestCommand_SuccessfulRejection_RemovesRequestWithoutNotifyingFriendsChanged()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                }));
+            _requestClient.RejectFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
+                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+            bool hasNotifiedFriendsChanged = false;
+            _friendshipSession.When(session => session.NotifyFriendsListChanged())
+                .Do(_ => hasNotifiedFriendsChanged = true);
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+            viewModel.LoadRequestsCommand.Execute(null);
+            FriendRequestItemViewModel item = viewModel.PendingRequests[ZeroCount];
+
+            viewModel.RejectRequestCommand.Execute(item);
+
+            Assert.That(viewModel.PendingRequests.Count == ZeroCount && !hasNotifiedFriendsChanged, Is.True);
+        }
+
+        [Test]
+        public void AcceptRequestCommand_ServerReturnsNull_ShowsConnectionFailedError()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                }));
+            _requestClient.AcceptFriendRequestAsync(CurrentUserId, TargetUserId)
+                .Returns(Task.FromResult<RequestContract.OperationResult>(null));
+            int shownErrorCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
+                .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+            viewModel.LoadRequestsCommand.Execute(null);
+            FriendRequestItemViewModel item = viewModel.PendingRequests[ZeroCount];
+
+            viewModel.AcceptRequestCommand.Execute(item);
+
+            Assert.That(shownErrorCode, Is.EqualTo(MessageCode.ConnectionFailed));
+        }
+
+        [Test]
+        public void CloseCommand_ManageFriendRequests_RaisesRequestClose()
+        {
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+            bool hasClosed = false;
+            viewModel.RequestClose += (_, __) => hasClosed = true;
+
+            viewModel.CloseCommand.Execute(null);
+
+            Assert.That(hasClosed, Is.True);
+        }
+
+        [Test]
+        public void Constructor_FriendsViewModelAuthenticated_SubscribesAndLoadsFriendsList()
+        {
+            ConfigureTwoFriendsList();
+
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+
+            Assert.That(viewModel.Friends.Count, Is.EqualTo(TwoItemsCount));
+        }
+
+        [Test]
+        public void AddFriendCommand_RegisteredAccount_NavigatesToSendFriendRequest()
+        {
+            int navigatedViewId = ZeroCount;
+            _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
+                .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+
+            viewModel.AddFriendCommand.Execute(null);
+
+            Assert.That(navigatedViewId, Is.EqualTo(ViewId.SendFriendRequest));
+        }
+
+        [Test]
+        public void FilterFriendsCommand_ToggledOn_ShowsOnlyOnlineFriends()
+        {
+            ConfigureTwoFriendsList();
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+
+            viewModel.FilterFriendsCommand.Execute(null);
+
+            Assert.That(viewModel.Friends.Count == SingleItemCount &&
+                viewModel.Friends[ZeroCount].UserId == TargetUserId, Is.True);
+        }
+
+        [Test]
+        public void FriendStatusChanged_ExistingFriendGoesOnline_UpdatesFriendItemStatus()
+        {
+            ConfigureTwoFriendsList();
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+
+            _friendshipClient.FriendStatusChanged += Raise.EventWith(
+                new FriendStatusChangedEventArgs(SecondFriendUserId, true));
+
+            Assert.That(viewModel.Friends[SingleItemCount].IsOnline, Is.True);
+        }
+
+        [Test]
+        public void FriendRemoved_ServerEventRaised_RemovesMatchingFriend()
+        {
+            ConfigureTwoFriendsList();
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+
+            _friendshipClient.FriendRemoved += Raise.EventWith(new FriendRemovedEventArgs(TargetUserId));
+
+            Assert.That(viewModel.Friends.Count == SingleItemCount &&
+                viewModel.Friends[ZeroCount].UserId == SecondFriendUserId, Is.True);
+        }
+
+        [Test]
+        public void DeleteFriendCommand_SuccessfulRemoval_RemovesFriendFromList()
+        {
+            ConfigureTwoFriendsList();
+            _friendshipClient.RemoveFriendAsync(CurrentUserId, TargetUserId).Returns(
+                Task.FromResult(new FriendContract.OperationResult { IsSuccess = true }));
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
+
+            viewModel.DeleteFriendCommand.Execute(friendItem);
+
+            Assert.That(viewModel.Friends.Count, Is.EqualTo(SingleItemCount));
+        }
+
+        [Test]
+        public void DeleteFriendCommand_ServerRejectsRemoval_ShowsUnexpectedErrorWarning()
+        {
+            ConfigureTwoFriendsList();
+            _friendshipClient.RemoveFriendAsync(CurrentUserId, TargetUserId).Returns(Task.FromResult(
+                new FriendContract.OperationResult
+                {
+                    IsSuccess = false,
+                    ErrorCode = GenericErrorCode
+                }));
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
+
+            viewModel.DeleteFriendCommand.Execute(friendItem);
+
+            Assert.That(shownWarningCode, Is.EqualTo(MessageCode.UnexpectedError));
+        }
+
+        [Test]
+        public void InviteFriendCommand_ActiveLobbyPresent_DispatchesGameInvitation()
+        {
+            ConfigureTwoFriendsList();
+            _lobbySession.HasActiveLobby.Returns(true);
+            _lobbySession.CurrentLobby.Returns(new Model.GameServices.Lobby
+            {
+                LobbyCode = LobbyCode,
+                TargetMissionCount = FiveMissions,
+                PlayerLimit = FourPlayerLimit
+            });
+            FriendContract.GameInvitation sentInvitation = null;
+            _friendshipClient.SendGameInvitationAsync(Arg.Any<FriendContract.GameInvitation>()).Returns(callInfo =>
+            {
+                sentInvitation = callInfo.Arg<FriendContract.GameInvitation>();
+                return Task.FromResult(true);
+            });
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
+
+            viewModel.InviteFriendCommand.Execute(friendItem);
+
+            Assert.That(sentInvitation != null && sentInvitation.ReceiverUserId == TargetUserId &&
+                sentInvitation.LobbyCode == LobbyCode, Is.True);
+        }
+
+        [Test]
+        public void GameInvitationReceived_DuplicateSenderAndLobby_ReplacesPreviousInvitation()
+        {
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendContract.GameInvitation invitation = CreateGameInvitation();
+
+            _friendshipClient.GameInvitationReceived += Raise.EventWith(
+                new GameInvitationReceivedEventArgs(invitation));
+            _friendshipClient.GameInvitationReceived += Raise.EventWith(
+                new GameInvitationReceivedEventArgs(invitation));
+
+            Assert.That(viewModel.GameInvitations.Count, Is.EqualTo(SingleItemCount));
+        }
+
+        [Test]
+        public void RejectGameInvitationCommand_ExistingInvitation_RemovesInvitation()
+        {
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            _friendshipClient.GameInvitationReceived += Raise.EventWith(
+                new GameInvitationReceivedEventArgs(CreateGameInvitation()));
+            GameInvitationItemViewModel invitationItem = viewModel.GameInvitations[ZeroCount];
+
+            viewModel.RejectGameInvitationCommand.Execute(invitationItem);
+
+            Assert.That(viewModel.GameInvitations.Count, Is.EqualTo(ZeroCount));
+        }
+
+        [Test]
+        public void AcceptGameInvitationCommand_SuccessfulJoin_StoresLobbyAndNavigatesToLobby()
+        {
+            Model.GameServices.Lobby joinedLobby = new Model.GameServices.Lobby { LobbyCode = LobbyCode };
+            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
+                new Model.GameServices.LobbyResult { IsSuccess = true, Lobby = joinedLobby }));
+            int navigatedViewId = ZeroCount;
+            _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
+                .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            _friendshipClient.GameInvitationReceived += Raise.EventWith(
+                new GameInvitationReceivedEventArgs(CreateGameInvitation()));
+            GameInvitationItemViewModel invitationItem = viewModel.GameInvitations[ZeroCount];
+
+            viewModel.AcceptGameInvitationCommand.Execute(invitationItem);
+
+            Assert.That(navigatedViewId == ViewId.Lobby && viewModel.GameInvitations.Count == ZeroCount, Is.True);
+        }
+
+        [Test]
+        public void AcceptGameInvitationCommand_LobbyFullRejection_ShowsLobbyFullWarningAndRemovesInvitation()
+        {
+            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
+                new Model.GameServices.LobbyResult { IsSuccess = false, ErrorCode = LobbyFullErrorCode }));
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            _friendshipClient.GameInvitationReceived += Raise.EventWith(
+                new GameInvitationReceivedEventArgs(CreateGameInvitation()));
+            GameInvitationItemViewModel invitationItem = viewModel.GameInvitations[ZeroCount];
+
+            viewModel.AcceptGameInvitationCommand.Execute(invitationItem);
+
+            Assert.That(shownWarningCode == MessageCode.EnterGameCodeLobbyAlreadyFull &&
+                viewModel.GameInvitations.Count == ZeroCount, Is.True);
+        }
+
+        private void ConfigureTwoFriendsList()
+        {
+            _friendshipClient.GetFriendsListByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<FriendContract.Friend>>(new List<FriendContract.Friend>
+                {
+                    new FriendContract.Friend { UserId = TargetUserId, Username = TargetUsername, IsOnline = true },
+                    new FriendContract.Friend
+                    {
+                        UserId = SecondFriendUserId,
+                        Username = SecondFriendUsername,
+                        IsOnline = false
+                    }
+                }));
+        }
+
+        private ViewModelUiServices CreateUiServices()
+        {
+            return new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            {
+                UserSession = _userSession,
+                PlayerProfiles = new PlayerProfileCommands(new PlayerProfileCommandDependencies
+                {
+                    UserSession = _userSession,
+                    LobbySession = _lobbySession
+                })
+            };
+        }
+
+        private static RequestContract.FriendRequest CreateRequestContract(int senderId, string senderName,
+            int receiverId, string receiverName)
+        {
+            return new RequestContract.FriendRequest
+            {
+                SenderUserId = senderId,
+                SenderUsername = senderName,
+                ReceiverUserId = receiverId,
+                ReceiverUsername = receiverName,
+                RequestedAt = DateTime.UtcNow
+            };
+        }
+
+        private static FriendContract.GameInvitation CreateGameInvitation()
+        {
+            return new FriendContract.GameInvitation
+            {
+                SenderUserId = TargetUserId,
+                SenderUsername = TargetUsername,
+                ReceiverUserId = CurrentUserId,
+                LobbyCode = LobbyCode,
+                TargetMissionCount = FiveMissions,
+                CurrentPlayerCount = SingleItemCount,
+                PlayerLimit = FourPlayerLimit
+            };
+        }
+    }
+}
