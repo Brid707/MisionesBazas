@@ -35,13 +35,18 @@
     <Compile Include="AccountCredentials\TestsAccountCredentialClient.cs" />
     <Compile Include="AccountCredentials\TestsGameChannelCloser.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileClient.cs" />
+    <Compile Include="PlayerProfiles\TestsProfileImageCacheAndReader.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageClient.cs" />
     <Compile Include="Security\TestsAccountManagementClient.cs" />
     <Compile Include="Security\TestsClientAppConfig.cs" />
+    <Compile Include="Security\TestsPasswordHasherAndSessionBehavior.cs" />
     <Compile Include="Security\TestsServerEndpointConfig.cs" />
+    <Compile Include="Session\TestsClientSessions.cs" />
+    <Compile Include="Wcf\TestsWcfFaultHandler.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
