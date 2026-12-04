@@ -33,7 +33,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsAccountCredentialClient.cs" />
+    <Compile Include="AccountCredentials\TestsAuthenticationClient.cs" />
     <Compile Include="AccountCredentials\TestsGameChannelCloser.cs" />
+    <Compile Include="Friendship\TestsFriendshipClient.cs" />
+    <Compile Include="Friendship\TestsFriendsRequestClient.cs" />
+    <Compile Include="LobbyAndMatch\TestsClientFaultBranches.cs" />
+    <Compile Include="LobbyAndMatch\TestsLobbyClient.cs" />
+    <Compile Include="LobbyAndMatch\TestsLobbyMatchClient.cs" />
     <Compile Include="PlayerProfiles\TestsDeletedAccountCache.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileClient.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageCacheAndReader.cs" />
@@ -43,6 +49,7 @@
     <Compile Include="Security\TestsPasswordHasherAndSessionBehavior.cs" />
     <Compile Include="Security\TestsServerEndpointConfig.cs" />
     <Compile Include="Session\TestsClientSessions.cs" />
+    <Compile Include="Support\TestWcfClientFactory.cs" />
     <Compile Include="Wcf\TestsWcfFaultHandler.cs" />
   </ItemGroup>
   <ItemGroup>

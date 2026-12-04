@@ -34,6 +34,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="TestsFileProfileImageStorage.cs" />
+    <Compile Include="TestsProfileImageHeadersAndEdgeCases.cs" />
     <Compile Include="TestsProfileImageProcessor.cs" />
   </ItemGroup>
   <ItemGroup>

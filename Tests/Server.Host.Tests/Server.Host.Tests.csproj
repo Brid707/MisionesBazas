@@ -26,6 +26,7 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="log4net" Version="3.5.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
     <PackageReference Include="NSubstitute" Version="5.3.0" />
     <PackageReference Include="NUnit" Version="4.2.2" />
@@ -34,9 +35,11 @@
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsAccountCredentialHosting.cs" />
     <Compile Include="DependencyInjection\TestsFuncInstanceProvider.cs" />
+    <Compile Include="DependencyInjection\TestsHostBehaviorsAndHosting.cs" />
     <Compile Include="Gameplay\TestsHostSchedulers.cs" />
     <Compile Include="Infrastructure\TestsGameplayUtilities.cs" />
     <Compile Include="Infrastructure\TestsInMemoryMatchStateStore.cs" />
+    <Compile Include="Logging\TestsLoggingAndConfigurator.cs" />
     <Compile Include="Security\TestsAccountCredentialCryptography.cs" />
     <Compile Include="Security\TestsHostAppConfig.cs" />
     <Compile Include="Security\TestsProfileImageHosting.cs" />
@@ -44,9 +47,12 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Host\Host.csproj" />
     <ProjectReference Include="..\..\Server\Application\Application.csproj" />
+    <ProjectReference Include="..\..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
     <ProjectReference Include="..\..\Server\Infrastructure.Gameplay\Infrastructure.Gameplay.csproj" />
+    <ProjectReference Include="..\..\Server\Infrastructure.ProfileImages\Infrastructure.ProfileImages.csproj" />
     <ProjectReference Include="..\..\Server\Persistence\Persistence.csproj" />
     <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging\TrickTakingMissions.Logging.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>

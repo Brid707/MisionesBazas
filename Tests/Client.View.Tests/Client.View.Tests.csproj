@@ -41,6 +41,7 @@
   <ItemGroup>
     <Compile Include="Account\TestsAccountDeletionResources.cs" />
     <Compile Include="Account\TestsAccountExitNavigation.cs" />
+    <Compile Include="Account\TestsCredentialResourcesAndLoggingRuntime.cs" />
     <Compile Include="Converters\TestsCardAndTokenConverters.cs" />
     <Compile Include="Converters\TestsFeedbackConverters.cs" />
     <Compile Include="Match\TestsResources.cs" />

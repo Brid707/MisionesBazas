@@ -21,6 +21,7 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
@@ -33,6 +34,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsMemoryAccountCredentialChallengeStore.cs" />
+    <Compile Include="AccountCredentials\TestsSmtpOptionsAndComposer.cs" />
     <Compile Include="AccountCredentials\TestsSmtpTransactionalEmailSender.cs" />
   </ItemGroup>
   <ItemGroup>
