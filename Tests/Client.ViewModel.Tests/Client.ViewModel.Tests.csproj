@@ -41,6 +41,9 @@
     <Compile Include="Lobby\TestsLobbyChatViewModel.cs" />
     <Compile Include="Lobby\TestsLobbyViewModel.cs" />
     <Compile Include="Match\TestsMatchBoardViewModel.cs" />
+    <Compile Include="Match\TestsMatchDistressAndRadioViewModels.cs" />
+    <Compile Include="Match\TestsMatchDraftAndPreparationViewModels.cs" />
+    <Compile Include="Match\TestsMatchStatusAndReconnectionViewModels.cs" />
     <Compile Include="Menu\TestsMenuAndWindowViewModels.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileViewModel.cs" />
     <Compile Include="PlayerProfiles\TestsProfileAndBiographyViewModels.cs" />
