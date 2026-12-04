@@ -72,6 +72,23 @@ namespace Host
         internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory,
             string directory)
         {
+            return Create(new AccountCredentialHostingContext
+            {
+                AccountAccess = accessPolicy,
+                Challenges = new MemoryAccountCredentialChallengeStore()
+            }, loggerFactory, directory);
+        }
+
+        internal static ServiceHost Create(AccountCredentialHostingContext context, ILoggerFactory loggerFactory)
+        {
+            string directory = Path.Combine(Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData), "MisionesBazas", "Server", "Configuration");
+            return Create(context, loggerFactory, directory);
+        }
+
+        private static ServiceHost Create(AccountCredentialHostingContext context, ILoggerFactory loggerFactory,
+            string directory)
+        {
             var sender = new SmtpTransactionalEmailSender(LoadMailOptions(directory, loggerFactory),
                 loggerFactory.CreateLogger<SmtpTransactionalEmailSender>());
             ServiceHost host = null;
@@ -80,11 +97,11 @@ namespace Host
             {
                 var dependencies = new AccountCredentialDependencies
                 {
-                    Challenges = new MemoryAccountCredentialChallengeStore(),
+                    Challenges = context.Challenges,
                     Repository = new AccountCredentialRepository(
                         loggerFactory.CreateLogger<AccountCredentialRepository>()),
                     Cryptography = new AccountCredentialCryptography(directory),
-                    AccountAccess = accessPolicy,
+                    AccountAccess = context.AccountAccess,
                     BlockedEmails = new BlockedAccountEmailRepository(
                         loggerFactory.CreateLogger<BlockedAccountEmailRepository>()),
                     SystemClock = new SystemClock(),

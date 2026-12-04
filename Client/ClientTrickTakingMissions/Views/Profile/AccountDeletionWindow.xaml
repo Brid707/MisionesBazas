@@ -1,0 +1,80 @@
+<Window x:Class="View.Views.AccountDeletionWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:language="clr-namespace:View.Properties.Langs"
+    xmlns:converters="clr-namespace:View.Converters"
+    Title="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}"
+    Width="670" Height="490" MinWidth="520" MinHeight="420"
+    WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBurgundySurface}">
+    <Window.Resources>
+        <converters:ProfileFeedbackKeyToStringConverter x:Key="AccountDeletionTextConverter" />
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource CredentialTitleStyle}"
+                   Text="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Style="{StaticResource CredentialFeedbackStyle}"
+                           AutomationProperties.LiveSetting="Polite"
+                           Text="{Binding FeedbackResourceKey, Mode=OneWay,
+                                  Converter={StaticResource AccountDeletionTextConverter}}" />
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Style="{StaticResource CredentialLabelStyle}"
+                               Text="{x:Static language:CredentialResources.Credential_CurrentPassword}" />
+                    <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="OnCurrentPasswordChanged">
+                        <PasswordBox.Style>
+                            <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBusy, Mode=OneWay}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </PasswordBox.Style>
+                    </PasswordBox>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Center">
+            <Button Command="{Binding ConfirmCommand, Mode=OneWay}"
+                    Content="{x:Static language:AccountDeletionResources.AccountDeletion_Button_Confirm}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource CredentialActionButtonStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Command="{Binding CloseCommand, Mode=OneWay}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource CredentialActionButtonStyle}">
+                        <Setter Property="Content" Value="{x:Static language:CommonResources.Common_Button_Cancel}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
+                                <Setter Property="Content"
+                                    Value="{x:Static language:AccountDeletionResources.AccountDeletion_Button_ReturnHome}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </WrapPanel>
+    </Grid>
+</Window>

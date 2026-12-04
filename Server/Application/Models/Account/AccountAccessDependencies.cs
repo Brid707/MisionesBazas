@@ -8,6 +8,10 @@ namespace Application.Models
 
         public IChatInfractionRepository ChatInfractionRepository { get; set; }
 
+        public IUserRepository UserRepository { get; set; }
+
+        public IAccountOperationLock AccountOperations { get; set; }
+
         public ISystemClock SystemClock { get; set; }
     }
 }

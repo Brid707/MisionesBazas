@@ -74,6 +74,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Page Include="Views\Profile\AccountDeletionWindow.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+    <Compile Include="Properties\Langs\AccountDeletionResources.cs" />
+    <Compile Include="Properties\Langs\CommonResources.cs" />
+    <Compile Include="Views\Profile\AccountDeletionWindow.xaml.cs" />
     <Compile Include="Services\ChatModerationPresenter.cs" />
     <Compile Include="Controls\OverlappingCardHandPanel.cs" />
     <Compile Include="Controls\GameTitleView.xaml.cs">

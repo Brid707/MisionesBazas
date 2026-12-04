@@ -12,6 +12,7 @@ namespace View.Services
     /// </summary>
     public sealed class WpfDialogService : IDialogService
     {
+        private const string UserNotFoundResourceKey = "Profile_Lookup_UserNotFound";
         private const string LogMissingResourceKeyMapping =
             "No resource key mapping exists for MessageCode={MessageCode}.";
         private const string LogMissingResourceText =
@@ -79,6 +80,9 @@ namespace View.Services
             {
                 MessageCode.EnterGameCodeLobbyAlreadyFull,
                 nameof(View.Properties.Langs.Resources.EnterGameCode_Error_LobbyAlreadyFull)
+            },
+            {
+                MessageCode.FriendUserNotFound, UserNotFoundResourceKey
             },
             { MessageCode.EmptyFriendUsername, nameof(View.Properties.Langs.Resources.Register_Error_EmptyUsername) },
             { MessageCode.ConnectionFailed, nameof(View.Properties.Langs.Resources.Common_Error_ConnectionFailed) },
@@ -171,9 +175,10 @@ namespace View.Services
         {
             string resolvedText;
 
-            if (ResourceKeys.TryGetValue(messageCode, out var resourceKey))
+            if (ResourceKeys.TryGetValue(messageCode, out string resourceKey))
             {
-                string text = View.Properties.Langs.Resources.ResourceManager.GetString(resourceKey);
+                string text = View.Properties.Langs.Resources.ResourceManager.GetString(resourceKey,
+                    View.Properties.Langs.Resources.Culture);
                 if (!string.IsNullOrEmpty(text))
                 {
                     resolvedText = text;

@@ -33,6 +33,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\TestsAccountAccessPolicy.cs" />
+    <Compile Include="Account\TestsAccountDeletion.cs" />
     <Compile Include="Account\TestsAccountManagementUseCase.cs" />
     <Compile Include="Account\TestsUserLoginUseCase.cs" />
     <Compile Include="AccountCredentials\TestsAccountCredentialCoordinator.cs" />

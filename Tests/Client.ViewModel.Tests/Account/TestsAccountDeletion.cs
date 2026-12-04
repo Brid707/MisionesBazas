@@ -1,0 +1,176 @@
+using System.Linq;
+using System.Threading.Tasks;
+
+using Model.Services;
+using Model.Session;
+using NSubstitute;
+using NUnit.Framework;
+using ViewModel.Constants;
+using ViewModel.Models;
+using ViewModel.Services;
+using ViewModel.ViewModels;
+
+namespace Client.ViewModel.Tests
+{
+    [TestFixture]
+    public sealed class TestsAccountDeletion
+    {
+        private AccountDeletionUiDependencies _dependencies;
+        private AccountDeletionViewModel _model;
+        private TaskCompletionSource<AccountDeletionStatus> _completion;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _completion = new TaskCompletionSource<AccountDeletionStatus>();
+            _dependencies = new AccountDeletionUiDependencies
+            {
+                Client = Substitute.For<IAccountDeletionClient>(),
+                UserSession = Substitute.For<IUserSession>(),
+                FriendshipSession = Substitute.For<IFriendshipSession>(),
+                Navigation = Substitute.For<INavigationService>()
+            };
+            _dependencies.UserSession.CurrentUser.Returns(new UserSessionData
+            {
+                IdUser = 7,
+                AccountSessionToken = "fixture-session"
+            });
+            _dependencies.Client.DeleteOwnAccountAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(_completion.Task);
+            _model = new AccountDeletionViewModel(_dependencies)
+            {
+                CurrentPassword = "fixture-password"
+            };
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_ConfirmedDeletion_ReturnsHomeAsync()
+        {
+            _completion.SetResult(AccountDeletionStatus.Deleted);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(_dependencies.Navigation.ReceivedCalls().Single().GetArguments()[0],
+                Is.EqualTo(ViewId.HomeScreen));
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_ConfirmedDeletion_ClearsSocialSessionAsync()
+        {
+            _completion.SetResult(AccountDeletionStatus.Deleted);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(_dependencies.FriendshipSession.ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(IFriendshipSession.ClearSession)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_PendingRequest_DisablesSecondSubmissionAsync()
+        {
+            Task requestTask = _model.ConfirmDeletionAsync();
+
+            await _model.ConfirmDeletionAsync();
+            _completion.SetResult(AccountDeletionStatus.InvalidPassword);
+            await requestTask;
+
+            Assert.That(_dependencies.Client.ReceivedCalls().Count(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_UnconfirmedResult_DoesNotResubmitAsync()
+        {
+            _completion.SetResult(AccountDeletionStatus.ResultUnconfirmed);
+            await _model.ConfirmDeletionAsync();
+            _model.CurrentPassword = "fixture-password";
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(_dependencies.Client.ReceivedCalls().Count(), Is.EqualTo(1));
+        }
+
+        [TestCase(AccountDeletionStatus.InvalidPassword)]
+        [TestCase(AccountDeletionStatus.ActiveParticipation)]
+        [TestCase(AccountDeletionStatus.Unavailable)]
+        public async Task ConfirmDeletionAsync_RejectedRequest_PreservesSessionAsync(AccountDeletionStatus status)
+        {
+            _completion.SetResult(status);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(_dependencies.UserSession.ReceivedCalls().Any(call =>
+                call.GetMethodInfo().Name == nameof(IUserSession.ClearSession)), Is.False);
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_UnconfirmedResult_UsesHonestFeedbackAsync()
+        {
+            _completion.SetResult(AccountDeletionStatus.ResultUnconfirmed);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(_model.FeedbackResourceKey, Is.EqualTo("AccountDeletion_Error_ResultUnconfirmed"));
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_StartedRequest_ClearsPasswordAsync()
+        {
+            Task requestTask = _model.ConfirmDeletionAsync();
+            string retainedPassword = _model.CurrentPassword;
+
+            _completion.SetResult(AccountDeletionStatus.InvalidPassword);
+            await requestTask;
+
+            Assert.That(retainedPassword, Is.Empty);
+        }
+
+        [Test]
+        public void ConfirmCommand_GuestSession_IsDisabled()
+        {
+            _dependencies.UserSession.CurrentUser.Returns(new UserSessionData
+            {
+                IdUser = -1
+            });
+
+            bool canDelete = _model.ConfirmCommand.CanExecute(null);
+
+            Assert.That(canDelete, Is.False);
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_ConfirmedDeletion_InvalidatesOwnCachedDataAsync()
+        {
+            _dependencies.FriendshipSession = Substitute.For<IFriendshipSession, IAccountAvailability>();
+            _completion.SetResult(AccountDeletionStatus.Deleted);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(((IAccountAvailability)_dependencies.FriendshipSession).ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(IAccountAvailability.RecordAccountDeleted) &&
+                (int)call.GetArguments()[0] == 7), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_ConfirmedDeletion_RequestsPrivateHistoryRemovalAsync()
+        {
+            _dependencies.Navigation = Substitute.For<INavigationService, IAccountExitNavigation>();
+            _completion.SetResult(AccountDeletionStatus.Deleted);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(((IAccountExitNavigation)_dependencies.Navigation).ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(IAccountExitNavigation.ReturnHomeAndClearHistory)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task Dispose_UnconfirmedResult_ReturnsHomeAsync()
+        {
+            _completion.SetResult(AccountDeletionStatus.ResultUnconfirmed);
+            await _model.ConfirmDeletionAsync();
+
+            _model.Dispose();
+
+            Assert.That(_dependencies.Navigation.ReceivedCalls().Single().GetArguments()[0],
+                Is.EqualTo(ViewId.HomeScreen));
+        }
+    }
+}

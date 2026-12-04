@@ -989,4 +989,18 @@
   <data name="Distress_Error_SpecialCardNotAllowed" xml:space="preserve"><value>No puedes pasar una K especial. Elige una carta normal.</value></data>
   <data name="Distress_Error_InvalidStepTransition" xml:space="preserve"><value>La votación o el intercambio avanzó a otro paso. Espera a que se actualice la partida.</value></data>
   <data name="Distress_Error_OperationUnavailable" xml:space="preserve"><value>La señal de socorro no está disponible en este momento. Inténtalo de nuevo más tarde.</value></data>
+  <data name="Profile_Lookup_UserNotFound" xml:space="preserve"><value>No encontramos a ese usuario.</value></data>
+  <data name="AccountDeletion_Label_Title" xml:space="preserve"><value>Eliminar cuenta</value></data>
+  <data name="AccountDeletion_Button_Confirm" xml:space="preserve"><value>Confirmar eliminación</value></data>
+  <data name="AccountDeletion_Message_Warning" xml:space="preserve"><value>¿Deseas eliminar tu cuenta? Se borrarán tus datos personales, fotografía, amigos y solicitudes. La baja es permanente. El historial técnico y las restricciones se conservan. Confirma tu contraseña actual.</value></data>
+  <data name="AccountDeletion_Error_Unavailable" xml:space="preserve"><value>No se pudo procesar la eliminación. Inténtalo más tarde.</value></data>
+  <data name="AccountDeletion_Error_AuthenticationRequired" xml:space="preserve"><value>La sesión ya no es válida. Cierra esta ventana e inicia sesión nuevamente.</value></data>
+  <data name="AccountDeletion_Error_InvalidPassword" xml:space="preserve"><value>La contraseña actual no es correcta.</value></data>
+  <data name="AccountDeletion_Error_ActiveParticipation" xml:space="preserve"><value>Sal del lobby o de la partida antes de eliminar tu cuenta.</value></data>
+  <data name="AccountDeletion_Error_InvalidRequest" xml:space="preserve"><value>La solicitud no es válida. Revisa los datos.</value></data>
+  <data name="AccountDeletion_Error_ResultUnconfirmed" xml:space="preserve"><value>No se pudo confirmar si la cuenta se eliminó. No enviaremos otra solicitud automáticamente. Al cerrar volverás al inicio; intenta iniciar sesión para comprobarlo.</value></data>
+  <data name="AccountDeletion_Status_Deleted" xml:space="preserve"><value>Cuenta eliminada.</value></data>
+  <data name="Profile_Error_AccountDeleted" xml:space="preserve"><value>Esta cuenta ya no está disponible.</value></data>
+  <data name="Common_Button_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="AccountDeletion_Button_ReturnHome" xml:space="preserve"><value>Volver al inicio</value></data>
 </root>

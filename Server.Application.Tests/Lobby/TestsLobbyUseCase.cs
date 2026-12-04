@@ -76,6 +76,7 @@ namespace Server.Application.Tests.Lobby
                 .Returns(callInfo => callInfo.Arg<IReadOnlyList<int>>()[FirstParticipantIndex]);
             LobbyUseCaseDependencies dependencies = new LobbyUseCaseDependencies
             {
+                AccountOperations = new PassThroughAccountOperationLock(),
                 UserRepository = _userRepository,
                 LobbyHostSelection = _lobbyHostSelection,
                 MatchUseCase = _matchUseCase,
@@ -636,6 +637,14 @@ namespace Server.Application.Tests.Lobby
         {
             CreateThreeReadyPlayersWaitingLobby();
             _useCase.StartMatchFromLobby(PrimaryLobbyCode, HostUserId);
+        }
+
+        private sealed class PassThroughAccountOperationLock : IAccountOperationLock
+        {
+            public T ExecuteUnderAccountLock<T>(int accountUserId, Func<T> operation)
+            {
+                return operation();
+            }
         }
     }
 }

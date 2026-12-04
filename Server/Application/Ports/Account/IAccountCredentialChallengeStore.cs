@@ -6,9 +6,8 @@ using Application.Models;
 namespace Application.Ports
 {
     /// <summary>Owns bounded, process-local storage and locks for email challenges and reset authorizations.</summary>
-    public interface IAccountCredentialChallengeStore
+    public interface IAccountCredentialChallengeStore : IAccountOperationLock
     {
-        T ExecuteUnderAccountLock<T>(int accountUserId, Func<T> operation);
         T ExecuteUnderStateLock<T>(Func<T> operation);
         void ExecuteUnderStateLock(Action operation);
         void PurgeExpiredEntries(DateTime challengeCutoffUtc, DateTime authorizationCutoffUtc);

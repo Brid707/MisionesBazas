@@ -25,6 +25,7 @@ namespace Server.Application.Tests.Account
 
         private IAuthenticatedAccountSessionRegistry _sessionRegistry;
         private IChatInfractionRepository _infractionRepository;
+        private IUserRepository _userRepository;
         private ISystemClock _systemClock;
         private ILoggerService _logger;
         private AccountAccessPolicy _policy;
@@ -34,6 +35,8 @@ namespace Server.Application.Tests.Account
         {
             _sessionRegistry = Substitute.For<IAuthenticatedAccountSessionRegistry>();
             _infractionRepository = Substitute.For<IChatInfractionRepository>();
+            _userRepository = Substitute.For<IUserRepository>();
+            _userRepository.GetUserById(AccountUserId).Returns(new UserAccount());
             _systemClock = Substitute.For<ISystemClock>();
             _logger = Substitute.For<ILoggerService>();
             _systemClock.UtcNow.Returns(ReferenceUtc);
@@ -41,6 +44,8 @@ namespace Server.Application.Tests.Account
             {
                 AccountSessionRegistry = _sessionRegistry,
                 ChatInfractionRepository = _infractionRepository,
+                UserRepository = _userRepository,
+                AccountOperations = new PassThroughAccountOperationLock(),
                 SystemClock = _systemClock
             };
             _policy = new AccountAccessPolicy(dependencies, _logger);
@@ -253,6 +258,14 @@ namespace Server.Application.Tests.Account
             _policy.RevokeAccountSessions(AccountUserId);
 
             Assert.That(revokedUserId, Is.EqualTo(AccountUserId));
+        }
+
+        private sealed class PassThroughAccountOperationLock : IAccountOperationLock
+        {
+            public T ExecuteUnderAccountLock<T>(int accountUserId, Func<T> operation)
+            {
+                return operation();
+            }
         }
     }
 }

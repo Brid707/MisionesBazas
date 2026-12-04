@@ -21,6 +21,7 @@
     <Project Path="Server/Services/Services.csproj" Id="c3ce4b74-c003-42a1-9dbd-75f8213916eb" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Server.Persistence.Tests/Server.Persistence.Tests.csproj" />
     <Project Path="Tests/Shared.Rules.Tests/Shared.Rules.Tests.csproj" Id="e7f4b2a9-5c3d-4b18-9a61-3d2e8f1c409b" />
     <Project Path="Tests/Server.Infrastructure.ProfileImages.Tests/Server.Infrastructure.ProfileImages.Tests.csproj" Id="eb0ff424-cdc9-41af-84e3-99411a09a9ab" />
     <Project Path="Tests/Server.Domain.Tests/Server.Domain.Tests.csproj" Id="44a0a519-6a50-454e-bc01-aef206f847b0" />

@@ -1,4 +1,5 @@
 using System.ServiceModel;
+
 using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship
@@ -13,6 +14,9 @@ namespace Services.Contracts.Friendship
 
         [OperationContract(IsOneWay = true)]
         void OnFriendRemoved(int friendUserId);
+
+        [OperationContract(IsOneWay = true)]
+        void OnAccountDeleted(int accountUserId);
 
         [OperationContract(IsOneWay = true)]
         void OnReceiveGameInvitation(GameInvitation gameInvitation);

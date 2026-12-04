@@ -2,6 +2,7 @@ using System;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
+
 using Application.Models;
 using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -17,10 +18,16 @@ namespace Persistence.Repository
 
         internal static T Execute<T>(Func<TrickTakingMissionsBDEntities, T> profileOperation, ILoggerService logger)
         {
+            return Execute(profileOperation, logger, () => new TrickTakingMissionsBDEntities());
+        }
+
+        internal static T Execute<T>(Func<TrickTakingMissionsBDEntities, T> profileOperation, ILoggerService logger,
+            Func<TrickTakingMissionsBDEntities> createContext)
+        {
             T profileResult;
             try
             {
-                using (var context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = createContext())
                 {
                     var sqlConnection = new SqlConnectionStringBuilder(context.Database.Connection.ConnectionString)
                     {

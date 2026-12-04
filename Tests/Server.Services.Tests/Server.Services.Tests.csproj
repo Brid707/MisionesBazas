@@ -32,6 +32,7 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\TestsAccountDeletionContract.cs" />
     <Compile Include="AccountCredentials\TestsAccountCredentialService.cs" />
     <Compile Include="AccountCredentials\TestsIUserLoginCallback.cs" />
     <Compile Include="Mapping\TestsServiceContractMappers.cs" />

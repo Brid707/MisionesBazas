@@ -28,5 +28,6 @@ namespace ViewModel.Constants
         public const int ManageFriendRequestDialog = 106;
         public const int ScoreBoardDialog = 107;
         public const int SelectLanguageDialog = 108;
+        public const int DeleteAccountDialog = 109;
     }
 }

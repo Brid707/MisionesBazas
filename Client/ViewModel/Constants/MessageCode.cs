@@ -1,4 +1,4 @@
-﻿namespace ViewModel.Constants
+namespace ViewModel.Constants
 {
     /// <summary>
     /// Defines integer constants representing user feedback, validation warnings, and network error messages.
@@ -48,6 +48,7 @@
 
         // Social and friend request codes (1050 - 1069)
         public const int EmptyFriendUsername = 1050;
+        public const int FriendUserNotFound = 1051;
 
         // Network and communication codes (2000 - 2999)
         public const int ConnectionFailed = 2001;

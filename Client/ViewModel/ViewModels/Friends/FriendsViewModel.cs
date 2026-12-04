@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.IFriendShipService;
 using Model.Services;
 using Model.Session;
@@ -18,7 +20,7 @@ namespace ViewModel.ViewModels
     /// <summary>
     /// ViewModel for managing social interactions, friend lists, real-time status updates, and game invitations.
     /// </summary>
-    public sealed class FriendsViewModel : ViewModelBase
+    public sealed class FriendsViewModel : ViewModelBase, IDisposable
     {
         private const int ServerErrorCodeLobbyFull = 104;
         private const string LogLoadFriendsUnavailable =
@@ -36,6 +38,8 @@ namespace ViewModel.ViewModels
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
+        private readonly AccountAvailabilitySubscription _accountAvailability;
+        private IFriendshipClient _socialClient;
         private readonly IFriendshipSession _friendshipSession;
         private readonly ILobbySession _lobbySession;
         private readonly IUserSession _userSession;
@@ -66,6 +70,8 @@ namespace ViewModel.ViewModels
             _allFriends = new List<FriendItemViewModel>();
             Friends = new ObservableCollection<FriendItemViewModel>();
             GameInvitations = new ObservableCollection<GameInvitationItemViewModel>();
+            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
+                InitializeSocialStateAsync);
             _isInLobby = false;
             _isFilteringOnlineOnly = false;
 
@@ -177,7 +183,7 @@ namespace ViewModel.ViewModels
             {
                 foreach (Friend friend in friendsFromServer)
                 {
-                    if (friend != null)
+                    if (friend != null && !_accountAvailability.IsAccountDeleted(friend.UserId))
                     {
                         FriendItemViewModel item = new FriendItemViewModel(
                             friend.UserId,
@@ -210,6 +216,7 @@ namespace ViewModel.ViewModels
         private void SubscribeToSocialEvents()
         {
             IFriendshipClient client = _friendshipSession.Client;
+            _socialClient = client;
             client.FriendStatusChanged -= OnServerFriendStatusChanged;
             client.FriendStatusChanged += OnServerFriendStatusChanged;
             client.FriendRemoved -= OnServerFriendRemoved;
@@ -262,6 +269,16 @@ namespace ViewModel.ViewModels
             else
             {
                 _ = LoadFriendsListAsync();
+            }
+        }
+
+        private void RemoveDeletedAccount(int accountUserId)
+        {
+            RemoveFriendFromList(accountUserId);
+            foreach (GameInvitationItemViewModel invitation in GameInvitations.Where(invitation =>
+                invitation.SenderUserId == accountUserId).ToArray())
+            {
+                GameInvitations.Remove(invitation);
             }
         }
 
@@ -349,7 +366,10 @@ namespace ViewModel.ViewModels
                 GameInvitations.Remove(existing);
             }
 
-            GameInvitations.Add(newInvitation);
+            if (!_accountAvailability.IsAccountDeleted(newInvitation.SenderUserId))
+            {
+                GameInvitations.Add(newInvitation);
+            }
         }
 
         private FriendItemViewModel FindFriendById(int friendUserId)
@@ -434,14 +454,14 @@ namespace ViewModel.ViewModels
             FriendItemViewModel targetFriend = parameter as FriendItemViewModel;
             int currentUserId = GetAuthenticatedUserId();
             Model.GameServices.Lobby activeLobby = _lobbySession.CurrentLobby;
-            bool canSendInvitation = targetFriend != null && IsValidUserId(currentUserId) 
+            bool canSendInvitation = targetFriend != null && IsValidUserId(currentUserId)
                 && _lobbySession.HasActiveLobby && activeLobby != null;
 
             if (canSendInvitation)
             {
                 string senderUsername;
-                int currentPlayerCount = activeLobby.Players != null 
-                    ? activeLobby.Players.Length 
+                int currentPlayerCount = activeLobby.Players != null
+                    ? activeLobby.Players.Length
                     : 1;
 
                 if (_userSession.CurrentUser != null)
@@ -514,6 +534,17 @@ namespace ViewModel.ViewModels
         {
             _isFilteringOnlineOnly = !_isFilteringOnlineOnly;
             await LoadFriendsListAsync();
+        }
+
+        public void Dispose()
+        {
+            _accountAvailability.Dispose();
+            IFriendshipClient client = _socialClient;
+            _socialClient = client;
+            client.FriendStatusChanged -= OnServerFriendStatusChanged;
+            client.FriendRemoved -= OnServerFriendRemoved;
+            client.GameInvitationReceived -= OnServerGameInvitationReceived;
+            _friendshipSession.FriendsListChanged -= OnSessionFriendsListChanged;
         }
 
         private int GetAuthenticatedUserId()

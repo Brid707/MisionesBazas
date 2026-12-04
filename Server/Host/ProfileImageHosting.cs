@@ -5,6 +5,7 @@ using System.Net.Security;
 using System.Security.Authentication;
 using System.ServiceModel;
 using System.ServiceModel.Description;
+
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
@@ -34,7 +35,7 @@ namespace Host
         private const int MaximumConcurrentSessions = 128;
         private const int MaximumConcurrentInstances = 1;
 
-        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
+        internal static IProfileImageStorage CreateStorage(ILoggerFactory loggerFactory)
         {
             string storageDirectory = ConfigurationManager.AppSettings[ProfileImagesDirectorySettingKey];
             if (string.IsNullOrWhiteSpace(storageDirectory))
@@ -43,12 +44,17 @@ namespace Host
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     DefaultAppFolderName, DefaultServerFolderName, DefaultProfileImagesFolderName);
             }
+            return new FileProfileImageStorage(storageDirectory,
+                loggerFactory.CreateLogger<FileProfileImageStorage>());
+        }
+
+        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
+        {
             var useCase = new ProfileImageUseCase(
                 new ProfileImageDependencies
                 {
                     ProfileImageProcessor = new ProfileImageProcessor(),
-                    ProfileImageStorage = new FileProfileImageStorage(
-                        storageDirectory, loggerFactory.CreateLogger<FileProfileImageStorage>()),
+                    ProfileImageStorage = CreateStorage(loggerFactory),
                     PlayerProfileRepository = new PlayerProfileRepository(
                         loggerFactory.CreateLogger<PlayerProfileRepository>()),
                     IdentifierGenerator = new GuidIdentifierGenerator()

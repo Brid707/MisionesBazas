@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.IFriendsRequestService;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -16,8 +18,9 @@ namespace ViewModel.ViewModels
     /// <summary>
     /// ViewModel for searching players, dispatching friend invitations, and cancelling sent requests.
     /// </summary>
-    public sealed class SendFriendRequestViewModel : ViewModelBase
+    public sealed class SendFriendRequestViewModel : ViewModelBase, IDisposable
     {
+        private const int TargetUserNotFoundErrorCode = 102;
         private const string LogLoadSentRequestsUnavailable =
             "Could not load sent friend requests for UserId={UserId}: server returned null.";
         private const string LogSendFriendRequestUnavailable =
@@ -32,6 +35,7 @@ namespace ViewModel.ViewModels
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
+        private AccountAvailabilitySubscription _accountAvailability;
         private readonly IFriendshipSession _friendshipSession;
         private readonly IUserSession _userSession;
         private string _username;
@@ -52,9 +56,11 @@ namespace ViewModel.ViewModels
             _username = string.Empty;
 
             SentRequests = new ObservableCollection<FriendRequestItemViewModel>();
+            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
+                LoadSentRequestsAsync);
 
             BackCommand = new RelayCommand(ExecuteBack);
-            SendCommand = new AsyncRelayCommand(ExecuteSendAsync);
+            SendCommand = new AsyncRelayCommand(SendRequestAsync);
             CancelSentRequestCommand = new AsyncRelayCommand(ExecuteCancelSentRequestAsync);
 
             _ = LoadSentRequestsAsync();
@@ -74,7 +80,13 @@ namespace ViewModel.ViewModels
         public string Username
         {
             get => _username;
-            set => SetProperty(ref _username, value);
+            set
+            {
+                if (SetProperty(ref _username, value))
+                {
+                    PlayerProfiles.NotifyUsernameChanged();
+                }
+            }
         }
 
         /// <summary>
@@ -112,7 +124,8 @@ namespace ViewModel.ViewModels
             {
                 foreach (FriendRequest request in requestsFromServer)
                 {
-                    if (request != null)
+                    if (request != null && !_accountAvailability.IsAccountDeleted(request.SenderUserId) &&
+                        !_accountAvailability.IsAccountDeleted(request.ReceiverUserId))
                     {
                         FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
                         {
@@ -137,44 +150,68 @@ namespace ViewModel.ViewModels
             _navigationService.GoBack();
         }
 
-        private async Task ExecuteSendAsync()
+        public async Task SendRequestAsync()
         {
             string trimmedUsername = _username?.Trim();
-
             if (string.IsNullOrWhiteSpace(trimmedUsername))
             {
                 _dialogService.ShowWarning(MessageCode.EmptyFriendUsername);
             }
             else
             {
-                int currentUserId = GetAuthenticatedUserId();
+                await SendToUsernameAsync(trimmedUsername);
+            }
+        }
 
-                if (currentUserId > 0)
-                {
-                    OperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
-                        currentUserId,
-                        trimmedUsername);
+        private async Task SendToUsernameAsync(string targetUsername)
+        {
+            int currentUserId = GetAuthenticatedUserId();
+            if (currentUserId > 0)
+            {
+                OperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
+                    currentUserId, targetUsername);
+                await ApplySendResultAsync(result, currentUserId, targetUsername);
+            }
+            else
+            {
+                _dialogService.ShowWarning(MessageCode.UnexpectedError);
+            }
+        }
 
-                    if (result == null)
-                    {
-                        _logger.Error(LogSendFriendRequestUnavailable, currentUserId);
-                        _dialogService.ShowError(MessageCode.ConnectionFailed);
-                    }
-                    else if (!result.IsSuccess)
-                    {
-                        _logger.Warning(LogSendFriendRequestRejected, currentUserId, result.ErrorCode);
-                        _dialogService.ShowWarning(MessageCode.UnexpectedError);
-                    }
-                    else
-                    {
-                        Username = string.Empty;
-                        await LoadSentRequestsAsync();
-                    }
-                }
-                else
+        private async Task ApplySendResultAsync(OperationResult result, int currentUserId, string targetUsername)
+        {
+            if (result == null)
+            {
+                _logger.Error(LogSendFriendRequestUnavailable, currentUserId);
+                _dialogService.ShowError(MessageCode.ConnectionFailed);
+            }
+            else if (!result.IsSuccess)
+            {
+                _logger.Warning(LogSendFriendRequestRejected, currentUserId, result.ErrorCode);
+                ShowSendRejection(result.ErrorCode, targetUsername);
+            }
+            else
+            {
+                if (Username?.Trim() == targetUsername)
                 {
-                    _dialogService.ShowWarning(MessageCode.UnexpectedError);
+                    Username = string.Empty;
                 }
+                await LoadSentRequestsAsync();
+            }
+        }
+
+        private void ShowSendRejection(int errorCode, string targetUsername)
+        {
+            if (errorCode == TargetUserNotFoundErrorCode)
+            {
+                if (Username?.Trim() == targetUsername)
+                {
+                    PlayerProfiles.ShowUserNotFound();
+                }
+            }
+            else
+            {
+                _dialogService.ShowWarning(MessageCode.UnexpectedError);
             }
         }
 
@@ -204,6 +241,30 @@ namespace ViewModel.ViewModels
                     _dialogService.ShowWarning(MessageCode.UnexpectedError);
                 }
             }
+        }
+
+        private void RemoveDeletedAccount(int accountUserId)
+        {
+            foreach (FriendRequestItemViewModel request in SentRequests.Where(request =>
+                request.SenderUserId == accountUserId || request.ReceiverUserId == accountUserId).ToArray())
+            {
+                SentRequests.Remove(request);
+            }
+        }
+
+        public void Activate()
+        {
+            if (_accountAvailability.IsDisposed)
+            {
+                _accountAvailability = new AccountAvailabilitySubscription(_friendshipSession, RemoveDeletedAccount,
+                    LoadSentRequestsAsync);
+                _ = LoadSentRequestsAsync();
+            }
+        }
+
+        public void Dispose()
+        {
+            _accountAvailability.Dispose();
         }
 
         private int GetAuthenticatedUserId()

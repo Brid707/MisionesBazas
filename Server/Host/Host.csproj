@@ -64,6 +64,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AccountDeletionPublisher.cs" />
+    <Compile Include="AccountCredentialHostingContext.cs" />
     <Compile Include="DependencyInjection\DependencyInjectionServiceBehavior.cs" />
     <Compile Include="DependencyInjection\FuncInstanceProvider.cs" />
     <Compile Include="Program.cs" />

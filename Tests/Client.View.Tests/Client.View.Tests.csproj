@@ -17,6 +17,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
     <Reference Include="System.Core" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="PresentationCore" />
@@ -35,10 +39,13 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\TestsAccountDeletionResources.cs" />
+    <Compile Include="Account\TestsAccountExitNavigation.cs" />
     <Compile Include="Converters\TestsCardAndTokenConverters.cs" />
     <Compile Include="Converters\TestsFeedbackConverters.cs" />
     <Compile Include="Match\TestsResources.cs" />
     <Compile Include="PlayerProfiles\TestsByteArrayToImageSourceConverter.cs" />
+    <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
     <Compile Include="Services\TestsChatModerationTextFormatter.cs" />
   </ItemGroup>
   <ItemGroup>

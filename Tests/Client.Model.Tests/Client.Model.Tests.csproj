@@ -34,6 +34,7 @@
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsAccountCredentialClient.cs" />
     <Compile Include="AccountCredentials\TestsGameChannelCloser.cs" />
+    <Compile Include="PlayerProfiles\TestsDeletedAccountCache.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileClient.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageCacheAndReader.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageClient.cs" />

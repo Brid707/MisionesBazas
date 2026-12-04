@@ -74,8 +74,11 @@ namespace View.Services
             return new PlayerProfileCommands(new PlayerProfileCommandDependencies
             {
                 ProfileNavigation = new WpfPlayerProfileNavigation(),
+                DialogService = new WpfDialogService(CreateLogger<WpfDialogService>()),
+                ProfileClient = new PlayerProfileClient(CreateLogger<PlayerProfileClient>()),
                 UserSession = UserSession.Current,
                 LobbySession = LobbySession.Current,
+                AccountAvailability = FriendshipSession.Current,
                 CanGuestsAccessLobby = canGuestsAccessLobby
             });
         }

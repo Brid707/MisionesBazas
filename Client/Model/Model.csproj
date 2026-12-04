@@ -46,6 +46,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\Account\AccountDeletionStatusContract.cs" />
+    <Compile Include="Services\Account\AccountDeletionRequestContract.cs" />
+    <Compile Include="Services\Account\AccountDeletionStatus.cs" />
+    <Compile Include="Services\Account\IAccountDeletionClient.cs" />
+    <Compile Include="Session\AccountDeletedEventArgs.cs" />
+    <Compile Include="Session\IAccountAvailability.cs" />
+    <Compile Include="Session\IAccountDeletionNotifications.cs" />
     <Compile Include="Connected Services\IFriendShipService\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

@@ -207,6 +207,12 @@
                             Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
                                          Converter={StaticResource ProfileBooleanVisibilityConverter}}"
                             Content="{x:Static language:CredentialResources.Credential_ChangeTitle}" />
+                    <Button Margin="0,0,0,16" HorizontalAlignment="Left"
+                            Style="{StaticResource ProfileActionButtonStyle}"
+                            Command="{Binding DeleteOwnAccountCommand, Mode=OneWay}"
+                            Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
+                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}"
+                            Content="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}" />
                     <TextBlock Text="{x:Static language:Resources.Profile_Label_Email}"
                                Style="{StaticResource ProfileLabelStyle}" FontWeight="SemiBold" />
                     <TextBlock x:Name="EmailValueTextBlock" Text="{Binding Email, Mode=OneWay}"

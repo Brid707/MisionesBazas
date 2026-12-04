@@ -5,10 +5,15 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:language="clr-namespace:View.Properties.Langs"
       xmlns:controls="clr-namespace:View.Controls"
+      xmlns:converters="clr-namespace:View.Converters"
       xmlns:styles="clr-namespace:View.Styles"
       mc:Ignorable="d"
       d:DesignHeight="600" d:DesignWidth="420"
       Title="{x:Static language:Resources.SendFriendRequest_Page_Title}">
+
+    <Page.Resources>
+        <converters:ProfileFeedbackKeyToStringConverter x:Key="ProfileFeedbackConverter" />
+    </Page.Resources>
 
     <Grid>
         <Grid.Background>
@@ -81,6 +86,11 @@
                              BorderBrush="{StaticResource BrushTextDark}"
                              BorderThickness="3" Padding="8"
                              Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Text="{Binding PlayerProfiles.FeedbackResourceKey, Mode=OneWay,
+                                   Converter={StaticResource ProfileFeedbackConverter}}"
+                               Foreground="{StaticResource BrushTextDark}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}" />
 
                     <Button x:Name="PreviewPlayerProfileButton" HorizontalAlignment="Left" Margin="0,12,0,0"
                             Style="{StaticResource ProfileActionButtonStyle}"

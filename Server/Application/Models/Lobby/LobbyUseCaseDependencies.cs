@@ -4,6 +4,8 @@ namespace Application.Models
 {
     public sealed class LobbyUseCaseDependencies
     {
+        public IAccountOperationLock AccountOperations { get; set; }
+
         public IUserRepository UserRepository { get; set; }
 
         public ILobbyHostSelection LobbyHostSelection { get; set; }

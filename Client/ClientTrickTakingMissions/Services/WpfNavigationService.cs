@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Navigation;
+using System.Windows.Threading;
 
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Composition;
@@ -15,7 +17,7 @@ namespace View.Services
     /// WPF implementation of <see cref="INavigationService"/> utilizing integer view identifiers.
     /// Manages both MainFrame navigation and modal dialog lifecycles cleanly.
     /// </summary>
-    public sealed class WpfNavigationService : INavigationService
+    public sealed class WpfNavigationService : INavigationService, IAccountExitNavigation
     {
         private const string LogUnrecognizedViewId = "Unrecognized ViewId={ViewId} requested for navigation.";
         private const string LogUnrecognizedDialogId =
@@ -83,6 +85,49 @@ namespace View.Services
             else
             {
                 Application.Current?.Dispatcher?.Invoke(() => ShowDialogCore(dialogId));
+            }
+        }
+
+        public void ReturnHomeAndClearHistory()
+        {
+            if (_pageFactories == null && ClientCompositionRoot.Current?.NavigationService is
+                IAccountExitNavigation accountExitNavigation)
+            {
+                accountExitNavigation.ReturnHomeAndClearHistory();
+            }
+            else
+            {
+                Application.Current?.Dispatcher?.Invoke(ReturnHomeAndClearHistoryCore);
+            }
+        }
+
+        private void ReturnHomeAndClearHistoryCore()
+        {
+            MainWindow mainWindow = FindMainWindow();
+            if (mainWindow != null)
+            {
+                mainWindow.MainFrame.Navigated += OnAccountExitNavigated;
+                NavigateToCore(ViewId.HomeScreen);
+            }
+        }
+
+        private static void OnAccountExitNavigated(object sender, NavigationEventArgs e)
+        {
+            MainWindow mainWindow = FindMainWindow();
+            if (mainWindow != null)
+            {
+                Frame frame = mainWindow.MainFrame;
+                frame.Navigated -= OnAccountExitNavigated;
+                frame.Dispatcher.BeginInvoke(new Action(() => ClearAccountNavigationHistory(frame)),
+                    DispatcherPriority.Loaded);
+            }
+        }
+
+        private static void ClearAccountNavigationHistory(Frame frame)
+        {
+            while (frame.CanGoBack)
+            {
+                frame.RemoveBackEntry();
             }
         }
 
