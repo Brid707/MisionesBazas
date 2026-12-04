@@ -77,8 +77,15 @@ namespace Client.ViewModel.Tests
         [Test]
         public async Task OpenByUsernameAsync_ExistingUser_OpensReturnedProfileAsync()
         {
-            var profile = new PublicPlayerProfileDetails { ProfileOwnerUserId = 9, Username = "ExistingPlayer" };
-            SetLookupResult(new PlayerProfileClientResult { PublicProfile = profile });
+            var profile = new PublicPlayerProfileDetails
+            {
+                ProfileOwnerUserId = 9,
+                Username = "ExistingPlayer"
+            };
+            SetLookupResult(new PlayerProfileClientResult
+            {
+                PublicProfile = profile
+            });
 
             await _commands.OpenByUsernameAsync("ExistingPlayer");
 
@@ -112,7 +119,10 @@ namespace Client.ViewModel.Tests
 
             completion.SetResult(new PlayerProfileClientResult
             {
-                PublicProfile = new PublicPlayerProfileDetails { ProfileOwnerUserId = 9 }
+                PublicProfile = new PublicPlayerProfileDetails
+                {
+                    ProfileOwnerUserId = 9
+                }
             });
             await lookupTask;
 
@@ -139,7 +149,10 @@ namespace Client.ViewModel.Tests
         [Test]
         public async Task OpenByUsernameAsync_Guest_DoesNotQueryServerAsync()
         {
-            _userSession.CurrentUser.Returns(new UserSessionData { IdUser = -1 });
+            _userSession.CurrentUser.Returns(new UserSessionData
+            {
+                IdUser = -1
+            });
 
             await _commands.OpenByUsernameAsync("ExistingPlayer");
 
@@ -173,11 +186,18 @@ namespace Client.ViewModel.Tests
             var completion = new TaskCompletionSource<PlayerProfileClientResult>();
             _profileClient.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(completion.Task);
             Task lookupTask = _commands.OpenByUsernameAsync("ExistingPlayer");
-            _userSession.CurrentUser.Returns(new UserSessionData { IdUser = 8, AccountSessionToken = "other-session" });
+            _userSession.CurrentUser.Returns(new UserSessionData
+            {
+                IdUser = 8,
+                AccountSessionToken = "other-session"
+            });
 
             completion.SetResult(new PlayerProfileClientResult
             {
-                PublicProfile = new PublicPlayerProfileDetails { ProfileOwnerUserId = 9 }
+                PublicProfile = new PublicPlayerProfileDetails
+                {
+                    ProfileOwnerUserId = 9
+                }
             });
             await lookupTask;
 
@@ -244,7 +264,10 @@ namespace Client.ViewModel.Tests
                 UserSession = _userSession,
                 PlayerProfiles = _commands
             };
-            return new SendFriendRequestViewModel(services, friendship) { Username = "MissingPlayer" };
+            return new SendFriendRequestViewModel(services, friendship)
+            {
+                Username = "MissingPlayer"
+            };
         }
     }
 }

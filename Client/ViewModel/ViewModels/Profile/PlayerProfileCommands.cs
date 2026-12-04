@@ -16,6 +16,7 @@ namespace ViewModel.ViewModels
     public sealed class PlayerProfileCommands : ViewModelBase
     {
         private const int UnassignedUserId = 0;
+        private const string ProfileLoadingResourceKey = "Profile_Status_Loading";
 
         private readonly IDialogService _dialogService;
         private readonly IPlayerProfileClient _profileClient;
@@ -96,7 +97,7 @@ namespace ViewModel.ViewModels
                 int requestedRevision = _usernameRevision;
                 string accountSessionToken = _userSession.CurrentUser.AccountSessionToken;
                 _isUsernameLookupInProgress = true;
-                FeedbackResourceKey = "Profile_Status_Loading";
+                FeedbackResourceKey = ProfileLoadingResourceKey;
                 try
                 {
                     PlayerProfileClientResult result = await _profileClient.GetPublicProfileAsync(

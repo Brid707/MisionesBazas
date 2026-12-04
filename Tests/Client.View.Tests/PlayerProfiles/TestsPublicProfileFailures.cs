@@ -1,11 +1,6 @@
 using System;
-using System.Configuration;
 using System.Reflection;
-using System.ServiceModel;
-using System.Threading.Tasks;
 
-using Model.PlayerProfileService;
-using Model.Services;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -27,14 +22,20 @@ namespace Client.View.Tests
             object previousCulture = cultureProperty.GetValue(null);
             Type dialogType = viewAssembly.GetType("View.Services.WpfDialogService", true);
             object dialogs = Activator.CreateInstance(dialogType,
-                new object[] { Substitute.For<ILoggerService>() });
+                new object[]
+                {
+                    Substitute.For<ILoggerService>()
+                });
             string actualText;
 
             try
             {
                 cultureProperty.SetValue(null, new System.Globalization.CultureInfo(cultureName));
                 actualText = (string)dialogType.GetMethod("ResolveMessage", BindingFlags.Instance |
-                    BindingFlags.NonPublic).Invoke(dialogs, new object[] { UserNotFoundMessageCode });
+                    BindingFlags.NonPublic).Invoke(dialogs, new object[]
+                    {
+                        UserNotFoundMessageCode
+                    });
             }
             finally
             {
@@ -51,8 +52,16 @@ namespace Client.View.Tests
             Type converterType = Assembly.Load("View").GetType("View.Converters.ByteArrayToImageSourceConverter", true);
             object converter = Activator.CreateInstance(converterType);
 
-            object image = converterType.GetMethod("Convert").Invoke(converter, new object[] { new byte[] { 1, 2,
-                    3, 4 }, typeof(object), null, System.Globalization.CultureInfo.InvariantCulture });
+            object image = converterType.GetMethod("Convert").Invoke(converter, new object[]
+            {
+                new byte[]
+                {
+                    1, 2, 3, 4
+                },
+                typeof(object),
+                null,
+                System.Globalization.CultureInfo.InvariantCulture
+            });
 
             Assert.That(image, Is.Null);
         }
