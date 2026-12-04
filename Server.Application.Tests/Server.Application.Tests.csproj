@@ -32,7 +32,13 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\TestsAccountAccessPolicy.cs" />
+    <Compile Include="Account\TestsAccountManagementUseCase.cs" />
+    <Compile Include="Account\TestsUserLoginUseCase.cs" />
     <Compile Include="AccountCredentials\TestsAccountCredentialCoordinator.cs" />
+    <Compile Include="ChatModeration\TestsChatModerationStartup.cs" />
+    <Compile Include="ChatModeration\TestsLobbyChatMessageUseCase.cs" />
+    <Compile Include="Lobby\TestsLobbyUseCase.cs" />
     <Compile Include="Match\TestsMatchUseCase.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileUseCase.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageUseCase.cs" />
