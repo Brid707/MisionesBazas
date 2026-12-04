@@ -35,16 +35,24 @@
     <Compile Include="Account\TestsAccountDeletionContract.cs" />
     <Compile Include="AccountCredentials\TestsAccountCredentialService.cs" />
     <Compile Include="AccountCredentials\TestsIUserLoginCallback.cs" />
+    <Compile Include="AccountCredentials\TestsUserLoginService.cs" />
+    <Compile Include="Friends\TestsFriendshipService.cs" />
+    <Compile Include="Friends\TestsFriendsRequestService.cs" />
+    <Compile Include="Lobby\TestsLobbyService.cs" />
     <Compile Include="Mapping\TestsServiceContractMappers.cs" />
     <Compile Include="Match\TestsLobbyDistressSignalService.cs" />
+    <Compile Include="Match\TestsLobbyMatchDepartureService.cs" />
     <Compile Include="Match\TestsLobbyMatchPresence.cs" />
     <Compile Include="Match\TestsLobbyMatchServiceAdapters.cs" />
     <Compile Include="Match\TestsMatchGameplayMapper.cs" />
     <Compile Include="Match\TestsMissionEvaluationContractMapper.cs" />
     <Compile Include="Match\TestsMissionEvaluationMapper.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileService.cs" />
+    <Compile Include="PlayerProfiles\TestsPlayerProfileServiceExtended.cs" />
+    <Compile Include="ProfileImages\TestsProfileImageService.cs" />
     <Compile Include="Security\TestsAuthenticatedAccountSessionRegistry.cs" />
     <Compile Include="Security\TestsGuestSecurityAndAdmissionGate.cs" />
+    <Compile Include="Support\TestOperationContextScope.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Services\Services.csproj" />

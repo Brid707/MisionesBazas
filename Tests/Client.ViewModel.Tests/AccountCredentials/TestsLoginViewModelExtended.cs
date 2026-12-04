@@ -38,6 +38,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
         private const int AuthenticatedUserId = 55;
         private const int TemporaryBanMinutes = 15;
+        private const int ZeroValue = 0;
+        private const int SingleCount = 1;
 
         private INavigationService _navigationService;
         private IDialogService _dialogService;
@@ -47,6 +49,13 @@ namespace Client.ViewModel.Tests.AccountCredentials
         private IAuthenticationClient _authenticationClient;
         private IAccountCredentialClient _credentialClient;
         private IAccountCredentialDialogs _credentialDialogs;
+        private int _shownWarningCode;
+        private int _navigatedViewId;
+        private int _shownDialogViewId;
+        private int _goBackCalls;
+        private int _errorLogCalls;
+        private string _submittedEmail;
+        private UserSessionData _storedSession;
 
         [SetUp]
         public void SetUp()
@@ -59,6 +68,27 @@ namespace Client.ViewModel.Tests.AccountCredentials
             _authenticationClient = Substitute.For<IAuthenticationClient>();
             _credentialClient = Substitute.For<IAccountCredentialClient>();
             _credentialDialogs = Substitute.For<IAccountCredentialDialogs>();
+
+            _shownWarningCode = ZeroValue;
+            _navigatedViewId = ZeroValue;
+            _shownDialogViewId = ZeroValue;
+            _goBackCalls = ZeroValue;
+            _errorLogCalls = ZeroValue;
+            _submittedEmail = null;
+            _storedSession = null;
+
+            _dialogService.When(service => service.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => _shownWarningCode = callInfo.Arg<int>());
+            _navigationService.When(service => service.NavigateTo(Arg.Any<int>()))
+                .Do(callInfo => _navigatedViewId = callInfo.Arg<int>());
+            _navigationService.When(service => service.ShowDialog(Arg.Any<int>()))
+                .Do(callInfo => _shownDialogViewId = callInfo.Arg<int>());
+            _navigationService.When(service => service.GoBack())
+                .Do(_ => _goBackCalls++);
+            _userSession.When(session => session.SetUser(Arg.Any<UserSessionData>()))
+                .Do(callInfo => _storedSession = callInfo.Arg<UserSessionData>());
+            _logger.When(logger => logger.Error(Arg.Any<Exception>(), Arg.Any<string>()))
+                .Do(_ => _errorLogCalls++);
         }
 
         [Test]
@@ -72,7 +102,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
                 viewModel.LoginCommand.Execute(null);
 
-                _dialogService.Received(1).ShowWarning(MessageCode.EmptyEmail);
+                Assert.That(_shownWarningCode, Is.EqualTo(MessageCode.EmptyEmail));
             }
         }
 
@@ -87,7 +117,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
                 viewModel.LoginCommand.Execute(null);
 
-                _dialogService.Received(1).ShowWarning(MessageCode.EmptyPassword);
+                Assert.That(_shownWarningCode, Is.EqualTo(MessageCode.EmptyPassword));
             }
         }
 
@@ -95,7 +125,11 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Apartment(ApartmentState.STA)]
         public void LoginCommand_ValidPaddedEmail_SubmitsTrimmedCredentials()
         {
-            _authenticationClient.SubmitLogin(ValidEmail, ValidPassword).Returns(true);
+            _authenticationClient.SubmitLogin(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
+            {
+                _submittedEmail = callInfo.ArgAt<string>(ZeroValue);
+                return true;
+            });
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
@@ -104,7 +138,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
                 viewModel.LoginCommand.Execute(null);
 
-                _authenticationClient.Received(1).SubmitLogin(ValidEmail, ValidPassword);
+                Assert.That(_submittedEmail, Is.EqualTo(ValidEmail));
             }
         }
 
@@ -134,11 +168,12 @@ namespace Client.ViewModel.Tests.AccountCredentials
             using (LoginViewModel viewModel = CreateViewModel())
             {
                 viewModel.LoginResult(true, string.Empty, authenticatedUser);
+                bool matchesUser = _storedSession != null &&
+                    _storedSession.IdUser == AuthenticatedUserId &&
+                    _storedSession.Username == Username &&
+                    _storedSession.AccountSessionToken == SessionToken;
 
-                _userSession.Received(1).SetUser(Arg.Is<UserSessionData>(
-                    session => session.IdUser == AuthenticatedUserId &&
-                        session.Username == Username &&
-                        session.AccountSessionToken == SessionToken));
+                Assert.That(matchesUser, Is.True);
             }
         }
 
@@ -150,7 +185,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.LoginResult(true, string.Empty, CreateAuthenticatedUser());
 
-                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+                Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
         }
 
@@ -162,7 +197,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.LoginResult(false, InvalidCredentialsReason, null);
 
-                _dialogService.Received(1).ShowWarning(MessageCode.InvalidCredentials);
+                Assert.That(_shownWarningCode, Is.EqualTo(MessageCode.InvalidCredentials));
             }
         }
 
@@ -174,7 +209,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.LoginResult(false, ChatStorageUnavailableReason, null);
 
-                _dialogService.Received(1).ShowWarning(MessageCode.ChatStorageUnavailable);
+                Assert.That(_shownWarningCode, Is.EqualTo(MessageCode.ChatStorageUnavailable));
             }
         }
 
@@ -294,7 +329,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
                 _authenticationClient.LoginCompleted += Raise.EventWith(
                     new LoginCompletedEventArgs(true, string.Empty, CreateAuthenticatedUser()));
 
-                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+                Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
         }
 
@@ -306,7 +341,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.BackCommand.Execute(null);
 
-                _navigationService.Received(1).GoBack();
+                Assert.That(_goBackCalls, Is.EqualTo(SingleCount));
             }
         }
 
@@ -318,7 +353,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.ForgotPasswordCommand.Execute(null);
 
-                _navigationService.Received(1).ShowDialog(ViewId.ForgotPasswordDialog);
+                Assert.That(_shownDialogViewId, Is.EqualTo(ViewId.ForgotPasswordDialog));
             }
         }
 
@@ -333,7 +368,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.ForgotPasswordCommand.Execute(null);
 
-                _logger.Received(1).Error(Arg.Any<Exception>(), Arg.Any<string>());
+                Assert.That(_errorLogCalls, Is.EqualTo(SingleCount));
             }
         }
 

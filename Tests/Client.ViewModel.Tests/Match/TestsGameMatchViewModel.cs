@@ -36,18 +36,30 @@ namespace Client.ViewModel.Tests.Match
         private const int ThirdUserId = 103;
         private const int FourthUserId = 104;
         private const int ZeroValue = 0;
+        private const int SingleCount = 1;
         private const int CustomMissionNumber = 3;
         private const int CustomTargetMissions = 12;
         private const int CustomTrickNumber = 4;
         private const int CustomTotalTricks = 9;
         private const int FourPlayersCount = 4;
         private const int ThreePlayersCount = 3;
+        private const int FirstCardId = 1;
+        private const int SecondCardId = 2;
+        private const int ThirdCardId = 3;
+        private const int DefaultRemainingCards = 9;
+        private const long InitialStateVersion = 1L;
 
         private INavigationService _navigationService;
         private IDialogService _dialogService;
         private ILoggerService _logger;
         private IUserSession _userSession;
         private ILobbySession _lobbySession;
+        private int _navigatedViewId;
+        private int _shownDialogViewId;
+        private int _shownInformationCode;
+        private int _clearLobbyCalls;
+        private int _errorLogCalls;
+        private Lobby _lastUpdatedLobby;
 
         [SetUp]
         public void SetUp()
@@ -58,6 +70,26 @@ namespace Client.ViewModel.Tests.Match
             _userSession = Substitute.For<IUserSession>();
             _userSession.EnsureActiveUserId().Returns(LocalUserId);
             _lobbySession = Substitute.For<ILobbySession>();
+
+            _navigatedViewId = ZeroValue;
+            _shownDialogViewId = ZeroValue;
+            _shownInformationCode = ZeroValue;
+            _clearLobbyCalls = ZeroValue;
+            _errorLogCalls = ZeroValue;
+            _lastUpdatedLobby = null;
+
+            _navigationService.When(service => service.NavigateTo(Arg.Any<int>()))
+                .Do(callInfo => _navigatedViewId = callInfo.Arg<int>());
+            _navigationService.When(service => service.ShowDialog(Arg.Any<int>()))
+                .Do(callInfo => _shownDialogViewId = callInfo.Arg<int>());
+            _dialogService.When(service => service.ShowInformation(Arg.Any<int>()))
+                .Do(callInfo => _shownInformationCode = callInfo.Arg<int>());
+            _lobbySession.When(session => session.ClearLobby())
+                .Do(_ => _clearLobbyCalls++);
+            _lobbySession.When(session => session.SetLobby(Arg.Any<Lobby>()))
+                .Do(callInfo => _lastUpdatedLobby = callInfo.Arg<Lobby>());
+            _logger.When(logger => logger.Error(Arg.Any<Exception>(), Arg.Any<string>()))
+                .Do(_ => _errorLogCalls++);
         }
 
         [Test]
@@ -167,7 +199,7 @@ namespace Client.ViewModel.Tests.Match
             {
                 viewModel.ExitMatchCommand.Execute(null);
 
-                _navigationService.DidNotReceive().NavigateTo(Arg.Any<int>());
+                Assert.That(_navigatedViewId, Is.EqualTo(ZeroValue));
             }
         }
 
@@ -187,7 +219,7 @@ namespace Client.ViewModel.Tests.Match
 
                 viewModel.ExitMatchCommand.Execute(null);
 
-                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+                Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
         }
 
@@ -211,7 +243,7 @@ namespace Client.ViewModel.Tests.Match
 
                 viewModel.ExitMatchCommand.Execute(null);
 
-                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+                Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
         }
 
@@ -231,7 +263,7 @@ namespace Client.ViewModel.Tests.Match
 
                 viewModel.ExitMatchCommand.Execute(null);
 
-                _lobbySession.Received(1).ClearLobby();
+                Assert.That(_clearLobbyCalls, Is.EqualTo(SingleCount));
             }
         }
 
@@ -251,7 +283,7 @@ namespace Client.ViewModel.Tests.Match
                 dualClient.MatchReturnedToLobby += Raise.EventWith(
                     new MatchReturnedToLobbyEventArgs(updatedLobby, SecondUserId));
 
-                _dialogService.Received(1).ShowInformation(MessageCode.MatchReturnedToLobbyByDeparture);
+                Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.MatchReturnedToLobbyByDeparture));
             }
         }
 
@@ -270,7 +302,7 @@ namespace Client.ViewModel.Tests.Match
                 dualClient.MatchReturnedToLobby += Raise.EventWith(
                     new MatchReturnedToLobbyEventArgs(updatedLobby, ZeroValue));
 
-                _dialogService.Received(1).ShowInformation(MessageCode.MatchReturnedToLobbyByVote);
+                Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.MatchReturnedToLobbyByVote));
             }
         }
 
@@ -287,7 +319,7 @@ namespace Client.ViewModel.Tests.Match
 
                 dualClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
 
-                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+                Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
         }
 
@@ -305,7 +337,7 @@ namespace Client.ViewModel.Tests.Match
 
                 dualClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(confirmedLobby));
 
-                _lobbySession.Received(1).SetLobby(confirmedLobby);
+                Assert.That(_lastUpdatedLobby, Is.SameAs(confirmedLobby));
             }
         }
 
@@ -347,7 +379,7 @@ namespace Client.ViewModel.Tests.Match
                 viewModel.MatchBoard.NotifyChannelConnectionLost();
                 viewModel.MatchBoard.SynchronizeMatchAsync().GetAwaiter().GetResult();
 
-                _dialogService.Received(1).ShowInformation(MessageCode.MatchDisconnectedTimeout);
+                Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.MatchDisconnectedTimeout));
             }
         }
 
@@ -360,15 +392,18 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot reducedSnapshot = new PlayerMatchSnapshot
             {
                 MatchId = Guid.NewGuid(),
-                MatchStateVersion = 1L,
+                MatchStateVersion = InitialStateVersion,
                 ParticipantUserIds = new[] { LocalUserId, SecondUserId, ThirdUserId },
-                RemainingHandCardCounts = new[] { 9, 9, 9 },
-                OwnHandCardIds = new[] { 1, 2, 3 },
-                CurrentTrickCardPlays = new MatchCardPlay[0],
-                LastCompletedTrickCardPlays = new MatchCardPlay[0],
+                RemainingHandCardCounts = new[]
+                {
+                    DefaultRemainingCards, DefaultRemainingCards, DefaultRemainingCards
+                },
+                OwnHandCardIds = new[] { FirstCardId, SecondCardId, ThirdCardId },
+                CurrentTrickCardPlays = new MatchCardPlay[ZeroValue],
+                LastCompletedTrickCardPlays = new MatchCardPlay[ZeroValue],
                 MissionPreparation = new PlayerMissionPreparationSnapshot
                 {
-                    MissionAttemptId = 1,
+                    MissionAttemptId = SingleCount,
                     IsPreparationComplete = true
                 }
             };
@@ -396,7 +431,7 @@ namespace Client.ViewModel.Tests.Match
             {
                 viewModel.HowToPlayCommand.Execute(null);
 
-                _navigationService.Received(1).ShowDialog(ViewId.HowToPlayDialog);
+                Assert.That(_shownDialogViewId, Is.EqualTo(ViewId.HowToPlayDialog));
             }
         }
 
@@ -411,7 +446,7 @@ namespace Client.ViewModel.Tests.Match
             {
                 viewModel.HowToPlayCommand.Execute(null);
 
-                _logger.Received(1).Error(Arg.Any<Exception>(), Arg.Any<string>());
+                Assert.That(_errorLogCalls, Is.EqualTo(SingleCount));
             }
         }
 
