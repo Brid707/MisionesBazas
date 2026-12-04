@@ -42,11 +42,15 @@
     <Compile Include="Match\TestsDeckDealRules.cs" />
     <Compile Include="Match\TestsDisconnectionPolicyRules.cs" />
     <Compile Include="Match\TestsDistressSignalRules.cs" />
+    <Compile Include="Match\TestsMissionCatalog.cs" />
+    <Compile Include="Match\TestsMissionEvaluationResult.cs" />
     <Compile Include="Match\TestsMissionEvaluationRules.cs" />
     <Compile Include="Match\TestsMissionExperienceRules.cs" />
     <Compile Include="Match\TestsMissionObjectiveDealRules.cs" />
+    <Compile Include="Match\TestsMissionObjectiveEvaluationRules.cs" />
     <Compile Include="Match\TestsMissionProgressionRules.cs" />
     <Compile Include="Match\TestsMissionSetupRules.cs" />
+    <Compile Include="Match\TestsMissionSpecialEvaluationRules.cs" />
     <Compile Include="Match\TestsMissionSpecialPreparationRules.cs" />
     <Compile Include="Match\TestsTrickTurnRules.cs" />
     <Compile Include="Match\TestsTrickWinnerRules.cs" />
