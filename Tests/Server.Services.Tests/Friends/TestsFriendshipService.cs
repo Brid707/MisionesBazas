@@ -6,16 +6,17 @@ using Application.Models.Friendship;
 using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
+using Server.Services.Tests.Support;
 using Services.Contracts.Friendship;
 using Services.DataContracts;
 using Services.DataContracts.Friendship;
 using Services.Services;
-using Server.Services.Tests.Support;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Server.Services.Tests.Friends
 {
     [TestFixture]
+    [NonParallelizable]
     public sealed class TestsFriendshipService
     {
         private const string PlayerAName = "player_alpha";
@@ -45,14 +46,13 @@ namespace Server.Services.Tests.Friends
             _logger = Substitute.For<ILoggerService>();
             _useCase.GetFriendsListByUserId(Arg.Any<int>()).Returns(new List<FriendSummaryData>());
             _service = new FriendshipService(_useCase, _logger);
+            ClearFixtureSubscribers();
         }
 
         [TearDown]
         public void TearDown()
         {
-            _service.UnsubscribeSocialEvents(UserIdA);
-            _service.UnsubscribeSocialEvents(UserIdB);
-            _service.UnsubscribeSocialEvents(UserIdC);
+            ClearFixtureSubscribers();
         }
 
         [TestCase(InvalidZeroUserId)]
@@ -164,13 +164,13 @@ namespace Server.Services.Tests.Friends
             });
 
             List<Friend> result = _service.GetFriendsListByUserId(UserIdA);
-            bool mappedProperly = result.Count == TwoCount &&
+            bool isMappedProperly = result.Count == TwoCount &&
                 result[ZeroCount].UserId == UserIdB &&
                 result[ZeroCount].IsOnline &&
                 result[SingleCount].UserId == UserIdC &&
                 !result[SingleCount].IsOnline;
 
-            Assert.That(mappedProperly, Is.True);
+            Assert.That(isMappedProperly, Is.True);
         }
 
         [Test]
@@ -426,6 +426,13 @@ namespace Server.Services.Tests.Friends
             _service.SendGameInvitation(CreateGameInvitation());
 
             Assert.That(FriendshipService.IsUserOnline(UserIdB), Is.False);
+        }
+
+        private void ClearFixtureSubscribers()
+        {
+            _service.UnsubscribeSocialEvents(UserIdA);
+            _service.UnsubscribeSocialEvents(UserIdB);
+            _service.UnsubscribeSocialEvents(UserIdC);
         }
 
         private void SubscribeUser(int userId, IContextChannel channel)

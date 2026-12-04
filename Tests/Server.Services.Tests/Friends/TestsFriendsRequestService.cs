@@ -7,16 +7,17 @@ using Application.Models.Friendship;
 using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
+using Server.Services.Tests.Support;
 using Services.Contracts.Friendship;
 using Services.DataContracts;
 using Services.DataContracts.Friendship;
 using Services.Services;
-using Server.Services.Tests.Support;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Server.Services.Tests.Friends
 {
     [TestFixture]
+    [NonParallelizable]
     public sealed class TestsFriendsRequestService
     {
         private const string PaddedTargetUsername = " TargetUser ";
@@ -48,17 +49,17 @@ namespace Server.Services.Tests.Friends
             _useCase.GetFriendsListByUserId(Arg.Any<int>()).Returns(new List<FriendSummaryData>());
             _service = new FriendsRequestService(_useCase, _logger);
             _friendshipService = new FriendshipService(_useCase, _logger);
+            ClearFixtureSubscribers();
         }
 
         [TearDown]
         public void TearDown()
         {
-            _friendshipService.UnsubscribeSocialEvents(SenderId);
-            _friendshipService.UnsubscribeSocialEvents(ReceiverId);
+            ClearFixtureSubscribers();
         }
 
         [Test]
-        public async Task SendFriendRequestAsync_WhenSuccessful_NotifiesOnlineReceiver()
+        public async Task SendFriendRequestAsync_WhenSuccessful_NotifiesOnlineReceiverAsync()
         {
             IContextChannel receiverChannel = CreateOpenChannel();
             FriendRequest receivedRequest = null;
@@ -74,15 +75,15 @@ namespace Server.Services.Tests.Friends
             _useCase.GetSentFriendRequestsByUserIdAsync(SenderId).Returns(Task.FromResult(CreateRequestDataList()));
 
             await _service.SendFriendRequestAsync(SenderId, PaddedTargetUsername);
-            bool matchesReceiver = receivedRequest != null &&
+            bool isReceiverMatched = receivedRequest != null &&
                 receivedRequest.ReceiverUserId == ReceiverId &&
                 receivedRequest.SenderUserId == SenderId;
 
-            Assert.That(matchesReceiver, Is.True);
+            Assert.That(isReceiverMatched, Is.True);
         }
 
         [Test]
-        public async Task SendFriendRequestAsync_WhenFailed_ReturnsMappedFailureOutcome()
+        public async Task SendFriendRequestAsync_WhenFailed_ReturnsMappedFailureOutcomeAsync()
         {
             _useCase.SendFriendRequestAsync(SenderId, MissingUsername).Returns(Task.FromResult(
                 new FriendshipActionOutcome
@@ -99,7 +100,7 @@ namespace Server.Services.Tests.Friends
         }
 
         [Test]
-        public async Task AcceptFriendRequestAsync_WhenSuccessful_NotifiesSenderOfReceiverStatus()
+        public async Task AcceptFriendRequestAsync_WhenSuccessful_NotifiesSenderOfReceiverStatusAsync()
         {
             IContextChannel senderChannel = CreateOpenChannel();
             int notifiedFriendId = ZeroCount;
@@ -119,54 +120,60 @@ namespace Server.Services.Tests.Friends
         }
 
         [Test]
-        public async Task RejectFriendRequestAsync_WhenSuccessful_ReturnsMappedSuccessResult()
+        public async Task RejectFriendRequestAsync_WhenSuccessful_ReturnsMappedSuccessResultAsync()
         {
             _useCase.RejectFriendRequestAsync(ReceiverId, SenderId).Returns(Task.FromResult(
                 new FriendshipActionOutcome { IsSuccess = true, Message = RejectedMessage }));
 
             OperationResult result = await _service.RejectFriendRequestAsync(ReceiverId, SenderId);
-            bool matchesExpected = result.IsSuccess && result.Message == RejectedMessage;
+            bool isExpectedResultMatched = result.IsSuccess && result.Message == RejectedMessage;
 
-            Assert.That(matchesExpected, Is.True);
+            Assert.That(isExpectedResultMatched, Is.True);
         }
 
         [Test]
-        public async Task CancelFriendRequestAsync_WhenFailed_ReturnsMappedErrorCode()
+        public async Task CancelFriendRequestAsync_WhenFailed_ReturnsMappedErrorCodeAsync()
         {
             _useCase.CancelFriendRequestAsync(SenderId, ReceiverId).Returns(Task.FromResult(
                 new FriendshipActionOutcome { IsSuccess = false, ErrorCode = ConflictErrorCode }));
 
             OperationResult result = await _service.CancelFriendRequestAsync(SenderId, ReceiverId);
-            bool matchesError = !result.IsSuccess && result.ErrorCode == ConflictErrorCode;
+            bool isErrorMatched = !result.IsSuccess && result.ErrorCode == ConflictErrorCode;
 
-            Assert.That(matchesError, Is.True);
+            Assert.That(isErrorMatched, Is.True);
         }
 
         [Test]
-        public async Task GetPendingFriendRequestByUserIdAsync_ReturnsMappedRequests()
+        public async Task GetPendingFriendRequestByUserIdAsync_PendingRequests_ReturnsMappedRequestsAsync()
         {
             _useCase.GetPendingFriendRequestsByUserIdAsync(ReceiverId)
                 .Returns(Task.FromResult(CreateRequestDataList()));
 
             List<FriendRequest> pending = await _service.GetPendingFriendRequestByUserIdAsync(ReceiverId);
-            bool mappedCorrectly = pending.Count == SingleCount &&
+            bool isMappedCorrectly = pending.Count == SingleCount &&
                 pending[ZeroCount].SenderUsername == SenderUsername &&
                 pending[ZeroCount].Status == PendingStatus;
 
-            Assert.That(mappedCorrectly, Is.True);
+            Assert.That(isMappedCorrectly, Is.True);
         }
 
         [Test]
-        public async Task GetSentFriendRequestByUserIdAsync_ReturnsMappedRequests()
+        public async Task GetSentFriendRequestByUserIdAsync_SentRequests_ReturnsMappedRequestsAsync()
         {
             _useCase.GetSentFriendRequestsByUserIdAsync(SenderId)
                 .Returns(Task.FromResult(CreateRequestDataList()));
 
             List<FriendRequest> sent = await _service.GetSentFriendRequestByUserIdAsync(SenderId);
-            bool mappedCorrectly = sent.Count == SingleCount &&
+            bool isMappedCorrectly = sent.Count == SingleCount &&
                 sent[ZeroCount].ReceiverUsername == LowerTargetUsername;
 
-            Assert.That(mappedCorrectly, Is.True);
+            Assert.That(isMappedCorrectly, Is.True);
+        }
+
+        private void ClearFixtureSubscribers()
+        {
+            _friendshipService.UnsubscribeSocialEvents(SenderId);
+            _friendshipService.UnsubscribeSocialEvents(ReceiverId);
         }
 
         private static IContextChannel CreateOpenChannel()

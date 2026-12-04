@@ -15,24 +15,32 @@ using ViewModel.Services;
 namespace Client.View.Tests.Account
 {
     [TestFixture]
+    [NonParallelizable]
+    [Apartment(ApartmentState.STA)]
     public sealed class TestsCredentialResourcesAndLoggingRuntime
     {
         private const string SpanishCultureName = "es-MX";
         private const string EnglishCultureName = "en-US";
 
+        private const string LoggerFactoryFieldName = "_loggerFactory";
+
         private CultureInfo _originalCulture;
+        private ILoggerFactory _originalLoggerFactory;
 
         [SetUp]
         public void SetUp()
         {
             _originalCulture = Resources.Culture;
+            FieldInfo factoryField = typeof(ClientLoggingRuntime).GetField(LoggerFactoryFieldName,
+                BindingFlags.NonPublic | BindingFlags.Static);
+            _originalLoggerFactory = (ILoggerFactory)factoryField.GetValue(null);
         }
 
         [TearDown]
         public void TearDown()
         {
             Resources.Culture = _originalCulture;
-            ClientLoggingRuntime.Initialize(null);
+            ClientLoggingRuntime.Initialize(_originalLoggerFactory);
         }
 
         [TestCase(SpanishCultureName)]
@@ -42,21 +50,20 @@ namespace Client.View.Tests.Account
             Resources.Culture = CultureInfo.GetCultureInfo(cultureName);
             PropertyInfo[] properties = typeof(CredentialResources).GetProperties(
                 BindingFlags.Public | BindingFlags.Static);
-            bool allNonEmpty = properties.Length > 0;
+            bool hasLocalizedValues = properties.Length > 0;
             foreach (PropertyInfo property in properties)
             {
                 string value = (string)property.GetValue(null);
                 if (string.IsNullOrWhiteSpace(value))
                 {
-                    allNonEmpty = false;
+                    hasLocalizedValues = false;
                 }
             }
 
-            Assert.That(allNonEmpty, Is.True);
+            Assert.That(hasLocalizedValues, Is.True);
         }
 
         [Test]
-        [Apartment(ApartmentState.STA)]
         public void ClientLoggingRuntime_CreateLoggerWithoutInitialization_ThrowsInvalidOperationException()
         {
             ClientLoggingRuntime.Initialize(null);
@@ -68,7 +75,6 @@ namespace Client.View.Tests.Account
         }
 
         [Test]
-        [Apartment(ApartmentState.STA)]
         public void ClientLoggingRuntime_CreateLoggerAfterInitialization_ReturnsFactoryLogger()
         {
             ILoggerFactory factory = CreateStubLoggerFactory();
@@ -80,7 +86,6 @@ namespace Client.View.Tests.Account
         }
 
         [Test]
-        [Apartment(ApartmentState.STA)]
         public void ClientLoggingRuntime_CreateAccountCredentialServices_ReturnsConfiguredServices()
         {
             ClientLoggingRuntime.Initialize(CreateStubLoggerFactory());
@@ -96,7 +101,6 @@ namespace Client.View.Tests.Account
         }
 
         [Test]
-        [Apartment(ApartmentState.STA)]
         public void ClientLoggingRuntime_CreateUiServices_ReturnsConfiguredUiServices()
         {
             ClientLoggingRuntime.Initialize(CreateStubLoggerFactory());
@@ -113,7 +117,6 @@ namespace Client.View.Tests.Account
         }
 
         [Test]
-        [Apartment(ApartmentState.STA)]
         public void ClientLoggingRuntime_CreateNavigationLogging_ReturnsConfiguredNavigationLogging()
         {
             ClientLoggingRuntime.Initialize(CreateStubLoggerFactory());
