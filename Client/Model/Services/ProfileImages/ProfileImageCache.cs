@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Model.ProfileImageService;
+using Model.Session;
 using ProfileImages;
 
 namespace Model.Services
@@ -29,6 +30,7 @@ namespace Model.Services
             new SemaphoreSlim(MaximumConcurrentRefreshes, MaximumConcurrentRefreshes);
         private readonly Dictionary<int, ProfileImageCacheEntry> _entries =
             new Dictionary<int, ProfileImageCacheEntry>();
+        private IAccountAvailability _accountAvailability;
         private readonly Timer _refreshTimer;
         private int _isRefreshScheduled;
         private bool _isDisposed;
@@ -42,6 +44,29 @@ namespace Model.Services
         }
 
         public event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
+
+        public void ObserveAccountAvailability(IAccountAvailability availability)
+        {
+            if (_accountAvailability != null)
+            {
+                _accountAvailability.AccountDeleted -= OnAccountDeleted;
+            }
+            _accountAvailability = availability;
+            _accountAvailability.AccountDeleted += OnAccountDeleted;
+        }
+
+        private void OnAccountDeleted(object sender, AccountDeletedEventArgs e)
+        {
+            lock (_entryLock)
+            {
+                if (_entries.TryGetValue(e.AccountUserId, out ProfileImageCacheEntry entry))
+                {
+                    entry.ImageBytes = null;
+                    entry.ProfileImageId = Guid.Empty;
+                }
+            }
+            ProfileImageChanged?.Invoke(this, new ProfileImageChangedEventArgs(e.AccountUserId));
+        }
 
         public void RegisterPlayer(int profileOwnerUserId)
         {
@@ -104,7 +129,8 @@ namespace Model.Services
                     }
                     lock (_entryLock)
                     {
-                        imageBytes = EnsureCacheEntry(profileOwnerUserId).ImageBytes;
+                        imageBytes = _accountAvailability?.IsAccountDeleted(profileOwnerUserId) == true
+                            ? null : EnsureCacheEntry(profileOwnerUserId).ImageBytes;
                     }
                 }
                 finally
@@ -185,7 +211,8 @@ namespace Model.Services
             lock (_entryLock)
             {
                 entry.ProfileImageId = reference.ProfileImageId;
-                entry.ImageBytes = reference.ProfileImageId == Guid.Empty ? null : imageBytes;
+                entry.ImageBytes = reference.ProfileImageId == Guid.Empty ||
+                    _accountAvailability?.IsAccountDeleted(reference.ProfileOwnerUserId) == true ? null : imageBytes;
                 entry.LastValidatedAtUtc = DateTime.UtcNow;
             }
             if (hasChanged)
@@ -235,6 +262,10 @@ namespace Model.Services
 
         public void Dispose()
         {
+            if (_accountAvailability != null)
+            {
+                _accountAvailability.AccountDeleted -= OnAccountDeleted;
+            }
             _isDisposed = true;
             _refreshTimer.Dispose();
             _profileImageClient.ProfileImageChanged -= OnServerImageChanged;

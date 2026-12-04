@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
+
 using Model.IFriendShipService;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
@@ -11,7 +12,8 @@ namespace Model.Services
     /// Manages client-side WCF duplex communication for social operations and handles server push callbacks.
     /// </summary>
     [CallbackBehavior(ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
-    public sealed class FriendshipClient : IFriendshipClient, IFriendshipServiceCallback
+    public sealed class FriendshipClient : IFriendshipClient, Model.Session.IAccountDeletionNotifications,
+        IFriendshipServiceCallback
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IFriendshipService";
         private const string SubscribeOperationName = "SubscribeSocialEventsAsync";
@@ -25,6 +27,7 @@ namespace Model.Services
         private readonly ILoggerService _logger;
         private readonly WcfFaultHandler _faultHandler;
         private FriendshipServiceClient _client;
+        private int _subscribedUserId;
         private bool _isDisposed;
 
         public FriendshipClient(ILoggerService logger)
@@ -44,12 +47,18 @@ namespace Model.Services
 
         public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
+        public event EventHandler<Model.Session.AccountDeletedEventArgs> AccountDeleted;
+
         public async Task SubscribeSocialEventsAsync(int userId)
         {
             try
             {
                 EnsureClientIsOpen();
-                await _client.SubscribeSocialEventsAsync(userId);
+                if (_subscribedUserId != userId || _client.State != CommunicationState.Opened)
+                {
+                    await _client.SubscribeSocialEventsAsync(userId);
+                    _subscribedUserId = userId;
+                }
             }
             catch (EndpointNotFoundException ex)
             {
@@ -71,6 +80,7 @@ namespace Model.Services
             {
                 EnsureClientIsOpen();
                 await _client.UnsubscribeSocialEventsAsync(userId);
+                _subscribedUserId = 0;
             }
             catch (EndpointNotFoundException ex)
             {
@@ -222,6 +232,11 @@ namespace Model.Services
             FriendStatusChanged?.Invoke(this, new FriendStatusChangedEventArgs(friendUserId, isOnline));
         }
 
+        public void OnAccountDeleted(int accountUserId)
+        {
+            AccountDeleted?.Invoke(this, new Model.Session.AccountDeletedEventArgs(accountUserId));
+        }
+
         public void OnFriendRemoved(int friendUserId)
         {
             FriendRemoved?.Invoke(this, new FriendRemovedEventArgs(friendUserId));
@@ -243,6 +258,7 @@ namespace Model.Services
             InstanceContext instanceContext = new InstanceContext(this);
             EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
                 ServerEndpointConfig.FriendshipServicePath);
+            _subscribedUserId = 0;
             _client = new FriendshipServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
             _client.InnerChannel.Faulted += OnFriendshipChannelDisconnected;
             _client.InnerChannel.Closed += OnFriendshipChannelDisconnected;
@@ -258,7 +274,7 @@ namespace Model.Services
 
         private void EnsureClientIsOpen()
         {
-            bool shouldReinitialize = _client == null || _client.State == CommunicationState.Faulted 
+            bool shouldReinitialize = _client == null || _client.State == CommunicationState.Faulted
                 || _client.State == CommunicationState.Closed;
 
             if (shouldReinitialize)

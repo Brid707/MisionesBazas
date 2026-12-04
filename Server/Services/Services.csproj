@@ -48,6 +48,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DataContracts\Account\AccountDeletionStatus.cs" />
+    <Compile Include="DataContracts\Account\AccountDeletionRequest.cs" />
     <Compile Include="Contracts\Friends\IFriendshipService.cs" />
     <Compile Include="Contracts\Friends\IFriendshipServiceCallback.cs" />
     <Compile Include="Contracts\Friends\IFriendsRequestService.cs" />

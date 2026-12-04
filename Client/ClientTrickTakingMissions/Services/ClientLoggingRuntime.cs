@@ -78,6 +78,7 @@ namespace View.Services
                 ProfileClient = new PlayerProfileClient(CreateLogger<PlayerProfileClient>()),
                 UserSession = UserSession.Current,
                 LobbySession = LobbySession.Current,
+                AccountAvailability = FriendshipSession.Current,
                 CanGuestsAccessLobby = canGuestsAccessLobby
             });
         }

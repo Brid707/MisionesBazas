@@ -24,6 +24,8 @@ namespace Application
 
         private readonly IAuthenticatedAccountSessionRegistry _accountSessionRegistry;
         private readonly IChatInfractionRepository _chatInfractionRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IAccountOperationLock _accountOperations;
         private readonly ISystemClock _systemClock;
         private readonly ILoggerService _logger;
 
@@ -31,6 +33,8 @@ namespace Application
         {
             _accountSessionRegistry = dependencies.AccountSessionRegistry;
             _chatInfractionRepository = dependencies.ChatInfractionRepository;
+            _userRepository = dependencies.UserRepository;
+            _accountOperations = dependencies.AccountOperations;
             _systemClock = dependencies.SystemClock;
             _logger = logger;
         }
@@ -42,8 +46,25 @@ namespace Application
 
         public string CreateAllowedAccountSession(int accountUserId)
         {
+            string accountSessionToken;
+            if (_accountOperations == null)
+            {
+                accountSessionToken = null;
+            }
+            else
+            {
+                accountSessionToken = _accountOperations.ExecuteUnderAccountLock(accountUserId,
+                    () => CreateSessionUnderAccountLock(accountUserId));
+            }
+
+            return accountSessionToken;
+        }
+
+        private string CreateSessionUnderAccountLock(int accountUserId)
+        {
             string accountSessionToken = null;
-            if (!ChatInfractionRules.IsAccountBanned(
+            if ((_userRepository != null && _userRepository.GetUserById(accountUserId) != null) &&
+                !ChatInfractionRules.IsAccountBanned(
                 _chatInfractionRepository.GetAccountInfractionState(accountUserId), _systemClock.UtcNow))
             {
                 accountSessionToken = _accountSessionRegistry.CreateAccountSession(accountUserId);

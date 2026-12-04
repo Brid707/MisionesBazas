@@ -28,6 +28,7 @@ namespace Services.Services
         private const string UnexpectedRegistrationFaultTemplate =
             "Unexpected server fault during registration for username {Username} (Email: [redacted]).";
 
+        private readonly IAccountDeletionUseCase _accountDeletionUseCase;
         private readonly IAccountManagementUseCase _accountManagementUseCase;
         private readonly ILoggerService _logger;
 
@@ -36,8 +37,10 @@ namespace Services.Services
         /// </summary>
         /// <param name="accountManagementUseCase">The use case orchestrating account operations.</param>
         /// <param name="logger">The logger used to record service operations and faults.</param>
-        public AccountManagementService(IAccountManagementUseCase accountManagementUseCase, ILoggerService logger)
+        public AccountManagementService(IAccountManagementUseCase accountManagementUseCase, ILoggerService logger,
+            IAccountDeletionUseCase accountDeletionUseCase = null)
         {
+            _accountDeletionUseCase = accountDeletionUseCase;
             _accountManagementUseCase = accountManagementUseCase;
             _logger = logger;
         }
@@ -49,6 +52,54 @@ namespace Services.Services
             {
                 IsSuccess = false, ErrorCode = 1024, Message = "AccountCredentialClientRequired"
             };
+        }
+
+        public DataContracts.AccountDeletionStatus DeleteOwnAccount(DataContracts.AccountDeletionRequest request)
+        {
+            Application.Models.AccountDeletionStatus status = Application.Models.AccountDeletionStatus.Unavailable;
+            if (_accountDeletionUseCase != null)
+            {
+                status = _accountDeletionUseCase.DeleteOwnAccount(request == null ? null :
+                    new Application.Models.AccountDeletionRequest
+                    {
+                        AccountSessionToken = request.AccountSessionToken,
+                        CurrentPasswordHash = request.CurrentPasswordHash
+                    });
+            }
+
+            return MapDeletionStatus(status);
+        }
+
+        private static DataContracts.AccountDeletionStatus MapDeletionStatus(
+            Application.Models.AccountDeletionStatus status)
+        {
+            DataContracts.AccountDeletionStatus mappedStatus;
+            switch (status)
+            {
+                case Application.Models.AccountDeletionStatus.Deleted:
+                    mappedStatus = DataContracts.AccountDeletionStatus.Deleted;
+                    break;
+                case Application.Models.AccountDeletionStatus.AuthenticationRequired:
+                    mappedStatus = DataContracts.AccountDeletionStatus.AuthenticationRequired;
+                    break;
+                case Application.Models.AccountDeletionStatus.InvalidPassword:
+                    mappedStatus = DataContracts.AccountDeletionStatus.InvalidPassword;
+                    break;
+                case Application.Models.AccountDeletionStatus.ActiveParticipation:
+                    mappedStatus = DataContracts.AccountDeletionStatus.ActiveParticipation;
+                    break;
+                case Application.Models.AccountDeletionStatus.InvalidRequest:
+                    mappedStatus = DataContracts.AccountDeletionStatus.InvalidRequest;
+                    break;
+                case Application.Models.AccountDeletionStatus.ResultUnconfirmed:
+                    mappedStatus = DataContracts.AccountDeletionStatus.ResultUnconfirmed;
+                    break;
+                default:
+                    mappedStatus = DataContracts.AccountDeletionStatus.Unavailable;
+                    break;
+            }
+
+            return mappedStatus;
         }
 
         private OperationResult HandleRegistrationFault(Exception ex, UserRegister user)

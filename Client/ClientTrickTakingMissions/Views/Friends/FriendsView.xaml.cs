@@ -22,7 +22,7 @@ namespace View.Views
                 typeof(FriendsView),
                 new PropertyMetadata(false, OnIsInLobbyChanged));
 
-        private readonly FriendsViewModel _viewModel;
+        private FriendsViewModel _viewModel;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="FriendsView"/> class.
@@ -31,11 +31,8 @@ namespace View.Views
         {
             InitializeComponent();
 
-            if (ClientCompositionRoot.Current != null)
-            {
-                _viewModel = ClientCompositionRoot.Current.CreateFriendsViewModel();
-                DataContext = _viewModel;
-            }
+            Loaded += OnFriendsLoaded;
+            Unloaded += OnFriendsUnloaded;
         }
 
         /// <summary>
@@ -45,6 +42,23 @@ namespace View.Views
         {
             get => (bool)GetValue(IsInLobbyProperty);
             set => SetValue(IsInLobbyProperty, value);
+        }
+
+        private void OnFriendsLoaded(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel == null && ClientCompositionRoot.Current != null)
+            {
+                _viewModel = ClientCompositionRoot.Current.CreateFriendsViewModel();
+                _viewModel.IsInLobby = IsInLobby;
+                DataContext = _viewModel;
+            }
+        }
+
+        private void OnFriendsUnloaded(object sender, RoutedEventArgs e)
+        {
+            _viewModel?.Dispose();
+            _viewModel = null;
+            DataContext = null;
         }
 
         private static void OnIsInLobbyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

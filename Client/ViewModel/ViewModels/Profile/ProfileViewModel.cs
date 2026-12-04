@@ -53,6 +53,7 @@ namespace ViewModel.ViewModels
                 _userSession?.CurrentUser?.AccountSessionToken);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
             _accountCredentials = profileInteractions.AccountCredentials;
+            DeleteOwnAccountCommand = new RelayCommand(DeleteOwnAccount, CanChangeOwnPassword);
             ChangeOwnPasswordCommand = new RelayCommand(ChangeOwnPassword, CanChangeOwnPassword);
             ChangeProfilePhotoCommand = new AsyncRelayCommand(ChangeProfilePhotoAsync, CanChangeProfilePhoto);
             LoadCurrentProfile();
@@ -89,6 +90,8 @@ namespace ViewModel.ViewModels
 
         public ICommand ChangeOwnPasswordCommand { get; }
 
+        public ICommand DeleteOwnAccountCommand { get; }
+
         public ProfileImageViewModel ProfileImage
         {
             get => _profileImage;
@@ -109,6 +112,14 @@ namespace ViewModel.ViewModels
         {
             get => _profileImageFeedbackCode;
             private set => SetProperty(ref _profileImageFeedbackCode, value);
+        }
+
+        private void DeleteOwnAccount()
+        {
+            if (CanChangeOwnPassword())
+            {
+                _navigationService.ShowDialog(ViewId.DeleteAccountDialog);
+            }
         }
 
         public void ActivateProfileImage()

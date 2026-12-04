@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading;
+
 using Application.Models;
 using Application.Ports;
 using ProfileImages;
@@ -104,7 +105,9 @@ namespace Application.UseCases
 
         public byte[] GetProfileImage(Guid profileImageId)
         {
-            if (profileImageId == Guid.Empty)
+            if (profileImageId == Guid.Empty ||
+                !(_playerProfileRepository is IActiveProfileImageLookup activeImages &&
+                    activeImages.IsProfileImageAvailable(profileImageId)))
             {
                 throw new ProfileImageException(ProfileImageFailureCodes.ImageNotFound);
             }

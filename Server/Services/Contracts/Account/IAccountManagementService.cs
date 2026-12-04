@@ -1,4 +1,5 @@
 using System.ServiceModel;
+
 using Services.DataContracts;
 
 namespace Services.Contracts
@@ -16,5 +17,8 @@ namespace Services.Contracts
         /// <returns>An <see cref="OperationResult"/> indicating success or reason for failure.</returns>
         [OperationContract]
         OperationResult RegisterUser(UserRegister user);
+
+        [OperationContract]
+        AccountDeletionStatus DeleteOwnAccount(AccountDeletionRequest request);
     }
 }

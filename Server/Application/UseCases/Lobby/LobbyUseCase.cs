@@ -14,7 +14,7 @@ namespace Application
     /// <summary>
     /// Orchestrates in-memory authoritative lobby room operations, implementing the <see cref="ILobbyUseCase"/> port.
     /// </summary>
-    public sealed class LobbyUseCase : ILobbyUseCase
+    public sealed class LobbyUseCase : ILobbyUseCase, IAccountParticipationGuard
     {
         private const int InitialLobbyStateVersion = 1;
         private const int ErrorCodeSuccess = 0;
@@ -68,6 +68,7 @@ namespace Application
         private const string ParticipantKickedFromLobbyTemplate =
             "Player {TargetUserId} was kicked from lobby {LobbyCode} by host {HostUserId}.";
 
+        private readonly IAccountOperationLock _accountOperations;
         private readonly IUserRepository _userRepository;
         private readonly ILobbyHostSelection _lobbyHostSelection;
         private readonly ILobbyCodeGenerator _lobbyCodeGenerator;
@@ -76,6 +77,7 @@ namespace Application
 
         public LobbyUseCase(LobbyUseCaseDependencies dependencies, ILoggerService logger = null)
         {
+            _accountOperations = dependencies.AccountOperations;
             Match = dependencies.MatchUseCase;
             _userRepository = dependencies.UserRepository;
             _lobbyHostSelection = dependencies.LobbyHostSelection;
@@ -86,7 +88,37 @@ namespace Application
 
         public IMatchUseCase Match { get; }
 
+        public bool HasActiveParticipation(int accountUserId)
+        {
+            bool hasParticipation = false;
+            foreach (LobbyRoomData lobby in _activeLobbies.Values)
+            {
+                lock (lobby)
+                {
+                    hasParticipation |= lobby.Players.Any(player => player.IdUser == accountUserId);
+                }
+            }
+
+            return hasParticipation;
+        }
+
         public LobbyActionOutcome CreateLobby(int hostUserId, LobbyConfiguration lobbyConfiguration)
+        {
+            LobbyActionOutcome outcome;
+            if (_accountOperations == null)
+            {
+                outcome = CreateErrorOutcome(ErrorCodePersistenceFailure, MessageConfigurationInvalid);
+            }
+            else
+            {
+                outcome = _accountOperations.ExecuteUnderAccountLock(hostUserId,
+                    () => CreateLobbyUnderAccountLock(hostUserId, lobbyConfiguration));
+            }
+
+            return outcome;
+        }
+
+        private LobbyActionOutcome CreateLobbyUnderAccountLock(int hostUserId, LobbyConfiguration lobbyConfiguration)
         {
             LobbyActionOutcome outcome;
             (UserAccount hostAccount, bool hasDatabaseError) = FindUserById(hostUserId);
@@ -110,6 +142,22 @@ namespace Application
         }
 
         public LobbyActionOutcome JoinLobby(string lobbyCode, int userId)
+        {
+            LobbyActionOutcome outcome;
+            if (_accountOperations == null)
+            {
+                outcome = CreateErrorOutcome(ErrorCodePersistenceFailure, MessageConfigurationInvalid);
+            }
+            else
+            {
+                outcome = _accountOperations.ExecuteUnderAccountLock(userId,
+                    () => JoinLobbyUnderAccountLock(lobbyCode, userId));
+            }
+
+            return outcome;
+        }
+
+        private LobbyActionOutcome JoinLobbyUnderAccountLock(string lobbyCode, int userId)
         {
             LobbyActionOutcome outcome;
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);

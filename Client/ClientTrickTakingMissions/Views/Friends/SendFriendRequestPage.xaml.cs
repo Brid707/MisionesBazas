@@ -17,6 +17,8 @@ namespace View.Views
         {
             InitializeComponent();
             DataContext = viewModel;
+            Loaded += (sender, args) => viewModel.Activate();
+            Unloaded += (sender, args) => viewModel.Dispose();
         }
     }
 }

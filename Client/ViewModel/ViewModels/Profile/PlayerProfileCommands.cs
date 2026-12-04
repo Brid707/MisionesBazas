@@ -23,6 +23,7 @@ namespace ViewModel.ViewModels
         private readonly IPlayerProfileNavigation _profileNavigation;
         private readonly IUserSession _userSession;
         private readonly ILobbySession _lobbySession;
+        private readonly IAccountAvailability _accountAvailability;
         private readonly bool _canGuestsAccessLobby;
         private string _feedbackResourceKey = string.Empty;
         private int _usernameRevision;
@@ -35,8 +36,9 @@ namespace ViewModel.ViewModels
             _dialogService = dependencies?.DialogService;
             _userSession = dependencies?.UserSession;
             _lobbySession = dependencies?.LobbySession;
+            _accountAvailability = dependencies?.AccountAvailability;
             _canGuestsAccessLobby = dependencies != null && dependencies.CanGuestsAccessLobby;
-            OpenByUserIdCommand = new RelayCommand(OpenByUserId, CanOpenByUserId);
+            OpenByUserIdCommand = new AsyncRelayCommand(OpenByUserIdAsync, CanOpenByUserId);
             OpenByUsernameCommand = new AsyncRelayCommand(OpenByUsernameAsync, CanOpenByUsername);
         }
 
@@ -82,11 +84,38 @@ namespace ViewModel.ViewModels
                 PlayerProfileLookupRules.IsProfileLookupValid(UnassignedUserId, username.Trim());
         }
 
-        private void OpenByUserId(object parameter)
+        public async Task OpenByUserIdAsync(object parameter)
         {
             if (CanOpenByUserId(parameter))
             {
-                _profileNavigation.OpenProfileByUserId((int)parameter);
+                int accountUserId = (int)parameter;
+                if (accountUserId < 0)
+                {
+                    _profileNavigation.OpenProfileByUserId(accountUserId);
+                }
+                else if (_profileClient != null)
+                {
+                    await OpenRequestedProfileByIdAsync(accountUserId);
+                }
+            }
+        }
+
+        private async Task OpenRequestedProfileByIdAsync(int accountUserId)
+        {
+            string accountSessionToken = _userSession.CurrentUser.AccountSessionToken;
+            string guestSessionToken = _userSession.CurrentUser.GuestSessionToken;
+            FeedbackResourceKey = ProfileLoadingResourceKey;
+            PlayerProfileClientResult result = await _profileClient.GetPublicProfileAsync(new PublicPlayerProfileLookup
+            {
+                ProfileOwnerUserId = accountUserId,
+                AccountSessionToken = accountSessionToken,
+                GuestSessionToken = guestSessionToken,
+                LobbyCode = _lobbySession?.CurrentLobby?.LobbyCode
+            });
+            if (_userSession.CurrentUser?.AccountSessionToken == accountSessionToken &&
+                _userSession.CurrentUser?.GuestSessionToken == guestSessionToken)
+            {
+                CompleteUsernameLookup(result);
             }
         }
 
@@ -125,7 +154,14 @@ namespace ViewModel.ViewModels
             if (result != null && result.IsSuccessful && result.PublicProfile != null)
             {
                 FeedbackResourceKey = string.Empty;
-                _profileNavigation.OpenLoadedProfile(result.PublicProfile);
+                if (_accountAvailability?.IsAccountDeleted(result.PublicProfile.ProfileOwnerUserId) == true)
+                {
+                    ShowUserNotFound();
+                }
+                else
+                {
+                    _profileNavigation.OpenLoadedProfile(result.PublicProfile);
+                }
             }
             else if (result?.FailureReason == PlayerProfileFailureReason.ProfileNotFound)
             {

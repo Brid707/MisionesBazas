@@ -6,6 +6,9 @@ namespace Model.Services
     [ServiceContract(Name = "IAccountManagementService")]
     internal interface IAccountManagementServiceChannel : IClientChannel
     {
+        [OperationContract(Name = "DeleteOwnAccount")]
+        Task<AccountDeletionStatusContract> DeleteOwnAccountAsync(AccountDeletionRequestContract request);
+
         [OperationContract(Name = "RegisterUser")]
         OperationResultContract RegisterUser(UserRegisterContract user);
 

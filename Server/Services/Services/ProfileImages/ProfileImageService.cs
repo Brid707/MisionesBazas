@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.ServiceModel;
+
 using Application.Models;
 using Application.Ports;
 using ProfileImages;
@@ -100,6 +101,11 @@ namespace Services.Services
                     _logger.Error(ex, ProfileImageValidationUnderlyingFailureTemplate);
                 }
                 throw CreateImageFault(ex.FailureCode);
+            }
+            catch (PlayerProfileUnavailableException ex)
+            {
+                _logger.Warning(ProfileImageMetadataUnavailableTemplate, ex.GetType().Name);
+                throw CreateImageFault(ProfileImageFailureCodes.ImageStorageUnavailable);
             }
             catch (InvalidOperationException ex)
             {

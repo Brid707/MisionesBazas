@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.IFriendsRequestService;
 using Model.Services;
 using Model.Session;
@@ -18,7 +20,7 @@ namespace ViewModel.ViewModels
     /// <summary>
     /// ViewModel for managing incoming friend requests, handling approvals and rejections.
     /// </summary>
-    public sealed class ManageFriendRequestViewModel : ViewModelBase
+    public sealed class ManageFriendRequestViewModel : ViewModelBase, IDisposable
     {
         private const string OperationAcceptRequest = "Accept";
         private const string OperationRejectRequest = "Reject";
@@ -29,6 +31,8 @@ namespace ViewModel.ViewModels
         private const string LogFriendRequestDecisionRejected =
             "Friend request operation {Operation} for SenderUserId={SenderUserId} rejected with ErrorCode={ErrorCode}.";
 
+        private readonly AccountAvailabilitySubscription _accountAvailability;
+        private IFriendshipClient _socialClient;
         private readonly IFriendshipSession _friendshipSession;
         private readonly IUserSession _userSession;
         private readonly IDialogService _dialogService;
@@ -71,6 +75,8 @@ namespace ViewModel.ViewModels
             _uiSyncContext = SynchronizationContext.Current;
 
             PendingRequests = new ObservableCollection<FriendRequestItemViewModel>();
+            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
+                LoadPendingRequestsAsync);
             _hasPendingRequests = false;
 
             CloseCommand = new RelayCommand(ExecuteClose);
@@ -78,7 +84,8 @@ namespace ViewModel.ViewModels
             RejectRequestCommand = new AsyncRelayCommand(ExecuteRejectRequestAsync);
             LoadRequestsCommand = new AsyncRelayCommand(LoadPendingRequestsAsync);
 
-            _friendshipSession.Client.FriendRequestReceived += OnServerFriendRequestReceived;
+            _socialClient = _friendshipSession.Client;
+            _socialClient.FriendRequestReceived += OnServerFriendRequestReceived;
             _ = LoadPendingRequestsAsync();
         }
 
@@ -162,7 +169,8 @@ namespace ViewModel.ViewModels
             {
                 foreach (FriendRequest request in requestsFromServer)
                 {
-                    if (request != null)
+                    if (request != null && !_accountAvailability.IsAccountDeleted(request.SenderUserId) &&
+                        !_accountAvailability.IsAccountDeleted(request.ReceiverUserId))
                     {
                         FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
                         {
@@ -225,7 +233,7 @@ namespace ViewModel.ViewModels
                 }
             }
 
-            if (!hasExistingRequest)
+            if (!hasExistingRequest && !_accountAvailability.IsAccountDeleted(item.SenderUserId))
             {
                 PendingRequests.Add(item);
                 HasPendingRequests = PendingRequests.Count > 0;
@@ -234,7 +242,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            _friendshipSession.Client.FriendRequestReceived -= OnServerFriendRequestReceived;
+            _socialClient.FriendRequestReceived -= OnServerFriendRequestReceived;
             RequestClose?.Invoke(this, EventArgs.Empty);
         }
 
@@ -296,6 +304,22 @@ namespace ViewModel.ViewModels
             }
 
             return isDecisionApplied;
+        }
+
+        private void RemoveDeletedAccount(int accountUserId)
+        {
+            foreach (FriendRequestItemViewModel request in PendingRequests.Where(request =>
+                request.SenderUserId == accountUserId || request.ReceiverUserId == accountUserId).ToArray())
+            {
+                PendingRequests.Remove(request);
+            }
+            HasPendingRequests = PendingRequests.Count > 0;
+        }
+
+        public void Dispose()
+        {
+            _accountAvailability.Dispose();
+            _socialClient.FriendRequestReceived -= OnServerFriendRequestReceived;
         }
 
         private int GetAuthenticatedUserId()

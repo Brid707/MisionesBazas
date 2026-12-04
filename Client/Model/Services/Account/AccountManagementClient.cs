@@ -11,7 +11,7 @@ namespace Model.Services
     /// Manages client-side WCF communication for user account registration operations.
     /// Strictly complies with rules 16.3.1 (no using on WCF clients) and 16.3.2 (GameChannelCloser).
     /// </summary>
-    public sealed class AccountManagementClient : IAccountManagementClient
+    public sealed class AccountManagementClient : IAccountManagementClient, IAccountDeletionClient
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IAccountManagementService";
         private const string ConfigurationFailedLogTemplate =
@@ -93,11 +93,99 @@ namespace Model.Services
             return registrationResult;
         }
 
+        public async Task<AccountDeletionStatus> DeleteOwnAccountAsync(string accountSessionToken,
+            string currentPassword)
+        {
+            AccountDeletionStatus status = AccountDeletionStatus.Unavailable;
+            IAccountManagementServiceChannel channel = null;
+            bool isDispatched = false;
+            try
+            {
+                EnsureFactoryIsOpen();
+                if (_channelFactory != null)
+                {
+                    channel = _channelFactory.CreateChannel();
+                    var request = new AccountDeletionRequestContract
+                    {
+                        AccountSessionToken = accountSessionToken,
+                        CurrentPasswordHash = Security.PasswordHasher.ComputeSha256Hash(currentPassword)
+                    };
+                    isDispatched = true;
+                    status = MapDeletionStatus(await channel.DeleteOwnAccountAsync(request));
+                    GameChannelCloser.CloseChannel(channel, _logger);
+                }
+            }
+            catch (TimeoutException ex)
+            {
+                status = HandleDeletionFault(ex, isDispatched, channel);
+            }
+            catch (CommunicationException ex)
+            {
+                status = HandleDeletionFault(ex, isDispatched, channel);
+            }
+            catch (InvalidOperationException ex)
+            {
+                status = HandleDeletionFault(ex, isDispatched, channel);
+            }
+
+            return status;
+        }
+
         /// <inheritdoc />
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
+        }
+
+        private AccountDeletionStatus HandleDeletionFault(Exception failure, bool isDispatched,
+            IAccountManagementServiceChannel channel)
+        {
+            if (failure is TimeoutException timeout)
+            {
+                _faultHandler.ReportFaultAndClose(timeout, nameof(DeleteOwnAccountAsync), channel);
+            }
+            else if (failure is CommunicationException communication)
+            {
+                _faultHandler.ReportFaultAndClose(communication, nameof(DeleteOwnAccountAsync), channel);
+            }
+            else
+            {
+                _logger.Warning(ConfigurationFailedLogTemplate, failure.GetType().Name);
+                GameChannelCloser.CloseChannel(channel, _logger);
+            }
+            return isDispatched ? AccountDeletionStatus.ResultUnconfirmed : AccountDeletionStatus.Unavailable;
+        }
+
+        private static AccountDeletionStatus MapDeletionStatus(AccountDeletionStatusContract status)
+        {
+            AccountDeletionStatus mappedStatus;
+            switch (status)
+            {
+                case AccountDeletionStatusContract.Deleted:
+                    mappedStatus = AccountDeletionStatus.Deleted;
+                    break;
+                case AccountDeletionStatusContract.AuthenticationRequired:
+                    mappedStatus = AccountDeletionStatus.AuthenticationRequired;
+                    break;
+                case AccountDeletionStatusContract.InvalidPassword:
+                    mappedStatus = AccountDeletionStatus.InvalidPassword;
+                    break;
+                case AccountDeletionStatusContract.ActiveParticipation:
+                    mappedStatus = AccountDeletionStatus.ActiveParticipation;
+                    break;
+                case AccountDeletionStatusContract.InvalidRequest:
+                    mappedStatus = AccountDeletionStatus.InvalidRequest;
+                    break;
+                case AccountDeletionStatusContract.ResultUnconfirmed:
+                    mappedStatus = AccountDeletionStatus.ResultUnconfirmed;
+                    break;
+                default:
+                    mappedStatus = AccountDeletionStatus.Unavailable;
+                    break;
+            }
+
+            return mappedStatus;
         }
 
         private void InitializeChannelFactory()

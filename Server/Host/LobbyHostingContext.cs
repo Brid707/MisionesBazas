@@ -6,6 +6,8 @@ namespace Host
     /// <summary>Groups existing lobby hosting collaborators without a four-parameter factory.</summary>
     internal sealed class LobbyHostingContext
     {
+        public IAccountOperationLock AccountOperations { get; set; }
+        public IAccountParticipationGuard Participation { get; set; }
         public IUserRepository UserRepository { get; set; }
         public IExperienceRepository ExperienceRepository { get; set; }
         public ILobbyChatMessageUseCase ChatMessageUseCase { get; set; }

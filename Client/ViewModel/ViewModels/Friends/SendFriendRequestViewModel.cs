@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -17,7 +18,7 @@ namespace ViewModel.ViewModels
     /// <summary>
     /// ViewModel for searching players, dispatching friend invitations, and cancelling sent requests.
     /// </summary>
-    public sealed class SendFriendRequestViewModel : ViewModelBase
+    public sealed class SendFriendRequestViewModel : ViewModelBase, IDisposable
     {
         private const int TargetUserNotFoundErrorCode = 102;
         private const string LogLoadSentRequestsUnavailable =
@@ -34,6 +35,7 @@ namespace ViewModel.ViewModels
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
+        private AccountAvailabilitySubscription _accountAvailability;
         private readonly IFriendshipSession _friendshipSession;
         private readonly IUserSession _userSession;
         private string _username;
@@ -54,6 +56,8 @@ namespace ViewModel.ViewModels
             _username = string.Empty;
 
             SentRequests = new ObservableCollection<FriendRequestItemViewModel>();
+            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
+                LoadSentRequestsAsync);
 
             BackCommand = new RelayCommand(ExecuteBack);
             SendCommand = new AsyncRelayCommand(SendRequestAsync);
@@ -120,7 +124,8 @@ namespace ViewModel.ViewModels
             {
                 foreach (FriendRequest request in requestsFromServer)
                 {
-                    if (request != null)
+                    if (request != null && !_accountAvailability.IsAccountDeleted(request.SenderUserId) &&
+                        !_accountAvailability.IsAccountDeleted(request.ReceiverUserId))
                     {
                         FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
                         {
@@ -236,6 +241,30 @@ namespace ViewModel.ViewModels
                     _dialogService.ShowWarning(MessageCode.UnexpectedError);
                 }
             }
+        }
+
+        private void RemoveDeletedAccount(int accountUserId)
+        {
+            foreach (FriendRequestItemViewModel request in SentRequests.Where(request =>
+                request.SenderUserId == accountUserId || request.ReceiverUserId == accountUserId).ToArray())
+            {
+                SentRequests.Remove(request);
+            }
+        }
+
+        public void Activate()
+        {
+            if (_accountAvailability.IsDisposed)
+            {
+                _accountAvailability = new AccountAvailabilitySubscription(_friendshipSession, RemoveDeletedAccount,
+                    LoadSentRequestsAsync);
+                _ = LoadSentRequestsAsync();
+            }
+        }
+
+        public void Dispose()
+        {
+            _accountAvailability.Dispose();
         }
 
         private int GetAuthenticatedUserId()

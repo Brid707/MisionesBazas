@@ -4,14 +4,17 @@ using System.Windows.Input;
 
 using Model.PlayerProfileService;
 using Model.Services;
+using Model.Session;
 using ViewModel.Base;
 using ViewModel.Models;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
     /// <summary>Loads public profile data and photos without exposing email or editing controls.</summary>
     public sealed class PlayerProfileViewModel : ViewModelBase, IDisposable
     {
+        private const string ProfileAccountDeletedKey = "Profile_Error_AccountDeleted";
         private const string FeedbackKeyPrefix = "Profile_Error_";
         private const string ProfileNotLoadedKey = "Profile_Status_NotLoaded";
         private const string ProfileGuestHasNoPublicProfileKey = "Profile_Message_GuestHasNoPublicProfile";
@@ -24,6 +27,8 @@ namespace ViewModel.ViewModels
         private readonly IPlayerProfileClient _profileClient;
         private readonly IProfileImageCache _profileImageCache;
         private readonly PublicPlayerProfileLookup _profileLookup;
+        private AccountAvailabilitySubscription _accountAvailability;
+        private bool _isAccountDeleted;
         private bool _isBusy;
         private bool _isDisposed;
         private PublicPlayerProfilePresentation _profileDetails;
@@ -74,9 +79,33 @@ namespace ViewModel.ViewModels
             }
         }
 
+        public void ObserveAccountAvailability(IFriendshipSession session)
+        {
+            _accountAvailability?.Dispose();
+            _accountAvailability = new AccountAvailabilitySubscription(session, OnAccountDeleted,
+                LoadPublicProfileAsync);
+            int accountUserId = ProfileDetails?.ProfileOwnerUserId ?? _profileLookup?.ProfileOwnerUserId ?? 0;
+            if (_accountAvailability.IsAccountDeleted(accountUserId))
+            {
+                OnAccountDeleted(accountUserId);
+            }
+        }
+
+        private void OnAccountDeleted(int accountUserId)
+        {
+            if (accountUserId == (ProfileDetails?.ProfileOwnerUserId ?? _profileLookup?.ProfileOwnerUserId))
+            {
+                _isAccountDeleted = true;
+                ClearProfile();
+                FeedbackResourceKey = ProfileAccountDeletedKey;
+                NotifyAllCommandsCanExecuteChanged();
+            }
+        }
+
         private bool CanReloadProfile()
         {
-            return !IsBusy && !_isDisposed && _profileLookup != null && _profileLookup.ProfileOwnerUserId >= 0;
+            return !IsBusy && !_isDisposed && !_isAccountDeleted && _profileLookup != null &&
+                _profileLookup.ProfileOwnerUserId >= 0;
         }
 
         public async Task LoadPublicProfileAsync()
@@ -108,9 +137,10 @@ namespace ViewModel.ViewModels
 
         public void ApplyPublicProfile(PlayerProfileClientResult profileResult)
         {
-            if (!_isDisposed)
+            if (!_isDisposed && !_isAccountDeleted)
             {
-                if (profileResult != null && profileResult.IsSuccessful && profileResult.PublicProfile != null)
+                if (profileResult != null && profileResult.IsSuccessful && profileResult.PublicProfile != null &&
+                    _accountAvailability?.IsAccountDeleted(profileResult.PublicProfile.ProfileOwnerUserId) != true)
                 {
                     ProfileDetails = MapPublicProfile(profileResult.PublicProfile);
                     ProfileImage?.Dispose();
@@ -180,6 +210,7 @@ namespace ViewModel.ViewModels
 
         public void Dispose()
         {
+            _accountAvailability?.Dispose();
             _isDisposed = true;
             ClearProfile();
         }

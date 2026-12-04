@@ -44,6 +44,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\IAccountExitNavigation.cs" />
+    <Compile Include="ViewModels\Profile\AccountDeletionViewModel.cs" />
+    <Compile Include="Models\Profile\AccountDeletionUiDependencies.cs" />
+    <Compile Include="Services\AccountAvailabilitySubscription.cs" />
     <Compile Include="ViewModels\Lobby\LobbyChatViewModel.cs" />
     <Compile Include="ViewModels\Lobby\LobbyChatMessageViewModel.cs" />
     <Compile Include="Services\IChatModerationPresenter.cs" />

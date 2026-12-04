@@ -46,7 +46,7 @@ namespace Persistence.Repository
             bool isRegistrationVerification)
         {
             object accountUserId = session.Scalar(
-                "SELECT IdUser FROM dbo.[User] WHERE Email=@Email AND IsEmailVerified=@IsEmailVerified",
+                "SELECT IdUser FROM dbo.[User] WHERE Status=1 AND Email=@Email AND IsEmailVerified=@IsEmailVerified",
                 new { Email = email, IsEmailVerified = !isRegistrationVerification });
             return accountUserId == null ? (int? )null : (int)accountUserId;
         }
@@ -58,7 +58,7 @@ namespace Persistence.Repository
 
         private static bool PersistEmailVerification(AccountCredentialSqlSession session, int accountUserId)
         {
-            return session.Execute("UPDATE dbo.[User] SET IsEmailVerified=1 WHERE IdUser=@AccountUserId",
+            return session.Execute("UPDATE dbo.[User] SET IsEmailVerified=1 WHERE Status=1 AND IdUser=@AccountUserId",
                 new { AccountUserId = accountUserId }) == 1;
         }
 
@@ -70,7 +70,7 @@ namespace Persistence.Repository
         private static bool ReadEmailVerification(AccountCredentialSqlSession session, int accountUserId)
         {
             return (int)session.Scalar(
-                "SELECT COUNT(*) FROM dbo.[User] WHERE IdUser=@AccountUserId AND IsEmailVerified=1",
+                "SELECT COUNT(*) FROM dbo.[User] WHERE Status=1 AND IdUser=@AccountUserId AND IsEmailVerified=1",
                 new { AccountUserId = accountUserId }) == 1;
         }
 
@@ -84,7 +84,8 @@ namespace Persistence.Repository
         {
             return session.Execute(
                 "UPDATE dbo.[User] SET PasswordHash=@NewPasswordHash WHERE IdUser=@AccountUserId "
-                + "AND IsEmailVerified=1 AND (@CurrentPasswordHash IS NULL OR PasswordHash=@CurrentPasswordHash)",
+                + "AND Status=1 AND IsEmailVerified=1 "
+                + "AND (@CurrentPasswordHash IS NULL OR PasswordHash=@CurrentPasswordHash)",
                 new { replacement.AccountUserId, replacement.NewPasswordHash, replacement.CurrentPasswordHash }) == 1;
         }
     }

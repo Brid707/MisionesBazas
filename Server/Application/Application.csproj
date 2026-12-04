@@ -40,6 +40,18 @@
     <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Models\Account\AccountDeletionPersistenceException.cs" />
+    <Compile Include="Ports\ProfileImages\IActiveProfileImageLookup.cs" />
+    <Compile Include="UseCases\Account\AccountDeletionUseCase.cs" />
+    <Compile Include="Models\Account\AccountDeletionDependencies.cs" />
+    <Compile Include="Ports\Account\IAccountDeletionUseCase.cs" />
+    <Compile Include="Ports\Account\IAccountDeletionPublisher.cs" />
+    <Compile Include="Ports\Account\IAccountParticipationGuard.cs" />
+    <Compile Include="Ports\Account\IAccountDeletionRepository.cs" />
+    <Compile Include="Models\Account\AccountAnonymizationOutcome.cs" />
+    <Compile Include="Models\Account\AccountDeletionRequest.cs" />
+    <Compile Include="Models\Account\AccountDeletionStatus.cs" />
+    <Compile Include="Ports\Account\IAccountOperationLock.cs" />
     <Compile Include="Models\ChatModeration\ChatModerationPreparation.cs" />
     <Compile Include="Ports\ChatModeration\IChatModerationCatalogBackup.cs" />
     <Compile Include="UseCases\ChatModeration\ChatModerationStartup.cs" />

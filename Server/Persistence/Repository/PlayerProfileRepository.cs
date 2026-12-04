@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Linq;
+
 using Application.Models;
 using Application.Ports;
 using Persistence.Entities;
@@ -14,8 +15,9 @@ namespace Persistence.Repository
     /// <summary>
     /// Persists account profile fields and generated profile image references.
     /// </summary>
-    public sealed class PlayerProfileRepository : IPlayerProfileRepository
+    public sealed class PlayerProfileRepository : IPlayerProfileRepository, IActiveProfileImageLookup
     {
+        private const byte ActiveAccountStatus = 1;
         private const string ProfileImageFilePrefix = "Avatar_Profile_";
         private const string ProfileImageFileExtension = ".png";
         private const string GuidFormatN = "N";
@@ -33,23 +35,27 @@ namespace Persistence.Repository
         private const string ProfileOwnerNotFoundMessage = "The profile owner does not exist.";
         private const string SaveProfileMetadataFailureMessage = "Profile image metadata could not be saved.";
 
+        private readonly Func<TrickTakingMissionsBDEntities> _createContext;
         private readonly ILoggerService _logger;
 
-        public PlayerProfileRepository(ILoggerService logger)
+        public PlayerProfileRepository(ILoggerService logger,
+            Func<TrickTakingMissionsBDEntities> createContext = null)
         {
             _logger = logger;
+            _createContext = createContext ?? (() => new TrickTakingMissionsBDEntities());
         }
 
         public PublicPlayerProfile GetPublicProfile(int profileOwnerUserId, string profileOwnerUsername)
         {
             return PlayerProfileDatabaseAccess.Execute(context => ReadPublicProfile(context, profileOwnerUserId,
-                profileOwnerUsername), _logger);
+                profileOwnerUsername), _logger, _createContext);
         }
 
         private static PublicPlayerProfile ReadPublicProfile(TrickTakingMissionsBDEntities context,
             int profileOwnerUserId, string profileOwnerUsername)
         {
-            IQueryable<User> accounts = context.User.AsNoTracking();
+            IQueryable<User> accounts = context.User.AsNoTracking().Where(account =>
+                account.Status == ActiveAccountStatus);
             accounts = profileOwnerUserId > 0
                 ? accounts.Where(account => account.IdUser == profileOwnerUserId)
                 : accounts.Where(account => account.Username == profileOwnerUsername);
@@ -80,14 +86,24 @@ namespace Persistence.Repository
 
         public string UpdateBiography(int authenticatedAccountUserId, string biography)
         {
-            return PlayerProfileDatabaseAccess.Execute(context => SaveBiography(context,
-                authenticatedAccountUserId, biography), _logger);
+            return PlayerProfileDatabaseAccess.Execute(context =>
+            {
+                string savedBiography;
+                using (DbContextTransaction transaction = context.Database.BeginTransaction(
+                    System.Data.IsolationLevel.Serializable))
+                {
+                    savedBiography = SaveBiography(context, authenticatedAccountUserId, biography);
+                    transaction.Commit();
+                }
+
+                return savedBiography;
+            }, _logger, _createContext);
         }
 
         private static OwnPlayerProfile ReadOwnProfile(TrickTakingMissionsBDEntities context, int accountUserId)
         {
             OwnPlayerProfile profile = context.User.AsNoTracking()
-                .Where(account => account.IdUser == accountUserId)
+                .Where(account => account.IdUser == accountUserId && account.Status == ActiveAccountStatus)
                 .Select(account => new OwnPlayerProfile
                 {
                     Username = account.Username,
@@ -110,6 +126,7 @@ namespace Persistence.Repository
         private static string SaveBiography(TrickTakingMissionsBDEntities context, int accountUserId,
             string biography)
         {
+            EnsureActiveAccountForUpdate(context, accountUserId);
             PlayerProfile profile = context.PlayerProfile.Find(accountUserId);
             if (profile == null)
             {
@@ -144,7 +161,8 @@ namespace Persistence.Repository
                 using (var context = new TrickTakingMissionsBDEntities())
                 {
                     List<StoredProfileImageReference> storedProfiles = context.PlayerProfile.AsNoTracking()
-                        .Where(profile => profileOwnerUserIds.Contains(profile.IdUser))
+                        .Where(profile => profileOwnerUserIds.Contains(profile.IdUser) &&
+                            profile.User.Status == ActiveAccountStatus)
                         .Select(profile => new StoredProfileImageReference
                         {
                             IdUser = profile.IdUser,
@@ -174,12 +192,17 @@ namespace Persistence.Repository
             {
                 using (var context = new TrickTakingMissionsBDEntities())
                 {
-                    PlayerProfile profile = GetOrCreateProfile(context, authenticatedAccountUserId);
-                    previousImageId = ParseProfileImageId(profile.AvatarPath);
-                    profile.AvatarPath = ProfileImageFilePrefix + profileImageId.ToString(GuidFormatN) +
-                        ProfileImageFileExtension;
-                    profile.UpdatedAt = DateTime.UtcNow;
-                    context.SaveChanges();
+                    using (DbContextTransaction transaction = context.Database.BeginTransaction(
+                        System.Data.IsolationLevel.Serializable))
+                    {
+                        PlayerProfile profile = GetOrCreateProfile(context, authenticatedAccountUserId);
+                        previousImageId = ParseProfileImageId(profile.AvatarPath);
+                        profile.AvatarPath = ProfileImageFilePrefix + profileImageId.ToString(GuidFormatN) +
+                            ProfileImageFileExtension;
+                        profile.UpdatedAt = DateTime.UtcNow;
+                        context.SaveChanges();
+                        transaction.Commit();
+                    }
                 }
             }
             catch (EntityException ex)
@@ -198,6 +221,7 @@ namespace Persistence.Repository
         private PlayerProfile GetOrCreateProfile(TrickTakingMissionsBDEntities context,
             int authenticatedAccountUserId)
         {
+            EnsureActiveAccountForUpdate(context, authenticatedAccountUserId);
             PlayerProfile profile = context.PlayerProfile.Find(authenticatedAccountUserId);
             if (profile == null)
             {
@@ -218,7 +242,7 @@ namespace Persistence.Repository
             return profile;
         }
 
-        private static Guid ParseProfileImageId(string storedImageName)
+        internal static Guid ParseProfileImageId(string storedImageName)
         {
             Guid profileImageId = Guid.Empty;
             bool hasExpectedShape = storedImageName != null &&
@@ -232,6 +256,28 @@ namespace Persistence.Repository
             }
             return profileImageId;
         }
+        public bool IsProfileImageAvailable(Guid profileImageId)
+        {
+            string imagePath = ProfileImageFilePrefix + profileImageId.ToString(GuidFormatN) +
+                ProfileImageFileExtension;
+            return PlayerProfileDatabaseAccess.Execute(context => context.PlayerProfile.Any(profile =>
+                profile.User.Status == ActiveAccountStatus && profile.AvatarPath == imagePath),
+                _logger, _createContext);
+        }
+
+        private static void EnsureActiveAccountForUpdate(TrickTakingMissionsBDEntities context, int accountUserId)
+        {
+            int activeAccounts = context.Database.SqlQuery<int>(
+                "SELECT COUNT(*) FROM dbo.[User] WITH (UPDLOCK,HOLDLOCK) " +
+                "WHERE IdUser=@AccountUserId AND Status=@ActiveStatus",
+                new System.Data.SqlClient.SqlParameter("@AccountUserId", accountUserId),
+                new System.Data.SqlClient.SqlParameter("@ActiveStatus", ActiveAccountStatus)).Single();
+            if (activeAccounts != 1)
+            {
+                throw new InvalidOperationException(ProfileOwnerNotFoundMessage);
+            }
+        }
+
         private sealed class StoredProfileImageReference
         {
             public int IdUser { get; set; }

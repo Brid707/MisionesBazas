@@ -35,6 +35,7 @@
     <Compile Include="AccountCredentials\TestsCredentialDeliveryFailures.cs" />
     <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
     <Compile Include="UseCases\Friendship\TestsFriendshipUseCase.cs" />
+    <Compile Include="Account\TestsAccountDeletion.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Match\TestsMatchConfidentialityAndReplay.cs" />
     <Compile Include="PlayerProfiles\TestsProfilePersistenceBoundaries.cs" />

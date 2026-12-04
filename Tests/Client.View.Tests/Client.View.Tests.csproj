@@ -17,6 +17,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
     <Reference Include="System.Core" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Configuration" />
@@ -32,12 +36,15 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\TestsAccountExitNavigation.cs" />
+    <Compile Include="Account\TestsAccountDeletionResources.cs" />
     <Compile Include="Match\TestsDistressSignalCorrections.cs" />
     <Compile Include="PlayerProfiles\TestsPublicProfileFailures.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Client\ClientTrickTakingMissions\View.csproj" />
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
+    <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>

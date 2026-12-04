@@ -7,6 +7,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+
 using Application.Models.Friendship;
 using Application.Ports;
 using Persistence.Entities;
@@ -16,6 +17,7 @@ namespace Persistence.Repository
 {
     public sealed class FriendshipRepository : IFriendshipRepository
     {
+        private const int ActiveAccountPairCount = 2;
         private const byte PendingFriendshipStatus = 1;
         private const byte AcceptedFriendshipStatus = 2;
         private const byte OnlineUserStatus = 1;
@@ -124,32 +126,41 @@ namespace Persistence.Repository
             "Failed to update friendship status in the database.";
         private const string ExecuteStatusUpdateFailureMessage = "Failed to execute status update in the database.";
 
+        private readonly Func<TrickTakingMissionsBDEntities> _createContext;
         private readonly ILoggerService _logger;
 
-        public FriendshipRepository(ILoggerService logger)
+        public FriendshipRepository(ILoggerService logger,
+            Func<TrickTakingMissionsBDEntities> createContext = null)
         {
             _logger = logger;
+            _createContext = createContext ?? (() => new TrickTakingMissionsBDEntities());
         }
 
         public void BlockPlayer(int blockerId, int blockedId)
         {
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
-                    PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
-                    if (existingBlock == null)
+                    using (DbContextTransaction transaction = context.Database.BeginTransaction(
+                        System.Data.IsolationLevel.Serializable))
                     {
-                        PlayerBlock newBlock = new PlayerBlock
+                        EnsureActiveAccountPair(GetActiveAccountPair(context, blockerId, blockedId).Count());
+                        PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
+                        if (existingBlock == null)
                         {
-                            IdBlockerUser = blockerId,
-                            IdBlockedUser = blockedId,
-                            CreatedAt = DateTime.UtcNow
-                        };
-                        context.PlayerBlock.Add(newBlock);
+                            PlayerBlock newBlock = new PlayerBlock
+                            {
+                                IdBlockerUser = blockerId,
+                                IdBlockedUser = blockedId,
+                                CreatedAt = DateTime.UtcNow
+                            };
+                            context.PlayerBlock.Add(newBlock);
+                        }
+                        RemoveExistingFriendshipInContext(context, blockerId, blockedId);
+                        context.SaveChanges();
+                        transaction.Commit();
                     }
-                    RemoveExistingFriendshipInContext(context, blockerId, blockedId);
-                    context.SaveChanges();
                 }
             }
             catch (DbUpdateException ex)
@@ -177,20 +188,27 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
-                    Friendship newFriendship = new Friendship
+                    using (System.Data.Entity.DbContextTransaction transaction = context.Database.BeginTransaction(
+                        System.Data.IsolationLevel.Serializable))
                     {
-                        IdUserLow = idUserLow,
-                        IdUserHigh = idUserHigh,
-                        RequestedByLow = isRequestedByLow,
-                        Status = PendingFriendshipStatus,
-                        RequestedAt = DateTime.UtcNow,
-                        RespondedAt = null
-                    };
+                        int activeAccounts = await GetActiveAccountPair(context, idUserLow, idUserHigh).CountAsync();
+                        EnsureActiveAccountPair(activeAccounts);
+                        Friendship newFriendship = new Friendship
+                        {
+                            IdUserLow = idUserLow,
+                            IdUserHigh = idUserHigh,
+                            RequestedByLow = isRequestedByLow,
+                            Status = PendingFriendshipStatus,
+                            RequestedAt = DateTime.UtcNow,
+                            RespondedAt = null
+                        };
 
-                    context.Friendship.Add(newFriendship);
-                    await context.SaveChangesAsync();
+                        context.Friendship.Add(newFriendship);
+                        await context.SaveChangesAsync();
+                        transaction.Commit();
+                    }
                 }
             }
             catch (DbUpdateException ex)
@@ -216,7 +234,7 @@ namespace Persistence.Repository
             int idUserHigh = Math.Max(firstUserId, secondUserId);
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     Friendship entity = await context.Friendship.FindAsync(idUserLow, idUserHigh);
                     if (entity != null)
@@ -250,7 +268,7 @@ namespace Persistence.Repository
             int idUserHigh = Math.Max(firstUserId, secondUserId);
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     Friendship entity = await context.Friendship.FindAsync(idUserLow, idUserHigh);
                     if (entity != null)
@@ -279,7 +297,7 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     IQueryable<Friendship> query =
                         from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
@@ -316,7 +334,7 @@ namespace Persistence.Repository
             List<FriendRequestData> pendingRequests = new List<FriendRequestData>();
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     IQueryable<Friendship> query =
                         from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
@@ -355,7 +373,7 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     IQueryable<Friendship> query =
                         from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
@@ -394,7 +412,7 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     IQueryable<PlayerBlock> query =
                         from block in context.PlayerBlock
@@ -424,7 +442,7 @@ namespace Persistence.Repository
         {
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     RemoveExistingFriendshipInContext(context, firstUserId, secondUserId);
                     context.SaveChanges();
@@ -451,7 +469,7 @@ namespace Persistence.Repository
         {
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
                     if (existingBlock != null)
@@ -485,7 +503,7 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     Friendship entity = await context.Friendship.FindAsync(idUserLow, idUserHigh);
                     if (entity != null)
@@ -558,6 +576,21 @@ namespace Persistence.Repository
                 RequestedAt = entity.RequestedAt,
                 RespondedAt = entity.RespondedAt
             };
+        }
+
+        private static IQueryable<User> GetActiveAccountPair(TrickTakingMissionsBDEntities context,
+            int firstUserId, int secondUserId)
+        {
+            return context.User.Where(account => (account.IdUser == firstUserId || account.IdUser == secondUserId) &&
+                account.Status == ActiveFriendUserStatus);
+        }
+
+        private static void EnsureActiveAccountPair(int activeAccountCount)
+        {
+            if (activeAccountCount != ActiveAccountPairCount)
+            {
+                throw new InvalidOperationException(CreateFriendRequestFailureMessage);
+            }
         }
 
         private static void RemoveExistingFriendshipInContext(TrickTakingMissionsBDEntities context,

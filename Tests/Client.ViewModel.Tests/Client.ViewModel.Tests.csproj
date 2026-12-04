@@ -32,6 +32,9 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\TestsAccountAvailabilityRefresh.cs" />
+    <Compile Include="PlayerProfiles\TestsDeletedAccountViews.cs" />
+    <Compile Include="Account\TestsAccountDeletion.cs" />
     <Compile Include="AccountCredentials\TestsCredentialClientFailures.cs" />
     <Compile Include="AccountCredentials\TestsEmailChallengeFeedback.cs" />
     <Compile Include="AccountCredentials\TestsPasswordUpdateUncertainty.cs" />

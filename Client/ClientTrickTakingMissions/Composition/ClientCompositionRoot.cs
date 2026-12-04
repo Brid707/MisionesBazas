@@ -33,6 +33,10 @@ namespace View.Composition
         {
             _loggerFactory = loggerFactory;
             _profileImageCache = profileImageCache;
+            if (_profileImageCache is ProfileImageCache sharedImageCache)
+            {
+                sharedImageCache.ObserveAccountAvailability(FriendshipSession.Current);
+            }
             _dialogService = new WpfDialogService();
             _navigationService = new WpfNavigationService(
                 CreatePageFactories(),
@@ -102,6 +106,7 @@ namespace View.Composition
                 _loggerFactory.CreateLogger<PlayerProfileClient>());
             PlayerProfileViewModel viewModel = new PlayerProfileViewModel(
                 profileClient, _profileImageCache, profileLookup);
+            viewModel.ObserveAccountAvailability(FriendshipSession.Current);
             return new PlayerProfileWindow(viewModel);
         }
 
@@ -135,6 +140,7 @@ namespace View.Composition
             {
                 { ViewId.ForgotPasswordDialog, CreateForgotPasswordWindow },
                 { ViewId.ChangePasswordDialog, CreateChangePasswordWindow },
+                { ViewId.DeleteAccountDialog, CreateAccountDeletionWindow },
                 { ViewId.EnterGameCodeDialog, CreateEnterGameCodeWindow },
                 { ViewId.GameSettingsDialog, CreateGameSettingsWindow },
                 { ViewId.HowToPlayDialog, () => new HowToPlayWindow() },
@@ -213,6 +219,18 @@ namespace View.Composition
             ForgotPasswordViewModel viewModel = new ForgotPasswordViewModel(
                 ClientLoggingRuntime.CreateAccountCredentialServices());
             return new ForgotPasswordWindow(viewModel);
+        }
+
+        private Window CreateAccountDeletionWindow()
+        {
+            var viewModel = new AccountDeletionViewModel(new AccountDeletionUiDependencies
+            {
+                Client = new AccountManagementClient(_loggerFactory.CreateLogger<AccountManagementClient>()),
+                UserSession = UserSession.Current,
+                FriendshipSession = FriendshipSession.Current,
+                Navigation = _navigationService
+            });
+            return new AccountDeletionWindow(viewModel);
         }
 
         private Window CreateChangePasswordWindow()

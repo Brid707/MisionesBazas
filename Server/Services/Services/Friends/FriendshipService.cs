@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ServiceModel;
+
 using Application.Models.Friendship;
 using Application.Ports;
 using Services.Contracts.Friendship;
@@ -35,6 +36,38 @@ namespace Services.Services
         {
             _friendshipUseCase = friendshipUseCase;
             _logger = logger;
+        }
+
+        public static void NotifyAccountDeleted(int accountUserId, ILoggerService logger)
+        {
+            OnlineSubscribers.TryRemove(accountUserId, out IFriendshipServiceCallback _);
+            foreach (KeyValuePair<int, IFriendshipServiceCallback> subscriber in OnlineSubscribers)
+            {
+                NotifyDeletionSubscriber(subscriber, accountUserId, logger);
+            }
+        }
+
+        private static void NotifyDeletionSubscriber(KeyValuePair<int, IFriendshipServiceCallback> subscriber,
+            int accountUserId, ILoggerService logger)
+        {
+            try
+            {
+                subscriber.Value.OnAccountDeleted(accountUserId);
+            }
+            catch (TimeoutException)
+            {
+                OnlineSubscribers.TryRemove(subscriber.Key, out IFriendshipServiceCallback _);
+                logger.Warning(CallbackTimeoutTemplate, subscriber.Key, nameof(NotifyAccountDeleted));
+            }
+            catch (CommunicationException)
+            {
+                OnlineSubscribers.TryRemove(subscriber.Key, out IFriendshipServiceCallback _);
+                logger.Warning(CallbackCommunicationFaultedTemplate, subscriber.Key, nameof(NotifyAccountDeleted));
+            }
+            catch (ObjectDisposedException)
+            {
+                OnlineSubscribers.TryRemove(subscriber.Key, out IFriendshipServiceCallback _);
+            }
         }
 
         public void SubscribeSocialEvents(int userId)
@@ -291,7 +324,7 @@ namespace Services.Services
             }
         }
 
-        private void TrySendGameInvitationCallback(GameInvitation gameInvitation, 
+        private void TrySendGameInvitationCallback(GameInvitation gameInvitation,
             IFriendshipServiceCallback receiverCallback)
         {
             try

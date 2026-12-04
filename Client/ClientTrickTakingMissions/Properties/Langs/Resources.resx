@@ -990,4 +990,17 @@
   <data name="Distress_Error_InvalidStepTransition" xml:space="preserve"><value>La votación o el intercambio avanzó a otro paso. Espera a que se actualice la partida.</value></data>
   <data name="Distress_Error_OperationUnavailable" xml:space="preserve"><value>La señal de socorro no está disponible en este momento. Inténtalo de nuevo más tarde.</value></data>
   <data name="Profile_Lookup_UserNotFound" xml:space="preserve"><value>No encontramos a ese usuario.</value></data>
+  <data name="AccountDeletion_Label_Title" xml:space="preserve"><value>Delete account</value></data>
+  <data name="AccountDeletion_Button_Confirm" xml:space="preserve"><value>Confirm deletion</value></data>
+  <data name="AccountDeletion_Message_Warning" xml:space="preserve"><value>Delete your account? Your personal data, photo, friends and requests will be removed permanently. Technical history and restrictions are retained. Confirm your current password.</value></data>
+  <data name="AccountDeletion_Error_Unavailable" xml:space="preserve"><value>Account deletion is unavailable. Please try again later.</value></data>
+  <data name="AccountDeletion_Error_AuthenticationRequired" xml:space="preserve"><value>Your session is no longer valid. Close this window and sign in again.</value></data>
+  <data name="AccountDeletion_Error_InvalidPassword" xml:space="preserve"><value>The current password is incorrect.</value></data>
+  <data name="AccountDeletion_Error_ActiveParticipation" xml:space="preserve"><value>Leave the lobby or match before deleting your account.</value></data>
+  <data name="AccountDeletion_Error_InvalidRequest" xml:space="preserve"><value>The request is invalid. Check your information.</value></data>
+  <data name="AccountDeletion_Error_ResultUnconfirmed" xml:space="preserve"><value>We could not confirm whether your account was deleted. No request will be resent automatically. Closing returns you to the home screen; try signing in to check.</value></data>
+  <data name="AccountDeletion_Status_Deleted" xml:space="preserve"><value>Account deleted.</value></data>
+  <data name="Profile_Error_AccountDeleted" xml:space="preserve"><value>This account is no longer available.</value></data>
+  <data name="Common_Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AccountDeletion_Button_ReturnHome" xml:space="preserve"><value>Return home</value></data>
 </root>

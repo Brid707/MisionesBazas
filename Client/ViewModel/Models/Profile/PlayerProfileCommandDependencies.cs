@@ -16,6 +16,8 @@ namespace ViewModel.Models
 
         public ILobbySession LobbySession { get; set; }
 
+        public IAccountAvailability AccountAvailability { get; set; }
+
         public bool CanGuestsAccessLobby { get; set; }
     }
 }

@@ -19,6 +19,7 @@ namespace View.Views
             InitializeComponent();
             viewModel.RequestClose += OnRequestClose;
             DataContext = viewModel;
+            Closed += (sender, args) => viewModel.Dispose();
         }
 
         private void OnRequestClose(object sender, EventArgs e)
