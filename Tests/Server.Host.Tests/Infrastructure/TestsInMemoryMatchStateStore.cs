@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+
+using Application.Models;
+using Infrastructure.Gameplay;
+using NUnit.Framework;
+
+namespace Server.Host.Tests.Infrastructure
+{
+    [TestFixture]
+    public sealed class TestsInMemoryMatchStateStore
+    {
+        private const string PrimaryLobbyCode = "STR10";
+        private const string LowercaseLobbyCode = "str10";
+        private const string UnknownLobbyCode = "ZZZ99";
+        private const string WhitespaceLobbyCode = "   ";
+        private const string LobbyCodePrefix = "LBY";
+        private const string OverflowLobbyCode = "OVRFLW";
+        private const string MatchCapacityReachedMessage = "MatchCapacityReached";
+
+        private const int MaximumRetainedMatches = 128;
+        private const int ZeroIndex = 0;
+        private const int SingleInvocationCount = 1;
+        private const int TwoMatchesCount = 2;
+
+        [Test]
+        public void GetOrCreateMatch_NewLobbyCode_CreatesAndReturnsMatchState()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            MatchState createdMatch = new MatchState();
+
+            MatchState storedMatch = store.GetOrCreateMatch(PrimaryLobbyCode, () => createdMatch);
+
+            Assert.That(storedMatch, Is.SameAs(createdMatch));
+        }
+
+        [Test]
+        public void GetOrCreateMatch_ExistingLobbyCodeDifferentCasing_ReusesMatchWithoutInvokingFactory()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            int factoryCalls = ZeroIndex;
+            MatchState initialMatch = store.GetOrCreateMatch(PrimaryLobbyCode, () =>
+            {
+                factoryCalls++;
+                return new MatchState();
+            });
+
+            MatchState reusedMatch = store.GetOrCreateMatch(LowercaseLobbyCode, () =>
+            {
+                factoryCalls++;
+                return new MatchState();
+            });
+
+            Assert.That(ReferenceEquals(initialMatch, reusedMatch) && factoryCalls == SingleInvocationCount, Is.True);
+        }
+
+        [Test]
+        public void GetOrCreateMatch_AtMaximumCapacity_ThrowsInvalidOperationException()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            FillStoreToCapacity(store);
+
+            TestDelegate createBeyondCapacity = () => store.GetOrCreateMatch(OverflowLobbyCode, () => new MatchState());
+
+            Assert.That(createBeyondCapacity,
+                Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(MatchCapacityReachedMessage));
+        }
+
+        [Test]
+        public void GetOrCreateMatch_AfterRemovingMatchAtCapacity_AllowsNewMatch()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            FillStoreToCapacity(store);
+            store.HasRemovedMatch(LobbyCodePrefix + ZeroIndex);
+            MatchState replacementMatch = new MatchState();
+
+            MatchState storedMatch = store.GetOrCreateMatch(OverflowLobbyCode, () => replacementMatch);
+
+            Assert.That(storedMatch, Is.SameAs(replacementMatch));
+        }
+
+        [Test]
+        public void FindMatch_UnknownLobbyCode_ReturnsNull()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+
+            MatchState foundMatch = store.FindMatch(UnknownLobbyCode);
+
+            Assert.That(foundMatch, Is.Null);
+        }
+
+        [Test]
+        public void FindMatch_ExistingLobbyCodeDifferentCasing_ReturnsStoredMatch()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            MatchState expectedMatch = store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+
+            MatchState foundMatch = store.FindMatch(LowercaseLobbyCode);
+
+            Assert.That(foundMatch, Is.SameAs(expectedMatch));
+        }
+
+        [Test]
+        public void GetMatches_MultipleStoredMatches_ReturnsDetachedSnapshot()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+            store.GetOrCreateMatch(OverflowLobbyCode, () => new MatchState());
+
+            IReadOnlyList<KeyValuePair<string, MatchState>> snapshot = store.GetMatches();
+
+            Assert.That(snapshot.Count, Is.EqualTo(TwoMatchesCount));
+        }
+
+        [Test]
+        public void HasRemovedMatch_NullOrWhitespaceLobbyCode_ReturnsFalse()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+
+            bool isRemoved = store.HasRemovedMatch(WhitespaceLobbyCode);
+
+            Assert.That(isRemoved, Is.False);
+        }
+
+        [Test]
+        public void HasRemovedMatch_UnknownLobbyCode_ReturnsFalse()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+
+            bool isRemoved = store.HasRemovedMatch(UnknownLobbyCode);
+
+            Assert.That(isRemoved, Is.False);
+        }
+
+        [Test]
+        public void HasRemovedMatch_ExistingLobbyCodeDifferentCasing_RemovesMatchAndReturnsTrue()
+        {
+            InMemoryMatchStateStore store = new InMemoryMatchStateStore();
+            store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+
+            bool isRemoved = store.HasRemovedMatch(LowercaseLobbyCode);
+
+            Assert.That(isRemoved && store.FindMatch(PrimaryLobbyCode) == null, Is.True);
+        }
+
+        private static void FillStoreToCapacity(InMemoryMatchStateStore store)
+        {
+            for (int matchIndex = ZeroIndex; matchIndex < MaximumRetainedMatches; matchIndex++)
+            {
+                store.GetOrCreateMatch(LobbyCodePrefix + matchIndex, () => new MatchState());
+            }
+        }
+    }
+}

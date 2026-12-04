@@ -34,11 +34,16 @@
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsAccountCredentialService.cs" />
     <Compile Include="AccountCredentials\TestsIUserLoginCallback.cs" />
+    <Compile Include="Mapping\TestsServiceContractMappers.cs" />
     <Compile Include="Match\TestsLobbyDistressSignalService.cs" />
+    <Compile Include="Match\TestsLobbyMatchPresence.cs" />
+    <Compile Include="Match\TestsLobbyMatchServiceAdapters.cs" />
     <Compile Include="Match\TestsMatchGameplayMapper.cs" />
     <Compile Include="Match\TestsMissionEvaluationContractMapper.cs" />
     <Compile Include="Match\TestsMissionEvaluationMapper.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileService.cs" />
+    <Compile Include="Security\TestsAuthenticatedAccountSessionRegistry.cs" />
+    <Compile Include="Security\TestsGuestSecurityAndAdmissionGate.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Services\Services.csproj" />

@@ -33,12 +33,21 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccountCredentials\TestsAccountCredentialHosting.cs" />
+    <Compile Include="DependencyInjection\TestsFuncInstanceProvider.cs" />
+    <Compile Include="Gameplay\TestsHostSchedulers.cs" />
+    <Compile Include="Infrastructure\TestsGameplayUtilities.cs" />
+    <Compile Include="Infrastructure\TestsInMemoryMatchStateStore.cs" />
+    <Compile Include="Security\TestsAccountCredentialCryptography.cs" />
     <Compile Include="Security\TestsHostAppConfig.cs" />
     <Compile Include="Security\TestsProfileImageHosting.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Host\Host.csproj" />
     <ProjectReference Include="..\..\Server\Application\Application.csproj" />
+    <ProjectReference Include="..\..\Server\Infrastructure.Gameplay\Infrastructure.Gameplay.csproj" />
+    <ProjectReference Include="..\..\Server\Persistence\Persistence.csproj" />
+    <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
