@@ -1,7 +1,7 @@
 using System;
 using System.Windows;
 
-using View.Services;
+using View.Composition;
 using ViewModel.Models;
 using ViewModel.ViewModels;
 
@@ -13,14 +13,6 @@ namespace View.Views
     public partial class ForgotPasswordWindow : Window
     {
         private readonly ForgotPasswordViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ForgotPasswordWindow"/> class with default UI services.
-        /// </summary>
-        public ForgotPasswordWindow()
-            : this(new ForgotPasswordViewModel(ClientLoggingRuntime.CreateAccountCredentialServices()))
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ForgotPasswordWindow"/> class with an injected ViewModel.
@@ -41,7 +33,7 @@ namespace View.Views
             }
         }
 
-        private void OnDialogClosed(object sender, System.EventArgs e)
+        private void OnDialogClosed(object sender, EventArgs e)
         {
             _viewModel.RequestClose -= Close;
             _viewModel.EmailSubmitted -= OnEmailSubmitted;
@@ -50,9 +42,10 @@ namespace View.Views
 
         private void OnEmailSubmitted(AccountEmailChallengeContext context)
         {
-            MainBorder.Visibility = Visibility.Collapsed;
-            ContentFrame.Visibility = Visibility.Visible;
-            ContentFrame.Navigate(new RecoverPasswordPage(context));
+            if (ClientCompositionRoot.Current != null)
+            {
+                ContentFrame.Navigate(ClientCompositionRoot.Current.CreateRecoverPasswordPage(context));
+            }
         }
     }
 }

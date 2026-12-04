@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.GameServices;
@@ -175,15 +174,24 @@ namespace ViewModel.ViewModels
                     MissionPreparationConfirmation confirmation = await SubmitPendingPreparationAsync();
                     if (confirmation == null || confirmation.MissionPreparationSubmissionId != expectedIdentity)
                     {
-                        throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                        { FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable) });
+                        throw new MatchClientException(new MatchClientFailureDetail
+                        {
+                            FailureKind = MatchClientFailureKind.AccessDenied,
+                            FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable),
+                            AccessFault = new MatchAccessFault
+                            {
+                                FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable)
+                            }
+                        });
                     }
                     ClearPendingPreparation();
                 }
-                catch (FaultException<MissionPreparationFault> ex)
+                catch (MatchClientException ex) when (ex.Detail.FailureKind ==
+                    MatchClientFailureKind.MissionPreparationRejected && ex.Detail.PreparationFailureReason.HasValue)
                 {
-                    feedback = MissionPreparationErrorPrefix + ex.Detail.FailureReason;
-                    if (ex.Detail.FailureReason != MissionPreparationFailureReason.OperationUnavailable)
+                    MissionPreparationFailureReason reason = ex.Detail.PreparationFailureReason.Value;
+                    feedback = MissionPreparationErrorPrefix + reason;
+                    if (reason != MissionPreparationFailureReason.OperationUnavailable)
                     {
                         ClearPendingPreparation();
                     }

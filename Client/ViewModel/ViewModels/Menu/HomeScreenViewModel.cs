@@ -17,16 +17,20 @@ namespace ViewModel.ViewModels
         private const string LogOpenLanguageSelectorError = "Error opening language selector dialog.";
 
         private readonly INavigationService _navigationService;
+        private readonly IUserSession _userSession;
         private readonly ILoggerService _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="HomeScreenViewModel"/> class with the navigation service.
         /// </summary>
         /// <param name="navigationService">Service for navigating between views using integer view identifiers.</param>
+        /// <param name="userSession">The active client-side user session.</param>
         /// <param name="logger">Structured logger for recording home screen navigation errors.</param>
-        public HomeScreenViewModel(INavigationService navigationService, ILoggerService logger)
+        public HomeScreenViewModel(INavigationService navigationService, IUserSession userSession,
+            ILoggerService logger)
         {
             _navigationService = navigationService;
+            _userSession = userSession;
             _logger = logger;
 
             SignUpCommand = new RelayCommand(ExecuteSignUp);
@@ -67,7 +71,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteGuest()
         {
-            UserSession.Current.EnsureActiveUserId();
+            _userSession.EnsureActiveUserId();
             _navigationService.NavigateTo(ViewId.GameMenu);
         }
 

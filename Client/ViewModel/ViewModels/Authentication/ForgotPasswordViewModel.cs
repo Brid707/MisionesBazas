@@ -18,6 +18,7 @@ namespace ViewModel.ViewModels
         private string _email;
         private bool _isBusy;
         private bool _isDisposed;
+        private bool _isRecoveryChallengeActive;
         private string _feedbackResourceKey = string.Empty;
         public ForgotPasswordViewModel(AccountCredentialUiServices services)
         {
@@ -34,7 +35,7 @@ namespace ViewModel.ViewModels
             set
             {
                 SetProperty(ref _email, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -47,9 +48,23 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isBusy, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
+
+        public bool IsRecoveryChallengeActive
+        {
+            get => _isRecoveryChallengeActive;
+            private set
+            {
+                if (SetProperty(ref _isRecoveryChallengeActive, value))
+                {
+                    OnPropertyChanged(nameof(IsEmailEntryVisible));
+                }
+            }
+        }
+
+        public bool IsEmailEntryVisible => !IsRecoveryChallengeActive;
 
         public ICommand SendCommand { get; }
         public ICommand CloseCommand { get; }
@@ -88,6 +103,7 @@ namespace ViewModel.ViewModels
             FeedbackResourceKey = "Credential_" + notice.Status;
             if (notice.Status == "ChallengeIssued")
             {
+                IsRecoveryChallengeActive = true;
                 EmailSubmitted?.Invoke(new AccountEmailChallengeContext(notice, email, false));
             }
         }

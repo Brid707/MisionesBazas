@@ -9,6 +9,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="768" d:DesignWidth="260">
 
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
+
     <Border BorderBrush="{StaticResource BrushTextDark}"
             BorderThickness="3,0,0,0"
             Background="{StaticResource BrushBurgundySurface}">
@@ -275,8 +279,9 @@
                                                     Command="{Binding DataContext.InviteFriendCommand, Mode=OneWay,
                                                         RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding Mode=OneWay}"
-                                                    Visibility="{Binding InviteButtonVisibility, Mode=OneWay,
-                                                        RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                    Visibility="{Binding DataContext.IsInLobby, Mode=OneWay,
+                                                        RelativeSource={RelativeSource AncestorType=UserControl},
+                                                        Converter={StaticResource BooleanToVisibilityConverter}}" />
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>

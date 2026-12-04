@@ -18,6 +18,11 @@ namespace Model.Services
         /// <summary>
         /// Indicates that a general communication fault occurred while contacting the server.
         /// </summary>
-        CommunicationError
+        CommunicationError,
+
+        /// <summary>
+        /// Indicates that the client endpoint or binding configuration is invalid.
+        /// </summary>
+        ClientConfigurationInvalid
     }
 }

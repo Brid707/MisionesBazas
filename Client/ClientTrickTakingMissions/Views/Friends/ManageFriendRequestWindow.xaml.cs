@@ -1,7 +1,6 @@
 using System;
 using System.Windows;
-using Model.Session;
-using View.Services;
+
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -14,12 +13,10 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="ManageFriendRequestWindow"/> class.
         /// </summary>
-        public ManageFriendRequestWindow()
+        /// <param name="viewModel">The injected friend request ViewModel.</param>
+        public ManageFriendRequestWindow(ManageFriendRequestViewModel viewModel)
         {
             InitializeComponent();
-
-            var viewModel = new ManageFriendRequestViewModel(FriendshipSession.Current,
-                ClientLoggingRuntime.CreateUiServices<ManageFriendRequestViewModel>());
             viewModel.RequestClose += OnRequestClose;
             DataContext = viewModel;
         }

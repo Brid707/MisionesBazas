@@ -1,7 +1,7 @@
 using System;
+using System.ComponentModel;
 using System.Windows;
 
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -10,10 +10,6 @@ namespace View.Views
     public partial class ChangePasswordWindow : Window
     {
         private readonly ChangePasswordViewModel _viewModel;
-        public ChangePasswordWindow() : this(new ChangePasswordViewModel(
-            ClientLoggingRuntime.CreateAccountCredentialServices()))
-        {
-        }
 
         public ChangePasswordWindow(ChangePasswordViewModel viewModel)
         {
@@ -30,7 +26,7 @@ namespace View.Views
             Close();
         }
 
-        private void OnDialogClosing(object sender, System.ComponentModel.CancelEventArgs e)
+        private void OnDialogClosing(object sender, CancelEventArgs e)
         {
             e.Cancel = _viewModel.IsBusy;
         }

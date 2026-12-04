@@ -1,13 +1,11 @@
 using System;
 using System.Diagnostics;
-using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
 using Model.AccountCredentialService;
 using Model.GameServices;
-using Model.Security;
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -19,14 +17,16 @@ using ViewModel.Services;
 namespace ViewModel.ViewModels
 {
     /// <summary>
-    /// ViewModel for handling user login logic, decoupled from WPF UI controls.
-    /// Implements <see cref="IUserLoginCallback"/> to receive asynchronous authentication responses from WCF.
+    /// ViewModel for handling user login logic, decoupled from WPF UI controls and WCF transport.
     /// </summary>
-    public sealed class LoginViewModel : ViewModelBase, IUserLoginCallback, IDisposable
+    public sealed class LoginViewModel : ViewModelBase, IDisposable
     {
         private const int AccountBanCountdownIntervalSeconds = 1;
         private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
-        private const string LoginEndpointConfigurationName = "NetTcpBinding_IUserLogin";
+        private const string CredentialFeedbackPrefix = "Credential_";
+        private const string StatusConnectionFailed = "ConnectionFailed";
+        private const string StatusConnectionTimeout = "ConnectionTimeout";
+        private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";
         private const string LogLoginRejected = "Login rejected with WarningCode={WarningCode}.";
@@ -36,12 +36,13 @@ namespace ViewModel.ViewModels
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly IChatModerationPresenter _chatModerationPresenter;
+        private readonly IAuthenticationClient _authenticationClient;
+        private readonly IUserSession _userSession;
         private readonly SynchronizationContext _loginSynchronizationContext;
         private readonly Stopwatch _accountBanElapsedTime = new Stopwatch();
         private Timer _accountBanCountdownTimer;
         private ChatAccountBanNotice _accountBanNotice;
         private string _accountBanFeedbackText;
-        private UserLoginClient _loginServiceClient;
         private bool _isLoginDisposed;
 
         private readonly AccountCredentialUiServices _accountCredentials;
@@ -53,19 +54,21 @@ namespace ViewModel.ViewModels
         private bool _isLoading;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="LoginViewModel"/> class with the required UI services.
+        /// Initializes a new instance of the <see cref="LoginViewModel"/> class.
         /// </summary>
-        /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
-        /// <param name="chatModerationPresenter">Formats private account restrictions in the selected language.</param>
-        public LoginViewModel(ViewModelUiServices uiServices, IChatModerationPresenter chatModerationPresenter,
-            AccountCredentialUiServices accountCredentials)
+        /// <param name="dependencies">Grouped UI, moderation, credential and authentication services.</param>
+        public LoginViewModel(LoginViewModelDependencies dependencies)
         {
-            _accountCredentials = accountCredentials;
+            _accountCredentials = dependencies.AccountCredentials;
             _resumeVerificationCommand = new AsyncRelayCommand(ResumeEmailVerificationAsync, CanExecuteLogin);
-            _navigationService = uiServices.NavigationService;
-            _dialogService = uiServices.DialogService;
-            _logger = uiServices.Logger;
-            _chatModerationPresenter = chatModerationPresenter;
+            _navigationService = dependencies.UiServices.NavigationService;
+            _dialogService = dependencies.UiServices.DialogService;
+            _logger = dependencies.UiServices.Logger;
+            _chatModerationPresenter = dependencies.ChatModerationPresenter;
+            _authenticationClient = dependencies.AuthenticationClient;
+            _userSession = dependencies.UiServices.UserSession;
+            _authenticationClient.LoginCompleted += OnLoginCompleted;
+            _authenticationClient.ConnectionErrorOccurred += OnConnectionErrorOccurred;
             _loginSynchronizationContext = SynchronizationContext.Current;
 
             LoginCommand = new RelayCommand(ExecuteLogin, CanExecuteLogin);
@@ -113,7 +116,8 @@ namespace ViewModel.ViewModels
             {
                 if (SetProperty(ref _isLoading, value))
                 {
-                    CommandManager.InvalidateRequerySuggested();
+                    NotifyAllCommandsCanExecuteChanged();
+                    NotifyCommandCanExecuteChanged(_resumeVerificationCommand);
                 }
             }
         }
@@ -147,7 +151,7 @@ namespace ViewModel.ViewModels
             {
                 if (user != null)
                 {
-                    UserSession.Current.SetUser(new UserSessionData
+                    _userSession.SetUser(new UserSessionData
                     {
                         IdUser = user.IdUser,
                         Username = user.Username,
@@ -169,7 +173,9 @@ namespace ViewModel.ViewModels
         {
             _isLoginDisposed = true;
             _accountBanCountdownTimer?.Dispose();
-            _loginServiceClient?.Abort();
+            _authenticationClient.LoginCompleted -= OnLoginCompleted;
+            _authenticationClient.ConnectionErrorOccurred -= OnConnectionErrorOccurred;
+            _authenticationClient.Dispose();
         }
 
         private void ProcessLoginRejection(string rejectionReason, ChatAccountBanNotice accountBanNotice)
@@ -303,61 +309,52 @@ namespace ViewModel.ViewModels
 
             if (IsLoginInputValid(email, password))
             {
-                string stage = "Configuration";
-                try
+                IsLoading = true;
+                _submittedLoginEmail = email;
+                EmailVerificationFeedbackKey = string.Empty;
+                _accountBanCountdownTimer?.Dispose();
+                AccountBanFeedbackText = string.Empty;
+                if (!_authenticationClient.SubmitLogin(email, password))
                 {
-                    IsLoading = true;
-                    _submittedLoginEmail = email;
-                    EmailVerificationFeedbackKey = string.Empty;
-                    string passwordHash = PasswordHasher.ComputeSha256Hash(password);
-                    InstanceContext context = new InstanceContext(this);
-                    _accountBanCountdownTimer?.Dispose();
-                    AccountBanFeedbackText = string.Empty;
-                    _loginServiceClient?.Abort();
-                    EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
-                        ServerEndpointConfig.UserLoginServicePath);
-                    _loginServiceClient = new UserLoginClient(context, LoginEndpointConfigurationName,
-                        endpointAddress);
-                    stage = "ChannelOpening";
-                    _loginServiceClient.Open();
-                    stage = "Submitted";
-                    _loginServiceClient.Login(email, passwordHash);
-                }
-                catch (EndpointNotFoundException)
-                {
-                    HandleLoginFailure("ConnectionFailed", "Connection", stage);
-                }
-                catch (TimeoutException)
-                {
-                    HandleLoginFailure("ConnectionTimeout", "Timeout", stage);
-                }
-                catch (CommunicationException)
-                {
-                    HandleLoginFailure("ConnectionFailed", "CommunicationOrSecurity", stage);
-                }
-                catch (System.Configuration.ConfigurationErrorsException)
-                {
-                    HandleLoginFailure("ClientConfigurationInvalid", "Configuration", stage);
-                }
-                catch (ArgumentException)
-                {
-                    HandleLoginFailure("ClientConfigurationInvalid", "Configuration", stage);
-                }
-                catch (InvalidOperationException)
-                {
-                    HandleLoginFailure(stage == "Configuration" ? "ClientConfigurationInvalid" : "ConnectionFailed",
-                        "ConfigurationOrChannelState", stage);
+                    IsLoading = false;
                 }
             }
         }
 
-        private void HandleLoginFailure(string status, string category, string stage)
+        private void OnLoginCompleted(object sender, LoginCompletedEventArgs eventArgs)
         {
-            IsLoading = false;
-            _loginServiceClient?.Abort();
-            _logger.Warning("Login request failed: {FailureCategory}, {Operation}, {Stage}.",
-                category, "Login", stage);
-            EmailVerificationFeedbackKey = "Credential_" + status;
+            if (!_isLoginDisposed && eventArgs != null)
+            {
+                LoginResult(eventArgs.IsSuccessful, eventArgs.Message, eventArgs.User);
+            }
+        }
+
+        private void OnConnectionErrorOccurred(object sender, ConnectionErrorEventArgs eventArgs)
+        {
+            if (!_isLoginDisposed && eventArgs != null)
+            {
+                IsLoading = false;
+                EmailVerificationFeedbackKey = CredentialFeedbackPrefix + ResolveFailureStatus(eventArgs.ErrorType);
+            }
+        }
+
+        private static string ResolveFailureStatus(AuthenticationErrorType errorType)
+        {
+            string status;
+            switch (errorType)
+            {
+                case AuthenticationErrorType.Timeout:
+                    status = StatusConnectionTimeout;
+                    break;
+                case AuthenticationErrorType.ClientConfigurationInvalid:
+                    status = StatusClientConfigurationInvalid;
+                    break;
+                default:
+                    status = StatusConnectionFailed;
+                    break;
+            }
+
+            return status;
         }
 
         private bool IsLoginInputValid(string email, string password)

@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.GameServices;
+using Model.Services;
 using ViewModel.Base;
 using ViewModel.Services;
 
@@ -75,7 +75,7 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(DepartedPlayerName));
             OnPropertyChanged(nameof(HasLocalPlayerVoted));
             OnPropertyChanged(nameof(DepartureVotesProgressDisplay));
-            CommandManager.InvalidateRequerySuggested();
+            NotifyAllCommandsCanExecuteChanged();
         }
 
         private bool CanExecuteVote()
@@ -114,9 +114,10 @@ namespace ViewModel.ViewModels
                     await _context.SynchronizeMatchAction();
                 }
             }
-            catch (FaultException<DepartureResolutionFault> ex)
+            catch (MatchClientException ex) when (ex.Detail.FailureKind ==
+                MatchClientFailureKind.DepartureResolutionRejected && ex.Detail.DepartureFailureReason.HasValue)
             {
-                _context.SetFeedbackAction(DepartureErrorPrefix + ex.Detail.FailureReason);
+                _context.SetFeedbackAction(DepartureErrorPrefix + ex.Detail.DepartureFailureReason.Value);
                 await _context.SynchronizeMatchAction();
             }
         }

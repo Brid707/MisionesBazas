@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace ViewModel.Base
 {
@@ -8,7 +7,7 @@ namespace ViewModel.Base
     /// An ICommand implementation for asynchronous actions that prevents re-entrant executions
     /// while a previous invocation is still running.
     /// </summary>
-    public sealed class AsyncRelayCommand : ICommand
+    public sealed class AsyncRelayCommand : INotifyCanExecuteCommand
     {
         private readonly Func<object, Task> _executeWithParameterAsync;
         private readonly Func<Task> _executeAsync;
@@ -32,20 +31,14 @@ namespace ViewModel.Base
         /// </summary>
         /// <param name="executeWithParameterAsync">The parameterized asynchronous action to execute.</param>
         /// <param name="canExecuteWithParameter">The optional parameterized predicate.</param>
-        public AsyncRelayCommand(
-            Func<object, Task> executeWithParameterAsync,
+        public AsyncRelayCommand(Func<object, Task> executeWithParameterAsync,
             Predicate<object> canExecuteWithParameter = null)
         {
-            _executeWithParameterAsync = executeWithParameterAsync
-                ;
+            _executeWithParameterAsync = executeWithParameterAsync;
             _canExecuteWithParameter = canExecuteWithParameter;
         }
 
-        public event EventHandler CanExecuteChanged
-        {
-            add => CommandManager.RequerySuggested += value;
-            remove => CommandManager.RequerySuggested -= value;
-        }
+        public event EventHandler CanExecuteChanged;
 
         public bool CanExecute(object parameter)
         {
@@ -68,10 +61,15 @@ namespace ViewModel.Base
             _ = RunAsync(parameter);
         }
 
+        public void RaiseCanExecuteChanged()
+        {
+            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         private async Task RunAsync(object parameter)
         {
             _isRunning = true;
-            CommandManager.InvalidateRequerySuggested();
+            RaiseCanExecuteChanged();
 
             try
             {
@@ -87,7 +85,7 @@ namespace ViewModel.Base
             finally
             {
                 _isRunning = false;
-                CommandManager.InvalidateRequerySuggested();
+                RaiseCanExecuteChanged();
             }
         }
     }

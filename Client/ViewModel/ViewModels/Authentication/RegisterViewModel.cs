@@ -86,9 +86,9 @@ namespace ViewModel.ViewModels
         public ICommand BackCommand { get; }
         public ICommand SubmitCommand { get; }
 
-        private static void RefreshCommands()
+        private void RefreshCommands()
         {
-            CommandManager.InvalidateRequerySuggested();
+            NotifyAllCommandsCanExecuteChanged();
         }
 
         private bool CanSubmit()

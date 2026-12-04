@@ -1,7 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
-using Model.Session;
-using View.Services;
-using ViewModel.Services;
+
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -11,29 +10,23 @@ namespace View.Views
     /// </summary>
     public partial class GameMatchPage : Page
     {
-        public GameMatchPage()
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GameMatchPage"/> class.
+        /// </summary>
+        /// <param name="viewModel">The injected game match ViewModel.</param>
+        public GameMatchPage(GameMatchViewModel viewModel)
         {
             InitializeComponent();
-
-            var uiServices = new ViewModelUiServices(
-                new WpfNavigationService(),
-                new WpfDialogService(),
-                ClientLoggingRuntime.CreateLogger<GameMatchViewModel>());
-            var viewModel = new GameMatchViewModel(uiServices, LobbySession.Current);
             DataContext = viewModel;
-            Loaded += OnGameMatchLoaded;
             Unloaded += OnGameMatchUnloaded;
         }
-        private void OnGameMatchLoaded(object sender, System.Windows.RoutedEventArgs e)
-        {
-            var viewModel = (GameMatchViewModel)DataContext;
-            viewModel.ConfigureProfileImages(((App)System.Windows.Application.Current).ProfileImages);
-            viewModel.ConfigureMatch(LobbySession.Current.Client);
-        }
 
-        private void OnGameMatchUnloaded(object sender, System.Windows.RoutedEventArgs e)
+        private void OnGameMatchUnloaded(object sender, RoutedEventArgs e)
         {
-            ((GameMatchViewModel)DataContext).Dispose();
+            if (DataContext is GameMatchViewModel matchViewModel)
+            {
+                matchViewModel.Dispose();
+            }
         }
     }
 }

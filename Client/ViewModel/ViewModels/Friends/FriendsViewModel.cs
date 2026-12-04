@@ -38,6 +38,7 @@ namespace ViewModel.ViewModels
         private readonly ILoggerService _logger;
         private readonly IFriendshipSession _friendshipSession;
         private readonly ILobbySession _lobbySession;
+        private readonly IUserSession _userSession;
         private readonly SynchronizationContext _uiSyncContext;
         private readonly List<FriendItemViewModel> _allFriends;
 
@@ -45,18 +46,9 @@ namespace ViewModel.ViewModels
         private bool _isFilteringOnlineOnly;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="FriendsViewModel"/> class using default session singletons.
-        /// </summary>
-        /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
-        public FriendsViewModel(ViewModelUiServices uiServices) : this(uiServices, FriendshipSession.Current,
-            LobbySession.Current)
-        {
-        }
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="FriendsViewModel"/> class with explicit dependencies.
         /// </summary>
-        /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
+        /// <param name="uiServices">Grouped navigation, dialog, session and logging services.</param>
         /// <param name="friendshipSession">Active social session providing friendship channels.</param>
         /// <param name="lobbySession">Active lobby session used when dispatching match invitations.</param>
         public FriendsViewModel(ViewModelUiServices uiServices, IFriendshipSession friendshipSession,
@@ -66,6 +58,7 @@ namespace ViewModel.ViewModels
             PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
+            _userSession = uiServices.UserSession;
             _friendshipSession = friendshipSession;
             _lobbySession = lobbySession;
             _uiSyncContext = SynchronizationContext.Current;
@@ -451,9 +444,9 @@ namespace ViewModel.ViewModels
                     ? activeLobby.Players.Length 
                     : 1;
 
-                if (UserSession.Current.CurrentUser != null)
+                if (_userSession.CurrentUser != null)
                 {
-                    senderUsername = UserSession.Current.CurrentUser.Username;
+                    senderUsername = _userSession.CurrentUser.Username;
                 }
                 else
                 {
@@ -478,7 +471,7 @@ namespace ViewModel.ViewModels
         private async Task ExecuteAcceptGameInvitationAsync(object parameter)
         {
             GameInvitationItemViewModel invitationItem = parameter as GameInvitationItemViewModel;
-            int currentUserId = UserSession.Current.EnsureActiveUserId();
+            int currentUserId = _userSession.EnsureActiveUserId();
 
             if (invitationItem != null && !string.IsNullOrWhiteSpace(invitationItem.LobbyCode))
             {
@@ -523,13 +516,13 @@ namespace ViewModel.ViewModels
             await LoadFriendsListAsync();
         }
 
-        private static int GetAuthenticatedUserId()
+        private int GetAuthenticatedUserId()
         {
             int userId = 0;
 
-            if (UserSession.Current.IsAuthenticated && UserSession.Current.CurrentUser != null)
+            if (_userSession.IsAuthenticated && _userSession.CurrentUser != null)
             {
-                userId = UserSession.Current.CurrentUser.IdUser;
+                userId = _userSession.CurrentUser.IdUser;
             }
 
             return userId;

@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -12,15 +11,6 @@ namespace View.Views
     public partial class LoginPage : Page
     {
         private readonly LoginViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="LoginPage"/> class with default UI services.
-        /// </summary>
-        public LoginPage()
-            : this(new LoginViewModel(ClientLoggingRuntime.CreateUiServices<LoginViewModel>(),
-                new ChatModerationPresenter(), ClientLoggingRuntime.CreateAccountCredentialServices()))
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LoginPage"/> class with an injected ViewModel.

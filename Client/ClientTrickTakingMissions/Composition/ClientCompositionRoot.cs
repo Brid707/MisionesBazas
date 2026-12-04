@@ -1,0 +1,292 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+
+using Model.AccountCredentialService;
+using Model.PlayerProfileService;
+using Model.Services;
+using Model.Session;
+using TrickTakingMissions.Logging.Abstractions.Ports;
+using View.Services;
+using View.Views;
+using ViewModel.Constants;
+using ViewModel.Models;
+using ViewModel.Services;
+using ViewModel.ViewModels;
+
+namespace View.Composition
+{
+    /// <summary>
+    /// Centralizes client dependency wiring so view code-behind files remain decoupled from Model types.
+    /// </summary>
+    internal sealed class ClientCompositionRoot
+    {
+        private const int DefaultGuestViewerUserId = 0;
+
+        private readonly ILoggerFactory _loggerFactory;
+        private readonly IProfileImageCache _profileImageCache;
+        private readonly IDialogService _dialogService;
+        private readonly WpfNavigationService _navigationService;
+
+        public ClientCompositionRoot(ILoggerFactory loggerFactory, IProfileImageCache profileImageCache)
+        {
+            _loggerFactory = loggerFactory;
+            _profileImageCache = profileImageCache;
+            _dialogService = new WpfDialogService();
+            _navigationService = new WpfNavigationService(
+                CreatePageFactories(),
+                CreateDialogFactories(),
+                _loggerFactory.CreateLogger<WpfNavigationService>());
+            Current = this;
+        }
+
+        public static ClientCompositionRoot Current { get; private set; }
+
+        public INavigationService NavigationService => _navigationService;
+
+        public MainWindow CreateMainWindow()
+        {
+            MainWindowViewModel viewModel = new MainWindowViewModel(
+                _loggerFactory.CreateLogger<MainWindowViewModel>(),
+                LobbySession.Current,
+                UserSession.Current);
+            return new MainWindow(viewModel, CreateHomeScreenPage(), _loggerFactory.CreateLogger<MainWindow>());
+        }
+
+        private Page CreateHomeScreenPage()
+        {
+            HomeScreenViewModel viewModel = new HomeScreenViewModel(
+                _navigationService,
+                UserSession.Current,
+                _loggerFactory.CreateLogger<HomeScreenViewModel>());
+            return new HomeScreenPage(viewModel);
+        }
+
+        public Page CreateRecoverPasswordPage(AccountEmailChallengeContext context)
+        {
+            RecoverPasswordViewModel viewModel = new RecoverPasswordViewModel(
+                ClientLoggingRuntime.CreateAccountCredentialServices(), context);
+            return new RecoverPasswordPage(viewModel);
+        }
+
+        public PlayerProfileWindow CreatePublicProfileWindowByUserId(int profileOwnerUserId)
+        {
+            return CreatePublicProfileWindow(new PublicPlayerProfileLookup
+            {
+                ProfileOwnerUserId = profileOwnerUserId
+            });
+        }
+
+        public PlayerProfileWindow CreatePublicProfileWindowByUsername(string profileOwnerUsername)
+        {
+            return CreatePublicProfileWindow(new PublicPlayerProfileLookup
+            {
+                ProfileOwnerUsername = profileOwnerUsername
+            });
+        }
+
+        private PlayerProfileWindow CreatePublicProfileWindow(PublicPlayerProfileLookup profileLookup)
+        {
+            UserSessionData viewer = UserSession.Current.CurrentUser;
+            profileLookup.AccountSessionToken = viewer?.AccountSessionToken;
+            profileLookup.GuestViewerUserId = viewer?.IdUser ?? DefaultGuestViewerUserId;
+            profileLookup.GuestSessionToken = viewer?.GuestSessionToken;
+            profileLookup.LobbyCode = LobbySession.Current.CurrentLobby?.LobbyCode;
+            PlayerProfileClient profileClient = new PlayerProfileClient(
+                _loggerFactory.CreateLogger<PlayerProfileClient>());
+            PlayerProfileViewModel viewModel = new PlayerProfileViewModel(
+                profileClient, _profileImageCache, profileLookup);
+            return new PlayerProfileWindow(viewModel);
+        }
+
+        public FriendsViewModel CreateFriendsViewModel()
+        {
+            return new FriendsViewModel(
+                CreateUiServices<FriendsViewModel>(false),
+                FriendshipSession.Current,
+                LobbySession.Current);
+        }
+
+        private Dictionary<int, Func<Page>> CreatePageFactories()
+        {
+            return new Dictionary<int, Func<Page>>
+            {
+                { ViewId.HomeScreen, CreateHomeScreenPage },
+                { ViewId.LoginPage, CreateLoginPage },
+                { ViewId.RegisterPage, CreateRegisterPage },
+                { ViewId.GameMenu, CreateGameMenuPage },
+                { ViewId.Lobby, CreateLobbyPage },
+                { ViewId.Profile, CreateProfilePage },
+                { ViewId.RecoverPassword, CreateRecoverPasswordPage },
+                { ViewId.SendFriendRequest, CreateSendFriendRequestPage },
+                { ViewId.GameMatch, CreateGameMatchPage }
+            };
+        }
+
+        private Dictionary<int, Func<Window>> CreateDialogFactories()
+        {
+            return new Dictionary<int, Func<Window>>
+            {
+                { ViewId.ForgotPasswordDialog, CreateForgotPasswordWindow },
+                { ViewId.ChangePasswordDialog, CreateChangePasswordWindow },
+                { ViewId.EnterGameCodeDialog, CreateEnterGameCodeWindow },
+                { ViewId.GameSettingsDialog, CreateGameSettingsWindow },
+                { ViewId.HowToPlayDialog, () => new HowToPlayWindow() },
+                { ViewId.ManageFriendRequestDialog, CreateManageFriendRequestWindow },
+                { ViewId.ScoreBoardDialog, CreateScoreBoardWindow },
+                { ViewId.SelectLanguageDialog, () => new SelectLanguageWindow() }
+            };
+        }
+
+        private Page CreateLoginPage()
+        {
+            LoginViewModelDependencies dependencies = new LoginViewModelDependencies
+            {
+                UiServices = CreateUiServices<LoginViewModel>(false),
+                ChatModerationPresenter = new ChatModerationPresenter(),
+                AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
+                AuthenticationClient = new AuthenticationClient(
+                    _loggerFactory.CreateLogger<AuthenticationClient>())
+            };
+            return new LoginPage(new LoginViewModel(dependencies));
+        }
+
+        private Page CreateRegisterPage()
+        {
+            RegisterViewModel viewModel = new RegisterViewModel(
+                CreateUiServices<RegisterViewModel>(false),
+                ClientLoggingRuntime.CreateAccountCredentialServices());
+            return new RegisterPage(viewModel);
+        }
+
+        private Page CreateGameMenuPage()
+        {
+            GameMenuViewModel viewModel = new GameMenuViewModel(
+                CreateUiServices<GameMenuViewModel>(false),
+                LobbySession.Current,
+                FriendshipSession.Current);
+            viewModel.ConfigureProfileImages(_profileImageCache);
+            return new GameMenuPage(viewModel);
+        }
+
+        private Page CreateLobbyPage()
+        {
+            LobbyViewModel viewModel = new LobbyViewModel(
+                CreateUiServices<LobbyViewModel>(true),
+                LobbySession.Current,
+                new ChatModerationPresenter());
+            viewModel.ConfigureProfileImages(_profileImageCache);
+            return new LobbyPage(viewModel);
+        }
+
+        private Page CreateProfilePage()
+        {
+            ProfileInteractionDependencies dependencies = new ProfileInteractionDependencies
+            {
+                AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
+                ProfileImages = _profileImageCache,
+                PlayerProfileClient = new PlayerProfileClient(
+                    _loggerFactory.CreateLogger<PlayerProfileClient>())
+            };
+            ProfileViewModel viewModel = new ProfileViewModel(
+                CreateNavigationLogging<ProfileViewModel>(),
+                new WpfProfileImagePicker(new LocalProfileImageReader()),
+                dependencies);
+            return new ProfilePage(viewModel);
+        }
+
+        private Page CreateRecoverPasswordPage()
+        {
+            AccountEmailChallengeContext context = new AccountEmailChallengeContext(
+                new AccountCredentialNotice(), string.Empty, false);
+            return CreateRecoverPasswordPage(context);
+        }
+
+        private Window CreateForgotPasswordWindow()
+        {
+            ForgotPasswordViewModel viewModel = new ForgotPasswordViewModel(
+                ClientLoggingRuntime.CreateAccountCredentialServices());
+            return new ForgotPasswordWindow(viewModel);
+        }
+
+        private Window CreateChangePasswordWindow()
+        {
+            ChangePasswordViewModel viewModel = new ChangePasswordViewModel(
+                ClientLoggingRuntime.CreateAccountCredentialServices());
+            return new ChangePasswordWindow(viewModel);
+        }
+
+        private Page CreateSendFriendRequestPage()
+        {
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(
+                CreateUiServices<SendFriendRequestViewModel>(false),
+                FriendshipSession.Current);
+            return new SendFriendRequestPage(viewModel);
+        }
+
+        private Page CreateGameMatchPage()
+        {
+            GameMatchViewModel viewModel = new GameMatchViewModel(
+                CreateUiServices<GameMatchViewModel>(false),
+                LobbySession.Current);
+            viewModel.ConfigureProfileImages(_profileImageCache);
+            viewModel.ConfigureMatch(LobbySession.Current.Client);
+            return new GameMatchPage(viewModel);
+        }
+
+        private Window CreateEnterGameCodeWindow()
+        {
+            EnterGameCodeViewModel viewModel = new EnterGameCodeViewModel(
+                CreateUiServices<EnterGameCodeViewModel>(false),
+                LobbySession.Current);
+            return new EnterGameCodeWindow(viewModel);
+        }
+
+        private Window CreateGameSettingsWindow()
+        {
+            GameSettingsViewModel viewModel = new GameSettingsViewModel(
+                CreateUiServices<GameSettingsViewModel>(false),
+                LobbySession.Current);
+            return new GameSettingsWindow(viewModel);
+        }
+
+        private Window CreateManageFriendRequestWindow()
+        {
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(
+                FriendshipSession.Current,
+                CreateUiServices<ManageFriendRequestViewModel>(false));
+            return new ManageFriendRequestWindow(viewModel);
+        }
+
+        private Window CreateScoreBoardWindow()
+        {
+            ScoreBoardViewModel viewModel = new ScoreBoardViewModel(
+                new PlayerProfileClient(_loggerFactory.CreateLogger<PlayerProfileClient>()));
+            return new ScoreBoardWindow(viewModel);
+        }
+
+        private ViewModelUiServices CreateUiServices<TCaller>(bool canGuestsAccessLobby)
+        {
+            return new ViewModelUiServices(
+                _navigationService,
+                _dialogService,
+                _loggerFactory.CreateLogger<TCaller>())
+            {
+                UserSession = UserSession.Current,
+                PlayerProfiles = ClientLoggingRuntime.CreatePlayerProfileCommands(canGuestsAccessLobby)
+            };
+        }
+
+        private ViewModelNavigationLogging CreateNavigationLogging<TCaller>()
+        {
+            return new ViewModelNavigationLogging(
+                _navigationService,
+                _loggerFactory.CreateLogger<TCaller>())
+            {
+                UserSession = UserSession.Current,
+                PlayerProfiles = ClientLoggingRuntime.CreatePlayerProfileCommands(true)
+            };
+        }
+    }
+}

@@ -24,14 +24,16 @@ namespace ViewModel.ViewModels
 
         private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
+        private readonly IUserSession _userSession;
         private readonly ILoggerService _logger;
         private string _gameCode;
 
-        public EnterGameCodeViewModel(IDialogService dialogService, ILobbySession lobbySession, ILoggerService logger)
+        public EnterGameCodeViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
         {
-            _dialogService = dialogService;
+            _dialogService = uiServices.DialogService;
             _lobbySession = lobbySession;
-            _logger = logger;
+            _userSession = uiServices.UserSession;
+            _logger = uiServices.Logger;
             _gameCode = string.Empty;
 
             CloseCommand = new RelayCommand(ExecuteClose);
@@ -45,6 +47,8 @@ namespace ViewModel.ViewModels
             get => _gameCode;
             set => SetProperty(ref _gameCode, value);
         }
+
+        public string NormalizedGameCode => GameCode?.Trim() ?? string.Empty;
 
         public ICommand CloseCommand { get; }
 
@@ -88,7 +92,7 @@ namespace ViewModel.ViewModels
 
         private async Task TryJoinLobbyAsync()
         {
-            int userId = UserSession.Current.EnsureActiveUserId();
+            int userId = _userSession.EnsureActiveUserId();
             string normalizedCode = _gameCode.Trim().ToUpperInvariant();
 
             LobbyResult result = await _lobbySession.Client.JoinLobbyByCodeAsync(normalizedCode, userId);

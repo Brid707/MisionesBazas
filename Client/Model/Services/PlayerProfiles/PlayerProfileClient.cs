@@ -114,21 +114,21 @@ namespace Model.Services
             bool hasRequestStarted)
         {
             _logger.Warning(ConnectionFailureTemplate, failure.GetType().Name);
-            string feedbackKey = "Profile_ConnectionFailed";
+            PlayerProfileTransportErrorKind transportErrorKind = PlayerProfileTransportErrorKind.ConnectionFailed;
             bool isConfigurationFailure = failure is ConfigurationErrorsException || failure is ArgumentException ||
                 failure is UriFormatException || (!hasRequestStarted && failure is InvalidOperationException);
             if (failure is TimeoutException)
             {
-                feedbackKey = "Profile_ConnectionTimeout";
+                transportErrorKind = PlayerProfileTransportErrorKind.ConnectionTimeout;
             }
             else if (isConfigurationFailure)
             {
-                feedbackKey = "Profile_ClientConfigurationInvalid";
+                transportErrorKind = PlayerProfileTransportErrorKind.ClientConfigurationInvalid;
             }
             return new PlayerProfileClientResult
             {
                 FailureReason = PlayerProfileFailureReason.ProfileUnavailable,
-                FeedbackResourceKey = feedbackKey,
+                TransportErrorKind = transportErrorKind,
                 IsSaveUnconfirmed = isWriteOperation && hasRequestStarted && !isConfigurationFailure
             };
         }

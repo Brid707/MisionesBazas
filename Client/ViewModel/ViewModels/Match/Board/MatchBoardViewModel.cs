@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -448,18 +447,9 @@ namespace ViewModel.ViewModels
 
                     await SynchronizeCoreAsync();
                 }
-                catch (FaultException<MatchAccessFault> ex)
+                catch (MatchClientException ex)
                 {
-                    HandleMatchAccessFault(ex);
-                }
-                catch (FaultException ex)
-                {
-                    HandleMatchUnavailableFault(ex);
-                }
-                catch (CommunicationException ex)
-                {
-                    SetConnectionFailure(MatchConnectionLostKey, ex.GetType().Name);
-                    Reconnection.MarkLocalConnectionLost();
+                    HandleMatchClientException(ex);
                 }
                 catch (TimeoutException ex)
                 {
@@ -474,7 +464,7 @@ namespace ViewModel.ViewModels
                     OnPropertyChanged(nameof(CanCommunicate));
                     SpecialPreparation.NotifySpecialPreparationProperties();
                     UpdateHandCardRaisedStates();
-                    CommandManager.InvalidateRequerySuggested();
+                    NotifyAllCommandsCanExecuteChanged();
                 }
             }
         }
@@ -483,10 +473,10 @@ namespace ViewModel.ViewModels
         {
             if (!_isDisposed)
             {
-                SetConnectionFailure(MatchConnectionLostKey, nameof(CommunicationException));
+                SetConnectionFailure(MatchConnectionLostKey, nameof(MatchClientFailureKind.CommunicationLost));
                 Reconnection.MarkLocalConnectionLost();
                 UpdateHandCardRaisedStates();
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -855,12 +845,30 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(ShouldShowLastCompletedTrick));
         }
 
-        private void HandleMatchAccessFault(FaultException<MatchAccessFault> accessFault)
+        private void HandleMatchClientException(MatchClientException matchException)
         {
-            string failureCode = accessFault.Detail?.FailureCode;
+            switch (matchException.Detail.FailureKind)
+            {
+                case MatchClientFailureKind.AccessDenied:
+                    HandleMatchAccessFault(matchException);
+                    break;
+                case MatchClientFailureKind.CommunicationLost:
+                case MatchClientFailureKind.Timeout:
+                    SetConnectionFailure(MatchConnectionLostKey, matchException.Detail.FailureKind.ToString());
+                    Reconnection.MarkLocalConnectionLost();
+                    break;
+                default:
+                    HandleMatchUnavailableFault(matchException);
+                    break;
+            }
+        }
+
+        private void HandleMatchAccessFault(MatchClientException accessFault)
+        {
+            string failureCode = accessFault.Detail.FailureCode;
             string feedbackKey = Evaluation.GetMatchFaultFeedback(
-                accessFault.Detail, Radio.HasPendingRadio, SpecialPreparation.HasPendingPreparation);
-            SetConnectionFailure(feedbackKey, accessFault.GetType().Name);
+                accessFault.Detail.AccessFault, Radio.HasPendingRadio, SpecialPreparation.HasPendingPreparation);
+            SetConnectionFailure(feedbackKey, accessFault.Detail.FailureKind.ToString());
 
             bool hasActiveOrLostSession = _confirmedMatchSnapshot != null || Reconnection.IsLocalConnectionLost;
             if (hasActiveOrLostSession && IsMatchAccessLostFailureCode(failureCode))
@@ -875,9 +883,9 @@ namespace ViewModel.ViewModels
                 string.Equals(failureCode, FaultParticipantNotAllowed, StringComparison.Ordinal);
         }
 
-        private void HandleMatchUnavailableFault(FaultException fault)
+        private void HandleMatchUnavailableFault(MatchClientException fault)
         {
-            SetConnectionFailure(MatchAccessUnavailableKey, fault.GetType().Name);
+            SetConnectionFailure(MatchAccessUnavailableKey, fault.Detail.FailureKind.ToString());
             if (_confirmedMatchSnapshot != null || Reconnection.IsLocalConnectionLost)
             {
                 RaiseMatchAccessLost();

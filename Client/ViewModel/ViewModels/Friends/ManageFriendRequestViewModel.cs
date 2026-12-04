@@ -30,6 +30,7 @@ namespace ViewModel.ViewModels
             "Friend request operation {Operation} for SenderUserId={SenderUserId} rejected with ErrorCode={ErrorCode}.";
 
         private readonly IFriendshipSession _friendshipSession;
+        private readonly IUserSession _userSession;
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly SynchronizationContext _uiSyncContext;
@@ -39,16 +40,8 @@ namespace ViewModel.ViewModels
         public ManageFriendRequestViewModel(IFriendshipSession friendshipSession, ViewModelUiServices uiServices)
             : this(friendshipSession, uiServices.DialogService, uiServices.Logger)
         {
+            _userSession = uiServices.UserSession;
             PlayerProfiles = uiServices.PlayerProfiles;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ManageFriendRequestViewModel"/> class.
-        /// </summary>
-        /// <param name="logger">Structured logger for recording social operation failures.</param>
-        public ManageFriendRequestViewModel(ILoggerService logger)
-            : this(FriendshipSession.Current, null, logger)
-        {
         }
 
         /// <summary>
@@ -90,7 +83,8 @@ namespace ViewModel.ViewModels
         }
 
         /// <summary>Gets the shared profile-opening actions for this screen.</summary>
-        public PlayerProfileCommands PlayerProfiles { get; } = new PlayerProfileCommands(null, false);
+        public PlayerProfileCommands PlayerProfiles { get; } =
+            new PlayerProfileCommands(new ViewModel.Models.PlayerProfileCommandDependencies());
 
         /// <summary>
         /// Occurs when the dialog window requests to close.
@@ -304,13 +298,13 @@ namespace ViewModel.ViewModels
             return isDecisionApplied;
         }
 
-        private static int GetAuthenticatedUserId()
+        private int GetAuthenticatedUserId()
         {
             int userId = 0;
 
-            if (UserSession.Current.IsAuthenticated && UserSession.Current.CurrentUser != null)
+            if (_userSession.IsAuthenticated && _userSession.CurrentUser != null)
             {
-                userId = UserSession.Current.CurrentUser.IdUser;
+                userId = _userSession.CurrentUser.IdUser;
             }
 
             return userId;

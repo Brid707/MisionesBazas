@@ -31,24 +31,26 @@ namespace ViewModel.ViewModels
 
         private string _username;
         private string _email;
+        private readonly IUserSession _userSession;
         private readonly AccountCredentialUiServices _accountCredentials;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ProfileViewModel"/> class.
         /// </summary>
-        /// <param name="navigationLogging">Grouped navigation and logging services.</param>
+        /// <param name="navigationLogging">Grouped navigation, session and logging services.</param>
         /// <param name="profileImagePicker">Selects the local file through a presentation adapter.</param>
         /// <param name="profileInteractions">Provides profile image and account data adapters.</param>
         public ProfileViewModel(ViewModelNavigationLogging navigationLogging, IProfileImagePicker profileImagePicker,
             ProfileInteractionDependencies profileInteractions)
         {
             _navigationService = navigationLogging.NavigationService;
+            _userSession = navigationLogging.UserSession;
             _logger = navigationLogging.Logger;
 
             _profileImagePicker = profileImagePicker;
             _profileImageCache = profileInteractions.ProfileImages;
             BiographyEditor = new ProfileBiographyViewModel(profileInteractions.PlayerProfileClient,
-                UserSession.Current.CurrentUser?.AccountSessionToken);
+                _userSession?.CurrentUser?.AccountSessionToken);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
             _accountCredentials = profileInteractions.AccountCredentials;
             ChangeOwnPasswordCommand = new RelayCommand(ChangeOwnPassword, CanChangeOwnPassword);
@@ -99,7 +101,7 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isProfileImageUploading, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -113,7 +115,7 @@ namespace ViewModel.ViewModels
         {
             if (ProfileImage == null)
             {
-                ProfileImage = new ProfileImageViewModel(UserSession.Current.CurrentUser?.IdUser ?? 0,
+                ProfileImage = new ProfileImageViewModel(_userSession.CurrentUser?.IdUser ?? 0,
                     _profileImageCache);
             }
         }
@@ -127,22 +129,22 @@ namespace ViewModel.ViewModels
         private bool CanChangeOwnPassword()
         {
             return _accountCredentials != null && BiographyEditor.IsRegisteredAccount &&
-                !string.IsNullOrEmpty(UserSession.Current.CurrentUser?.AccountSessionToken);
+                !string.IsNullOrEmpty(_userSession.CurrentUser?.AccountSessionToken);
         }
 
         private void ChangeOwnPassword()
         {
             if (CanChangeOwnPassword() && _accountCredentials.Dialogs.ChangeOwnPassword())
             {
-                UserSession.Current.ClearSession();
+                _userSession.ClearSession();
                 _navigationService.NavigateTo(ViewId.LoginPage);
             }
         }
 
         private bool CanChangeProfilePhoto()
         {
-            return !IsProfileImageUploading && UserSession.Current.CurrentUser?.IdUser > 0 &&
-                !string.IsNullOrEmpty(UserSession.Current.CurrentUser.AccountSessionToken);
+            return !IsProfileImageUploading && _userSession.CurrentUser?.IdUser > 0 &&
+                !string.IsNullOrEmpty(_userSession.CurrentUser.AccountSessionToken);
         }
 
         private async Task ChangeProfilePhotoAsync()
@@ -183,7 +185,7 @@ namespace ViewModel.ViewModels
 
         private void LoadCurrentProfile()
         {
-            UserSessionData currentUser = UserSession.Current.CurrentUser;
+            UserSessionData currentUser = _userSession.CurrentUser;
             if (currentUser != null)
             {
                 Username = currentUser.Username;

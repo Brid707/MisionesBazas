@@ -51,7 +51,7 @@ namespace ViewModel.ViewModels
             set
             {
                 SetProperty(ref _verificationCode, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -64,7 +64,7 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isBusy, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -179,7 +179,7 @@ namespace ViewModel.ViewModels
             if (!_isDisposed)
             {
                 OnPropertyChanged(nameof(RemainingResendSeconds));
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 

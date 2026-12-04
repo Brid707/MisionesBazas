@@ -1,6 +1,5 @@
 using System.Windows;
-using Model.Services;
-using View.Services;
+
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -11,15 +10,6 @@ namespace View.Views
     public partial class ScoreBoardWindow : Window
     {
         private readonly ScoreBoardViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ScoreBoardWindow"/> class with default ViewModel.
-        /// </summary>
-        public ScoreBoardWindow()
-            : this(new ScoreBoardViewModel(
-                new PlayerProfileClient(ClientLoggingRuntime.CreateLogger<PlayerProfileClient>())))
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScoreBoardWindow"/> class with an injected ViewModel.

@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Model.Session;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -10,13 +11,19 @@ namespace ViewModel.ViewModels
     /// <summary>Shares profile-opening commands and limits guest entry points to the active lobby.</summary>
     public sealed class PlayerProfileCommands
     {
+        private const int UnassignedUserId = 0;
+
         private readonly IPlayerProfileNavigation _profileNavigation;
+        private readonly IUserSession _userSession;
+        private readonly ILobbySession _lobbySession;
         private readonly bool _canGuestsAccessLobby;
 
-        public PlayerProfileCommands(IPlayerProfileNavigation profileNavigation, bool canGuestsAccessLobby)
+        public PlayerProfileCommands(PlayerProfileCommandDependencies dependencies)
         {
-            _profileNavigation = profileNavigation;
-            _canGuestsAccessLobby = canGuestsAccessLobby;
+            _profileNavigation = dependencies?.ProfileNavigation;
+            _userSession = dependencies?.UserSession;
+            _lobbySession = dependencies?.LobbySession;
+            _canGuestsAccessLobby = dependencies != null && dependencies.CanGuestsAccessLobby;
             OpenByUserIdCommand = new RelayCommand(OpenByUserId, CanOpenByUserId);
             OpenByUsernameCommand = new RelayCommand(OpenByUsername, CanOpenByUsername);
         }
@@ -29,16 +36,18 @@ namespace ViewModel.ViewModels
 
         private bool CanOpenByUserId(object parameter)
         {
-            bool hasActiveGuestLobby = _canGuestsAccessLobby && LobbySession.Current.HasActiveLobby &&
-                !string.IsNullOrEmpty(UserSession.Current.CurrentUser?.GuestSessionToken);
-            return _profileNavigation != null && parameter is int profileOwnerUserId && profileOwnerUserId != 0 &&
+            bool hasActiveGuestLobby = _canGuestsAccessLobby &&
+                _lobbySession != null && _lobbySession.HasActiveLobby &&
+                !string.IsNullOrEmpty(_userSession?.CurrentUser?.GuestSessionToken);
+            return _profileNavigation != null && parameter is int profileOwnerUserId &&
+                profileOwnerUserId != UnassignedUserId &&
                 (HasRegisteredAccount() || hasActiveGuestLobby);
         }
 
         private bool CanOpenByUsername(object parameter)
         {
             return _profileNavigation != null && HasRegisteredAccount() && parameter is string username &&
-                PlayerProfileLookupRules.IsProfileLookupValid(0, username.Trim());
+                PlayerProfileLookupRules.IsProfileLookupValid(UnassignedUserId, username.Trim());
         }
 
         private void OpenByUserId(object parameter)
@@ -57,10 +66,10 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private static bool HasRegisteredAccount()
+        private bool HasRegisteredAccount()
         {
-            return UserSession.Current.CurrentUser?.IdUser > 0 &&
-                !string.IsNullOrEmpty(UserSession.Current.CurrentUser.AccountSessionToken);
+            return _userSession?.CurrentUser?.IdUser > UnassignedUserId &&
+                !string.IsNullOrEmpty(_userSession.CurrentUser.AccountSessionToken);
         }
     }
 }

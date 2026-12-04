@@ -1,9 +1,9 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
-using Model.Session;
+using System.Windows.Controls;
+
 using TrickTakingMissions.Logging.Abstractions.Ports;
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -23,20 +23,20 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class.
         /// </summary>
-        public MainWindow()
+        /// <param name="viewModel">The injected main window ViewModel.</param>
+        /// <param name="initialPage">The initial page resolved by the composition root.</param>
+        /// <param name="logger">The logger used to record startup navigation failures.</param>
+        public MainWindow(MainWindowViewModel viewModel, Page initialPage, ILoggerService logger)
         {
             InitializeComponent();
-            _logger = ClientLoggingRuntime.CreateLogger<MainWindow>();
-            _viewModel = new MainWindowViewModel(
-                ClientLoggingRuntime.CreateLogger<MainWindowViewModel>(),
-                LobbySession.Current);
+            _logger = logger;
+            _viewModel = viewModel;
             DataContext = _viewModel;
             Closing += OnMainWindowClosing;
 
             try
             {
-                HomeScreenPage homePage = new HomeScreenPage();
-                MainFrame.Navigate(homePage);
+                MainFrame.Navigate(initialPage);
             }
             catch (InvalidOperationException ex)
             {

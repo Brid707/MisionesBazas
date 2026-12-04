@@ -138,6 +138,7 @@
     <Compile Include="Styles\FontTypography.cs" />
     <Compile Include="Services\ClientLoggingRuntime.cs" />
     <Compile Include="Services\WpfNavigationService.cs" />
+    <Compile Include="Composition\ClientCompositionRoot.cs" />
     <Compile Include="Services\WpfDialogService.cs" />
     <Compile Include="Services\WpfLanguageService.cs" />
     <Page Include="Views\Authentication\ChangePasswordWindow.xaml">

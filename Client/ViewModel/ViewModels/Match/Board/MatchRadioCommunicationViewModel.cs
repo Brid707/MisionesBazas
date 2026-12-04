@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.GameServices;
@@ -250,15 +249,24 @@ namespace ViewModel.ViewModels
                     if (confirmation.RadioCommunicationSubmissionId !=
                         _pendingRadioSubmission.RadioCommunicationSubmissionId)
                     {
-                        throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                        { FailureCode = nameof(RadioCommunicationFailureReason.OperationUnavailable) });
+                        throw new MatchClientException(new MatchClientFailureDetail
+                        {
+                            FailureKind = MatchClientFailureKind.AccessDenied,
+                            FailureCode = nameof(RadioCommunicationFailureReason.OperationUnavailable),
+                            AccessFault = new MatchAccessFault
+                            {
+                                FailureCode = nameof(RadioCommunicationFailureReason.OperationUnavailable)
+                            }
+                        });
                     }
                     _pendingRadioSubmission = null;
                 }
-                catch (FaultException<RadioCommunicationFault> ex)
+                catch (MatchClientException ex) when (ex.Detail.FailureKind ==
+                    MatchClientFailureKind.RadioCommunicationRejected && ex.Detail.RadioFailureReason.HasValue)
                 {
-                    feedback = RadioErrorPrefix + ex.Detail.FailureReason;
-                    if (ex.Detail.FailureReason != RadioCommunicationFailureReason.OperationUnavailable)
+                    RadioCommunicationFailureReason reason = ex.Detail.RadioFailureReason.Value;
+                    feedback = RadioErrorPrefix + reason;
+                    if (reason != RadioCommunicationFailureReason.OperationUnavailable)
                     {
                         _pendingRadioSubmission = null;
                     }

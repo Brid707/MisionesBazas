@@ -1,6 +1,5 @@
 using System.Windows;
-using Model.Session;
-using View.Services;
+
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -16,15 +15,11 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="EnterGameCodeWindow"/> class.
         /// </summary>
-        public EnterGameCodeWindow()
+        /// <param name="viewModel">The injected enter game code ViewModel.</param>
+        public EnterGameCodeWindow(EnterGameCodeViewModel viewModel)
         {
             InitializeComponent();
-
-            IDialogService dialogService = new WpfDialogService();
-            _viewModel = new EnterGameCodeViewModel(
-                dialogService,
-                LobbySession.Current,
-                ClientLoggingRuntime.CreateLogger<EnterGameCodeViewModel>());
+            _viewModel = viewModel;
             _viewModel.RequestClose += OnRequestClose;
             DataContext = _viewModel;
         }
@@ -32,7 +27,7 @@ namespace View.Views
         /// <summary>
         /// Gets the trimmed code string entered by the user.
         /// </summary>
-        public string GameCode => _viewModel?.GameCode?.Trim() ?? string.Empty;
+        public string GameCode => _viewModel?.NormalizedGameCode ?? string.Empty;
 
         private void OnRequestClose(object sender, DialogResultEventArgs e)
         {

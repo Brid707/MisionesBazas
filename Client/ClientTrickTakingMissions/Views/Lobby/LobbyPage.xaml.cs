@@ -1,7 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
 
-using Model.Session;
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -14,20 +13,15 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="LobbyPage"/> class.
         /// </summary>
-        public LobbyPage()
+        /// <param name="viewModel">The injected lobby ViewModel.</param>
+        public LobbyPage(LobbyViewModel viewModel)
         {
             InitializeComponent();
-
-            LobbyViewModel viewModel = new LobbyViewModel(
-                ClientLoggingRuntime.CreateUiServices<LobbyViewModel>(canGuestsAccessLobby: true),
-                LobbySession.Current,
-                new ChatModerationPresenter());
-            Loaded += (_, __) =>
-                viewModel.ConfigureProfileImages(((App)System.Windows.Application.Current).ProfileImages);
             DataContext = viewModel;
             Unloaded += OnLobbyUnloaded;
         }
-        private void OnPlayerActionsButtonClick(object sender, System.Windows.RoutedEventArgs e)
+
+        private void OnPlayerActionsButtonClick(object sender, RoutedEventArgs e)
         {
             if (sender is Button playerActionsButton && playerActionsButton.ContextMenu != null)
             {
@@ -36,7 +30,7 @@ namespace View.Views
             }
         }
 
-        private void OnLobbyUnloaded(object sender, System.Windows.RoutedEventArgs e)
+        private void OnLobbyUnloaded(object sender, RoutedEventArgs e)
         {
             if (DataContext is LobbyViewModel lobbyViewModel)
             {

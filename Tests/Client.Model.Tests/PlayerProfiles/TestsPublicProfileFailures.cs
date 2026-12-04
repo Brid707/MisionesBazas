@@ -45,10 +45,11 @@ namespace Client.Model.Tests
             Assert.That(result.IsSaveUnconfirmed, Is.False);
         }
 
-        [TestCase("connection", "Profile_ConnectionFailed")]
-        [TestCase("timeout", "Profile_ConnectionTimeout")]
-        [TestCase("configuration", "Profile_ClientConfigurationInvalid")]
-        public void CreateConnectionFailure_PublicRead_UsesExpectedFeedback(string kind, string feedback)
+        [TestCase("connection", PlayerProfileTransportErrorKind.ConnectionFailed)]
+        [TestCase("timeout", PlayerProfileTransportErrorKind.ConnectionTimeout)]
+        [TestCase("configuration", PlayerProfileTransportErrorKind.ClientConfigurationInvalid)]
+        public void CreateConnectionFailure_PublicRead_UsesExpectedFeedback(string kind,
+            PlayerProfileTransportErrorKind expectedErrorKind)
         {
             var client = new PlayerProfileClient(Substitute.For<ILoggerService>());
             Exception failure = CreateTransportFailure(kind);
@@ -57,7 +58,7 @@ namespace Client.Model.Tests
 
             var result = (PlayerProfileClientResult)translate.Invoke(client, new object[] { failure, false, false });
 
-            Assert.That(result.FeedbackResourceKey, Is.EqualTo(feedback));
+            Assert.That(result.TransportErrorKind, Is.EqualTo(expectedErrorKind));
         }
 
         [Test]
@@ -70,7 +71,8 @@ namespace Client.Model.Tests
             var result = (PlayerProfileClientResult)translate.Invoke(client,
                 new object[] { new InvalidOperationException(), true, false });
 
-            Assert.That(result.FeedbackResourceKey, Is.EqualTo("Profile_ClientConfigurationInvalid"));
+            Assert.That(result.TransportErrorKind,
+                Is.EqualTo(PlayerProfileTransportErrorKind.ClientConfigurationInvalid));
         }
 
         [Test]

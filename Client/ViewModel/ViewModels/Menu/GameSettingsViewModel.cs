@@ -32,16 +32,18 @@ namespace ViewModel.ViewModels
 
         private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
+        private readonly IUserSession _userSession;
         private readonly ILoggerService _logger;
         private int _selectedPlayerCount;
         private int _selectedMissionCount;
         private bool _isPrivate;
 
-        public GameSettingsViewModel(IDialogService dialogService, ILobbySession lobbySession, ILoggerService logger)
+        public GameSettingsViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
         {
-            _dialogService = dialogService;
+            _dialogService = uiServices.DialogService;
             _lobbySession = lobbySession;
-            _logger = logger;
+            _userSession = uiServices.UserSession;
+            _logger = uiServices.Logger;
 
             AvailablePlayerCounts = new List<int> { MinimumPlayerCount, MaximumPlayerCount };
             _selectedPlayerCount = MaximumPlayerCount;
@@ -139,7 +141,7 @@ namespace ViewModel.ViewModels
         private async Task UpdateCurrentLobbyAsync()
         {
             LobbyResult configurationUpdate = await _lobbySession.Client.UpdateLobbySettingsAsync(
-                _lobbySession.CurrentLobby.LobbyCode, UserSession.Current.EnsureActiveUserId(),
+                _lobbySession.CurrentLobby.LobbyCode, _userSession.EnsureActiveUserId(),
                 BuildSelectedLobbySettings());
             if (configurationUpdate?.IsSuccess == true && configurationUpdate.Lobby != null)
             {
@@ -178,7 +180,7 @@ namespace ViewModel.ViewModels
 
         private async Task CreateNewLobbyAsync()
         {
-            int hostUserId = UserSession.Current.EnsureActiveUserId();
+            int hostUserId = _userSession.EnsureActiveUserId();
 
             LobbyResult result = await _lobbySession.Client.CreateLobbyAsync(
                 hostUserId, BuildSelectedLobbySettings());

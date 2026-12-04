@@ -68,7 +68,7 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isBusy, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 

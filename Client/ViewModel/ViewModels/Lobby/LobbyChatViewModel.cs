@@ -32,6 +32,7 @@ namespace ViewModel.ViewModels
         private readonly IChatModerationPresenter _chatModerationPresenter;
         private readonly SynchronizationContext _chatUiSynchronizationContext;
         private readonly string _chatLobbyCode;
+        private readonly IUserSession _userSession;
         private string _draftChatMessageText;
         private LobbyChatMessageSubmission _pendingChatMessageSubmission;
         private LobbyChatMessageSubmissionOutcome _chatSubmissionFeedback;
@@ -47,6 +48,7 @@ namespace ViewModel.ViewModels
             _lobbySession = lobbySession;
             _chatLobbyClient = lobbySession.Client;
             _navigationService = navigationLogging.NavigationService;
+            _userSession = navigationLogging.UserSession;
             _logger = navigationLogging.Logger;
             _chatModerationPresenter = chatModerationPresenter;
             _chatUiSynchronizationContext = SynchronizationContext.Current;
@@ -73,13 +75,13 @@ namespace ViewModel.ViewModels
             set
             {
                 SetProperty(ref _draftChatMessageText, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
         public bool IsRegisteredAccountChatAvailable =>
             _isChatSendingAvailable &&
-            !string.IsNullOrEmpty(UserSession.Current.CurrentUser?.AccountSessionToken) && !_hasAppliedAccountBan;
+            !string.IsNullOrEmpty(_userSession.CurrentUser?.AccountSessionToken) && !_hasAppliedAccountBan;
 
         public LobbyChatMessageSubmissionOutcome ChatSubmissionFeedback
         {
@@ -199,7 +201,7 @@ namespace ViewModel.ViewModels
                 _chatAvailabilityStateVersion = confirmedLobby.StateVersion;
                 _isChatSendingAvailable = confirmedLobby.IsChatSendingAvailable;
                 OnPropertyChanged(nameof(IsRegisteredAccountChatAvailable));
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
                 if (!_isChatSendingAvailable)
                 {
                     ShowChatUnavailableFeedback();
@@ -256,7 +258,7 @@ namespace ViewModel.ViewModels
                 _logger.Warning(LogAccountBanApplied, chatAccountBanNotice?.ChatAccountBanType, _chatLobbyCode);
                 _hasAppliedAccountBan = true;
                 _lobbySession.ClearLobby();
-                UserSession.Current.ClearSession();
+                _userSession.ClearSession();
                 _navigationService.NavigateTo(ViewId.HomeScreen);
                 _chatModerationPresenter.ShowChatAccountBan(chatAccountBanNotice);
             }

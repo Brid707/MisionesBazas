@@ -1,5 +1,4 @@
 using System;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -20,16 +19,19 @@ namespace ViewModel.ViewModels
 
         private readonly ILoggerService _logger;
         private readonly ILobbySession _lobbySession;
+        private readonly IUserSession _userSession;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
         /// </summary>
         /// <param name="logger">The logger used to record graceful shutdown diagnostics.</param>
         /// <param name="lobbySession">The active client-side lobby session coordinator.</param>
-        public MainWindowViewModel(ILoggerService logger, ILobbySession lobbySession)
+        /// <param name="userSession">The active client-side user session.</param>
+        public MainWindowViewModel(ILoggerService logger, ILobbySession lobbySession, IUserSession userSession)
         {
             _logger = logger;
             _lobbySession = lobbySession;
+            _userSession = userSession;
         }
 
         public bool HasPendingLobbyDisconnect => _lobbySession.HasActiveLobby;
@@ -42,7 +44,7 @@ namespace ViewModel.ViewModels
             if (_lobbySession.HasActiveLobby)
             {
                 string lobbyCode = _lobbySession.CurrentLobby?.LobbyCode;
-                int userId = UserSession.Current.EnsureActiveUserId();
+                int userId = _userSession.EnsureActiveUserId();
 
                 if (!string.IsNullOrWhiteSpace(lobbyCode))
                 {
@@ -60,7 +62,7 @@ namespace ViewModel.ViewModels
             {
                 await _lobbySession.Client.LeaveLobbyAsync(lobbyCode, userId);
             }
-            catch (CommunicationException ex)
+            catch (InvalidOperationException ex)
             {
                 _logger.Warning(LogLeaveLobbyCommunicationFailure, lobbyCode, ex.GetType().Name);
             }

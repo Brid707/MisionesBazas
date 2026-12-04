@@ -1,5 +1,7 @@
 using System.ComponentModel;
+using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Windows.Input;
 
 namespace ViewModel.Base
 {
@@ -8,6 +10,8 @@ namespace ViewModel.Base
     /// </summary>
     public abstract class ViewModelBase : INotifyPropertyChanged
     {
+        private const int ZeroIndexParameters = 0;
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>
@@ -45,6 +49,28 @@ namespace ViewModel.Base
             }
 
             return isValueChanged;
+        }
+
+        protected void NotifyAllCommandsCanExecuteChanged()
+        {
+            PropertyInfo[] properties = GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            foreach (PropertyInfo property in properties)
+            {
+                bool isCommandProperty = typeof(ICommand).IsAssignableFrom(property.PropertyType) &&
+                    property.GetIndexParameters().Length == ZeroIndexParameters;
+                if (isCommandProperty && property.GetValue(this) is INotifyCanExecuteCommand notifyCommand)
+                {
+                    notifyCommand.RaiseCanExecuteChanged();
+                }
+            }
+        }
+
+        protected static void NotifyCommandCanExecuteChanged(ICommand command)
+        {
+            if (command is INotifyCanExecuteCommand notifyCommand)
+            {
+                notifyCommand.RaiseCanExecuteChanged();
+            }
         }
     }
 }

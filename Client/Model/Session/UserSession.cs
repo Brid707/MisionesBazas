@@ -5,7 +5,7 @@ namespace Model.Session
     /// <summary>
     /// Manages the authenticated client-side user session as a thread-safe singleton.
     /// </summary>
-    public sealed class UserSession
+    public sealed class UserSession : IUserSession
     {
         private const int GuestIdMinimum = 1000;
         private const int GuestIdMaximum = 10000;

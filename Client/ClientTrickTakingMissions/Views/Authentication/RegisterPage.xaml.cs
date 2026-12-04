@@ -1,8 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 
-using Model.Services;
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -13,15 +11,6 @@ namespace View.Views
     public partial class RegisterPage : Page
     {
         private readonly RegisterViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RegisterPage"/> class with default UI services.
-        /// </summary>
-        public RegisterPage()
-            : this(new RegisterViewModel(ClientLoggingRuntime.CreateUiServices<RegisterViewModel>(),
-                ClientLoggingRuntime.CreateAccountCredentialServices()))
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="RegisterPage"/> class with an injected ViewModel.

@@ -1,9 +1,9 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
+using System.Windows;
 using Microsoft.Win32;
+
 using Model.Services;
-using ProfileImages;
 using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
@@ -11,14 +11,20 @@ using ViewModel.Services;
 namespace View.Services
 {
     /// <summary>
-    /// Adapts the Windows file selector to bounded asynchronous profile image selection.
+    /// Adapts the Windows file selector to asynchronous profile image selection via the Model reader.
     /// </summary>
     public sealed class WpfProfileImagePicker : IProfileImagePicker
     {
+        private readonly ILocalProfileImageReader _imageReader;
+
+        public WpfProfileImagePicker(ILocalProfileImageReader imageReader)
+        {
+            _imageReader = imageReader;
+        }
 
         public async Task<ProfileImageSelection> PickProfileImageAsync()
         {
-            var picker = new OpenFileDialog
+            OpenFileDialog picker = new OpenFileDialog
             {
                 Title = Properties.Langs.Resources.Profile_Dialog_SelectImage,
                 Filter = Properties.Langs.Resources.Profile_Filter_ImageFile,
@@ -27,64 +33,43 @@ namespace View.Services
                 CheckFileExists = true,
                 Multiselect = false
             };
-            var profileImageSelection = new ProfileImageSelection();
-            if (picker.ShowDialog(System.Windows.Application.Current.MainWindow) == true)
+            ProfileImageSelection profileImageSelection = new ProfileImageSelection();
+            if (picker.ShowDialog(Application.Current.MainWindow) == true)
             {
                 profileImageSelection = await Task.Run(() => ReadSelectedImage(picker.FileName));
             }
+
             return profileImageSelection;
         }
 
-        private static ProfileImageSelection ReadSelectedImage(string selectedImagePath)
+        private ProfileImageSelection ReadSelectedImage(string selectedImagePath)
         {
-            var profileImageSelection = new ProfileImageSelection();
-            try
+            LocalProfileImageReadResult readResult = _imageReader.ReadImageFile(selectedImagePath);
+            ProfileImageFeedback feedback = MapReadStatus(readResult.Status);
+            return new ProfileImageSelection
             {
-                profileImageSelection = ReadProfileImageFromStream(selectedImagePath);
-            }
-            catch (IOException ex)
-            {
-                throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageFileUnavailable, ex);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageFileUnavailable, ex);
-            }
-            return profileImageSelection;
+                SelectedProfileImageBytes = readResult.ImageBytes,
+                SelectionFeedback = feedback
+            };
         }
 
-        private static ProfileImageSelection ReadProfileImageFromStream(string selectedImagePath)
+        private static ProfileImageFeedback MapReadStatus(LocalProfileImageReadStatus status)
         {
-            var profileImageSelection = new ProfileImageSelection();
-            using (var imageStream = new FileStream(selectedImagePath, FileMode.Open,
-                FileAccess.Read, FileShare.Read))
-            using (var reader = new BinaryReader(imageStream))
+            ProfileImageFeedback feedback;
+            switch (status)
             {
-                ProfileImageFeedback selectionFeedback = GetSelectionFeedback(imageStream.Length);
-                if (selectionFeedback == ProfileImageFeedback.None)
-                {
-                    byte[] selectedProfileImageBytes = reader.ReadBytes(ProfileImageLimits.MaximumUploadBytes + 1);
-                    selectionFeedback = GetSelectionFeedback(selectedProfileImageBytes.Length);
-                    profileImageSelection.SelectedProfileImageBytes =
-                        selectionFeedback == ProfileImageFeedback.None ? selectedProfileImageBytes : null;
-                }
-                profileImageSelection.SelectionFeedback = selectionFeedback;
+                case LocalProfileImageReadStatus.EmptyFile:
+                    feedback = ProfileImageFeedback.InvalidImageFormat;
+                    break;
+                case LocalProfileImageReadStatus.SizeExceeded:
+                    feedback = ProfileImageFeedback.ImageSizeExceeded;
+                    break;
+                default:
+                    feedback = ProfileImageFeedback.None;
+                    break;
             }
-            return profileImageSelection;
-        }
 
-        private static ProfileImageFeedback GetSelectionFeedback(long selectedImageLength)
-        {
-            ProfileImageFeedback selectionFeedback = ProfileImageFeedback.None;
-            if (selectedImageLength == 0)
-            {
-                selectionFeedback = ProfileImageFeedback.InvalidImageFormat;
-            }
-            else if (selectedImageLength > ProfileImageLimits.MaximumUploadBytes)
-            {
-                selectionFeedback = ProfileImageFeedback.ImageSizeExceeded;
-            }
-            return selectionFeedback;
+            return feedback;
         }
     }
 }

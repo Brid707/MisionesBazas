@@ -91,6 +91,7 @@
     <Compile Include="Services\Account\UserRegisterContract.cs" />
     <Compile Include="Services\Account\AccountManagementClient.cs" />
     <Compile Include="Services\Account\AuthenticationClient.cs" />
+    <Compile Include="Services\Account\IAuthenticationClient.cs" />
     <Compile Include="Services\Friendship\FriendRemovedEventArgs.cs" />
     <Compile Include="Services\Friendship\FriendRequestReceivedEventArgs.cs" />
     <Compile Include="Services\Friendship\FriendStatusChangedEventArgs.cs" />
@@ -106,6 +107,9 @@
     <Compile Include="Services\LobbyAndMatch\LobbyMessageEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\LobbyPlayerEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\MatchStateChangedEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\MatchClientFailureKind.cs" />
+    <Compile Include="Services\LobbyAndMatch\MatchClientFailureDetail.cs" />
+    <Compile Include="Services\LobbyAndMatch\MatchClientException.cs" />
     <Compile Include="Services\LobbyAndMatch\PlayerLeftEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\PlayerReadinessChangedEventArgs.cs" />
     <Compile Include="Services\INetworkConnectivityMonitor.cs" />
@@ -115,6 +119,7 @@
     <Compile Include="Session\FriendshipSession.cs" />
     <Compile Include="Session\ILobbySession.cs" />
     <Compile Include="Session\LobbySession.cs" />
+    <Compile Include="Session\IUserSession.cs" />
     <Compile Include="Session\UserSession.cs" />
     <Compile Include="Session\UserSessionData.cs" />
   </ItemGroup>
@@ -262,6 +267,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Services\PlayerProfiles\PlayerProfileClientResult.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerProfileTransportErrorKind.cs" />
+    <Compile Include="Services\ProfileImages\LocalProfileImageReadStatus.cs" />
+    <Compile Include="Services\ProfileImages\LocalProfileImageReadResult.cs" />
+    <Compile Include="Services\ProfileImages\ILocalProfileImageReader.cs" />
+    <Compile Include="Services\ProfileImages\LocalProfileImageReader.cs" />
     <Compile Include="Services\PlayerProfiles\IPlayerProfileClient.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileClient.cs" />
   </ItemGroup>

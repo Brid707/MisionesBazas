@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -65,7 +64,7 @@ namespace ViewModel.ViewModels
             _logger = uiServices.Logger;
             _lobbySession = lobbySession;
             _uiContext = SynchronizationContext.Current;
-            _currentUserId = UserSession.Current.EnsureActiveUserId();
+            _currentUserId = uiServices.UserSession.EnsureActiveUserId();
 
             _currentMissionNumber = DefaultStartingMission;
             _targetMissionCount = DefaultTargetMissions;
@@ -387,13 +386,9 @@ namespace ViewModel.ViewModels
             {
                 await _matchClient.LeaveMatchAsync(lobbyCode, _currentUserId);
             }
-            catch (FaultException ex)
+            catch (MatchClientException ex)
             {
-                _logger.Warning(LogLeaveMatchFailed, lobbyCode, ex.GetType().Name);
-            }
-            catch (CommunicationException ex)
-            {
-                _logger.Warning(LogLeaveMatchFailed, lobbyCode, ex.GetType().Name);
+                _logger.Warning(LogLeaveMatchFailed, lobbyCode, ex.Detail.FailureKind.ToString());
             }
             catch (TimeoutException ex)
             {

@@ -1,7 +1,9 @@
 using System;
+using System.Configuration;
 using System.ServiceModel;
 
 using Model.GameServices;
+using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
@@ -9,17 +11,26 @@ namespace Model.Services
     /// <summary>
     /// Manages client-side WCF communication and handles duplex authentication callbacks.
     /// </summary>
-    public sealed class AuthenticationClient : IUserLoginCallback, IDisposable
+    public sealed class AuthenticationClient : IAuthenticationClient, IUserLoginCallback
     {
         private const string EndpointConfigurationName = "NetTcpBinding_IUserLogin";
+        private const string StageConfiguration = "Configuration";
+        private const string StageChannelOpening = "ChannelOpening";
+        private const string StageSubmitted = "Submitted";
+        private const string LoginOperationName = "Login";
+        private const string CategoryConnection = "Connection";
+        private const string CategoryTimeout = "Timeout";
+        private const string CategoryCommunicationOrSecurity = "CommunicationOrSecurity";
+        private const string CategoryConfiguration = "Configuration";
+        private const string CategoryConfigurationOrChannelState = "ConfigurationOrChannelState";
+        private const string LoginFailureTemplate =
+            "Login request failed: {FailureCategory}, {Operation}, {Stage}.";
         private const string DisposeCloseFaultTemplate =
             "Communication fault ({ExceptionType}) while closing authentication channel during dispose; aborting.";
         private const string DisposeTimeoutTemplate =
             "Timed out ({ExceptionType}) while closing authentication channel during dispose; aborting.";
-        private const string SendLoginOperationName = "SendLoginRequest";
 
         private readonly ILoggerService _logger;
-        private readonly WcfFaultHandler _faultHandler;
         private UserLoginClient _client;
 
         /// <summary>
@@ -29,8 +40,6 @@ namespace Model.Services
         public AuthenticationClient(ILoggerService logger)
         {
             _logger = logger;
-            _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
-            InitializeClient();
         }
 
         /// <summary>
@@ -44,6 +53,18 @@ namespace Model.Services
         public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         /// <summary>
+        /// Hashes the supplied password and submits an asynchronous login request to the server.
+        /// </summary>
+        /// <param name="email">The normalized email address of the account to authenticate.</param>
+        /// <param name="plainPassword">The plain-text password provided by the user.</param>
+        /// <returns>True if the request was dispatched to the server; otherwise, false.</returns>
+        public bool SubmitLogin(string email, string plainPassword)
+        {
+            string passwordHash = PasswordHasher.ComputeSha256Hash(plainPassword);
+            return IsLoginRequestSent(email, passwordHash);
+        }
+
+        /// <summary>
         /// Sends an asynchronous user login request to the authentication service.
         /// </summary>
         /// <param name="emailOrUsername">The email or username of the account to authenticate.</param>
@@ -52,24 +73,47 @@ namespace Model.Services
         public bool IsLoginRequestSent(string emailOrUsername, string passwordHash)
         {
             bool isRequestSent = false;
+            string stage = StageConfiguration;
 
             try
             {
-                EnsureClientIsOpen();
+                _client?.Abort();
+                InitializeClient();
+                stage = StageChannelOpening;
+                _client.Open();
+                stage = StageSubmitted;
                 _client.Login(emailOrUsername, passwordHash);
                 isRequestSent = true;
             }
-            catch (EndpointNotFoundException ex)
+            catch (EndpointNotFoundException)
             {
-                _faultHandler.ReportFault(ex, SendLoginOperationName);
+                HandleSubmissionFailure(AuthenticationErrorType.ConnectionFailed, CategoryConnection, stage);
             }
-            catch (TimeoutException ex)
+            catch (TimeoutException)
             {
-                _faultHandler.ReportFault(ex, SendLoginOperationName);
+                HandleSubmissionFailure(AuthenticationErrorType.Timeout, CategoryTimeout, stage);
             }
-            catch (CommunicationException ex)
+            catch (CommunicationException)
             {
-                _faultHandler.ReportFault(ex, SendLoginOperationName);
+                HandleSubmissionFailure(AuthenticationErrorType.CommunicationError,
+                    CategoryCommunicationOrSecurity, stage);
+            }
+            catch (ConfigurationErrorsException)
+            {
+                HandleSubmissionFailure(AuthenticationErrorType.ClientConfigurationInvalid,
+                    CategoryConfiguration, stage);
+            }
+            catch (ArgumentException)
+            {
+                HandleSubmissionFailure(AuthenticationErrorType.ClientConfigurationInvalid,
+                    CategoryConfiguration, stage);
+            }
+            catch (InvalidOperationException)
+            {
+                AuthenticationErrorType errorType = stage == StageConfiguration
+                    ? AuthenticationErrorType.ClientConfigurationInvalid
+                    : AuthenticationErrorType.ConnectionFailed;
+                HandleSubmissionFailure(errorType, CategoryConfigurationOrChannelState, stage);
             }
 
             return isRequestSent;
@@ -103,13 +147,11 @@ namespace Model.Services
             _client = new UserLoginClient(instanceContext, EndpointConfigurationName, endpointAddress);
         }
 
-        private void EnsureClientIsOpen()
+        private void HandleSubmissionFailure(AuthenticationErrorType errorType, string category, string stage)
         {
-            if (_client == null || _client.State == CommunicationState.Faulted 
-                || _client.State == CommunicationState.Closed)
-            {
-                InitializeClient();
-            }
+            _client?.Abort();
+            _logger.Warning(LoginFailureTemplate, category, LoginOperationName, stage);
+            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
 
         private void Dispose(bool shouldDispose)
@@ -142,11 +184,6 @@ namespace Model.Services
                     _client = null;
                 }
             }
-        }
-
-        private void RaiseConnectionError(AuthenticationErrorType errorType)
-        {
-            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
         }
     }
 }

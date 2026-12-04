@@ -1,10 +1,6 @@
-using System;
 using System.Windows;
 using System.Windows.Controls;
 
-using Model.AccountCredentialService;
-using View.Services;
-using ViewModel.Models;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -13,15 +9,11 @@ namespace View.Views
     public partial class RecoverPasswordPage : Page
     {
         private readonly RecoverPasswordViewModel _viewModel;
-        public RecoverPasswordPage() : this(new AccountEmailChallengeContext(new AccountCredentialNotice(),
-            string.Empty, false))
-        {
-        }
 
-        public RecoverPasswordPage(AccountEmailChallengeContext context)
+        public RecoverPasswordPage(RecoverPasswordViewModel viewModel)
         {
             InitializeComponent();
-            _viewModel = new RecoverPasswordViewModel(ClientLoggingRuntime.CreateAccountCredentialServices(), context);
+            _viewModel = viewModel;
             DataContext = _viewModel;
             _viewModel.RequestClose += OnRequestClose;
             Unloaded += OnPageUnloaded;

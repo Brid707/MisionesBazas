@@ -54,7 +54,7 @@ namespace ViewModel.ViewModels
                 {
                     OnPropertyChanged(nameof(IsReconnectionOverlayVisible));
                     OnPropertyChanged(nameof(IsWaitingForPeerReconnection));
-                    CommandManager.InvalidateRequerySuggested();
+                    NotifyAllCommandsCanExecuteChanged();
                 }
             }
         }
@@ -66,7 +66,7 @@ namespace ViewModel.ViewModels
             {
                 if (SetProperty(ref _isReconnecting, value))
                 {
-                    CommandManager.InvalidateRequerySuggested();
+                    NotifyAllCommandsCanExecuteChanged();
                 }
             }
         }

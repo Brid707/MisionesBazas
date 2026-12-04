@@ -11,6 +11,7 @@ using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using View.Composition;
 using View.Services;
 
 namespace View
@@ -77,8 +78,12 @@ namespace View
             string languageCode = View.Properties.Settings.Default.LanguageCode;
             ApplyCulture(languageCode);
 
+            ClientCompositionRoot compositionRoot = new ClientCompositionRoot(loggerFactory, ProfileImages);
             _applicationLogger.Information(ClientStartedTemplate);
             base.OnStartup(e);
+
+            MainWindow = compositionRoot.CreateMainWindow();
+            MainWindow.Show();
         }
 
         private ILoggerFactory ConfigureClientLogging()

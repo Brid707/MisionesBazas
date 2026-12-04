@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using View.Composition;
 using View.Views;
 using ViewModel.Constants;
 using ViewModel.Services;
@@ -19,39 +21,20 @@ namespace View.Services
         private const string LogUnrecognizedDialogId =
             "Unrecognized DialogId={DialogId} requested for modal presentation.";
 
-        private static readonly Dictionary<int, Func<Page>> PageFactories = new Dictionary<int, Func<Page>>
-        {
-            { ViewId.HomeScreen, () => new HomeScreenPage() },
-            { ViewId.LoginPage, () => new LoginPage() },
-            { ViewId.RegisterPage, () => new RegisterPage() },
-            { ViewId.GameMenu, () => new GameMenuPage() },
-            { ViewId.Lobby, () => new LobbyPage() },
-            { ViewId.Profile, () => new ProfilePage() },
-            { ViewId.RecoverPassword, () => new RecoverPasswordPage() },
-            { ViewId.SendFriendRequest, () => new SendFriendRequestPage() },
-            { ViewId.GameMatch, () => new GameMatchPage() }
-        };
-
-        private static readonly Dictionary<int, Func<Window>> DialogFactories = new Dictionary<int, Func<Window>>
-        {
-            { ViewId.ForgotPasswordDialog, () => new ForgotPasswordWindow() },
-            { ViewId.ChangePasswordDialog, () => new ChangePasswordWindow() },
-            { ViewId.EnterGameCodeDialog, () => new EnterGameCodeWindow() },
-            { ViewId.GameSettingsDialog, () => new GameSettingsWindow() },
-            { ViewId.HowToPlayDialog, () => new HowToPlayWindow() },
-            { ViewId.ManageFriendRequestDialog, () => new ManageFriendRequestWindow() },
-            { ViewId.ScoreBoardDialog, () => new ScoreBoardWindow() },
-            { ViewId.SelectLanguageDialog, () => new SelectLanguageWindow() }
-        };
-
+        private readonly Dictionary<int, Func<Page>> _pageFactories;
+        private readonly Dictionary<int, Func<Window>> _dialogFactories;
         private readonly ILoggerService _logger;
 
-        public WpfNavigationService() : this(ClientLoggingRuntime.CreateLogger<WpfNavigationService>())
+        public WpfNavigationService()
+            : this(null, null, ClientLoggingRuntime.CreateLogger<WpfNavigationService>())
         {
         }
 
-        public WpfNavigationService(ILoggerService logger)
+        public WpfNavigationService(Dictionary<int, Func<Page>> pageFactories,
+            Dictionary<int, Func<Window>> dialogFactories, ILoggerService logger)
         {
+            _pageFactories = pageFactories;
+            _dialogFactories = dialogFactories;
             _logger = logger;
         }
 
@@ -61,21 +44,14 @@ namespace View.Services
         /// <param name="viewId">The integer identifier from <see cref="ViewId"/>.</param>
         public void NavigateTo(int viewId)
         {
-            Application.Current?.Dispatcher?.Invoke(() =>
+            if (_pageFactories == null && ClientCompositionRoot.Current != null)
             {
-                if (PageFactories.TryGetValue(viewId, out var factory))
-                {
-                    MainWindow mainWindow = FindMainWindow();
-                    if (mainWindow != null)
-                    {
-                        mainWindow.MainFrame.Navigate(factory());
-                    }
-                }
-                else
-                {
-                    _logger.Warning(LogUnrecognizedViewId, viewId);
-                }
-            });
+                ClientCompositionRoot.Current.NavigationService.NavigateTo(viewId);
+            }
+            else
+            {
+                Application.Current?.Dispatcher?.Invoke(() => NavigateToCore(viewId));
+            }
         }
 
         /// <summary>
@@ -84,21 +60,14 @@ namespace View.Services
         /// </summary>
         public void GoBack()
         {
-            Application.Current?.Dispatcher?.Invoke(() =>
+            if (_pageFactories == null && ClientCompositionRoot.Current != null)
             {
-                MainWindow mainWindow = FindMainWindow();
-                if (mainWindow != null)
-                {
-                    if (mainWindow.MainFrame.CanGoBack)
-                    {
-                        mainWindow.MainFrame.GoBack();
-                    }
-                    else
-                    {
-                        NavigateTo(ViewId.HomeScreen);
-                    }
-                }
-            });
+                ClientCompositionRoot.Current.NavigationService.GoBack();
+            }
+            else
+            {
+                Application.Current?.Dispatcher?.Invoke(GoBackCore);
+            }
         }
 
         /// <summary>
@@ -107,24 +76,65 @@ namespace View.Services
         /// <param name="dialogId">The integer identifier from <see cref="ViewId"/>.</param>
         public void ShowDialog(int dialogId)
         {
-            Application.Current?.Dispatcher?.Invoke(() =>
+            if (_dialogFactories == null && ClientCompositionRoot.Current != null)
             {
-                if (DialogFactories.TryGetValue(dialogId, out var factory))
-                {
-                    Window dialog = factory();
-                    Window owner = ResolveDialogOwner(dialog);
-                    if (owner != null)
-                    {
-                        dialog.Owner = owner;
-                    }
+                ClientCompositionRoot.Current.NavigationService.ShowDialog(dialogId);
+            }
+            else
+            {
+                Application.Current?.Dispatcher?.Invoke(() => ShowDialogCore(dialogId));
+            }
+        }
 
-                    dialog.ShowDialog();
+        private void NavigateToCore(int viewId)
+        {
+            if (_pageFactories != null && _pageFactories.TryGetValue(viewId, out Func<Page> factory))
+            {
+                MainWindow mainWindow = FindMainWindow();
+                if (mainWindow != null)
+                {
+                    mainWindow.MainFrame.Navigate(factory());
+                }
+            }
+            else
+            {
+                _logger.Warning(LogUnrecognizedViewId, viewId);
+            }
+        }
+
+        private void GoBackCore()
+        {
+            MainWindow mainWindow = FindMainWindow();
+            if (mainWindow != null)
+            {
+                if (mainWindow.MainFrame.CanGoBack)
+                {
+                    mainWindow.MainFrame.GoBack();
                 }
                 else
                 {
-                    _logger.Warning(LogUnrecognizedDialogId, dialogId);
+                    NavigateTo(ViewId.HomeScreen);
                 }
-            });
+            }
+        }
+
+        private void ShowDialogCore(int dialogId)
+        {
+            if (_dialogFactories != null && _dialogFactories.TryGetValue(dialogId, out Func<Window> factory))
+            {
+                Window dialog = factory();
+                Window owner = ResolveDialogOwner(dialog);
+                if (owner != null)
+                {
+                    dialog.Owner = owner;
+                }
+
+                dialog.ShowDialog();
+            }
+            else
+            {
+                _logger.Warning(LogUnrecognizedDialogId, dialogId);
+            }
         }
 
         private static MainWindow FindMainWindow()
@@ -133,9 +143,9 @@ namespace View.Services
 
             foreach (Window candidate in Application.Current.Windows)
             {
-                if (candidate is MainWindow)
+                if (candidate is MainWindow mainWindow)
                 {
-                    found = (MainWindow)candidate;
+                    found = mainWindow;
                 }
             }
 

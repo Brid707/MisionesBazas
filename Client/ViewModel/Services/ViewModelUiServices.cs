@@ -1,11 +1,12 @@
-using System;
+using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using ViewModel.Models;
 using ViewModel.ViewModels;
 
 namespace ViewModel.Services
 {
     /// <summary>
-    /// Groups core UI navigation, dialog, and logging collaborators without exceeding three constructor parameters.
+    /// Groups core UI navigation, dialog, session and logging collaborators without exceeding three parameters.
     /// </summary>
     public sealed class ViewModelUiServices
     {
@@ -17,7 +18,10 @@ namespace ViewModel.Services
             Logger = logger;
         }
 
-        public PlayerProfileCommands PlayerProfiles { get; set; } = new PlayerProfileCommands(null, false);
+        public PlayerProfileCommands PlayerProfiles { get; set; } =
+            new PlayerProfileCommands(new PlayerProfileCommandDependencies());
+
+        public IUserSession UserSession { get; set; }
 
         public INavigationService NavigationService { get; }
 

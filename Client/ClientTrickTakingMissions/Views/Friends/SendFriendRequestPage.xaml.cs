@@ -1,6 +1,5 @@
 using System.Windows.Controls;
-using Model.Session;
-using View.Services;
+
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -13,13 +12,10 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="SendFriendRequestPage"/> class.
         /// </summary>
-        public SendFriendRequestPage()
+        /// <param name="viewModel">The injected send friend request ViewModel.</param>
+        public SendFriendRequestPage(SendFriendRequestViewModel viewModel)
         {
             InitializeComponent();
-
-            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(
-                ClientLoggingRuntime.CreateUiServices<SendFriendRequestViewModel>(),
-                FriendshipSession.Current);
             DataContext = viewModel;
         }
     }

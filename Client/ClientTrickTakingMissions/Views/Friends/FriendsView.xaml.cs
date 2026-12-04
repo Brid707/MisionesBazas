@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
-using Model.Session;
-using View.Services;
+
+using View.Composition;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -22,16 +22,6 @@ namespace View.Views
                 typeof(FriendsView),
                 new PropertyMetadata(false, OnIsInLobbyChanged));
 
-        /// <summary>
-        /// Identifies the <see cref="InviteButtonVisibility"/> dependency property.
-        /// </summary>
-        public static readonly DependencyProperty InviteButtonVisibilityProperty =
-            DependencyProperty.Register(
-                nameof(InviteButtonVisibility),
-                typeof(Visibility),
-                typeof(FriendsView),
-                new PropertyMetadata(Visibility.Collapsed));
-
         private readonly FriendsViewModel _viewModel;
 
         /// <summary>
@@ -41,11 +31,11 @@ namespace View.Views
         {
             InitializeComponent();
 
-            _viewModel = new FriendsViewModel(
-                ClientLoggingRuntime.CreateUiServices<FriendsViewModel>(),
-                FriendshipSession.Current,
-                LobbySession.Current);
-            DataContext = _viewModel;
+            if (ClientCompositionRoot.Current != null)
+            {
+                _viewModel = ClientCompositionRoot.Current.CreateFriendsViewModel();
+                DataContext = _viewModel;
+            }
         }
 
         /// <summary>
@@ -57,25 +47,11 @@ namespace View.Views
             set => SetValue(IsInLobbyProperty, value);
         }
 
-        /// <summary>
-        /// Gets or sets the visibility of the invite-to-match button on friend cards.
-        /// </summary>
-        public Visibility InviteButtonVisibility
-        {
-            get => (Visibility)GetValue(InviteButtonVisibilityProperty);
-            set => SetValue(InviteButtonVisibilityProperty, value);
-        }
-
         private static void OnIsInLobbyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is FriendsView friendsView)
+            if (d is FriendsView friendsView && e.NewValue is bool isInLobby && friendsView._viewModel != null)
             {
-                bool isInLobby = (bool)e.NewValue;
-                friendsView.InviteButtonVisibility = isInLobby ? Visibility.Visible : Visibility.Collapsed;
-                if (friendsView._viewModel != null)
-                {
-                    friendsView._viewModel.IsInLobby = isInLobby;
-                }
+                friendsView._viewModel.IsInLobby = isInLobby;
             }
         }
     }

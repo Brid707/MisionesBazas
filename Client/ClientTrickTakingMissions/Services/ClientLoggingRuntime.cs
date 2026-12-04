@@ -3,8 +3,10 @@ using System.ComponentModel;
 using System.Windows;
 
 using Model.Services;
+using Model.Session;
 using TrickTakingMissions.Logging.Abstractions;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using ViewModel.Models;
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -62,13 +64,20 @@ namespace View.Services
             {
                 Client = new AccountCredentialClient(CreateLogger<AccountCredentialClient>()),
                 Dialogs = new WpfAccountCredentialDialogs(),
+                UserSession = UserSession.Current,
                 GetCultureName = () => Properties.Settings.Default.LanguageCode
             };
         }
 
         public static PlayerProfileCommands CreatePlayerProfileCommands(bool canGuestsAccessLobby)
         {
-            return new PlayerProfileCommands(new WpfPlayerProfileNavigation(), canGuestsAccessLobby);
+            return new PlayerProfileCommands(new PlayerProfileCommandDependencies
+            {
+                ProfileNavigation = new WpfPlayerProfileNavigation(),
+                UserSession = UserSession.Current,
+                LobbySession = LobbySession.Current,
+                CanGuestsAccessLobby = canGuestsAccessLobby
+            });
         }
 
         public static ViewModelUiServices CreateUiServices<TCaller>(bool canGuestsAccessLobby = false)
@@ -78,6 +87,7 @@ namespace View.Services
                 new WpfDialogService(),
                 CreateLogger<TCaller>())
             {
+                UserSession = UserSession.Current,
                 PlayerProfiles = CreatePlayerProfileCommands(canGuestsAccessLobby)
             };
         }
@@ -88,6 +98,7 @@ namespace View.Services
                 new WpfNavigationService(),
                 CreateLogger<TCaller>())
             {
+                UserSession = UserSession.Current,
                 PlayerProfiles = CreatePlayerProfileCommands(true)
             };
         }

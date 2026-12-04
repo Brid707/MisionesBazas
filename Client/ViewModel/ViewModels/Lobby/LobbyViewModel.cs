@@ -63,7 +63,7 @@ namespace ViewModel.ViewModels
             _lobbySession = lobbySession;
             _lobbyClient = lobbySession.Client;
             _uiSyncContext = SynchronizationContext.Current;
-            _currentUserId = UserSession.Current.EnsureActiveUserId();
+            _currentUserId = uiServices.UserSession.EnsureActiveUserId();
 
             _missionsTarget = DefaultMissionsTarget;
             _lobbyCode = string.Empty;
@@ -78,7 +78,10 @@ namespace ViewModel.ViewModels
             ToggleReadyCommand = new AsyncRelayCommand(ExecuteToggleReadyAsync);
 
             ViewModelNavigationLogging chatNavigationLogging = new ViewModelNavigationLogging(_navigationService,
-                _logger);
+                _logger)
+            {
+                UserSession = uiServices.UserSession
+            };
             Chat = new LobbyChatViewModel(chatNavigationLogging, lobbySession, chatModerationPresenter);
             LoadInitialLobbyState();
             SubscribeToLobbyEvents();
@@ -222,7 +225,7 @@ namespace ViewModel.ViewModels
                 OnPropertyChanged(nameof(VacantLobbyPlayerSlots));
                 OnPropertyChanged(nameof(CanEditCurrentLobby));
                 OnPropertyChanged(nameof(CanStartCurrentLobby));
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -444,7 +447,7 @@ namespace ViewModel.ViewModels
             }
 
             OnPropertyChanged(nameof(CanStartCurrentLobby));
-            CommandManager.InvalidateRequerySuggested();
+            NotifyAllCommandsCanExecuteChanged();
         }
 
         private void DispatchToUiThread(Action uiAction)

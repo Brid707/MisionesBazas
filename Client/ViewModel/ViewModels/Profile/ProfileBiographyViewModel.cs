@@ -4,6 +4,7 @@ using Model.PlayerProfileService;
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Models;
 
 namespace ViewModel.ViewModels
 {
@@ -28,7 +29,7 @@ namespace ViewModel.ViewModels
         private string _biography = string.Empty;
         private string _biographyDraft = string.Empty;
         private string _feedbackResourceKey;
-        private PlayerProfileDetails _profileDetails;
+        private PlayerProfilePresentation _profileDetails;
 
         public ProfileBiographyViewModel(IPlayerProfileClient profileClient, string accountSessionToken)
         {
@@ -53,7 +54,7 @@ namespace ViewModel.ViewModels
 
         public int MaximumBiographyLength => PlayerBiographyRules.MaximumBiographyLength;
 
-        public PlayerProfileDetails ProfileDetails
+        public PlayerProfilePresentation ProfileDetails
         {
             get => _profileDetails;
             private set => SetProperty(ref _profileDetails, value);
@@ -71,7 +72,7 @@ namespace ViewModel.ViewModels
             set
             {
                 SetProperty(ref _biographyDraft, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -93,7 +94,7 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isBusy, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -126,7 +127,7 @@ namespace ViewModel.ViewModels
         {
             if (profileResult.IsSuccessful && profileResult.Profile != null)
             {
-                ProfileDetails = profileResult.Profile;
+                ProfileDetails = MapProfile(profileResult.Profile);
                 Biography = ProfileDetails.Biography ?? string.Empty;
                 HasLoadedProfile = true;
                 FeedbackResourceKey = string.Empty;
@@ -136,6 +137,19 @@ namespace ViewModel.ViewModels
             {
                 FeedbackResourceKey = ProfileFeedbackPrefix + profileResult.FailureReason;
             }
+        }
+
+        private static PlayerProfilePresentation MapProfile(PlayerProfileDetails profile)
+        {
+            return new PlayerProfilePresentation
+            {
+                Username = profile.Username,
+                Email = profile.Email,
+                AccountCreatedAtUtc = profile.AccountCreatedAtUtc,
+                Level = profile.Level,
+                TotalXp = profile.TotalXp,
+                Biography = profile.Biography
+            };
         }
 
         private void ResolveUnconfirmedSave()
@@ -182,7 +196,7 @@ namespace ViewModel.ViewModels
             {
                 BiographyDraft = Biography;
                 IsBiographyEditing = true;
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -193,7 +207,7 @@ namespace ViewModel.ViewModels
                 BiographyDraft = Biography;
                 IsBiographyEditing = false;
                 FeedbackResourceKey = _hasUnconfirmedSave ? ProfileSaveUnconfirmedKey : string.Empty;
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 

@@ -1,6 +1,5 @@
 using System.Windows;
-using Model.Session;
-using View.Services;
+
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -15,15 +14,10 @@ namespace View.Views
         /// <summary>
         /// Initializes a new instance of the <see cref="GameSettingsWindow"/> class.
         /// </summary>
-        public GameSettingsWindow()
+        /// <param name="viewModel">The injected game settings ViewModel.</param>
+        public GameSettingsWindow(GameSettingsViewModel viewModel)
         {
             InitializeComponent();
-
-            IDialogService dialogService = new WpfDialogService();
-            GameSettingsViewModel viewModel = new GameSettingsViewModel(
-                dialogService,
-                LobbySession.Current,
-                ClientLoggingRuntime.CreateLogger<GameSettingsViewModel>());
             viewModel.RequestClose += OnRequestClose;
             DataContext = viewModel;
         }

@@ -21,6 +21,8 @@ namespace ViewModel.ViewModels
 
         private readonly INavigationService _navigationService;
         private readonly ILobbySession _lobbySession;
+        private readonly IFriendshipSession _friendshipSession;
+        private readonly IUserSession _userSession;
         private readonly ILoggerService _logger;
         private readonly SynchronizationContext _uiContext;
         private string _username;
@@ -28,17 +30,19 @@ namespace ViewModel.ViewModels
         private bool _isDisposed;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GameMenuViewModel"/> class with the navigation service.
+        /// Initializes a new instance of the <see cref="GameMenuViewModel"/> class.
         /// </summary>
-        /// <param name="navigationService">Service for navigating between views and modal dialogs.</param>
+        /// <param name="uiServices">Grouped navigation, dialog, session and logging services.</param>
         /// <param name="lobbySession">The active lobby state shared across the lobby flow.</param>
-        /// <param name="logger">Structured logger for menu navigation failures.</param>
-        public GameMenuViewModel(INavigationService navigationService, ILobbySession lobbySession,
-            ILoggerService logger)
+        /// <param name="friendshipSession">The active social friendship session.</param>
+        public GameMenuViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession,
+            IFriendshipSession friendshipSession)
         {
-            _navigationService = navigationService;
+            _navigationService = uiServices.NavigationService;
             _lobbySession = lobbySession;
-            _logger = logger;
+            _friendshipSession = friendshipSession;
+            _userSession = uiServices.UserSession;
+            _logger = uiServices.Logger;
             _uiContext = SynchronizationContext.Current;
             _isOffline = !NetworkConnectivityMonitor.Current.IsNetworkAvailable;
 
@@ -62,7 +66,7 @@ namespace ViewModel.ViewModels
             {
                 if (SetProperty(ref _isOffline, value))
                 {
-                    CommandManager.InvalidateRequerySuggested();
+                    NotifyAllCommandsCanExecuteChanged();
                 }
             }
         }
@@ -111,7 +115,7 @@ namespace ViewModel.ViewModels
         public void ConfigureProfileImages(IProfileImageCache profileImageCache)
         {
             CurrentPlayerProfileImage?.Dispose();
-            CurrentPlayerProfileImage = new ProfileImageViewModel(UserSession.Current.EnsureActiveUserId(),
+            CurrentPlayerProfileImage = new ProfileImageViewModel(_userSession.EnsureActiveUserId(),
                 profileImageCache);
             OnPropertyChanged(nameof(CurrentPlayerProfileImage));
         }
@@ -136,7 +140,7 @@ namespace ViewModel.ViewModels
         {
             try
             {
-                FriendshipSession.Current.Client.ConnectionErrorOccurred += OnSocialConnectionErrorOccurred;
+                _friendshipSession.Client.ConnectionErrorOccurred += OnSocialConnectionErrorOccurred;
             }
             catch (InvalidOperationException ex)
             {
@@ -148,7 +152,7 @@ namespace ViewModel.ViewModels
         {
             try
             {
-                FriendshipSession.Current.Client.ConnectionErrorOccurred -= OnSocialConnectionErrorOccurred;
+                _friendshipSession.Client.ConnectionErrorOccurred -= OnSocialConnectionErrorOccurred;
             }
             catch (InvalidOperationException)
             {
@@ -183,12 +187,12 @@ namespace ViewModel.ViewModels
 
         private async Task ResubscribeSocialEventsAsync()
         {
-            UserSessionData currentUser = UserSession.Current.CurrentUser;
+            UserSessionData currentUser = _userSession.CurrentUser;
             if (currentUser != null && currentUser.IdUser > 0)
             {
                 try
                 {
-                    await FriendshipSession.Current.Client.SubscribeSocialEventsAsync(currentUser.IdUser);
+                    await _friendshipSession.Client.SubscribeSocialEventsAsync(currentUser.IdUser);
                 }
                 catch (InvalidOperationException ex)
                 {
@@ -211,7 +215,7 @@ namespace ViewModel.ViewModels
 
         private void LoadCurrentUsername()
         {
-            UserSessionData currentUser = UserSession.Current.CurrentUser;
+            UserSessionData currentUser = _userSession.CurrentUser;
             if (currentUser != null && !string.IsNullOrWhiteSpace(currentUser.Username))
             {
                 Username = currentUser.Username;
@@ -272,14 +276,14 @@ namespace ViewModel.ViewModels
 
         private async Task ExecuteSignOutAsync()
         {
-            UserSessionData currentUser = UserSession.Current.CurrentUser;
+            UserSessionData currentUser = _userSession.CurrentUser;
             if (!IsOffline && currentUser != null && currentUser.IdUser > 0)
             {
-                await FriendshipSession.Current.Client.UnsubscribeSocialEventsAsync(currentUser.IdUser);
+                await _friendshipSession.Client.UnsubscribeSocialEventsAsync(currentUser.IdUser);
             }
 
-            FriendshipSession.Current.ClearSession();
-            UserSession.Current.ClearSession();
+            _friendshipSession.ClearSession();
+            _userSession.ClearSession();
             _navigationService.NavigateTo(ViewId.HomeScreen);
         }
     }

@@ -187,23 +187,55 @@ namespace Model.Services
                 matchOperationResult = await Task.Run(() => InvokeMatchOperation(matchOperation, lobbyCode,
                     participantUserId));
             }
-            catch (FaultException)
+            catch (FaultException<MatchAccessFault> ex)
             {
-                throw;
+                throw CreateAccessDeniedException(ex);
+            }
+            catch (FaultException<RadioCommunicationFault> ex)
+            {
+                throw CreateRadioFailureException(ex);
+            }
+            catch (FaultException<MissionPreparationFault> ex)
+            {
+                throw CreatePreparationFailureException(ex);
+            }
+            catch (FaultException<DistressSignalFault> ex)
+            {
+                throw CreateDistressFailureException(ex);
+            }
+            catch (FaultException<DepartureResolutionFault> ex)
+            {
+                throw CreateDepartureFailureException(ex);
+            }
+            catch (FaultException ex)
+            {
+                throw new MatchClientException(new MatchClientFailureDetail
+                {
+                    FailureKind = MatchClientFailureKind.MatchUnavailable,
+                    Message = ex.Message
+                }, ex);
             }
             catch (CommunicationException ex)
             {
                 _logger.Error(ex, MatchCommunicationFaultTemplate, lobbyCode);
                 _registeredMatchLobbyCode = null;
                 AbortChannelSafely();
-                throw;
+                throw new MatchClientException(new MatchClientFailureDetail
+                {
+                    FailureKind = MatchClientFailureKind.CommunicationLost,
+                    Message = ex.Message
+                }, ex);
             }
             catch (TimeoutException ex)
             {
                 _logger.Error(ex, MatchTimeoutTemplate, lobbyCode);
                 _registeredMatchLobbyCode = null;
                 AbortChannelSafely();
-                throw;
+                throw new MatchClientException(new MatchClientFailureDetail
+                {
+                    FailureKind = MatchClientFailureKind.Timeout,
+                    Message = ex.Message
+                }, ex);
             }
             finally
             {
@@ -232,17 +264,79 @@ namespace Model.Services
                 PreserveGuestCredential(entryDecision);
                 if (!entryDecision.IsSuccess)
                 {
-                    throw new FaultException(MatchUnavailableFaultMessage);
+                    throw CreateMatchUnavailableException();
                 }
 
                 if (entryDecision.Lobby == null || entryDecision.Lobby.Status != LobbyStatusInGame)
                 {
                     LeaveUnexpectedLobbySafely(client, lobbyCode, participantUserId);
-                    throw new FaultException(MatchUnavailableFaultMessage);
+                    throw CreateMatchUnavailableException();
                 }
 
                 _registeredMatchLobbyCode = lobbyCode;
             }
+        }
+
+        private static MatchClientException CreateMatchUnavailableException()
+        {
+            return new MatchClientException(new MatchClientFailureDetail
+            {
+                FailureKind = MatchClientFailureKind.MatchUnavailable,
+                Message = MatchUnavailableFaultMessage
+            });
+        }
+
+        private static MatchClientException CreateAccessDeniedException(FaultException<MatchAccessFault> ex)
+        {
+            return new MatchClientException(new MatchClientFailureDetail
+            {
+                FailureKind = MatchClientFailureKind.AccessDenied,
+                Message = ex.Message,
+                FailureCode = ex.Detail?.FailureCode,
+                AccessFault = ex.Detail
+            }, ex);
+        }
+
+        private static MatchClientException CreateRadioFailureException(FaultException<RadioCommunicationFault> ex)
+        {
+            return new MatchClientException(new MatchClientFailureDetail
+            {
+                FailureKind = MatchClientFailureKind.RadioCommunicationRejected,
+                Message = ex.Message,
+                RadioFailureReason = ex.Detail?.FailureReason
+            }, ex);
+        }
+
+        private static MatchClientException CreatePreparationFailureException(
+            FaultException<MissionPreparationFault> ex)
+        {
+            return new MatchClientException(new MatchClientFailureDetail
+            {
+                FailureKind = MatchClientFailureKind.MissionPreparationRejected,
+                Message = ex.Message,
+                PreparationFailureReason = ex.Detail?.FailureReason
+            }, ex);
+        }
+
+        private static MatchClientException CreateDistressFailureException(FaultException<DistressSignalFault> ex)
+        {
+            return new MatchClientException(new MatchClientFailureDetail
+            {
+                FailureKind = MatchClientFailureKind.DistressSignalRejected,
+                Message = ex.Message,
+                DistressFailureReason = ex.Detail?.FailureReason
+            }, ex);
+        }
+
+        private static MatchClientException CreateDepartureFailureException(
+            FaultException<DepartureResolutionFault> ex)
+        {
+            return new MatchClientException(new MatchClientFailureDetail
+            {
+                FailureKind = MatchClientFailureKind.DepartureResolutionRejected,
+                Message = ex.Message,
+                DepartureFailureReason = ex.Detail?.FailureReason
+            }, ex);
         }
 
         private static void LeaveUnexpectedLobbySafely(LobbyServiceClient client, string lobbyCode,

@@ -1,13 +1,12 @@
 using System;
-using System.Windows.Input;
 
 namespace ViewModel.Base
 {
     /// <summary>
     /// An implementation of ICommand based on the classic MVVM pattern.
-    /// Delegates execution logic to Action and Predicate delegates.
+    /// Delegates execution logic to Action and Predicate delegates without WPF UI coupling.
     /// </summary>
-    public class RelayCommand : ICommand
+    public class RelayCommand : INotifyCanExecuteCommand
     {
         private readonly Action<object> _execute;
         private readonly Predicate<object> _canExecute;
@@ -35,13 +34,8 @@ namespace ViewModel.Base
 
         /// <summary>
         /// Occurs when changes occur that affect whether or not the command should execute.
-        /// Hooks into WPF's CommandManager to automatically re-evaluate CanExecute when the UI state changes.
         /// </summary>
-        public event EventHandler CanExecuteChanged
-        {
-            add => CommandManager.RequerySuggested += value;
-            remove => CommandManager.RequerySuggested -= value;
-        }
+        public event EventHandler CanExecuteChanged;
 
         /// <summary>
         /// Determines whether the command can execute in its current state.
@@ -60,11 +54,11 @@ namespace ViewModel.Base
         }
 
         /// <summary>
-        /// Manually requests the CommandManager to re-evaluate the CanExecute status.
+        /// Notifies subscribers to re-evaluate the CanExecute status.
         /// </summary>
         public void RaiseCanExecuteChanged()
         {
-            CommandManager.InvalidateRequerySuggested();
+            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 }

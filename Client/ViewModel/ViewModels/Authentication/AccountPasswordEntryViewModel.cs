@@ -84,9 +84,9 @@ namespace ViewModel.ViewModels
         public ICommand ConfirmCommand { get; }
         public ICommand CloseCommand { get; }
 
-        private static void RefreshCommands()
+        private void RefreshCommands()
         {
-            CommandManager.InvalidateRequerySuggested();
+            NotifyAllCommandsCanExecuteChanged();
         }
 
         private bool CanConfirm()
@@ -107,7 +107,7 @@ namespace ViewModel.ViewModels
                         ? AccountCredentialOperation.ChangeOwnPassword : AccountCredentialOperation.ResetPassword,
                         new AccountCredentialSubmission { CurrentPassword = CurrentPassword,
                         NewPassword = NewPassword, AccountSessionToken = IsCurrentPasswordRequired
-                        ? UserSession.Current.CurrentUser?.AccountSessionToken : null,
+                        ? _services.UserSession?.CurrentUser?.AccountSessionToken : null,
                         PasswordResetAuthorizationToken = _resetAuthorizationToken });
                     if (!_isDisposed)
                     {

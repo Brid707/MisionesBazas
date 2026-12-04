@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.GameServices;
@@ -241,7 +240,7 @@ namespace ViewModel.ViewModels
                 if (SetProperty(ref _selectedDistressCardId, value))
                 {
                     OnPropertyChanged(nameof(CanConfirmDistressCard));
-                    CommandManager.InvalidateRequerySuggested();
+                    NotifyAllCommandsCanExecuteChanged();
                 }
             }
         }
@@ -435,9 +434,10 @@ namespace ViewModel.ViewModels
                         await _synchronizeMatchAction();
                     }
                 }
-                catch (FaultException<DistressSignalFault> ex)
+                catch (MatchClientException ex) when (ex.Detail.FailureKind ==
+                    MatchClientFailureKind.DistressSignalRejected && ex.Detail.DistressFailureReason.HasValue)
                 {
-                    _setFeedbackAction(DistressErrorPrefix + ex.Detail.FailureReason);
+                    _setFeedbackAction(DistressErrorPrefix + ex.Detail.DistressFailureReason.Value);
                     await _synchronizeMatchAction();
                 }
             }
@@ -533,7 +533,7 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(HasAnyPlayerCommunicated));
             OnPropertyChanged(nameof(CanUseDistressSignal));
             OnPropertyChanged(nameof(CanConfirmDistressCard));
-            CommandManager.InvalidateRequerySuggested();
+            NotifyAllCommandsCanExecuteChanged();
         }
     }
 }

@@ -33,16 +33,8 @@ namespace ViewModel.ViewModels
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly IFriendshipSession _friendshipSession;
+        private readonly IUserSession _userSession;
         private string _username;
-
-        /// <summary>
-        /// Initializes a new instance of <see cref="SendFriendRequestViewModel"/> using default session state.
-        /// </summary>
-        /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
-        public SendFriendRequestViewModel(ViewModelUiServices uiServices)
-            : this(uiServices, FriendshipSession.Current)
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SendFriendRequestViewModel"/> class with explicit dependencies.
@@ -55,6 +47,7 @@ namespace ViewModel.ViewModels
             PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
+            _userSession = uiServices.UserSession;
             _friendshipSession = friendshipSession;
             _username = string.Empty;
 
@@ -213,13 +206,13 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private static int GetAuthenticatedUserId()
+        private int GetAuthenticatedUserId()
         {
             int userId = 0;
 
-            if (UserSession.Current.IsAuthenticated && UserSession.Current.CurrentUser != null)
+            if (_userSession.IsAuthenticated && _userSession.CurrentUser != null)
             {
-                userId = UserSession.Current.CurrentUser.IdUser;
+                userId = _userSession.CurrentUser.IdUser;
             }
 
             return userId;

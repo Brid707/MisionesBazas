@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Model.PlayerProfileService;
 using Model.Services;
 using ViewModel.Base;
+using ViewModel.Models;
 
 namespace ViewModel.ViewModels
 {
@@ -16,12 +17,16 @@ namespace ViewModel.ViewModels
         private const string ProfileGuestHasNoPublicProfileKey = "Profile_Message_GuestHasNoPublicProfile";
         private const string ProfileLoadingKey = "Profile_Status_Loading";
         private const string ProfilePublicReadOnlyKey = "Profile_Message_PublicReadOnly";
+        private const string ProfileConnectionFailedKey = "Profile_ConnectionFailed";
+        private const string ProfileConnectionTimeoutKey = "Profile_ConnectionTimeout";
+        private const string ProfileClientConfigurationInvalidKey = "Profile_ClientConfigurationInvalid";
+        private const string ProfileUnavailableReason = "ProfileUnavailable";
         private readonly IPlayerProfileClient _profileClient;
         private readonly IProfileImageCache _profileImageCache;
         private readonly PublicPlayerProfileLookup _profileLookup;
         private bool _isBusy;
         private bool _isDisposed;
-        private PublicPlayerProfileDetails _profileDetails;
+        private PublicPlayerProfilePresentation _profileDetails;
         private ProfileImageViewModel _profileImage;
         private string _feedbackResourceKey = ProfileNotLoadedKey;
 
@@ -41,7 +46,7 @@ namespace ViewModel.ViewModels
 
         public ICommand CloseCommand { get; }
 
-        public PublicPlayerProfileDetails ProfileDetails
+        public PublicPlayerProfilePresentation ProfileDetails
         {
             get => _profileDetails;
             private set => SetProperty(ref _profileDetails, value);
@@ -65,7 +70,7 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isBusy, value);
-                CommandManager.InvalidateRequerySuggested();
+                NotifyAllCommandsCanExecuteChanged();
             }
         }
 
@@ -107,7 +112,7 @@ namespace ViewModel.ViewModels
             {
                 if (profileResult != null && profileResult.IsSuccessful && profileResult.PublicProfile != null)
                 {
-                    ProfileDetails = profileResult.PublicProfile;
+                    ProfileDetails = MapPublicProfile(profileResult.PublicProfile);
                     ProfileImage?.Dispose();
                     ProfileImage = new ProfileImageViewModel(ProfileDetails.ProfileOwnerUserId, _profileImageCache);
                     FeedbackResourceKey = ProfilePublicReadOnlyKey;
@@ -115,10 +120,45 @@ namespace ViewModel.ViewModels
                 else
                 {
                     ClearProfile();
-                    FeedbackResourceKey = profileResult?.FeedbackResourceKey ??
-                        FeedbackKeyPrefix + (profileResult?.FailureReason?.ToString() ?? "ProfileUnavailable");
+                    string transportFeedbackKey = profileResult != null
+                        ? ResolveTransportFeedbackKey(profileResult.TransportErrorKind)
+                        : null;
+                    string failureReasonName = profileResult?.FailureReason?.ToString() ?? ProfileUnavailableReason;
+                    FeedbackResourceKey = transportFeedbackKey ?? FeedbackKeyPrefix + failureReasonName;
                 }
             }
+        }
+
+        private static string ResolveTransportFeedbackKey(PlayerProfileTransportErrorKind transportErrorKind)
+        {
+            string feedbackKey = null;
+            switch (transportErrorKind)
+            {
+                case PlayerProfileTransportErrorKind.ConnectionFailed:
+                    feedbackKey = ProfileConnectionFailedKey;
+                    break;
+                case PlayerProfileTransportErrorKind.ConnectionTimeout:
+                    feedbackKey = ProfileConnectionTimeoutKey;
+                    break;
+                case PlayerProfileTransportErrorKind.ClientConfigurationInvalid:
+                    feedbackKey = ProfileClientConfigurationInvalidKey;
+                    break;
+            }
+
+            return feedbackKey;
+        }
+
+        private static PublicPlayerProfilePresentation MapPublicProfile(PublicPlayerProfileDetails profile)
+        {
+            return new PublicPlayerProfilePresentation
+            {
+                ProfileOwnerUserId = profile.ProfileOwnerUserId,
+                Username = profile.Username,
+                AccountCreatedAtUtc = profile.AccountCreatedAtUtc,
+                Level = profile.Level,
+                TotalXp = profile.TotalXp,
+                Biography = profile.Biography
+            };
         }
 
         private void ClearProfile()
