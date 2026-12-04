@@ -1,0 +1,374 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+using Model.AccountCredentialService;
+using Model.GameServices;
+using Model.Services;
+using Model.Session;
+using NSubstitute;
+using NUnit.Framework;
+using TrickTakingMissions.Logging.Abstractions.Ports;
+using ViewModel.Constants;
+using ViewModel.Models;
+using ViewModel.Services;
+using ViewModel.ViewModels;
+
+namespace Client.ViewModel.Tests.AccountCredentials
+{
+    [TestFixture]
+    public sealed class TestsLoginViewModelExtended
+    {
+        private const string ValidEmail = "pilot@example.com";
+        private const string PaddedEmail = "  pilot@example.com  ";
+        private const string ValidPassword = "StrongPassword123!";
+        private const string Username = "pilot_one";
+        private const string SessionToken = "session-token-01";
+        private const string CultureName = "es-MX";
+        private const string EmailVerificationRequiredReason = "EmailVerificationRequired";
+        private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
+        private const string InvalidCredentialsReason = "Invalid credentials";
+        private const string ChallengeIssuedStatus = "ChallengeIssued";
+        private const string VerificationRateLimitedStatus = "RateLimited";
+        private const string ExpectedVerifiedKey = "Credential_EmailVerified";
+        private const string ExpectedPendingKey = "Credential_RegistrationPending";
+        private const string ExpectedRateLimitedKey = "Credential_RateLimited";
+        private const string FormattedBanMessage = "Account temporarily suspended";
+        private const string DialogFailureMessage = "Forgot password dialog failed";
+
+        private const int AuthenticatedUserId = 55;
+        private const int TemporaryBanMinutes = 15;
+
+        private INavigationService _navigationService;
+        private IDialogService _dialogService;
+        private ILoggerService _logger;
+        private IUserSession _userSession;
+        private IChatModerationPresenter _chatModerationPresenter;
+        private IAuthenticationClient _authenticationClient;
+        private IAccountCredentialClient _credentialClient;
+        private IAccountCredentialDialogs _credentialDialogs;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _navigationService = Substitute.For<INavigationService>();
+            _dialogService = Substitute.For<IDialogService>();
+            _logger = Substitute.For<ILoggerService>();
+            _userSession = Substitute.For<IUserSession>();
+            _chatModerationPresenter = Substitute.For<IChatModerationPresenter>();
+            _authenticationClient = Substitute.For<IAuthenticationClient>();
+            _credentialClient = Substitute.For<IAccountCredentialClient>();
+            _credentialDialogs = Substitute.For<IAccountCredentialDialogs>();
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginCommand_EmptyEmail_ShowsEmptyEmailWarning()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = string.Empty;
+                viewModel.Password = ValidPassword;
+
+                viewModel.LoginCommand.Execute(null);
+
+                _dialogService.Received(1).ShowWarning(MessageCode.EmptyEmail);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginCommand_EmptyPassword_ShowsEmptyPasswordWarning()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = ValidEmail;
+                viewModel.Password = string.Empty;
+
+                viewModel.LoginCommand.Execute(null);
+
+                _dialogService.Received(1).ShowWarning(MessageCode.EmptyPassword);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginCommand_ValidPaddedEmail_SubmitsTrimmedCredentials()
+        {
+            _authenticationClient.SubmitLogin(ValidEmail, ValidPassword).Returns(true);
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = PaddedEmail;
+                viewModel.Password = ValidPassword;
+
+                viewModel.LoginCommand.Execute(null);
+
+                _authenticationClient.Received(1).SubmitLogin(ValidEmail, ValidPassword);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginCommand_SubmitLoginReturnsFalse_ResetsLoadingState()
+        {
+            _authenticationClient.SubmitLogin(ValidEmail, ValidPassword).Returns(false);
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = ValidEmail;
+                viewModel.Password = ValidPassword;
+
+                viewModel.LoginCommand.Execute(null);
+
+                Assert.That(viewModel.IsLoading, Is.False);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_SucceededWithUser_StoresSessionData()
+        {
+            User authenticatedUser = CreateAuthenticatedUser();
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(true, string.Empty, authenticatedUser);
+
+                _userSession.Received(1).SetUser(Arg.Is<UserSessionData>(
+                    session => session.IdUser == AuthenticatedUserId &&
+                        session.Username == Username &&
+                        session.AccountSessionToken == SessionToken));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_Succeeded_NavigatesToGameMenu()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(true, string.Empty, CreateAuthenticatedUser());
+
+                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_InvalidCredentials_ShowsInvalidCredentialsWarning()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(false, InvalidCredentialsReason, null);
+
+                _dialogService.Received(1).ShowWarning(MessageCode.InvalidCredentials);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_ChatStorageUnavailable_ShowsStorageUnavailableWarning()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(false, ChatStorageUnavailableReason, null);
+
+                _dialogService.Received(1).ShowWarning(MessageCode.ChatStorageUnavailable);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_PermanentBanNotice_SetsFormattedBanFeedbackText()
+        {
+            _chatModerationPresenter.FormatAccountBan(Arg.Any<ChatAccountBanNotice>())
+                .Returns(FormattedBanMessage);
+            User bannedUser = new User
+            {
+                ChatAccountBanNotice = new ChatAccountBanNotice
+                {
+                    ChatAccountBanType = ChatAccountBanType.Permanent,
+                    EvaluatedAtUtc = DateTime.UtcNow
+                }
+            };
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(false, string.Empty, bannedUser);
+
+                Assert.That(viewModel.AccountBanFeedbackText, Is.EqualTo(FormattedBanMessage));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_TemporaryBanNotice_FormatsAccountBanFeedback()
+        {
+            _chatModerationPresenter.FormatAccountBan(Arg.Any<ChatAccountBanNotice>())
+                .Returns(FormattedBanMessage);
+            DateTime nowUtc = DateTime.UtcNow;
+            User bannedUser = new User
+            {
+                ChatAccountBanNotice = new ChatAccountBanNotice
+                {
+                    ChatAccountBanType = ChatAccountBanType.Temporary,
+                    EvaluatedAtUtc = nowUtc,
+                    ChatAccountBanEndsAtUtc = nowUtc.AddMinutes(TemporaryBanMinutes)
+                }
+            };
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(false, string.Empty, bannedUser);
+
+                Assert.That(viewModel.AccountBanFeedbackText, Is.EqualTo(FormattedBanMessage));
+            }
+        }
+
+        [Test]
+        public void LoginResult_EmailVerificationRequiredAndVerified_SetsEmailVerifiedFeedbackKey()
+        {
+            AccountCredentialNotice notice = new AccountCredentialNotice { Status = ChallengeIssuedStatus };
+            _credentialClient.ExecuteAsync(
+                AccountCredentialOperation.RequestRegistrationVerification,
+                Arg.Any<AccountCredentialSubmission>())
+                .Returns(Task.FromResult(notice));
+            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = ValidEmail;
+
+                viewModel.LoginResult(false, EmailVerificationRequiredReason, null);
+
+                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedVerifiedKey));
+            }
+        }
+
+        [Test]
+        public void LoginResult_EmailVerificationRequiredAndCancelled_SetsRegistrationPendingFeedbackKey()
+        {
+            AccountCredentialNotice notice = new AccountCredentialNotice { Status = ChallengeIssuedStatus };
+            _credentialClient.ExecuteAsync(
+                AccountCredentialOperation.RequestRegistrationVerification,
+                Arg.Any<AccountCredentialSubmission>())
+                .Returns(Task.FromResult(notice));
+            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = ValidEmail;
+
+                viewModel.LoginResult(false, EmailVerificationRequiredReason, null);
+
+                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedPendingKey));
+            }
+        }
+
+        [Test]
+        public void LoginResult_EmailVerificationNonChallengeStatus_SetsPrefixedStatusFeedbackKey()
+        {
+            AccountCredentialNotice notice = new AccountCredentialNotice { Status = VerificationRateLimitedStatus };
+            _credentialClient.ExecuteAsync(
+                AccountCredentialOperation.RequestRegistrationVerification,
+                Arg.Any<AccountCredentialSubmission>())
+                .Returns(Task.FromResult(notice));
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = ValidEmail;
+
+                viewModel.LoginResult(false, EmailVerificationRequiredReason, null);
+
+                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedRateLimitedKey));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginCompletedEvent_ActiveViewModel_NavigatesOnSuccess()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                _authenticationClient.LoginCompleted += Raise.EventWith(
+                    new LoginCompletedEventArgs(true, string.Empty, CreateAuthenticatedUser()));
+
+                _navigationService.Received(1).NavigateTo(ViewId.GameMenu);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void BackCommand_Executed_NavigatesBack()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.BackCommand.Execute(null);
+
+                _navigationService.Received(1).GoBack();
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void ForgotPasswordCommand_Executed_OpensForgotPasswordDialog()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ForgotPasswordCommand.Execute(null);
+
+                _navigationService.Received(1).ShowDialog(ViewId.ForgotPasswordDialog);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void ForgotPasswordCommand_DialogThrowsInvalidOperation_LogsError()
+        {
+            _navigationService.When(service => service.ShowDialog(ViewId.ForgotPasswordDialog))
+                .Do(_ => throw new InvalidOperationException(DialogFailureMessage));
+
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ForgotPasswordCommand.Execute(null);
+
+                _logger.Received(1).Error(Arg.Any<Exception>(), Arg.Any<string>());
+            }
+        }
+
+        private LoginViewModel CreateViewModel()
+        {
+            ViewModelUiServices uiServices = new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            {
+                UserSession = _userSession
+            };
+            LoginViewModelDependencies dependencies = new LoginViewModelDependencies
+            {
+                UiServices = uiServices,
+                ChatModerationPresenter = _chatModerationPresenter,
+                AccountCredentials = new AccountCredentialUiServices
+                {
+                    Client = _credentialClient,
+                    Dialogs = _credentialDialogs,
+                    UserSession = _userSession,
+                    GetCultureName = () => CultureName
+                },
+                AuthenticationClient = _authenticationClient
+            };
+
+            return new LoginViewModel(dependencies);
+        }
+
+        private static User CreateAuthenticatedUser()
+        {
+            return new User
+            {
+                IdUser = AuthenticatedUserId,
+                Username = Username,
+                Email = ValidEmail,
+                AccountSessionToken = SessionToken
+            };
+        }
+    }
+}
