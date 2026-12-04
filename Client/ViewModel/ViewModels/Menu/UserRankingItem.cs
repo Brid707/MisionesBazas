@@ -5,6 +5,8 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class UserRankingItem
     {
+        public ProfileImageViewModel ProfileImage { get; set; }
+
         /// <summary>
         /// Gets or sets the ranking position.
         /// </summary>

@@ -17,6 +17,26 @@ namespace Server.Services.Tests
     public sealed class TestsPlayerProfileService
     {
         [Test]
+        public void GetExperienceLeaderboard_RankedPlayer_TransmitsPhotoOwnerIdentifier()
+        {
+            IPlayerProfileUseCase useCase = Substitute.For<IPlayerProfileUseCase>();
+            useCase.GetExperienceLeaderboard(20).Returns(new[]
+            {
+                new PlayerLevelRankingEntry
+                {
+                    IdUser = 7,
+                    Username = "FixturePlayer"
+                }
+            });
+            var service = new PlayerProfileService(useCase, Substitute.For<IAccountAccessPolicy>(),
+                Substitute.For<IGuestLobbyProfileAccess>());
+
+            global::Services.DataContracts.PlayerLeaderboardEntry[] rankings = service.GetExperienceLeaderboard(20);
+
+            Assert.That(rankings[0].ProfileOwnerUserId, Is.EqualTo(7));
+        }
+
+        [Test]
         public void GetPublicProfile_GuestOutsideLobby_ReturnsAccessDenied()
         {
             IPlayerProfileUseCase useCase = Substitute.For<IPlayerProfileUseCase>();

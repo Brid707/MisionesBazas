@@ -285,7 +285,7 @@ namespace View.Composition
         private Window CreateScoreBoardWindow()
         {
             ScoreBoardViewModel viewModel = new ScoreBoardViewModel(
-                new PlayerProfileClient(_loggerFactory.CreateLogger<PlayerProfileClient>()));
+                new PlayerProfileClient(_loggerFactory.CreateLogger<PlayerProfileClient>()), _profileImageCache);
             return new ScoreBoardWindow(viewModel);
         }
 

@@ -117,6 +117,7 @@ namespace Services.Services
                 _playerProfileUseCase.GetExperienceLeaderboard(maxEntries);
             return entries.Select((entry, index) => new PlayerLeaderboardEntry
             {
+                ProfileOwnerUserId = entry.IdUser,
                 Position = index + 1,
                 Username = entry.Username,
                 TotalXP = entry.TotalXp,

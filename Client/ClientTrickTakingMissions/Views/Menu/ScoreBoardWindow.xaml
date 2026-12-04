@@ -116,10 +116,11 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
-                                            <Ellipse Width="44" Height="44"
-                                                     Fill="{StaticResource BrushTextDark}"
-                                                     Stroke="{StaticResource BrushTextLight}"
-                                                     StrokeThickness="6" />
+                                            <Border Width="44" Height="44" CornerRadius="22"
+                                                    BorderBrush="{StaticResource BrushTextLight}" BorderThickness="6">
+                                                <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
+                                                    ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                            </Border>
                                             <TextBlock Text="{Binding Username, Mode=OneWay}" VerticalAlignment="Center"
                                                        Margin="8,0"
                                                        FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"

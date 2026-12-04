@@ -6,6 +6,9 @@ namespace Services.DataContracts
     [DataContract(Namespace = "http://schemas.datacontract.org/2004/07/PlayerProfiles")]
     public sealed class PlayerLeaderboardEntry
     {
+        [DataMember(Order = 7)]
+        public int ProfileOwnerUserId { get; set; }
+
         [DataMember(Order = 1)]
         public int Position { get; set; }
 

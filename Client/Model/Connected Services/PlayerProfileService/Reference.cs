@@ -354,6 +354,8 @@ namespace Model.PlayerProfileService
 
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
 
+        private int ProfileOwnerUserIdField;
+
         private int PositionField;
 
         private string UsernameField;
@@ -375,6 +377,19 @@ namespace Model.PlayerProfileService
             set
             {
                 this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=6)]
+        public int ProfileOwnerUserId
+        {
+            get
+            {
+                return this.ProfileOwnerUserIdField;
+            }
+            set
+            {
+                this.ProfileOwnerUserIdField = value;
             }
         }
 

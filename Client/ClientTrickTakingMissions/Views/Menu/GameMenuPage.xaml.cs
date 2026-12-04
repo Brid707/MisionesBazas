@@ -22,12 +22,18 @@ namespace View.Views
 
             _viewModel = viewModel;
             DataContext = _viewModel;
+            Loaded += OnGameMenuLoaded;
             Unloaded += OnGameMenuUnloaded;
+        }
+
+        private void OnGameMenuLoaded(object sender, RoutedEventArgs e)
+        {
+            _viewModel.Activate();
         }
 
         private void OnGameMenuUnloaded(object sender, RoutedEventArgs e)
         {
-            _viewModel.Dispose();
+            _viewModel.Deactivate();
         }
     }
 }
