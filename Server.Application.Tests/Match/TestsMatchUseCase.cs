@@ -22,26 +22,18 @@ namespace Server.Application.Tests
         private ObjectiveDraftDecision _draftDecision;
         [TestCase(3)]
         [TestCase(4)]
-        public void GetPlayerMatch_AllParticipants_IncludesEachCardOnce(int participantCount)
+        public void GetPlayerMatch_AllParticipants_IncludesFortyDistinctCardsAcrossHands(int participantCount)
         {
             StartTestMatch(participantCount);
 
             PlayerMatchSnapshot[] snapshots = _startContext.ParticipantUserIds.Select(id => _matchUseCase
                 .GetPlayerMatch(TestLobbyCode, id)).ToArray();
 
-            Assert.That(snapshots.SelectMany(snapshot => snapshot.OwnHandCardIds).Distinct().Count(), Is.EqualTo(40));
-        }
-
-        [TestCase(3)]
-        [TestCase(4)]
-        public void GetPlayerMatch_AllParticipants_IncludesFortyCardsAcrossOwnHands(int participantCount)
-        {
-            StartTestMatch(participantCount);
-
-            PlayerMatchSnapshot[] snapshots = _startContext.ParticipantUserIds.Select(id => _matchUseCase
-                .GetPlayerMatch(TestLobbyCode, id)).ToArray();
-
-            Assert.That(snapshots.SelectMany(snapshot => snapshot.OwnHandCardIds).Count(), Is.EqualTo(40));
+            Assert.Multiple(() =>
+            {
+                Assert.That(snapshots.SelectMany(snapshot => snapshot.OwnHandCardIds).Distinct().Count(), Is.EqualTo(40));
+                Assert.That(snapshots.SelectMany(snapshot => snapshot.OwnHandCardIds).Count(), Is.EqualTo(40));
+            });
         }
 
         [TestCase(3, 0)]
@@ -51,24 +43,7 @@ namespace Server.Application.Tests
         [TestCase(4, 1)]
         [TestCase(4, 2)]
         [TestCase(4, 3)]
-        public void GetPlayerMatch_ValidParticipant_ReturnsOnlyRequestedHand(int participantCount, int participantSeat)
-        {
-            StartTestMatch(participantCount);
-            int participantId = _startContext.ParticipantUserIds[participantSeat];
-
-            PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
-
-            Assert.That(snapshot.OwnHandCardIds, Is.EquivalentTo(_matchState.PlayerHandCardIdsBySeat[participantSeat]));
-        }
-
-        [TestCase(3, 0)]
-        [TestCase(3, 1)]
-        [TestCase(3, 2)]
-        [TestCase(4, 0)]
-        [TestCase(4, 1)]
-        [TestCase(4, 2)]
-        [TestCase(4, 3)]
-        public void GetPlayerMatch_ValidParticipant_ExposesOnlyOpponentsCardCounts(int participantCount,
+        public void GetPlayerMatch_ValidParticipant_ExposesOwnHandAndOpponentsCounts(int participantCount,
             int participantSeat)
         {
             StartTestMatch(participantCount);
@@ -76,35 +51,32 @@ namespace Server.Application.Tests
 
             PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
 
-            Assert.That(snapshot.RemainingHandCardCounts,
-                Is.EqualTo(_matchState.PlayerHandCardIdsBySeat.Select(hand => hand.Count)));
+            Assert.Multiple(() =>
+            {
+                Assert.That(snapshot.OwnHandCardIds,
+                    Is.EquivalentTo(_matchState.PlayerHandCardIdsBySeat[participantSeat]));
+                Assert.That(snapshot.RemainingHandCardCounts,
+                    Is.EqualTo(_matchState.PlayerHandCardIdsBySeat.Select(hand => hand.Count)));
+            });
         }
 
         [TestCase(3)]
         [TestCase(4)]
-        public void GetPlayerMatch_ModifiedSnapshot_DoesNotChangeAuthoritativeHand(int participantCount)
+        public void GetPlayerMatch_ModifiedSnapshot_DoesNotMutateAuthoritativeMatchState(int participantCount)
         {
             StartTestMatch(participantCount);
             int participantId = _startContext.ParticipantUserIds[0];
             PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
 
             snapshot.OwnHandCardIds[0] = -999;
-
-            Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, participantId).OwnHandCardIds,
-                Does.Not.Contain(-999));
-        }
-
-        [TestCase(3)]
-        [TestCase(4)]
-        public void GetPlayerMatch_ModifiedSnapshot_DoesNotChangeAuthoritativeParticipants(int participantCount)
-        {
-            StartTestMatch(participantCount);
-            int participantId = _startContext.ParticipantUserIds[0];
-            PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
-
             snapshot.ParticipantUserIds[0] = -999;
 
-            Assert.That(_matchState.ParticipantUserIds, Does.Not.Contain(-999));
+            Assert.Multiple(() =>
+            {
+                Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, participantId).OwnHandCardIds,
+                    Does.Not.Contain(-999));
+                Assert.That(_matchState.ParticipantUserIds, Does.Not.Contain(-999));
+            });
         }
 
         [TestCase(3)]
@@ -120,47 +92,31 @@ namespace Server.Application.Tests
 
         [TestCase(3)]
         [TestCase(4)]
-        public void StartMatch_RepeatedRequest_PreservesMatchIdentity(int participantCount)
+        public void StartMatch_RepeatedRequest_PreservesIdentityWithoutRedeal(int participantCount)
         {
             StartTestMatch(participantCount);
             Guid originalMatchId = _matchState.MatchId;
 
             Guid repeatedMatchId = _matchUseCase.StartMatch(_startContext);
 
-            Assert.That(repeatedMatchId, Is.EqualTo(originalMatchId));
-        }
-
-        [TestCase(3)]
-        [TestCase(4)]
-        public void StartMatch_RepeatedRequest_DoesNotDealAgain(int participantCount)
-        {
-            StartTestMatch(participantCount);
-            Guid originalMatchId = _matchState.MatchId;
-
-            Guid repeatedMatchId = _matchUseCase.StartMatch(_startContext);
-
-            Assert.That(_deckDealer.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                == nameof(IMissionDeckDealer.CreateMissionDeal)), Is.EqualTo(1));
+            Assert.Multiple(() =>
+            {
+                Assert.That(repeatedMatchId, Is.EqualTo(originalMatchId));
+                Assert.That(_deckDealer.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                    == nameof(IMissionDeckDealer.CreateMissionDeal)), Is.EqualTo(1));
+            });
         }
 
         [Test]
-        public void ProcessObjectiveDraftAction_InitialObjective_AcceptsInitialObjective()
+        public void ProcessObjectiveDraftAction_InitialObjective_AcceptsAndStartsPlayingPhase()
         {
-            TestDelegate prepareFirstTurn = () => PrepareFirstTurn();
+            PrepareFirstTurn();
 
-            prepareFirstTurn();
-
-            Assert.That(_draftDecision.IsAccepted, Is.True);
-        }
-
-        [Test]
-        public void ProcessObjectiveDraftAction_InitialObjective_StartsPlayingPhase()
-        {
-            TestDelegate prepareFirstTurn = () => PrepareFirstTurn();
-
-            prepareFirstTurn();
-
-            Assert.That(_matchState.MissionAttempt.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
+            Assert.Multiple(() =>
+            {
+                Assert.That(_draftDecision.IsAccepted, Is.True);
+                Assert.That(_matchState.MissionAttempt.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
+            });
         }
 
         [Test]
@@ -175,55 +131,22 @@ namespace Server.Application.Tests
         }
 
         [Test]
-        public void PlayCard_RepeatedSubmission_ReturnsOriginalAcceptance()
+        public void PlayCard_RepeatedSubmission_IsIdempotentAcrossStateAndHand()
         {
             CommittedPlayScenario scenario = CreateCommittedPlay();
 
             CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
 
-            Assert.That(repeatedDecision.IsAccepted, Is.True);
-        }
-
-        [Test]
-        public void PlayCard_RepeatedSubmission_ReturnsOriginalCommittedVersion()
-        {
-            CommittedPlayScenario scenario = CreateCommittedPlay();
-
-            CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
-
-            Assert.That(repeatedDecision.CommittedMatchStateVersion,
-                Is.EqualTo(scenario.FirstDecision.CommittedMatchStateVersion));
-        }
-
-        [Test]
-        public void PlayCard_RepeatedSubmission_DoesNotAdvanceVersionAgain()
-        {
-            CommittedPlayScenario scenario = CreateCommittedPlay();
-
-            CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
-
-            Assert.That(_matchState.MatchStateVersion, Is.EqualTo(scenario.Snapshot.MatchStateVersion + 1));
-        }
-
-        [Test]
-        public void PlayCard_RepeatedSubmission_DoesNotDuplicateTableCard()
-        {
-            CommittedPlayScenario scenario = CreateCommittedPlay();
-
-            CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
-
-            Assert.That(_matchState.CurrentTrickCardPlays.Count, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void PlayCard_RepeatedSubmission_RemovesOneCardOnly()
-        {
-            CommittedPlayScenario scenario = CreateCommittedPlay();
-
-            CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
-
-            Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, scenario.PlayerId).OwnHandCardIds.Length,
-                Is.EqualTo(scenario.Snapshot.OwnHandCardIds.Length - 1));
+            Assert.Multiple(() =>
+            {
+                Assert.That(repeatedDecision.IsAccepted, Is.True);
+                Assert.That(repeatedDecision.CommittedMatchStateVersion,
+                    Is.EqualTo(scenario.FirstDecision.CommittedMatchStateVersion));
+                Assert.That(_matchState.MatchStateVersion, Is.EqualTo(scenario.Snapshot.MatchStateVersion + 1));
+                Assert.That(_matchState.CurrentTrickCardPlays.Count, Is.EqualTo(1));
+                Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, scenario.PlayerId).OwnHandCardIds.Length,
+                    Is.EqualTo(scenario.Snapshot.OwnHandCardIds.Length - 1));
+            });
         }
 
         [Test]
@@ -239,7 +162,7 @@ namespace Server.Application.Tests
         }
 
         [Test]
-        public void PlayCard_ForgedCard_RejectsMissingCard()
+        public void PlayCard_ForgedCard_RejectsWithoutMutatingStateOrTable()
         {
             PlayerMatchSnapshot snapshot = PrepareFirstTurn();
             CardPlaySubmission submission = CreateSubmission(snapshot);
@@ -247,31 +170,12 @@ namespace Server.Application.Tests
 
             CardPlayDecision decision = _matchUseCase.PlayCard(submission, snapshot.CurrentTurnPlayerUserId);
 
-            Assert.That(decision.RejectionReason, Is.EqualTo(MatchRejectionReason.CardNotInHand));
-        }
-
-        [Test]
-        public void PlayCard_ForgedCard_PreservesStateVersion()
-        {
-            PlayerMatchSnapshot snapshot = PrepareFirstTurn();
-            CardPlaySubmission submission = CreateSubmission(snapshot);
-            submission.CardId = -1;
-
-            CardPlayDecision decision = _matchUseCase.PlayCard(submission, snapshot.CurrentTurnPlayerUserId);
-
-            Assert.That(_matchState.MatchStateVersion, Is.EqualTo(snapshot.MatchStateVersion));
-        }
-
-        [Test]
-        public void PlayCard_ForgedCard_DoesNotAddTableCard()
-        {
-            PlayerMatchSnapshot snapshot = PrepareFirstTurn();
-            CardPlaySubmission submission = CreateSubmission(snapshot);
-            submission.CardId = -1;
-
-            CardPlayDecision decision = _matchUseCase.PlayCard(submission, snapshot.CurrentTurnPlayerUserId);
-
-            Assert.That(_matchState.CurrentTrickCardPlays, Is.Empty);
+            Assert.Multiple(() =>
+            {
+                Assert.That(decision.RejectionReason, Is.EqualTo(MatchRejectionReason.CardNotInHand));
+                Assert.That(_matchState.MatchStateVersion, Is.EqualTo(snapshot.MatchStateVersion));
+                Assert.That(_matchState.CurrentTrickCardPlays, Is.Empty);
+            });
         }
 
         private void StartTestMatch(int participantCount)

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Net.Mail;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -117,7 +118,10 @@ namespace Server.Infrastructure.Email.Tests.AccountCredentials
                 VerificationCode = VerificationCode
             };
 
-            using (MailMessage composed = TransactionalEmailComposer.Compose(message, SenderEmail))
+            Type composerType = typeof(SmtpDeliveryOptions).Assembly
+                .GetType("Infrastructure.Email.TransactionalEmailComposer", true);
+            MethodInfo composeMethod = composerType.GetMethod("Compose", BindingFlags.Static | BindingFlags.NonPublic);
+            using (MailMessage composed = (MailMessage)composeMethod.Invoke(null, new object[] { message, SenderEmail }))
             {
                 bool isValid = !string.IsNullOrWhiteSpace(composed.Subject) &&
                     composed.Body.Contains(VerificationCode) &&
@@ -163,8 +167,13 @@ namespace Server.Infrastructure.Email.Tests.AccountCredentials
             logger.When(item => item.Warning(Arg.Any<string>(), Arg.Any<object[]>())).Do(_ => warned.Set());
             logger.When(item => item.Warning(Arg.Any<string>())).Do(_ => warned.Set());
 
-            using (SmtpTransactionalEmailSender sender = new SmtpTransactionalEmailSender(
-                options, logger, _ => throw failure))
+            Action<TransactionalEmailMessage> submit = _ => throw failure;
+            using (SmtpTransactionalEmailSender sender = (SmtpTransactionalEmailSender)Activator.CreateInstance(
+                typeof(SmtpTransactionalEmailSender),
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                null,
+                new object[] { options, logger, submit },
+                null))
             {
                 sender.TryEnqueue(new TransactionalEmailMessage
                 {

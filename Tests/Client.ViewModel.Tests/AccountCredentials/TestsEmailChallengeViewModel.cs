@@ -22,7 +22,7 @@ namespace Client.ViewModel.Tests
         [TestCase("ConnectionTimeout", true)]
         [TestCase("ClientConfigurationInvalid", true)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCodeCommand_RejectedCode_ShowsRejectedCodeFeedback(string status, bool canRetry)
+        public void ConfirmCodeCommand_RejectedCode_AppliesPolicyAndFeedback(string status, bool canRetry)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -30,7 +30,12 @@ namespace Client.ViewModel.Tests
 
                 viewModel.ConfirmCodeCommand.Execute(null);
 
-                Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_" + status));
+                Assert.Multiple(() =>
+                {
+                    Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_" + status));
+                    Assert.That(viewModel.ConfirmCodeCommand.CanExecute(null), Is.EqualTo(canRetry));
+                    Assert.That(viewModel.HasEmailBeenVerified, Is.False);
+                });
             }
         }
 
@@ -43,49 +48,7 @@ namespace Client.ViewModel.Tests
         [TestCase("ConnectionTimeout", true)]
         [TestCase("ClientConfigurationInvalid", true)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCodeCommand_RejectedCode_AppliesRetryPolicy(string status, bool canRetry)
-        {
-            using (EmailChallengeViewModel viewModel = CreateModel(status))
-            {
-                viewModel.VerificationCode = "123456";
-
-                viewModel.ConfirmCodeCommand.Execute(null);
-
-                Assert.That(viewModel.ConfirmCodeCommand.CanExecute(null), Is.EqualTo(canRetry));
-            }
-        }
-
-        [TestCase("InvalidCode", true)]
-        [TestCase("CodeExpired", false)]
-        [TestCase("CodeUnavailable", false)]
-        [TestCase("AttemptsExceeded", false)]
-        [TestCase("Unavailable", true)]
-        [TestCase("ConnectionFailed", true)]
-        [TestCase("ConnectionTimeout", true)]
-        [TestCase("ClientConfigurationInvalid", true)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCodeCommand_RejectedCode_DoesNotVerifyEmail(string status, bool canRetry)
-        {
-            using (EmailChallengeViewModel viewModel = CreateModel(status))
-            {
-                viewModel.VerificationCode = "123456";
-
-                viewModel.ConfirmCodeCommand.Execute(null);
-
-                Assert.That(viewModel.HasEmailBeenVerified, Is.False);
-            }
-        }
-
-        [TestCase("InvalidCode", true)]
-        [TestCase("CodeExpired", false)]
-        [TestCase("CodeUnavailable", false)]
-        [TestCase("AttemptsExceeded", false)]
-        [TestCase("Unavailable", true)]
-        [TestCase("ConnectionFailed", true)]
-        [TestCase("ConnectionTimeout", true)]
-        [TestCase("ClientConfigurationInvalid", true)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ResendCodeCommand_RejectedCode_AllowsNewConfirmation(string status, bool canRetry)
+        public void ResendCodeCommand_RejectedCode_AllowsNewConfirmationAndShowsFeedback(string status, bool canRetry)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -95,30 +58,11 @@ namespace Client.ViewModel.Tests
 
                 viewModel.VerificationCode = "654321";
 
-                Assert.That(viewModel.ConfirmCodeCommand.CanExecute(null), Is.True);
-            }
-        }
-
-        [TestCase("InvalidCode", true)]
-        [TestCase("CodeExpired", false)]
-        [TestCase("CodeUnavailable", false)]
-        [TestCase("AttemptsExceeded", false)]
-        [TestCase("Unavailable", true)]
-        [TestCase("ConnectionFailed", true)]
-        [TestCase("ConnectionTimeout", true)]
-        [TestCase("ClientConfigurationInvalid", true)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ResendCodeCommand_RejectedCode_ShowsResendFeedback(string status, bool canRetry)
-        {
-            using (EmailChallengeViewModel viewModel = CreateModel(status))
-            {
-                viewModel.VerificationCode = "123456";
-                viewModel.ConfirmCodeCommand.Execute(null);
-                viewModel.ResendCodeCommand.Execute(null);
-
-                viewModel.VerificationCode = "654321";
-
-                Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_ResendRequested"));
+                Assert.Multiple(() =>
+                {
+                    Assert.That(viewModel.ConfirmCodeCommand.CanExecute(null), Is.True);
+                    Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_ResendRequested"));
+                });
             }
         }
 
@@ -137,7 +81,6 @@ namespace Client.ViewModel.Tests
                 ChallengeId = Guid.NewGuid()
             }));
             var services = new AccountCredentialUiServices
-
             {
                 Client = client,
                 GetCultureName = () => "en-US"

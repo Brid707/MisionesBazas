@@ -20,115 +20,38 @@ namespace Server.Infrastructure.Email.Tests
         [TestCase(SmtpStatusCode.GeneralFailure)]
         [TestCase(SmtpStatusCode.MailboxUnavailable)]
         [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_AcceptsFirstMessageAsync(SmtpStatusCode status)
+        public async Task TryEnqueue_SmtpFailure_QueuesProcessesSubsequentAndLogsSafelyAsync(SmtpStatusCode status)
         {
             DeliveryScenario scenario = CreateScenario(status, false);
 
             await ProcessQueuedMessagesAsync(scenario);
+            string diagnostic = GetDiagnostic(scenario.Logger);
 
-            Assert.That(scenario.IsFirstMessageQueued, Is.True);
-        }
-
-        [TestCase(SmtpStatusCode.GeneralFailure)]
-        [TestCase(SmtpStatusCode.MailboxUnavailable)]
-        [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_AcceptsSubsequentMessageAsync(SmtpStatusCode status)
-        {
-            DeliveryScenario scenario = CreateScenario(status, false);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(scenario.IsSecondMessageQueued, Is.True);
-        }
-
-        [TestCase(SmtpStatusCode.GeneralFailure)]
-        [TestCase(SmtpStatusCode.MailboxUnavailable)]
-        [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_CompletesWorkerAsync(SmtpStatusCode status)
-        {
-            DeliveryScenario scenario = CreateScenario(status, false);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(scenario.HasWorkerCompleted, Is.True);
-        }
-
-        [TestCase(SmtpStatusCode.GeneralFailure)]
-        [TestCase(SmtpStatusCode.MailboxUnavailable)]
-        [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_AttemptsBothMessagesAsync(SmtpStatusCode status)
-        {
-            DeliveryScenario scenario = CreateScenario(status, false);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(scenario.AttemptCount, Is.EqualTo(2));
-        }
-
-        [TestCase(SmtpStatusCode.GeneralFailure)]
-        [TestCase(SmtpStatusCode.MailboxUnavailable)]
-        [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_RecordsFailureWithoutStoppingWorkerAsync(SmtpStatusCode status)
-        {
-            DeliveryScenario scenario = CreateScenario(status, false);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(scenario.Logger.ReceivedCalls().Count(), Is.EqualTo(2));
-        }
-
-        [TestCase(SmtpStatusCode.GeneralFailure)]
-        [TestCase(SmtpStatusCode.MailboxUnavailable)]
-        [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_DoesNotLogRecipientAsync(SmtpStatusCode status)
-        {
-            DeliveryScenario scenario = CreateScenario(status, false);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(GetDiagnostic(scenario.Logger), Does.Not.Contain("sensitive@example.com"));
-        }
-
-        [TestCase(SmtpStatusCode.GeneralFailure)]
-        [TestCase(SmtpStatusCode.MailboxUnavailable)]
-        [TestCase(SmtpStatusCode.ClientNotPermitted)]
-        public async Task TryEnqueue_SmtpFailure_DoesNotLogVerificationCodeAsync(SmtpStatusCode status)
-        {
-            DeliveryScenario scenario = CreateScenario(status, false);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(GetDiagnostic(scenario.Logger), Does.Not.Contain("123456"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(scenario.IsFirstMessageQueued, Is.True);
+                Assert.That(scenario.IsSecondMessageQueued, Is.True);
+                Assert.That(scenario.HasWorkerCompleted, Is.True);
+                Assert.That(scenario.AttemptCount, Is.EqualTo(2));
+                Assert.That(scenario.Logger.ReceivedCalls().Count(), Is.EqualTo(2));
+                Assert.That(diagnostic, Does.Not.Contain("sensitive@example.com"));
+                Assert.That(diagnostic, Does.Not.Contain("123456"));
+            });
         }
 
         [Test]
-        public async Task TryEnqueue_SuppressedRequest_AcceptsSuppressedMessageAsync()
+        public async Task TryEnqueue_SuppressedRequest_AcceptsAndCompletesWithoutSendingAsync()
         {
             DeliveryScenario scenario = CreateScenario(SmtpStatusCode.GeneralFailure, true);
 
             await ProcessQueuedMessagesAsync(scenario);
 
-            Assert.That(scenario.IsFirstMessageQueued, Is.True);
-        }
-
-        [Test]
-        public async Task TryEnqueue_SuppressedRequest_CompletesWorkerAsync()
-        {
-            DeliveryScenario scenario = CreateScenario(SmtpStatusCode.GeneralFailure, true);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(scenario.HasWorkerCompleted, Is.True);
-        }
-
-        [Test]
-        public async Task TryEnqueue_SuppressedRequest_DoesNotSendEmailAsync()
-        {
-            DeliveryScenario scenario = CreateScenario(SmtpStatusCode.GeneralFailure, true);
-
-            await ProcessQueuedMessagesAsync(scenario);
-
-            Assert.That(scenario.AttemptCount, Is.Zero);
+            Assert.Multiple(() =>
+            {
+                Assert.That(scenario.IsFirstMessageQueued, Is.True);
+                Assert.That(scenario.HasWorkerCompleted, Is.True);
+                Assert.That(scenario.AttemptCount, Is.Zero);
+            });
         }
 
         private static TransactionalEmailMessage CreateMessage(bool shouldSuppressDelivery)

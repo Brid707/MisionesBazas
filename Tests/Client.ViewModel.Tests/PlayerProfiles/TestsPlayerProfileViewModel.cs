@@ -15,7 +15,7 @@ namespace Client.ViewModel.Tests
         [TestCase(PlayerProfileFailureReason.ProfileNotFound)]
         [TestCase(PlayerProfileFailureReason.ProfileUnavailable)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ReloadFailure_ClearsPreviousDetailsAsync(
+        public async Task LoadPublicProfileAsync_ReloadFailure_ClearsStateUnregistersPhotoAndShowsFeedbackAsync(
             PlayerProfileFailureReason reason)
         {
             ProfileScenario scenario = CreateScenario();
@@ -30,100 +30,15 @@ namespace Client.ViewModel.Tests
 
                 await scenario.Model.LoadPublicProfileAsync();
 
-                Assert.That(scenario.Model.ProfileDetails, Is.Null);
-            }
-        }
-
-        [TestCase(PlayerProfileFailureReason.AccessDenied)]
-        [TestCase(PlayerProfileFailureReason.ProfileNotFound)]
-        [TestCase(PlayerProfileFailureReason.ProfileUnavailable)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ReloadFailure_ClearsPreviousImageAsync(
-            PlayerProfileFailureReason reason)
-        {
-            ProfileScenario scenario = CreateScenario();
-            using (scenario.Model)
-            {
-                await scenario.Model.LoadPublicProfileAsync();
-                scenario.Client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(Task
-                    .FromResult(new PlayerProfileClientResult
+                Assert.Multiple(() =>
                 {
-                    FailureReason = reason
-                }));
-
-                await scenario.Model.LoadPublicProfileAsync();
-
-                Assert.That(scenario.Model.ProfileImage, Is.Null);
-            }
-        }
-
-        [TestCase(PlayerProfileFailureReason.AccessDenied)]
-        [TestCase(PlayerProfileFailureReason.ProfileNotFound)]
-        [TestCase(PlayerProfileFailureReason.ProfileUnavailable)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ReloadFailure_SelectsFailureFeedbackAsync(
-            PlayerProfileFailureReason reason)
-        {
-            ProfileScenario scenario = CreateScenario();
-            using (scenario.Model)
-            {
-                await scenario.Model.LoadPublicProfileAsync();
-                scenario.Client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(Task
-                    .FromResult(new PlayerProfileClientResult
-                {
-                    FailureReason = reason
-                }));
-
-                await scenario.Model.LoadPublicProfileAsync();
-
-                Assert.That(scenario.Model.FeedbackResourceKey, Is.EqualTo("Profile_Error_" + reason));
-            }
-        }
-
-        [TestCase(PlayerProfileFailureReason.AccessDenied)]
-        [TestCase(PlayerProfileFailureReason.ProfileNotFound)]
-        [TestCase(PlayerProfileFailureReason.ProfileUnavailable)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ReloadFailure_AllowsManualReloadAsync(
-            PlayerProfileFailureReason reason)
-        {
-            ProfileScenario scenario = CreateScenario();
-            using (scenario.Model)
-            {
-                await scenario.Model.LoadPublicProfileAsync();
-                scenario.Client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(Task
-                    .FromResult(new PlayerProfileClientResult
-                {
-                    FailureReason = reason
-                }));
-
-                await scenario.Model.LoadPublicProfileAsync();
-
-                Assert.That(scenario.Model.ReloadProfileCommand.CanExecute(null), Is.True);
-            }
-        }
-
-        [TestCase(PlayerProfileFailureReason.AccessDenied)]
-        [TestCase(PlayerProfileFailureReason.ProfileNotFound)]
-        [TestCase(PlayerProfileFailureReason.ProfileUnavailable)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ReloadFailure_UnregistersPreviousPhotoAsync(
-            PlayerProfileFailureReason reason)
-        {
-            ProfileScenario scenario = CreateScenario();
-            using (scenario.Model)
-            {
-                await scenario.Model.LoadPublicProfileAsync();
-                scenario.Client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(Task
-                    .FromResult(new PlayerProfileClientResult
-                {
-                    FailureReason = reason
-                }));
-
-                await scenario.Model.LoadPublicProfileAsync();
-
-                Assert.That(scenario.Cache.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                    == nameof(IProfileImageCache.UnregisterPlayer)), Is.EqualTo(1));
+                    Assert.That(scenario.Model.ProfileDetails, Is.Null);
+                    Assert.That(scenario.Model.ProfileImage, Is.Null);
+                    Assert.That(scenario.Model.FeedbackResourceKey, Is.EqualTo("Profile_Error_" + reason));
+                    Assert.That(scenario.Model.ReloadProfileCommand.CanExecute(null), Is.True);
+                    Assert.That(scenario.Cache.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                        == nameof(IProfileImageCache.UnregisterPlayer)), Is.EqualTo(1));
+                });
             }
         }
 
@@ -134,7 +49,6 @@ namespace Client.ViewModel.Tests
             ProfileScenario scenario = CreateScenario();
             using (scenario.Model)
             {
-
                 await scenario.Model.LoadPublicProfileAsync();
 
                 Assert.That(scenario.Model.ProfileDetails, Is.Not.Null);
@@ -143,78 +57,38 @@ namespace Client.ViewModel.Tests
 
         [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ClosedDuringLoad_BlocksReloadWhileLoadingAsync()
+        public async Task LoadPublicProfileAsync_ClosedDuringLoad_IgnoresLateResponseAsync()
         {
             ProfileScenario scenario = CreateScenario();
 
             bool canReloadWhileLoading = await CloseDuringLoadAsync(scenario);
 
-            Assert.That(canReloadWhileLoading, Is.False);
+            Assert.Multiple(() =>
+            {
+                Assert.That(canReloadWhileLoading, Is.False);
+                Assert.That(scenario.Model.ProfileDetails, Is.Null);
+                Assert.That(scenario.Model.ProfileImage, Is.Null);
+                Assert.That(scenario.Cache.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                    == nameof(IProfileImageCache.RegisterPlayer)), Is.Zero);
+            });
         }
 
         [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ClosedDuringLoad_DoesNotApplyLateDetailsAsync()
-        {
-            ProfileScenario scenario = CreateScenario();
-
-            bool canReloadWhileLoading = await CloseDuringLoadAsync(scenario);
-
-            Assert.That(scenario.Model.ProfileDetails, Is.Null);
-        }
-
-        [Test]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ClosedDuringLoad_DoesNotApplyLatePhotoAsync()
-        {
-            ProfileScenario scenario = CreateScenario();
-
-            bool canReloadWhileLoading = await CloseDuringLoadAsync(scenario);
-
-            Assert.That(scenario.Model.ProfileImage, Is.Null);
-        }
-
-        [Test]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_ClosedDuringLoad_DoesNotRegisterLatePhotoAsync()
-        {
-            ProfileScenario scenario = CreateScenario();
-
-            bool canReloadWhileLoading = await CloseDuringLoadAsync(scenario);
-
-            Assert.That(scenario.Cache.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                == nameof(IProfileImageCache.RegisterPlayer)), Is.Zero);
-        }
-
-        [Test]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_EmptyResponse_ShowsUnavailableFeedbackAsync()
+        public async Task LoadPublicProfileAsync_EmptyResponse_ShowsUnavailableAndReleasesBusyAsync()
         {
             ProfileScenario scenario = CreateScenario();
             scenario.Client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(Task
                 .FromResult<PlayerProfileClientResult>(null));
             using (scenario.Model)
             {
-
                 await scenario.Model.LoadPublicProfileAsync();
 
-                Assert.That(scenario.Model.FeedbackResourceKey, Is.EqualTo("Profile_Error_ProfileUnavailable"));
-            }
-        }
-
-        [Test]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public async Task LoadPublicProfileAsync_EmptyResponse_ReleasesBusyStateAsync()
-        {
-            ProfileScenario scenario = CreateScenario();
-            scenario.Client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(Task
-                .FromResult<PlayerProfileClientResult>(null));
-            using (scenario.Model)
-            {
-
-                await scenario.Model.LoadPublicProfileAsync();
-
-                Assert.That(scenario.Model.IsBusy, Is.False);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(scenario.Model.FeedbackResourceKey, Is.EqualTo("Profile_Error_ProfileUnavailable"));
+                    Assert.That(scenario.Model.IsBusy, Is.False);
+                });
             }
         }
 
@@ -250,7 +124,6 @@ namespace Client.ViewModel.Tests
                 }
             }));
             return new ProfileScenario
-
             {
                 Client = client,
                 Cache = cache,

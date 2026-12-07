@@ -19,186 +19,50 @@ namespace Client.ViewModel.Tests
         [TestCase("ConnectionTimeout", false)]
         [TestCase("ClientConfigurationInvalid", false)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_ReportsPasswordUpdatedState(string status, bool hasSucceeded)
+        public void ConfirmCommand_DefiniteOutcome_UpdatesStateAndFeedback(string status, bool hasSucceeded)
         {
             IAccountCredentialClient client = CreateClient(status);
             using (AccountPasswordEntryViewModel model = CreateModel(client, true))
             {
-
                 model.ConfirmCommand.Execute(null);
 
-                Assert.That(model.HasPasswordBeenUpdated, Is.EqualTo(hasSucceeded));
-            }
-        }
-
-        [TestCase("PasswordUpdated", true)]
-        [TestCase("NotAllowed", false)]
-        [TestCase("Unavailable", false)]
-        [TestCase("ConnectionFailed", false)]
-        [TestCase("ConnectionTimeout", false)]
-        [TestCase("ClientConfigurationInvalid", false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_ReportsSignInRequirement(string status, bool hasSucceeded)
-        {
-            IAccountCredentialClient client = CreateClient(status);
-            using (AccountPasswordEntryViewModel model = CreateModel(client, true))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.IsSignInRequired, Is.EqualTo(hasSucceeded));
-            }
-        }
-
-        [TestCase("PasswordUpdated", true)]
-        [TestCase("NotAllowed", false)]
-        [TestCase("Unavailable", false)]
-        [TestCase("ConnectionFailed", false)]
-        [TestCase("ConnectionTimeout", false)]
-        [TestCase("ClientConfigurationInvalid", false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_DoesNotReportUnconfirmedSave(string status, bool hasSucceeded)
-        {
-            IAccountCredentialClient client = CreateClient(status);
-            using (AccountPasswordEntryViewModel model = CreateModel(client, true))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.IsPasswordUpdateUnconfirmed, Is.False);
-            }
-        }
-
-        [TestCase("PasswordUpdated", true)]
-        [TestCase("NotAllowed", false)]
-        [TestCase("Unavailable", false)]
-        [TestCase("ConnectionFailed", false)]
-        [TestCase("ConnectionTimeout", false)]
-        [TestCase("ClientConfigurationInvalid", false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_SelectsOutcomeFeedback(string status, bool hasSucceeded)
-        {
-            IAccountCredentialClient client = CreateClient(status);
-            using (AccountPasswordEntryViewModel model = CreateModel(client, true))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.FeedbackResourceKey, Is.EqualTo("Credential_" + status));
+                Assert.Multiple(() =>
+                {
+                    Assert.That(model.HasPasswordBeenUpdated, Is.EqualTo(hasSucceeded));
+                    Assert.That(model.IsSignInRequired, Is.EqualTo(hasSucceeded));
+                    Assert.That(model.IsPasswordUpdateUnconfirmed, Is.False);
+                    Assert.That(model.FeedbackResourceKey, Is.EqualTo("Credential_" + status));
+                });
             }
         }
 
         [TestCase(true)]
         [TestCase(false)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_ReportsUnconfirmedSave(bool isCurrentPasswordRequired)
-        {
-            IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
-            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.IsPasswordUpdateUnconfirmed, Is.True);
-            }
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_DoesNotReportSuccessfulUpdate(bool isCurrentPasswordRequired)
-        {
-            IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
-            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.HasPasswordBeenUpdated, Is.False);
-            }
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_RequiresSignIn(bool isCurrentPasswordRequired)
-        {
-            IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
-            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.IsSignInRequired, Is.True);
-            }
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_ClearsCurrentPassword(bool isCurrentPasswordRequired)
-        {
-            IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
-            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.CurrentPassword, Is.Empty);
-            }
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_ClearsNewPassword(bool isCurrentPasswordRequired)
-        {
-            IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
-            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.NewPassword, Is.Empty);
-            }
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_ClearsPasswordConfirmation(bool isCurrentPasswordRequired)
-        {
-            IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
-            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
-            {
-
-                model.ConfirmCommand.Execute(null);
-
-                Assert.That(model.ConfirmPassword, Is.Empty);
-            }
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_BlocksResubmission(bool isCurrentPasswordRequired)
+        public void ConfirmCommand_UnconfirmedResult_ClearsPasswordsAndRequiresSignIn(bool isCurrentPasswordRequired)
         {
             IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
-                model.NewPassword = "AnotherPass1!";
 
-                model.ConfirmPassword = model.NewPassword;
-
-                Assert.That(model.ConfirmCommand.CanExecute(null), Is.False);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(model.IsPasswordUpdateUnconfirmed, Is.True);
+                    Assert.That(model.HasPasswordBeenUpdated, Is.False);
+                    Assert.That(model.IsSignInRequired, Is.True);
+                    Assert.That(model.CurrentPassword, Is.Empty);
+                    Assert.That(model.NewPassword, Is.Empty);
+                    Assert.That(model.ConfirmPassword, Is.Empty);
+                });
             }
         }
 
         [TestCase(true)]
         [TestCase(false)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_UnconfirmedResult_DoesNotResendPassword(bool isCurrentPasswordRequired)
+        public void ConfirmCommand_UnconfirmedResult_BlocksResubmissionAndDoesNotResend(
+            bool isCurrentPasswordRequired)
         {
             IAccountCredentialClient client = CreateClient("PasswordUpdateUnconfirmed");
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
@@ -207,10 +71,15 @@ namespace Client.ViewModel.Tests
                 model.NewPassword = "AnotherPass1!";
                 model.ConfirmPassword = model.NewPassword;
 
+                bool canExecuteAfterUpdate = model.ConfirmCommand.CanExecute(null);
                 model.ConfirmCommand.Execute(null);
 
-                Assert.That(client.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                    == nameof(IAccountCredentialClient.ExecuteAsync)), Is.EqualTo(1));
+                Assert.Multiple(() =>
+                {
+                    Assert.That(canExecuteAfterUpdate, Is.False);
+                    Assert.That(client.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                        == nameof(IAccountCredentialClient.ExecuteAsync)), Is.EqualTo(1));
+                });
             }
         }
 
@@ -229,13 +98,12 @@ namespace Client.ViewModel.Tests
             bool isCurrentPasswordRequired)
         {
             var services = new AccountCredentialUiServices
-
             {
                 Client = client
             };
             AccountPasswordEntryViewModel model = isCurrentPasswordRequired
-            ? (AccountPasswordEntryViewModel)new ChangePasswordViewModel(
-                services) : new PasswordResetViewModel(services, "opaque-permission");
+                ? (AccountPasswordEntryViewModel)new ChangePasswordViewModel(services)
+                : new PasswordResetViewModel(services, "opaque-permission");
             model.CurrentPassword = "PreviousPass1!";
             model.NewPassword = "ValidPass1!";
             model.ConfirmPassword = model.NewPassword;

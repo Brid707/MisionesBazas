@@ -604,32 +604,42 @@ namespace Client.ViewModel.Tests.Match
             }
         }
 
-        [TestCase(MissionObjectiveToken.None, MissionObjectiveTokenKind.None)]
-        [TestCase(MissionObjectiveToken.OrderOne, MissionObjectiveTokenKind.OrderOne)]
-        [TestCase(MissionObjectiveToken.OrderTwo, MissionObjectiveTokenKind.OrderTwo)]
-        [TestCase(MissionObjectiveToken.OrderThree, MissionObjectiveTokenKind.OrderThree)]
-        [TestCase(MissionObjectiveToken.OrderFour, MissionObjectiveTokenKind.OrderFour)]
-        [TestCase(MissionObjectiveToken.OrderFive, MissionObjectiveTokenKind.OrderFive)]
-        [TestCase(MissionObjectiveToken.ArrowOne, MissionObjectiveTokenKind.ArrowOne)]
-        [TestCase(MissionObjectiveToken.ArrowTwo, MissionObjectiveTokenKind.ArrowTwo)]
-        [TestCase(MissionObjectiveToken.ArrowThree, MissionObjectiveTokenKind.ArrowThree)]
-        [TestCase(MissionObjectiveToken.ArrowFour, MissionObjectiveTokenKind.ArrowFour)]
-        [TestCase(MissionObjectiveToken.Omega, MissionObjectiveTokenKind.Omega)]
-        public void MissionObjectiveViewModel_TokenMapping_MapsExpectedTokenKind(
-            MissionObjectiveToken sourceToken, MissionObjectiveTokenKind expectedKind)
+        [Test]
+        public void MissionObjectiveViewModel_TokenMapping_MapsAllExpectedTokenKinds()
         {
-            MissionObjectiveSnapshot snapshot = new MissionObjectiveSnapshot
+            (MissionObjectiveToken Source, MissionObjectiveTokenKind Expected)[] cases =
             {
-                MissionObjectiveId = Guid.NewGuid(),
-                CardId = DiamondOneCardId,
-                Token = sourceToken,
-                Status = MissionObjectiveStatus.Completed,
-                CompletedAtTrickNumber = TrickNumberTwo
+                (MissionObjectiveToken.None, MissionObjectiveTokenKind.None),
+                (MissionObjectiveToken.OrderOne, MissionObjectiveTokenKind.OrderOne),
+                (MissionObjectiveToken.OrderTwo, MissionObjectiveTokenKind.OrderTwo),
+                (MissionObjectiveToken.OrderThree, MissionObjectiveTokenKind.OrderThree),
+                (MissionObjectiveToken.OrderFour, MissionObjectiveTokenKind.OrderFour),
+                (MissionObjectiveToken.OrderFive, MissionObjectiveTokenKind.OrderFive),
+                (MissionObjectiveToken.ArrowOne, MissionObjectiveTokenKind.ArrowOne),
+                (MissionObjectiveToken.ArrowTwo, MissionObjectiveTokenKind.ArrowTwo),
+                (MissionObjectiveToken.ArrowThree, MissionObjectiveTokenKind.ArrowThree),
+                (MissionObjectiveToken.ArrowFour, MissionObjectiveTokenKind.ArrowFour),
+                (MissionObjectiveToken.Omega, MissionObjectiveTokenKind.Omega)
             };
 
-            MissionObjectiveViewModel viewModel = new MissionObjectiveViewModel(snapshot);
+            Assert.Multiple(() =>
+            {
+                foreach ((MissionObjectiveToken sourceToken, MissionObjectiveTokenKind expectedKind) in cases)
+                {
+                    MissionObjectiveSnapshot snapshot = new MissionObjectiveSnapshot
+                    {
+                        MissionObjectiveId = Guid.NewGuid(),
+                        CardId = DiamondOneCardId,
+                        Token = sourceToken,
+                        Status = MissionObjectiveStatus.Completed,
+                        CompletedAtTrickNumber = TrickNumberTwo
+                    };
 
-            Assert.That(viewModel.Token, Is.EqualTo(expectedKind));
+                    MissionObjectiveViewModel viewModel = new MissionObjectiveViewModel(snapshot);
+
+                    Assert.That(viewModel.Token, Is.EqualTo(expectedKind), sourceToken.ToString());
+                }
+            });
         }
 
         [Test]

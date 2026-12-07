@@ -36,7 +36,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
 
         [TestCase(80, 40)]
         [TestCase(40, 80)]
-        public void NormalizeProfileImage_ValidOrientation_UsesConfiguredWidth(int width, int height)
+        public void NormalizeProfileImage_ValidOrientation_ProducesBoundedSquarePng(int width, int height)
         {
             byte[] selectedImage = CreatePng(width, height);
 
@@ -45,49 +45,14 @@ namespace Server.Infrastructure.ProfileImages.Tests
             using (var normalizedStream = new MemoryStream(normalizedBytes))
             using (Image normalizedImage = Image.FromStream(normalizedStream))
             {
-                Assert.That(normalizedImage.Width, Is.EqualTo(ProfileImageLimits.OutputPixelSize));
+                Assert.Multiple(() =>
+                {
+                    Assert.That(normalizedImage.Width, Is.EqualTo(ProfileImageLimits.OutputPixelSize));
+                    Assert.That(normalizedImage.Height, Is.EqualTo(ProfileImageLimits.OutputPixelSize));
+                    Assert.That(normalizedImage.RawFormat.Guid, Is.EqualTo(ImageFormat.Png.Guid));
+                    Assert.That(normalizedBytes.Length, Is.LessThanOrEqualTo(ProfileImageLimits.MaximumStoredImageBytes));
+                });
             }
-        }
-
-        [TestCase(80, 40)]
-        [TestCase(40, 80)]
-        public void NormalizeProfileImage_ValidOrientation_UsesConfiguredHeight(int width, int height)
-        {
-            byte[] selectedImage = CreatePng(width, height);
-
-            byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
-
-            using (var normalizedStream = new MemoryStream(normalizedBytes))
-            using (Image normalizedImage = Image.FromStream(normalizedStream))
-            {
-                Assert.That(normalizedImage.Height, Is.EqualTo(ProfileImageLimits.OutputPixelSize));
-            }
-        }
-
-        [TestCase(80, 40)]
-        [TestCase(40, 80)]
-        public void NormalizeProfileImage_ValidOrientation_ProducesPng(int width, int height)
-        {
-            byte[] selectedImage = CreatePng(width, height);
-
-            byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
-
-            using (var normalizedStream = new MemoryStream(normalizedBytes))
-            using (Image normalizedImage = Image.FromStream(normalizedStream))
-            {
-                Assert.That(normalizedImage.RawFormat.Guid, Is.EqualTo(ImageFormat.Png.Guid));
-            }
-        }
-
-        [TestCase(80, 40)]
-        [TestCase(40, 80)]
-        public void NormalizeProfileImage_ValidOrientation_RespectsStoredByteLimit(int width, int height)
-        {
-            byte[] selectedImage = CreatePng(width, height);
-
-            byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
-
-            Assert.That(normalizedBytes.Length, Is.LessThanOrEqualTo(ProfileImageLimits.MaximumStoredImageBytes));
         }
 
         private static byte[] CreatePng(int width, int height)

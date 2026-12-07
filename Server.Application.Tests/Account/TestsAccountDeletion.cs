@@ -116,40 +116,10 @@ namespace Server.Application.Tests
         }
 
         [Test]
-        public void DeleteOwnAccount_CommittedDeletion_RevokesSessions()
+        public void DeleteOwnAccount_CommittedDeletion_CleansUpSessionsChallengesTokensAndPublishes()
         {
-            int expectedAccountUserId = AccountUserId;
-
-            _useCase.DeleteOwnAccount(_request);
-
-            Assert.That(_dependencies.AccountAccess.ReceivedCalls().Count(call =>
-                call.GetMethodInfo().Name == nameof(IAccountAccessPolicy.RevokeAccountSessions) &&
-                (int)call.GetArguments()[0] == expectedAccountUserId), Is.EqualTo(1));
-        }
-
-        [Test]
-        public void DeleteOwnAccount_CommittedDeletion_ConsumesOwnChallenges()
-        {
-            AccountEmailChallengeState challenge = AddChallenge(AccountUserId);
-
-            _useCase.DeleteOwnAccount(_request);
-
-            Assert.That(challenge.IsConsumed, Is.True);
-        }
-
-        [Test]
-        public void DeleteOwnAccount_CommittedDeletion_PreservesOtherChallenges()
-        {
-            AccountEmailChallengeState challenge = AddChallenge(OtherAccountUserId);
-
-            _useCase.DeleteOwnAccount(_request);
-
-            Assert.That(challenge.IsConsumed, Is.False);
-        }
-
-        [Test]
-        public void DeleteOwnAccount_CommittedDeletion_RemovesResetAuthorizations()
-        {
+            AccountEmailChallengeState ownChallenge = AddChallenge(AccountUserId);
+            AccountEmailChallengeState otherChallenge = AddChallenge(OtherAccountUserId);
             _dependencies.Challenges.ExecuteUnderStateLock(() =>
                 _dependencies.Challenges.AddResetAuthorization("fixture-reset",
                     new AccountPasswordResetAuthorizationState
@@ -157,15 +127,6 @@ namespace Server.Application.Tests
                     AccountUserId = AccountUserId,
                     ExpiresAtUtc = DateTime.UtcNow.AddMinutes(5)
                 }));
-
-            _useCase.DeleteOwnAccount(_request);
-
-            Assert.That(_dependencies.Challenges.FindResetAuthorization("fixture-reset"), Is.Null);
-        }
-
-        [Test]
-        public void DeleteOwnAccount_CommittedDeletion_PublishesAffectedAccounts()
-        {
             int[] expectedAffectedAccounts =
             {
                 OtherAccountUserId
@@ -173,8 +134,17 @@ namespace Server.Application.Tests
 
             _useCase.DeleteOwnAccount(_request);
 
-            Assert.That(_dependencies.Publisher.ReceivedCalls().Single().GetArguments()[1],
-                Is.EqualTo(expectedAffectedAccounts));
+            Assert.Multiple(() =>
+            {
+                Assert.That(_dependencies.AccountAccess.ReceivedCalls().Count(call =>
+                    call.GetMethodInfo().Name == nameof(IAccountAccessPolicy.RevokeAccountSessions) &&
+                    (int)call.GetArguments()[0] == AccountUserId), Is.EqualTo(1));
+                Assert.That(ownChallenge.IsConsumed, Is.True);
+                Assert.That(otherChallenge.IsConsumed, Is.False);
+                Assert.That(_dependencies.Challenges.FindResetAuthorization("fixture-reset"), Is.Null);
+                Assert.That(_dependencies.Publisher.ReceivedCalls().Single().GetArguments()[1],
+                    Is.EqualTo(expectedAffectedAccounts));
+            });
         }
 
         [TestCase(false, AccountDeletionStatus.Unavailable)]

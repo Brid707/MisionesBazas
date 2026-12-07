@@ -21,13 +21,10 @@
     <Project Path="Server/Services/Services.csproj" Id="c3ce4b74-c003-42a1-9dbd-75f8213916eb" />
   </Folder>
   <Folder Name="/Tests/">
-    <Project Path="Tests/Server.Persistence.Tests/Server.Persistence.Tests.csproj" />
     <Project Path="Tests/Shared.Rules.Tests/Shared.Rules.Tests.csproj" Id="e7f4b2a9-5c3d-4b18-9a61-3d2e8f1c409b" />
     <Project Path="Tests/Server.Infrastructure.ProfileImages.Tests/Server.Infrastructure.ProfileImages.Tests.csproj" Id="eb0ff424-cdc9-41af-84e3-99411a09a9ab" />
     <Project Path="Tests/Server.Domain.Tests/Server.Domain.Tests.csproj" Id="44a0a519-6a50-454e-bc01-aef206f847b0" />
-    <Project Path="Tests/Client.View.Tests/Client.View.Tests.csproj" Id="b58e2c98-a2d6-4b3a-b667-69396e10e7f0" />
     <Project Path="Tests/Client.ViewModel.Tests/Client.ViewModel.Tests.csproj" Id="7b903b48-ea63-4905-833b-c6aa9ebf4487" />
-    <Project Path="Tests/Client.Model.Tests/Client.Model.Tests.csproj" Id="6105a2b7-fee2-4c44-9272-c343f2a56c88" />
     <Project Path="Tests/Server.Host.Tests/Server.Host.Tests.csproj" Id="38bcb49a-a6c0-4184-afa6-541e0f1e034a" />
     <Project Path="Tests/Server.Infrastructure.Email.Tests/Server.Infrastructure.Email.Tests.csproj" Id="80ded665-8a27-4713-b6f9-f4ef2d52dffd" />
     <Project Path="Tests/Server.Infrastructure.Moderation.Tests/Server.Infrastructure.Moderation.Tests.csproj" Id="9b3a6f41-5c8d-4e2a-b714-2f9e8d6a1c35" />

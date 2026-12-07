@@ -24,55 +24,37 @@ namespace Server.Application.Tests
 
         [TestCase(0)]
         [TestCase(300)]
-        public void UpdateOwnBiography_ValidCapacity_ReturnsSavedText(int textLength)
+        public void UpdateOwnBiography_ValidCapacity_WritesOnceAndReturnsSavedText(int textLength)
         {
             string biography = new string('a', textLength);
             _repository.UpdateBiography(RegisteredAccountId, biography).Returns(biography);
 
             string savedBiography = _profileUseCase.UpdateOwnBiography(RegisteredAccountId, biography);
 
-            Assert.That(savedBiography, Is.EqualTo(biography));
-        }
-
-        [TestCase(0)]
-        [TestCase(300)]
-        public void UpdateOwnBiography_ValidCapacity_WritesBiographyOnce(int textLength)
-        {
-            string biography = new string('a', textLength);
-            _repository.UpdateBiography(RegisteredAccountId, biography).Returns(biography);
-
-            _profileUseCase.UpdateOwnBiography(RegisteredAccountId, biography);
-
-            Assert.That(_repository.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                == nameof(IPlayerProfileRepository.UpdateBiography)), Is.EqualTo(1));
+            Assert.Multiple(() =>
+            {
+                Assert.That(savedBiography, Is.EqualTo(biography));
+                Assert.That(_repository.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                    == nameof(IPlayerProfileRepository.UpdateBiography)), Is.EqualTo(1));
+            });
         }
 
         [TestCase("null")]
         [TestCase("control")]
         [TestCase("surrogate")]
         [TestCase("oversized")]
-        public void UpdateOwnBiography_InvalidText_RejectsInvalidText(string invalidTextKind)
+        public void UpdateOwnBiography_InvalidText_RejectsWithoutWriting(string invalidTextKind)
         {
             string biography = CreateInvalidBiography(invalidTextKind);
 
             ArgumentException failure = ExceptionCapture.Capture<ArgumentException>(()
                 => _profileUseCase.UpdateOwnBiography(RegisteredAccountId, biography));
 
-            Assert.That(failure, Is.TypeOf<ArgumentException>());
-        }
-
-        [TestCase("null")]
-        [TestCase("control")]
-        [TestCase("surrogate")]
-        [TestCase("oversized")]
-        public void UpdateOwnBiography_InvalidText_DoesNotWriteInvalidText(string invalidTextKind)
-        {
-            string biography = CreateInvalidBiography(invalidTextKind);
-
-            ExceptionCapture.Capture<ArgumentException>(()
-                => _profileUseCase.UpdateOwnBiography(RegisteredAccountId, biography));
-
-            Assert.That(_repository.ReceivedCalls(), Is.Empty);
+            Assert.Multiple(() =>
+            {
+                Assert.That(failure, Is.TypeOf<ArgumentException>());
+                Assert.That(_repository.ReceivedCalls(), Is.Empty);
+            });
         }
 
         private static string CreateInvalidBiography(string invalidTextKind)

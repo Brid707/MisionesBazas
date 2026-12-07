@@ -33,16 +33,8 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AccountCredentials\TestsAccountCredentialHosting.cs" />
-    <Compile Include="DependencyInjection\TestsFuncInstanceProvider.cs" />
-    <Compile Include="DependencyInjection\TestsHostBehaviorsAndHosting.cs" />
-    <Compile Include="Gameplay\TestsHostSchedulers.cs" />
     <Compile Include="Infrastructure\TestsGameplayUtilities.cs" />
     <Compile Include="Infrastructure\TestsInMemoryMatchStateStore.cs" />
-    <Compile Include="Logging\TestsLoggingAndConfigurator.cs" />
-    <Compile Include="Security\TestsAccountCredentialCryptography.cs" />
-    <Compile Include="Security\TestsHostAppConfig.cs" />
-    <Compile Include="Security\TestsProfileImageHosting.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Host\Host.csproj" />

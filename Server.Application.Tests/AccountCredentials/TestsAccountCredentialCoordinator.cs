@@ -37,8 +37,8 @@ namespace Server.Application.Tests
         [TestCase(true, false, false)]
         [TestCase(false, true, false)]
         [TestCase(false, false, false)]
-        public void RequestCode_QueueAdmission_ReturnsExpectedStatusForAnyAccount(bool isAccepted, bool hasAccount,
-            bool isRegistration)
+        public void RequestCode_QueueAdmission_ReturnsExpectedStatusDeliveryAndChallenge(bool isAccepted,
+            bool hasAccount, bool isRegistration)
         {
             AccountCredentialCoordinator coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
                 isRegistration);
@@ -48,54 +48,15 @@ namespace Server.Application.Tests
                 ? coordinator.RequestRegistrationVerification(request, "origin")
                 : coordinator.RequestRecovery(request, "origin");
 
-            Assert.That(outcome.Status, Is.EqualTo(isAccepted ? "ChallengeIssued" : "Unavailable"));
-        }
-
-        [TestCase(true, true, true)]
-        [TestCase(true, false, true)]
-        [TestCase(false, true, true)]
-        [TestCase(false, false, true)]
-        [TestCase(true, true, false)]
-        [TestCase(true, false, false)]
-        [TestCase(false, true, false)]
-        [TestCase(false, false, false)]
-        public void RequestCode_QueueAdmission_QueuesCorrectDeliveryMode(bool isAccepted, bool hasAccount,
-            bool isRegistration)
-        {
-            AccountCredentialCoordinator coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
-                isRegistration);
-            var request = new AccountCredentialRequest { Email = "player@example.com", EmailCultureName = "en-US" };
-
-            AccountCredentialOutcome outcome = isRegistration
-                ? coordinator.RequestRegistrationVerification(request, "origin")
-                : coordinator.RequestRecovery(request, "origin");
-
-            Assert.That(_sender.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                == nameof(ITransactionalEmailSender.TryEnqueue)
-                && ((TransactionalEmailMessage)call.GetArguments()[0]).ShouldSuppressDelivery == !hasAccount),
-                Is.EqualTo(1));
-        }
-
-        [TestCase(true, true, true)]
-        [TestCase(true, false, true)]
-        [TestCase(false, true, true)]
-        [TestCase(false, false, true)]
-        [TestCase(true, true, false)]
-        [TestCase(true, false, false)]
-        [TestCase(false, true, false)]
-        [TestCase(false, false, false)]
-        public void RequestCode_QueueAdmission_ExposesChallengeOnlyWhenAccepted(bool isAccepted, bool hasAccount,
-            bool isRegistration)
-        {
-            AccountCredentialCoordinator coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
-                isRegistration);
-            var request = new AccountCredentialRequest { Email = "player@example.com", EmailCultureName = "en-US" };
-
-            AccountCredentialOutcome outcome = isRegistration
-                ? coordinator.RequestRegistrationVerification(request, "origin")
-                : coordinator.RequestRecovery(request, "origin");
-
-            Assert.That(outcome.ChallengeId == Guid.Empty, Is.EqualTo(!isAccepted));
+            Assert.Multiple(() =>
+            {
+                Assert.That(outcome.Status, Is.EqualTo(isAccepted ? "ChallengeIssued" : "Unavailable"));
+                Assert.That(_sender.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                    == nameof(ITransactionalEmailSender.TryEnqueue)
+                    && ((TransactionalEmailMessage)call.GetArguments()[0]).ShouldSuppressDelivery == !hasAccount),
+                    Is.EqualTo(1));
+                Assert.That(outcome.ChallengeId == Guid.Empty, Is.EqualTo(!isAccepted));
+            });
         }
 
         [TestCase(EmailChallengeConfirmationResult.InvalidCode, "InvalidCode")]
@@ -103,8 +64,8 @@ namespace Server.Application.Tests
         [TestCase(EmailChallengeConfirmationResult.UnavailableCode, "CodeUnavailable")]
         [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded, "AttemptsExceeded")]
         [TestCase(EmailChallengeConfirmationResult.Unavailable, "Unavailable")]
-        public void ConfirmCode_InternalRejection_MapsToPublicStatus(EmailChallengeConfirmationResult result,
-            string expectedStatus)
+        public void ConfirmCode_InternalRejection_MapsToPublicStatusWithoutIssuingToken(
+            EmailChallengeConfirmationResult result, string expectedStatus)
         {
             Guid challengeId = Guid.NewGuid();
             AccountCredentialCoordinator coordinator = CreateCoordinatorForRejection(challengeId, result);
@@ -115,27 +76,11 @@ namespace Server.Application.Tests
                 VerificationCode = TestVerificationCode
             }, true);
 
-            Assert.That(outcome.Status, Is.EqualTo(expectedStatus));
-        }
-
-        [TestCase(EmailChallengeConfirmationResult.InvalidCode)]
-        [TestCase(EmailChallengeConfirmationResult.Expired)]
-        [TestCase(EmailChallengeConfirmationResult.UnavailableCode)]
-        [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded)]
-        [TestCase(EmailChallengeConfirmationResult.Unavailable)]
-        public void ConfirmCode_InternalRejection_DoesNotIssueResetAuthorization(
-            EmailChallengeConfirmationResult result)
-        {
-            Guid challengeId = Guid.NewGuid();
-            AccountCredentialCoordinator coordinator = CreateCoordinatorForRejection(challengeId, result);
-
-            AccountCredentialOutcome outcome = coordinator.ConfirmCode(new AccountCredentialRequest
+            Assert.Multiple(() =>
             {
-                ChallengeId = challengeId,
-                VerificationCode = TestVerificationCode
-            }, true);
-
-            Assert.That(outcome.PasswordResetAuthorizationToken, Is.Null);
+                Assert.That(outcome.Status, Is.EqualTo(expectedStatus));
+                Assert.That(outcome.PasswordResetAuthorizationToken, Is.Null);
+            });
         }
 
         private AccountCredentialCoordinator CreateCoordinatorForRequest(bool isAccepted, bool hasAccount,

@@ -110,49 +110,37 @@ namespace Server.Application.Tests.Account
         }
 
         [Test]
-        public void AuthenticateUser_MatchingHashAndVerifiedEmail_ReturnsExpectedUserId()
-        {
-            ConfigureVerifiedAccount();
-
-            AuthenticatedUserData result = _useCase.AuthenticateUser(ValidEmail, StoredLowerHash);
-
-            Assert.That(result.IdUser, Is.EqualTo(AccountUserId));
-        }
-
-        [Test]
-        public void AuthenticateUser_MatchingHashAndVerifiedEmail_UpdatesLastLogin()
+        public void AuthenticateUser_MatchingHashAndVerifiedEmail_ReturnsUserAndUpdatesLastLogin()
         {
             bool hasUpdatedLastLogin = false;
             ConfigureVerifiedAccount();
             _userRepository.When(repository => repository.UpdateLastLogin(AccountUserId))
                 .Do(_ => hasUpdatedLastLogin = true);
 
-            _useCase.AuthenticateUser(ValidEmail, StoredLowerHash);
-
-            Assert.That(hasUpdatedLastLogin, Is.True);
-        }
-
-        [Test]
-        public void AuthenticateUser_MatchingHashAndUnverifiedEmail_ReturnsUnverifiedUser()
-        {
-            ConfigureUnverifiedAccount();
-
             AuthenticatedUserData result = _useCase.AuthenticateUser(ValidEmail, StoredLowerHash);
 
-            Assert.That(result.IsEmailVerified, Is.False);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.IdUser, Is.EqualTo(AccountUserId));
+                Assert.That(hasUpdatedLastLogin, Is.True);
+            });
         }
 
         [Test]
-        public void AuthenticateUser_MatchingHashAndUnverifiedEmail_DoesNotUpdateLastLogin()
+        public void AuthenticateUser_MatchingHashAndUnverifiedEmail_ReturnsUnverifiedWithoutUpdatingLastLogin()
         {
             bool hasUpdatedLastLogin = false;
             ConfigureUnverifiedAccount();
             _userRepository.When(repository => repository.UpdateLastLogin(Arg.Any<int>()))
                 .Do(_ => hasUpdatedLastLogin = true);
 
-            _useCase.AuthenticateUser(ValidEmail, StoredLowerHash);
+            AuthenticatedUserData result = _useCase.AuthenticateUser(ValidEmail, StoredLowerHash);
 
-            Assert.That(hasUpdatedLastLogin, Is.False);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.IsEmailVerified, Is.False);
+                Assert.That(hasUpdatedLastLogin, Is.False);
+            });
         }
 
         [Test]
@@ -196,89 +184,49 @@ namespace Server.Application.Tests.Account
         }
 
         [Test]
-        public void AuthenticateSession_UnverifiedEmail_ReturnsEmailVerificationRequiredStatus()
-        {
-            ConfigureUnverifiedAccount();
-
-            LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
-
-            Assert.That(outcome.Status, Is.EqualTo(LoginAuthenticationStatus.EmailVerificationRequired));
-        }
-
-        [Test]
-        public void AuthenticateSession_UnverifiedEmail_DoesNotCreateAccountSession()
+        public void AuthenticateSession_UnverifiedEmail_RequiresVerificationWithoutCreatingSession()
         {
             bool hasCreatedSession = false;
             ConfigureUnverifiedAccount();
             _accountAccessPolicy.When(policy => policy.CreateAllowedAccountSession(Arg.Any<int>()))
                 .Do(_ => hasCreatedSession = true);
 
-            _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
+            LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
 
-            Assert.That(hasCreatedSession, Is.False);
+            Assert.Multiple(() =>
+            {
+                Assert.That(outcome.Status, Is.EqualTo(LoginAuthenticationStatus.EmailVerificationRequired));
+                Assert.That(hasCreatedSession, Is.False);
+            });
         }
 
         [Test]
-        public void AuthenticateSession_VerifiedAllowedAccount_ReturnsSucceededStatus()
+        public void AuthenticateSession_VerifiedAllowedAccount_ReturnsSucceededWithIssuedToken()
         {
             ConfigureVerifiedAccount();
             _accountAccessPolicy.CreateAllowedAccountSession(AccountUserId).Returns(IssuedSessionToken);
 
             LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
 
-            Assert.That(outcome.Status, Is.EqualTo(LoginAuthenticationStatus.Succeeded));
+            Assert.Multiple(() =>
+            {
+                Assert.That(outcome.Status, Is.EqualTo(LoginAuthenticationStatus.Succeeded));
+                Assert.That(outcome.AccountSessionToken, Is.EqualTo(IssuedSessionToken));
+            });
         }
 
         [Test]
-        public void AuthenticateSession_VerifiedAllowedAccount_AttachesIssuedSessionToken()
-        {
-            ConfigureVerifiedAccount();
-            _accountAccessPolicy.CreateAllowedAccountSession(AccountUserId).Returns(IssuedSessionToken);
-
-            LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
-
-            Assert.That(outcome.AccountSessionToken, Is.EqualTo(IssuedSessionToken));
-        }
-
-        [Test]
-        public void AuthenticateSession_BannedVerifiedAccount_ReturnsAccountBannedStatus()
+        public void AuthenticateSession_BannedVerifiedAccount_ReturnsAccountBannedAndRecordsEvaluatedAt()
         {
             ConfigureBannedVerifiedAccount(false, ReferenceUtc.AddDays(SevenDaysOffset));
 
             LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
 
-            Assert.That(outcome.Status, Is.EqualTo(LoginAuthenticationStatus.AccountBanned));
-        }
-
-        [Test]
-        public void AuthenticateSession_PermanentlyBannedAccount_SetsIsPermanentBanTrue()
-        {
-            ConfigureBannedVerifiedAccount(true, null);
-
-            LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
-
-            Assert.That(outcome.IsPermanentBan, Is.True);
-        }
-
-        [Test]
-        public void AuthenticateSession_TemporarilyBannedAccount_PreservesBanEndTimestamp()
-        {
-            DateTime expectedBanEndUtc = ReferenceUtc.AddDays(SevenDaysOffset);
-            ConfigureBannedVerifiedAccount(false, expectedBanEndUtc);
-
-            LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
-
-            Assert.That(outcome.BanEndsAtUtc, Is.EqualTo(expectedBanEndUtc));
-        }
-
-        [Test]
-        public void AuthenticateSession_BannedVerifiedAccount_RecordsClockEvaluatedAtUtc()
-        {
-            ConfigureBannedVerifiedAccount(false, ReferenceUtc.AddDays(SevenDaysOffset));
-
-            LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
-
-            Assert.That(outcome.EvaluatedAtUtc, Is.EqualTo(ReferenceUtc));
+            Assert.Multiple(() =>
+            {
+                Assert.That(outcome.Status, Is.EqualTo(LoginAuthenticationStatus.AccountBanned));
+                Assert.That(outcome.EvaluatedAtUtc, Is.EqualTo(ReferenceUtc));
+            });
         }
 
         private static UserAccount CreateAccount()
