@@ -28,6 +28,9 @@ namespace ViewModel.ViewModels
         private string _username;
         private bool _isOffline;
         private bool _isDisposed;
+        private bool _isActive;
+        private IProfileImageCache _profileImageCache;
+        private IFriendshipClient _socialClient;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GameMenuViewModel"/> class.
@@ -44,10 +47,6 @@ namespace ViewModel.ViewModels
             _userSession = uiServices.UserSession;
             _logger = uiServices.Logger;
             _uiContext = SynchronizationContext.Current;
-            _isOffline = !NetworkConnectivityMonitor.Current.IsNetworkAvailable;
-
-            LoadCurrentUsername();
-
             ProfileCommand = new RelayCommand(ExecuteProfile);
             ScoreBoardCommand = new RelayCommand(ExecuteScoreBoard);
             CreateRoomCommand = new RelayCommand(ExecuteCreateRoom, CanExecuteOnlineAction);
@@ -55,8 +54,7 @@ namespace ViewModel.ViewModels
             HowToPlayCommand = new RelayCommand(ExecuteHowToPlay);
             SignOutCommand = new AsyncRelayCommand(ExecuteSignOutAsync);
 
-            NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
-            AttachSocialConnectionHandler();
+            Activate();
         }
 
         public bool IsOffline
@@ -114,10 +112,39 @@ namespace ViewModel.ViewModels
 
         public void ConfigureProfileImages(IProfileImageCache profileImageCache)
         {
-            CurrentPlayerProfileImage?.Dispose();
-            CurrentPlayerProfileImage = new ProfileImageViewModel(_userSession.EnsureActiveUserId(),
-                profileImageCache);
-            OnPropertyChanged(nameof(CurrentPlayerProfileImage));
+            if (!_isDisposed)
+            {
+                _profileImageCache = profileImageCache;
+                RefreshProfileImage();
+            }
+        }
+
+        /// <summary>Restores observers when a cached menu page becomes visible again.</summary>
+        public void Activate()
+        {
+            if (!_isDisposed && !_isActive)
+            {
+                _isActive = true;
+                LoadCurrentUsername();
+                IsOffline = !NetworkConnectivityMonitor.Current.IsNetworkAvailable;
+                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+                AttachSocialConnectionHandler();
+                RefreshProfileImage();
+                NotifyAllCommandsCanExecuteChanged();
+            }
+        }
+
+        /// <summary>Releases observers while preserving the menu for navigation back.</summary>
+        public void Deactivate()
+        {
+            if (_isActive)
+            {
+                _isActive = false;
+                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+                DetachSocialConnectionHandler();
+                RefreshProfileImage();
+                NotifyAllCommandsCanExecuteChanged();
+            }
         }
 
         public void Dispose()
@@ -125,22 +152,34 @@ namespace ViewModel.ViewModels
             if (!_isDisposed)
             {
                 _isDisposed = true;
-                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
-                DetachSocialConnectionHandler();
-                CurrentPlayerProfileImage?.Dispose();
+                Deactivate();
+                _profileImageCache = null;
             }
+        }
+
+        private void RefreshProfileImage()
+        {
+            CurrentPlayerProfileImage?.Dispose();
+            CurrentPlayerProfileImage = null;
+            if (_isActive && !_isDisposed && _profileImageCache != null && _userSession.CurrentUser != null)
+            {
+                CurrentPlayerProfileImage = new ProfileImageViewModel(_userSession.EnsureActiveUserId(),
+                    _profileImageCache);
+            }
+            OnPropertyChanged(nameof(CurrentPlayerProfileImage));
         }
 
         private bool CanExecuteOnlineAction()
         {
-            return !_isDisposed && !IsOffline;
+            return _isActive && !_isDisposed && !IsOffline;
         }
 
         private void AttachSocialConnectionHandler()
         {
             try
             {
-                _friendshipSession.Client.ConnectionErrorOccurred += OnSocialConnectionErrorOccurred;
+                _socialClient = _friendshipSession.Client;
+                _socialClient.ConnectionErrorOccurred += OnSocialConnectionErrorOccurred;
             }
             catch (InvalidOperationException ex)
             {
@@ -150,38 +189,35 @@ namespace ViewModel.ViewModels
 
         private void DetachSocialConnectionHandler()
         {
-            try
+            if (_socialClient != null)
             {
-                _friendshipSession.Client.ConnectionErrorOccurred -= OnSocialConnectionErrorOccurred;
-            }
-            catch (InvalidOperationException)
-            {
-                // Ignore if FriendshipSession logging was not configured.
+                _socialClient.ConnectionErrorOccurred -= OnSocialConnectionErrorOccurred;
+                _socialClient = null;
             }
         }
 
         private void OnNetworkAvailabilityChanged(object sender, bool isAvailable)
         {
-            if (_isDisposed)
-            {
-                return;
-            }
+            DispatchToUiThread(() => ApplyNetworkAvailability(isAvailable));
+        }
 
-            DispatchToUiThread(() =>
+        private void ApplyNetworkAvailability(bool isAvailable)
+        {
+            if (_isActive && !_isDisposed)
             {
                 IsOffline = !isAvailable;
                 if (isAvailable)
                 {
                     _ = ResubscribeSocialEventsAsync();
                 }
-            });
+            }
         }
 
         private void OnSocialConnectionErrorOccurred(object sender, ConnectionErrorEventArgs e)
         {
-            if (!_isDisposed && !NetworkConnectivityMonitor.Current.IsNetworkAvailable)
+            if (_isActive && !_isDisposed && !NetworkConnectivityMonitor.Current.IsNetworkAvailable)
             {
-                DispatchToUiThread(() => IsOffline = true);
+                DispatchToUiThread(() => ApplyNetworkAvailability(false));
             }
         }
 

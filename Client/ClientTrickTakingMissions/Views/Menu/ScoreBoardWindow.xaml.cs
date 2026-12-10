@@ -26,7 +26,13 @@ namespace View.Views
             {
                 _viewModel.RequestClose += (sender, e) => Close();
                 Loaded += (_, __) => _viewModel.LoadLeaderboardCommand.Execute(null);
+                Closed += OnScoreBoardClosed;
             }
+        }
+
+        private void OnScoreBoardClosed(object sender, System.EventArgs e)
+        {
+            _viewModel.Dispose();
         }
     }
 }

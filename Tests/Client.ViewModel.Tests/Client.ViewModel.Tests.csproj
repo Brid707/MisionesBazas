@@ -55,6 +55,7 @@
     <Compile Include="PlayerProfiles\TestsPlayerProfileViewModel.cs" />
     <Compile Include="PlayerProfiles\TestsProfileAndBiographyViewModels.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageViewModel.cs" />
+    <Compile Include="PlayerProfiles\TestsLeaderboardPhotos.cs" />
     <Compile Include="PlayerProfiles\TestsUsernameProfileLookup.cs" />
   </ItemGroup>
   <ItemGroup>
