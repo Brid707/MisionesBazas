@@ -5,7 +5,7 @@ namespace ProfileImages
     /// <summary>
     /// Defines the shared binary image contract budgets enforced independently by each process.
     /// </summary>
-    public static class ProfileImageLimits
+    public static class ProfileImageLimitPolicy
     {
         public const int MaximumTransportMessageBytes = 3145728;
         public const int MaximumUploadBytes = 2097152;

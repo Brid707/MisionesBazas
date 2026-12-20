@@ -163,12 +163,12 @@ namespace ViewModel.ViewModels
             PlayerMatchSnapshot snapshot = _snapshotProvider();
             if (snapshot?.OwnHandCardIds != null)
             {
-                Card[] handCards = _ownHandCards.Select(card => DeckRules.GetCardById(card.CardId)).ToArray();
-                Card candidateCard = DeckRules.GetCardById(cardId);
+                Card[] handCards = _ownHandCards.Select(card => DeckRuleSet.GetCardById(card.CardId)).ToArray();
+                Card candidateCard = DeckRuleSet.GetCardById(cardId);
                 CommunicationRuleType mode = snapshot.RadioMode == RadioCommunicationMode.Interference
                     ? CommunicationRuleType.Interference
                     : CommunicationRuleType.Standard;
-                validPositions = RadioCommunicationRules.GetValidPositionsForCard(handCards, candidateCard, mode);
+                validPositions = RadioCommunicationRuleSet.GetValidPositionsForCard(handCards, candidateCard, mode);
             }
             return validPositions;
         }
@@ -281,12 +281,12 @@ namespace ViewModel.ViewModels
             PlayerMatchSnapshot snapshot = _snapshotProvider();
             if (SelectedRadioCard != null && snapshot != null)
             {
-                Card[] hand = _ownHandCards.Select(card => DeckRules.GetCardById(card.CardId)).ToArray();
+                Card[] hand = _ownHandCards.Select(card => DeckRuleSet.GetCardById(card.CardId)).ToArray();
                 CommunicationRuleType mode = snapshot.RadioMode == RadioCommunicationMode.Interference
                     ? CommunicationRuleType.Interference
                     : CommunicationRuleType.Standard;
-                foreach (RadioTokenPosition position in RadioCommunicationRules.GetValidPositionsForCard(hand,
-                    DeckRules.GetCardById(SelectedRadioCard.CardId), mode))
+                foreach (RadioTokenPosition position in RadioCommunicationRuleSet.GetValidPositionsForCard(hand,
+                    DeckRuleSet.GetCardById(SelectedRadioCard.CardId), mode))
                 {
                     AvailableRadioMarkers.Add(new RadioMarkerOptionViewModel(RadioMarkersByPosition[position]));
                 }

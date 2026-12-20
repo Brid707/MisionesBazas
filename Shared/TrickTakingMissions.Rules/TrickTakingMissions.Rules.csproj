@@ -53,19 +53,19 @@
     <Compile Include="Models\TrickPlayContext.cs" />
     <Compile Include="Models\TrickPlayValidationResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Rules\DeckRules.cs" />
+    <Compile Include="Rules\DeckRuleSet.cs" />
     <Compile Include="Rules\LeadCardResolver.cs" />
-    <Compile Include="Rules\RadioCommunicationRules.cs" />
-    <Compile Include="Rules\TrickFollowSuitRules.cs" />
+    <Compile Include="Rules\RadioCommunicationRuleSet.cs" />
+    <Compile Include="Rules\TrickFollowSuitRuleSet.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ProfileImages\ProfileImageFailureCodes.cs" />
-    <Compile Include="ProfileImages\ProfileImageLimits.cs" />
-    <Compile Include="Rules\PlayerBiographyRules.cs" />
+    <Compile Include="ProfileImages\ProfileImageFailureCodeCatalog.cs" />
+    <Compile Include="ProfileImages\ProfileImageLimitPolicy.cs" />
+    <Compile Include="Rules\PlayerBiographyPolicy.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
-    <Compile Include="Rules\PlayerProfileLookupRules.cs" />
+    <Compile Include="Rules\PlayerProfileLookupPolicy.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Rules\AccountCredentialRules.cs" />

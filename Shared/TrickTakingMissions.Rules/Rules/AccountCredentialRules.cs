@@ -25,9 +25,13 @@ namespace TrickTakingMissions.Rules.Rules
         public const int OriginRequestWindowMinutes = 10;
         public const int MaximumRequestsPerEmailHour = 5;
         public const int MaximumRequestsPerOriginTenMinutes = 20;
+        private const string SpanishMexicoCultureName = "es-MX";
+        private const string EnglishUnitedStatesCultureName = "en-US";
+        private const string MaskedEmailPlaceholder = "***";
+
         public static bool IsSupportedCulture(string culture)
         {
-            return culture == "es-MX" || culture == "en-US";
+            return culture == SpanishMexicoCultureName || culture == EnglishUnitedStatesCultureName;
         }
 
         public static bool IsEmailValid(string email)
@@ -69,7 +73,8 @@ namespace TrickTakingMissions.Rules.Rules
             {
                 int atIndex = email.IndexOf('@');
                 int visiblePrefixLength = Math.Min(MaximumVisibleEmailPrefixLength, Math.Max(0, atIndex - 1));
-                maskedEmail = email.Substring(0, visiblePrefixLength) + "***" + email.Substring(atIndex);
+                maskedEmail = email.Substring(0, visiblePrefixLength) + MaskedEmailPlaceholder +
+                    email.Substring(atIndex);
             }
 
             return maskedEmail;

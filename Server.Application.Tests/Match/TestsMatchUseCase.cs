@@ -189,7 +189,7 @@ namespace Server.Application.Tests
             _deckDealer = Substitute.For<IMissionDeckDealer>();
             _deckDealer.CreateMissionObjectives(Arg.Any<MissionDefinition>()).Returns(call
                 => MissionObjectiveDealRules.DrawObjectives(call.Arg<MissionDefinition>(), new Random(173)));
-            _deckDealer.CreateMissionDeal(participantCount).Returns(_ => DeckDealRules.DealCards(DeckRules
+            _deckDealer.CreateMissionDeal(participantCount).Returns(_ => DeckDealRules.DealCards(DeckRuleSet
                 .CreateStandardDeck(), participantCount));
             _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencies
             {

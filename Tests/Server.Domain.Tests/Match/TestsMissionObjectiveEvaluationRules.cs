@@ -457,7 +457,7 @@ namespace Server.Domain.Tests.Match
             TrickCardPlay winningPlay = new TrickCardPlay
             {
                 Seat = SeatZero,
-                Card = DeckRules.GetCardById(FirstCardId),
+                Card = DeckRuleSet.GetCardById(FirstCardId),
                 PlayOrder = FirstPlayOrder
             };
             return new MissionEvaluationContext

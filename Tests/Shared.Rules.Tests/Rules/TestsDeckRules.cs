@@ -34,13 +34,13 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void CreateStandardDeck_Called_BuildsOfficialFortyCardDeck()
         {
-            IReadOnlyList<Card> deck = DeckRules.CreateStandardDeck();
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
             Assert.Multiple(() =>
             {
-                Assert.That(deck.Count, Is.EqualTo(DeckRules.TotalDeckSize));
+                Assert.That(deck.Count, Is.EqualTo(DeckRuleSet.TotalDeckSize));
                 Assert.That(deck.Select(card => card.IdCard).ToArray(),
-                    Is.EqualTo(Enumerable.Range(DeckRules.MinimumCardId, DeckRules.TotalDeckSize)));
+                    Is.EqualTo(Enumerable.Range(DeckRuleSet.MinimumCardId, DeckRuleSet.TotalDeckSize)));
                 Assert.That(deck.Count(card => card.Suit != CardSuit.Special), Is.EqualTo(NormalCardCount));
                 foreach (CardSuit suit in new[] { CardSuit.Diamond, CardSuit.Club, CardSuit.Heart, CardSuit.Spade })
                 {
@@ -66,9 +66,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void CreateStandardDeck_CalledTwice_ReturnsIndependentCollections()
         {
-            IReadOnlyList<Card> firstDeck = DeckRules.CreateStandardDeck();
+            IReadOnlyList<Card> firstDeck = DeckRuleSet.CreateStandardDeck();
 
-            IReadOnlyList<Card> secondDeck = DeckRules.CreateStandardDeck();
+            IReadOnlyList<Card> secondDeck = DeckRuleSet.CreateStandardDeck();
 
             Assert.That(secondDeck, Is.Not.SameAs(firstDeck));
         }
@@ -86,7 +86,7 @@ namespace Shared.Rules.Tests.Rules
         public void GetCardById_ValidCardId_ReturnsExpectedProperties(int cardId, CardSuit expectedSuit,
             int expectedNumber, SpecialCardSymbol expectedSymbol)
         {
-            Card card = DeckRules.GetCardById(cardId);
+            Card card = DeckRuleSet.GetCardById(cardId);
 
             Assert.Multiple(() =>
             {
@@ -103,7 +103,7 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(int.MaxValue)]
         public void GetCardById_OutOfRangeCardId_ThrowsArgumentOutOfRangeException(int invalidCardId)
         {
-            Assert.That((TestDelegate)(() => DeckRules.GetCardById(invalidCardId)),
+            Assert.That((TestDelegate)(() => DeckRuleSet.GetCardById(invalidCardId)),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
         }
     }

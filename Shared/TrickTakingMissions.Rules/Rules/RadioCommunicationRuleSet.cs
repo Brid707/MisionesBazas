@@ -9,7 +9,7 @@ namespace TrickTakingMissions.Rules.Rules
     /// <summary>
     /// Evaluates domain rules for player radio communications and token placement.
     /// </summary>
-    public static class RadioCommunicationRules
+    public static class RadioCommunicationRuleSet
     {
         private const int DisruptionTrickTwoThreshold = 2;
         private const int DisruptionTrickThreeThreshold = 3;
@@ -52,7 +52,7 @@ namespace TrickTakingMissions.Rules.Rules
 
             if (isEligibleCard && context.SelectedPosition == RadioTokenPosition.Interference)
             {
-                radioCommunicationValidationResult = RadioCommunicationValidationResult.Success(
+                radioCommunicationValidationResult = RadioCommunicationValidationResult.Accept(
                     RadioTokenPosition.Interference);
             }
             else
@@ -109,7 +109,6 @@ namespace TrickTakingMissions.Rules.Rules
             {
                 rejection = RadioCommunicationRejectionReason.CardNotInHand;
             }
-
             else if (context.CardToCommunicate.Suit == CardSuit.Special)
             {
                 rejection = RadioCommunicationRejectionReason.SpecialCardNotAllowed;
@@ -155,45 +154,18 @@ namespace TrickTakingMissions.Rules.Rules
 
         private static RadioCommunicationValidationResult EvaluateTokenPosition(RadioCommunicationContext context)
         {
-            List<Card> cardsOfSameSuit =
-                context.HandCards.Where(card => card.Suit == context.CardToCommunicate.Suit).ToList();
+            IReadOnlyList<RadioTokenPosition> validPositions =
+                ResolveNonInterferencePositions(context.HandCards, context.CardToCommunicate);
             RadioCommunicationValidationResult validationResult;
 
-            if (cardsOfSameSuit.Count == SingleCardInSuitCount)
+            if (validPositions.Contains(context.SelectedPosition))
             {
-                if (context.SelectedPosition == RadioTokenPosition.Only)
-                {
-                    validationResult = RadioCommunicationValidationResult.Success(RadioTokenPosition.Only);
-                }
-                else
-                {
-                    validationResult = RadioCommunicationValidationResult.Reject(
-                        RadioCommunicationRejectionReason.InvalidTokenPositionForCard);
-                }
+                validationResult = RadioCommunicationValidationResult.Accept(context.SelectedPosition);
             }
             else
             {
-                int highestNumberInSuit = cardsOfSameSuit.Max(card => card.Number);
-                int lowestNumberInSuit = cardsOfSameSuit.Min(card => card.Number);
-
-                bool isHighest = context.CardToCommunicate.Number == highestNumberInSuit &&
-                                 context.SelectedPosition == RadioTokenPosition.Highest;
-                bool isLowest = context.CardToCommunicate.Number == lowestNumberInSuit &&
-                                context.SelectedPosition == RadioTokenPosition.Lowest;
-
-                if (isHighest)
-                {
-                    validationResult = RadioCommunicationValidationResult.Success(RadioTokenPosition.Highest);
-                }
-                else if (isLowest)
-                {
-                    validationResult = RadioCommunicationValidationResult.Success(RadioTokenPosition.Lowest);
-                }
-                else
-                {
-                    validationResult = RadioCommunicationValidationResult.Reject(
-                        RadioCommunicationRejectionReason.InvalidTokenPositionForCard);
-                }
+                validationResult = RadioCommunicationValidationResult.Reject(
+                    RadioCommunicationRejectionReason.InvalidTokenPositionForCard);
             }
 
             return validationResult;

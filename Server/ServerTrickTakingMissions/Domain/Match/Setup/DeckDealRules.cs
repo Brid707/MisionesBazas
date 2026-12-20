@@ -33,7 +33,7 @@ namespace Domain
         public static MissionDeal DealCards(IReadOnlyList<Card> shuffledDeck, int playerCount,
             int firstSpecialCardReceivingSeat = DefaultFirstSpecialCardReceivingSeat)
         {
-            if (shuffledDeck.Count != DeckRules.TotalDeckSize)
+            if (shuffledDeck.Count != DeckRuleSet.TotalDeckSize)
             {
                 throw new ArgumentOutOfRangeException(nameof(shuffledDeck));
             }
@@ -71,7 +71,7 @@ namespace Domain
             {
                 HandsBySeat = ToReadOnlyHands(handsBySeat),
                 CaptainSeat = captainSeat,
-                TotalTricksInMission = DeckRules.TotalDeckSize / playerCount
+                TotalTricksInMission = DeckRuleSet.TotalDeckSize / playerCount
             };
         }
 
@@ -90,7 +90,7 @@ namespace Domain
         private static void ValidateOfficialDeck(IReadOnlyList<Card> shuffledDeck)
         {
             if (shuffledDeck.Any(card => card == null) ||
-                shuffledDeck.Select(card => card.IdCard).Distinct().Count() != DeckRules.TotalDeckSize ||
+                shuffledDeck.Select(card => card.IdCard).Distinct().Count() != DeckRuleSet.TotalDeckSize ||
                 shuffledDeck.Any(card => !IsOfficialCard(card)))
             {
                 throw new ArgumentException(nameof(shuffledDeck));
@@ -122,8 +122,8 @@ namespace Domain
 
         private static bool IsOfficialCard(Card card)
         {
-            Card officialCard = card.IdCard >= DeckRules.MinimumCardId && card.IdCard <= DeckRules.TotalDeckSize
-                ? DeckRules.GetCardById(card.IdCard) : null;
+            Card officialCard = card.IdCard >= DeckRuleSet.MinimumCardId && card.IdCard <= DeckRuleSet.TotalDeckSize
+                ? DeckRuleSet.GetCardById(card.IdCard) : null;
             return officialCard != null && card.Suit == officialCard.Suit &&
                 card.Number == officialCard.Number && card.SpecialSymbol == officialCard.SpecialSymbol;
         }

@@ -137,7 +137,7 @@ namespace Server.Domain.Tests.Match
             return new TrickCardPlay
             {
                 Seat = seat,
-                Card = DeckRules.GetCardById(cardId),
+                Card = DeckRuleSet.GetCardById(cardId),
                 PlayOrder = playOrder
             };
         }
@@ -147,7 +147,7 @@ namespace Server.Domain.Tests.Match
             TrickCardPlay[] plays = new TrickCardPlay[playCount];
             for (int index = FirstPlayOrder; index < playCount; index++)
             {
-                plays[index] = CreatePlay((byte)index, DeckRules.MinimumCardId + index, (byte)index);
+                plays[index] = CreatePlay((byte)index, DeckRuleSet.MinimumCardId + index, (byte)index);
             }
 
             return plays;

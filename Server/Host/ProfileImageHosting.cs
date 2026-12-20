@@ -88,15 +88,15 @@ namespace Host
         {
             var binding = new NetTcpBinding(SecurityMode.Transport)
             {
-                MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
+                MaxReceivedMessageSize = ProfileImageLimitPolicy.MaximumTransportMessageBytes,
+                MaxBufferSize = ProfileImageLimitPolicy.MaximumTransportMessageBytes,
                 SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds),
                 ReceiveTimeout = TimeSpan.FromMinutes(ReceiveTimeoutMinutes)
             };
             binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.Certificate;
             binding.Security.Transport.ProtectionLevel = ProtectionLevel.EncryptAndSign;
             binding.Security.Transport.SslProtocols = SslProtocols.Tls12;
-            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
+            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimitPolicy.MaximumUploadBytes;
             return binding;
         }
     }

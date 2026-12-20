@@ -47,10 +47,11 @@ namespace Server.Infrastructure.ProfileImages.Tests
             {
                 Assert.Multiple(() =>
                 {
-                    Assert.That(normalizedImage.Width, Is.EqualTo(ProfileImageLimits.OutputPixelSize));
-                    Assert.That(normalizedImage.Height, Is.EqualTo(ProfileImageLimits.OutputPixelSize));
+                    Assert.That(normalizedImage.Width, Is.EqualTo(ProfileImageLimitPolicy.OutputPixelSize));
+                    Assert.That(normalizedImage.Height, Is.EqualTo(ProfileImageLimitPolicy.OutputPixelSize));
                     Assert.That(normalizedImage.RawFormat.Guid, Is.EqualTo(ImageFormat.Png.Guid));
-                    Assert.That(normalizedBytes.Length, Is.LessThanOrEqualTo(ProfileImageLimits.MaximumStoredImageBytes));
+                    Assert.That(normalizedBytes.Length,
+                        Is.LessThanOrEqualTo(ProfileImageLimitPolicy.MaximumStoredImageBytes));
                 });
             }
         }

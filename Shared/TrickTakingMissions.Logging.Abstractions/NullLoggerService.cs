@@ -6,10 +6,10 @@ namespace TrickTakingMissions.Logging.Abstractions
     /// <summary>No-op logger implementation reserved for isolated unit tests and XAML design-time rendering.</summary>
     public sealed class NullLoggerService : ILoggerService
     {
-
         private NullLoggerService()
         {
         }
+
         public static ILoggerService Instance { get; } = new NullLoggerService();
 
         public void Trace(string messageTemplate, params object[] messageArguments)

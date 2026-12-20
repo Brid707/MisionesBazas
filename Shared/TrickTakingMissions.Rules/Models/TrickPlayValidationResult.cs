@@ -11,7 +11,7 @@ namespace TrickTakingMissions.Rules.Models
 
         public TrickPlayRejectionReason RejectionReason { get; init; }
 
-        public static TrickPlayValidationResult Legal()
+        public static TrickPlayValidationResult Allow()
         {
             return new TrickPlayValidationResult
             {
@@ -20,7 +20,7 @@ namespace TrickTakingMissions.Rules.Models
             };
         }
 
-        public static TrickPlayValidationResult Illegal(TrickPlayRejectionReason rejectionReason)
+        public static TrickPlayValidationResult Reject(TrickPlayRejectionReason rejectionReason)
         {
             return new TrickPlayValidationResult
             {

@@ -351,9 +351,9 @@ namespace Server.Domain.Tests
         {
             Card[] priorSpecials =
             {
-                DeckRules.GetCardById(SpecialDiamondCardId),
-                DeckRules.GetCardById(SpecialClubCardId),
-                DeckRules.GetCardById(SpecialHeartCardId)
+                DeckRuleSet.GetCardById(SpecialDiamondCardId),
+                DeckRuleSet.GetCardById(SpecialClubCardId),
+                DeckRuleSet.GetCardById(SpecialHeartCardId)
             };
             MissionEvaluationContext context = CreateContext(Mission13, PenultimateTrickNumber, CreatePlay(SeatZero,
                 SpecialSpadeCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
@@ -367,7 +367,7 @@ namespace Server.Domain.Tests
         [Test]
         public void EvaluateCompletedTrick_Mission13InsufficientTricksRemaining_ReturnsNotAllSpecialsFailure()
         {
-            Card[] priorSpecials = { DeckRules.GetCardById(SpecialDiamondCardId) };
+            Card[] priorSpecials = { DeckRuleSet.GetCardById(SpecialDiamondCardId) };
             MissionEvaluationContext context = CreateContext(Mission13, PenultimateTrickNumber, CreatePlay(SeatZero,
                 DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
                 { SpecialCardsWonSoFar = priorSpecials };
@@ -381,7 +381,7 @@ namespace Server.Domain.Tests
         [Test]
         public void EvaluateCompletedTrick_Mission13SufficientTricksRemaining_ReturnsInProgress()
         {
-            Card[] priorSpecials = { DeckRules.GetCardById(SpecialDiamondCardId) };
+            Card[] priorSpecials = { DeckRuleSet.GetCardById(SpecialDiamondCardId) };
             MissionEvaluationContext context = CreateContext(Mission13, FirstTrickNumber, CreatePlay(SeatZero,
                 DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
                 { SpecialCardsWonSoFar = priorSpecials };
@@ -482,7 +482,7 @@ namespace Server.Domain.Tests
             return new TrickCardPlay
             {
                 Seat = seat,
-                Card = DeckRules.GetCardById(cardId),
+                Card = DeckRuleSet.GetCardById(cardId),
                 PlayOrder = playOrder
             };
         }

@@ -36,9 +36,10 @@ namespace Services.Services
 
         internal void Subscribe(int[] profileOwnerUserIds)
         {
-            if (profileOwnerUserIds == null || profileOwnerUserIds.Length > ProfileImageLimits.MaximumRequestedPlayers)
+            if (profileOwnerUserIds == null ||
+                profileOwnerUserIds.Length > ProfileImageLimitPolicy.MaximumRequestedPlayers)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageRequest);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageRequest);
             }
             OperationContext context = OperationContext.Current;
             string sessionId = context.SessionId;
@@ -48,7 +49,7 @@ namespace Services.Services
                 bool isNewSubscription = !_subscriptions.ContainsKey(sessionId);
                 if (isNewSubscription && _subscriptions.Count >= MaximumSubscriptions)
                 {
-                    throw new ProfileImageException(ProfileImageFailureCodes.ImageServiceBusy);
+                    throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageServiceBusy);
                 }
                 _subscriptions[sessionId] = new Subscription(callback, profileOwnerUserIds);
                 if (isNewSubscription)
@@ -64,7 +65,7 @@ namespace Services.Services
             bool shouldStartDelivery = false;
             lock (_subscriptionLock)
             {
-                if (_pendingOwnerIds.Count < ProfileImageLimits.MaximumRequestedPlayers)
+                if (_pendingOwnerIds.Count < ProfileImageLimitPolicy.MaximumRequestedPlayers)
                 {
                     _pendingOwnerIds.Add(profileOwnerUserId);
                     if (!_isDeliveryRunning)

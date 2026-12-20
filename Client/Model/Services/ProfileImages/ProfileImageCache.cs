@@ -15,7 +15,7 @@ namespace Model.Services
     /// </summary>
     public sealed class ProfileImageCache : IProfileImageCache
     {
-        private const int MaximumCachedPlayers = ProfileImageLimits.MaximumRequestedPlayers;
+        private const int MaximumCachedPlayers = ProfileImageLimitPolicy.MaximumRequestedPlayers;
         private const int MaximumConcurrentRefreshes = 1;
         private const int RefreshIntervalSeconds = 30;
         private const int AllPlayersRefreshOwnerId = 0;
@@ -87,7 +87,7 @@ namespace Model.Services
                     int unusedOwnerId = _entries.FirstOrDefault(pair => pair.Value.ReferenceCount == 0).Key;
                     if (unusedOwnerId == 0)
                     {
-                        throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageServiceBusy);
+                        throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.ImageServiceBusy);
                     }
                     _entries.Remove(unusedOwnerId);
                 }
@@ -201,9 +201,9 @@ namespace Model.Services
                 ProfileImageContent content = await _profileImageClient.GetProfileImageAsync(reference.ProfileImageId)
                     .ConfigureAwait(false);
                 if (content.NormalizedProfileImageBytes == null || content.NormalizedProfileImageBytes.Length >
-                    ProfileImageLimits.MaximumStoredImageBytes)
+                    ProfileImageLimitPolicy.MaximumStoredImageBytes)
                 {
-                    throw new ProfileImageOperationException(ProfileImageFailureCodes.InvalidStoredImage);
+                    throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.InvalidStoredImage);
                 }
                 imageBytes = content.NormalizedProfileImageBytes;
             }

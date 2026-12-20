@@ -95,7 +95,7 @@ namespace Application.UseCases
             RadioCommunicationValidationResult validation = null;
             if (rejection == RadioCommunicationRejection.None)
             {
-                validation = RadioCommunicationRules.ValidateCommunication(
+                validation = RadioCommunicationRuleSet.ValidateCommunication(
                     CreateRadioContext(matchState, request, participantUserId));
                 rejection = RadioCommunicationRuleMapping.MapRejection(validation.RejectionReason);
             }

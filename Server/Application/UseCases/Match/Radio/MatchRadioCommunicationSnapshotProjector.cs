@@ -82,8 +82,9 @@ namespace Application.UseCases
             }
             else if (state.MissionAttempt.Phase == MissionAttemptPhase.PlayingTricks)
             {
-                rejection = RadioCommunicationRuleMapping.MapRejection(RadioCommunicationRules.GetAvailabilityRejection(
-                    RadioCommunicationContextFactory.Create(state, state.ParticipantUserIds[participantSeat])));
+                rejection = RadioCommunicationRuleMapping.MapRejection(
+                    RadioCommunicationRuleSet.GetAvailabilityRejection(
+                        RadioCommunicationContextFactory.Create(state, state.ParticipantUserIds[participantSeat])));
             }
             return new RadioAvailabilitySnapshot
             {

@@ -536,12 +536,12 @@ namespace Server.Application.Tests.Match
                 {
                     new[]
                     {
-                        DeckRules.GetCardById(DiamondOneCardId),
-                        DeckRules.GetCardById(DiamondFiveCardId),
-                        DeckRules.GetCardById(SpecialRocketFourCardId)
+                        DeckRuleSet.GetCardById(DiamondOneCardId),
+                        DeckRuleSet.GetCardById(DiamondFiveCardId),
+                        DeckRuleSet.GetCardById(SpecialRocketFourCardId)
                     },
-                    new[] { DeckRules.GetCardById(DiamondNineCardId), DeckRules.GetCardById(ClubTwoCardId) },
-                    new[] { DeckRules.GetCardById(ClubEightCardId), DeckRules.GetCardById(HeartFourCardId) }
+                    new[] { DeckRuleSet.GetCardById(DiamondNineCardId), DeckRuleSet.GetCardById(ClubTwoCardId) },
+                    new[] { DeckRuleSet.GetCardById(ClubEightCardId), DeckRuleSet.GetCardById(HeartFourCardId) }
                 }
             });
             deckDealer.CreateMissionObjectives(Arg.Any<MissionDefinition>()).Returns(_ => new[]

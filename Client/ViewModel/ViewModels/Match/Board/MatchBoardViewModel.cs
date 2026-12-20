@@ -573,14 +573,14 @@ namespace ViewModel.ViewModels
 
         private int[] GetPlayableCardIds()
         {
-            Card[] playerHand = _confirmedMatchSnapshot.OwnHandCardIds.Select(DeckRules.GetCardById).ToArray();
+            Card[] playerHand = _confirmedMatchSnapshot.OwnHandCardIds.Select(DeckRuleSet.GetCardById).ToArray();
             TrickCardPlay[] publicTrick = _confirmedMatchSnapshot.CurrentTrickCardPlays
                 .Select((play, playOrder) => new TrickCardPlay
                 {
-                    Card = DeckRules.GetCardById(play.CardId),
+                    Card = DeckRuleSet.GetCardById(play.CardId),
                     PlayOrder = (byte)playOrder
                 }).ToArray();
-            return TrickFollowSuitRules.GetPlayableCards(playerHand, publicTrick).ToArray();
+            return TrickFollowSuitRuleSet.GetPlayableCards(playerHand, publicTrick).ToArray();
         }
 
         private async Task SubmitSelectedCardAsync(object selectedCard)

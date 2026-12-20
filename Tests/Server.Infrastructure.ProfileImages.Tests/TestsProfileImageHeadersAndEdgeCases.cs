@@ -58,7 +58,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
             ProfileImageException failure = ExceptionCapture.Capture<ProfileImageException>(
                 () => _processor.NormalizeProfileImage(badJpeg));
 
-            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodes.InvalidImageFormat));
+            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodeCatalog.InvalidImageFormat));
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
             ProfileImageException failure = ExceptionCapture.Capture<ProfileImageException>(
                 () => _processor.NormalizeProfileImage(badLengthJpeg));
 
-            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodes.InvalidImageFormat));
+            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodeCatalog.InvalidImageFormat));
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
             ProfileImageException failure = ExceptionCapture.Capture<ProfileImageException>(
                 () => _processor.NormalizeProfileImage(truncatedMarkerJpeg));
 
-            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodes.InvalidImageFormat));
+            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodeCatalog.InvalidImageFormat));
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
             ProfileImageException failure = ExceptionCapture.Capture<ProfileImageException>(
                 () => _processor.NormalizeProfileImage(oversizedJpeg));
 
-            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodes.ImageDimensionsExceeded));
+            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodeCatalog.ImageDimensionsExceeded));
         }
 
         [Test]
@@ -116,7 +116,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
             ProfileImageException failure = ExceptionCapture.Capture<ProfileImageException>(
                 () => _processor.NormalizeProfileImage(pngHeader));
 
-            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodes.ImageDimensionsExceeded));
+            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodeCatalog.ImageDimensionsExceeded));
         }
 
         private static byte[] CreateValidJpegBytes(int width, int height)

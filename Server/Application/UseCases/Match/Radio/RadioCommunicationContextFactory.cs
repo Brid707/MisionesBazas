@@ -13,7 +13,7 @@ namespace Application.UseCases
             RadioCommunicationRequest request = null)
         {
             int seat = Array.IndexOf(state.ParticipantUserIds, participantUserId);
-            Card[] hand = state.PlayerHandCardIdsBySeat[seat].Select(DeckRules.GetCardById).ToArray();
+            Card[] hand = state.PlayerHandCardIdsBySeat[seat].Select(DeckRuleSet.GetCardById).ToArray();
             return new RadioCommunicationContext
             {
                 HandCards = hand,

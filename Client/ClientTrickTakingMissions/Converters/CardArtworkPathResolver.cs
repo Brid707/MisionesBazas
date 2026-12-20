@@ -27,7 +27,7 @@ namespace View.Converters
             {
                 try
                 {
-                    Card card = DeckRules.GetCardById(cardId);
+                    Card card = DeckRuleSet.GetCardById(cardId);
                     artworkPath = ResolveOfficialCardPath(card, isObjectiveCard);
                 }
                 catch (ArgumentOutOfRangeException)

@@ -265,9 +265,9 @@ namespace Server.Domain.Tests.Match
         {
             Card[] priorSpecials =
             {
-                DeckRules.GetCardById(SpecialDiamondCardId),
-                DeckRules.GetCardById(SpecialClubCardId),
-                DeckRules.GetCardById(SpecialHeartCardId)
+                DeckRuleSet.GetCardById(SpecialDiamondCardId),
+                DeckRuleSet.GetCardById(SpecialClubCardId),
+                DeckRuleSet.GetCardById(SpecialHeartCardId)
             };
             MissionEvaluationContext context = CreateThreePlayerContext(Mission44, FifthTrickNumber, CreatePlay(
                 SeatZero, SpecialSpadeCardId, FirstPlayOrder)) with { SpecialCardsWonSoFar = priorSpecials };
@@ -280,7 +280,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void EvaluateCompletedTrick_Mission44InsufficientRemainingTricks_ReturnsNotAllSpecialsFailure()
         {
-            Card[] priorSpecials = { DeckRules.GetCardById(SpecialDiamondCardId) };
+            Card[] priorSpecials = { DeckRuleSet.GetCardById(SpecialDiamondCardId) };
             MissionEvaluationContext context = CreateThreePlayerContext(Mission44, PenultimateThreePlayerTrick,
                 CreatePlay(SeatZero, DiamondFiveCardId, FirstPlayOrder)) with { SpecialCardsWonSoFar = priorSpecials };
 
@@ -445,7 +445,7 @@ namespace Server.Domain.Tests.Match
             return new TrickCardPlay
             {
                 Seat = seat,
-                Card = DeckRules.GetCardById(cardId),
+                Card = DeckRuleSet.GetCardById(cardId),
                 PlayOrder = playOrder
             };
         }

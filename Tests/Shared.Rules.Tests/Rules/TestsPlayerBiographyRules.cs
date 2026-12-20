@@ -24,7 +24,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_EmptyString_ReturnsTrue()
         {
-            bool isValid = PlayerBiographyRules.IsBiographyValid(string.Empty);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(string.Empty);
 
             Assert.That(isValid, Is.True);
         }
@@ -32,7 +32,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_AccentedTextWithAllowedXmlWhitespace_ReturnsTrue()
         {
-            bool isValid = PlayerBiographyRules.IsBiographyValid(AccentedBiographyWithXmlWhitespace);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(AccentedBiographyWithXmlWhitespace);
 
             Assert.That(isValid, Is.True);
         }
@@ -40,9 +40,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_ExactMaximumLength_ReturnsTrue()
         {
-            string biography = new string(FillChar, PlayerBiographyRules.MaximumBiographyLength);
+            string biography = new string(FillChar, PlayerBiographyPolicy.MaximumBiographyLength);
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.True);
         }
@@ -50,7 +50,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_ValidSurrogatePairWithinLimit_ReturnsTrue()
         {
-            bool isValid = PlayerBiographyRules.IsBiographyValid(BiographyWithValidSurrogatePair);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(BiographyWithValidSurrogatePair);
 
             Assert.That(isValid, Is.True);
         }
@@ -58,7 +58,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_NullBiography_ReturnsFalse()
         {
-            bool isValid = PlayerBiographyRules.IsBiographyValid(null);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(null);
 
             Assert.That(isValid, Is.False);
         }
@@ -66,9 +66,9 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void IsBiographyValid_ExceedingMaximumLength_ReturnsFalse()
         {
-            string biography = new string(FillChar, PlayerBiographyRules.MaximumBiographyLength + OverflowDelta);
+            string biography = new string(FillChar, PlayerBiographyPolicy.MaximumBiographyLength + OverflowDelta);
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -81,7 +81,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = BiographyPrefix + (char)controlCodePoint + BiographySuffix;
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -91,7 +91,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = new string(new[] { HighSurrogateChar });
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -101,7 +101,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = SampleText + HighSurrogateChar;
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -111,7 +111,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = new string(new[] { HighSurrogateChar, RegularLetterChar });
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -121,7 +121,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = new string(new[] { LowSurrogateChar });
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -131,7 +131,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = LowSurrogateChar + SampleText;
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }
@@ -141,7 +141,7 @@ namespace Shared.Rules.Tests.Rules
         {
             string biography = new string(new[] { RegularLetterChar, LowSurrogateChar });
 
-            bool isValid = PlayerBiographyRules.IsBiographyValid(biography);
+            bool isValid = PlayerBiographyPolicy.IsBiographyValid(biography);
 
             Assert.That(isValid, Is.False);
         }

@@ -31,7 +31,7 @@ namespace Application.UseCases
 
         public PublicPlayerProfile GetPublicProfile(int profileOwnerUserId, string profileOwnerUsername)
         {
-            if (!PlayerProfileLookupRules.IsProfileLookupValid(profileOwnerUserId, profileOwnerUsername))
+            if (!PlayerProfileLookupPolicy.IsProfileLookupValid(profileOwnerUserId, profileOwnerUsername))
             {
                 throw new ArgumentException(InvalidProfileSelectorMessage, nameof(profileOwnerUserId));
             }
@@ -45,7 +45,7 @@ namespace Application.UseCases
 
         public string UpdateOwnBiography(int authenticatedAccountUserId, string biography)
         {
-            if (!PlayerBiographyRules.IsBiographyValid(biography))
+            if (!PlayerBiographyPolicy.IsBiographyValid(biography))
             {
                 throw new ArgumentException(InvalidBiographyMessage, nameof(biography));
             }

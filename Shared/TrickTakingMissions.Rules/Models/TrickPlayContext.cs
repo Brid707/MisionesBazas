@@ -13,7 +13,7 @@ namespace TrickTakingMissions.Rules.Models
 
         public int PlayerCount { get; init; }
 
-        public IReadOnlyList<Card> PlayerHand { get; init; }
+        public IReadOnlyList<Card> PlayerHandCards { get; init; }
 
         public IReadOnlyList<TrickCardPlay> CurrentTrickPlayedCards { get; init; }
 

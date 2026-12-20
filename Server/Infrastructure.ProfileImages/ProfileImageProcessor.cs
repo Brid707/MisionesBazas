@@ -22,9 +22,9 @@ namespace Infrastructure.ProfileImages
         public byte[] NormalizeProfileImage(byte[] selectedProfileImageBytes)
         {
             if (selectedProfileImageBytes == null || selectedProfileImageBytes.Length == 0 ||
-                selectedProfileImageBytes.Length > ProfileImageLimits.MaximumUploadBytes)
+                selectedProfileImageBytes.Length > ProfileImageLimitPolicy.MaximumUploadBytes)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageSizeExceeded);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageSizeExceeded);
             }
             ProfileImageHeader.ValidateDimensions(selectedProfileImageBytes);
             byte[] normalizedImage;
@@ -39,18 +39,18 @@ namespace Infrastructure.ProfileImages
             }
             catch (ArgumentException ex)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageFormat, ex);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageFormat, ex);
             }
             catch (ExternalException ex)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageFormat, ex);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageFormat, ex);
             }
             return normalizedImage;
         }
 
         private static byte[] EncodeNormalizedImage(Image sourceImage)
         {
-            int outputSize = ProfileImageLimits.OutputPixelSize;
+            int outputSize = ProfileImageLimitPolicy.OutputPixelSize;
             byte[] normalizedImage;
             using (var targetImage = new Bitmap(outputSize, outputSize, PixelFormat.Format32bppArgb))
             using (Graphics graphics = Graphics.FromImage(targetImage))
@@ -67,9 +67,9 @@ namespace Infrastructure.ProfileImages
                 targetImage.Save(targetStream, ImageFormat.Png);
                 normalizedImage = targetStream.ToArray();
             }
-            if (normalizedImage.Length > ProfileImageLimits.MaximumStoredImageBytes)
+            if (normalizedImage.Length > ProfileImageLimitPolicy.MaximumStoredImageBytes)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageSizeExceeded);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageSizeExceeded);
             }
             return normalizedImage;
         }

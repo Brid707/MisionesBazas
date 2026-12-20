@@ -14,7 +14,7 @@
   <Project Path="../Services/Services.csproj" Id="c3ce4b74-c003-42a1-9dbd-75f8213916eb" />
   <Project Path="Domain/Domain.csproj" Id="b0c8e1ab-21b4-4a79-a2ce-6a48e177bb35" />
   <Folder Name="/Shared/ProfileImages/">
-    <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageFailureCodes.cs" />
-    <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageLimits.cs" />
+    <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageFailureCodeCatalog.cs" />
+    <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageLimitPolicy.cs" />
   </Folder>
 </Solution>

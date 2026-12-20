@@ -367,12 +367,12 @@ namespace Application.UseCases
             DistressSignalRejection rejection = DistressSignalRejection.None;
             List<int> playerHand = matchState.PlayerHandCardIdsBySeat[participantSeat];
 
-            if (cardIdToPass < DeckRules.MinimumCardId || cardIdToPass > DeckRules.TotalDeckSize ||
+            if (cardIdToPass < DeckRuleSet.MinimumCardId || cardIdToPass > DeckRuleSet.TotalDeckSize ||
                 !playerHand.Contains(cardIdToPass))
             {
                 rejection = DistressSignalRejection.CardNotInHand;
             }
-            else if (DeckRules.GetCardById(cardIdToPass).Suit == CardSuit.Special)
+            else if (DeckRuleSet.GetCardById(cardIdToPass).Suit == CardSuit.Special)
             {
                 rejection = DistressSignalRejection.SpecialCardNotAllowed;
             }
@@ -406,7 +406,7 @@ namespace Application.UseCases
 
             for (int seatIndex = 0; seatIndex < requiredPlayers; seatIndex++)
             {
-                List<Card> seatHand = matchState.PlayerHandCardIdsBySeat[seatIndex].Select(DeckRules.GetCardById)
+                List<Card> seatHand = matchState.PlayerHandCardIdsBySeat[seatIndex].Select(DeckRuleSet.GetCardById)
                     .ToList();
                 hands.Add(seatHand.AsReadOnly());
             }
@@ -415,7 +415,7 @@ namespace Application.UseCases
 
             foreach (KeyValuePair<byte, int> entry in matchState.PendingDistressPassCardIdsBySeat)
             {
-                selectedCards[entry.Key] = DeckRules.GetCardById(entry.Value);
+                selectedCards[entry.Key] = DeckRuleSet.GetCardById(entry.Value);
             }
 
             return new DistressSignalContext

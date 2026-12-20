@@ -34,7 +34,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_NullContext_IsNotLegal()
         {
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(null);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(null);
 
             Assert.That(result.IsLegal, Is.False);
         }
@@ -42,7 +42,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_NullContext_ReturnsInvalidPlayContext()
         {
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(null);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(null);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.InvalidPlayContext));
         }
@@ -52,12 +52,12 @@ namespace Shared.Rules.Tests.Rules
         {
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = null,
+                PlayerHandCards = null,
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
-                CandidateCard = DeckRules.GetCardById(DiamondOneCardId)
+                CandidateCard = DeckRuleSet.GetCardById(DiamondOneCardId)
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.InvalidPlayContext));
         }
@@ -65,15 +65,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_NullTrickPlayedCards_ReturnsInvalidPlayContext()
         {
-            Card candidateCard = DeckRules.GetCardById(DiamondOneCardId);
+            Card candidateCard = DeckRuleSet.GetCardById(DiamondOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { candidateCard },
+                PlayerHandCards = new[] { candidateCard },
                 CurrentTrickPlayedCards = null,
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.InvalidPlayContext));
         }
@@ -83,12 +83,12 @@ namespace Shared.Rules.Tests.Rules
         {
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondOneCardId) },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondOneCardId) },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
                 CandidateCard = null
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.InvalidPlayContext));
         }
@@ -98,16 +98,16 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(FivePlayers)]
         public void ValidatePlay_UnsupportedPlayerCount_ReturnsInvalidPlayContext(int playerCount)
         {
-            Card candidateCard = DeckRules.GetCardById(DiamondOneCardId);
+            Card candidateCard = DeckRuleSet.GetCardById(DiamondOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
                 PlayerCount = playerCount,
-                PlayerHand = new[] { candidateCard },
+                PlayerHandCards = new[] { candidateCard },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.InvalidPlayContext));
         }
@@ -116,17 +116,17 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(FourPlayers)]
         public void ValidatePlay_TrickAlreadyCompleted_ReturnsTrickAlreadyCompleted(int playerCount)
         {
-            Card candidateCard = DeckRules.GetCardById(DiamondFiveCardId);
+            Card candidateCard = DeckRuleSet.GetCardById(DiamondFiveCardId);
             TrickCardPlay[] completedTrick = CreateSequentialPlays(playerCount);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
                 PlayerCount = playerCount,
-                PlayerHand = new[] { candidateCard },
+                PlayerHandCards = new[] { candidateCard },
                 CurrentTrickPlayedCards = completedTrick,
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.TrickAlreadyCompleted));
         }
@@ -134,17 +134,17 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_DifferentTurnSeat_ReturnsNotPlayerTurn()
         {
-            Card candidateCard = DeckRules.GetCardById(DiamondOneCardId);
+            Card candidateCard = DeckRuleSet.GetCardById(DiamondOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
                 PlayerSeat = SeatOne,
                 CurrentTurnSeat = SeatTwo,
-                PlayerHand = new[] { candidateCard },
+                PlayerHandCards = new[] { candidateCard },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.NotPlayerTurn));
         }
@@ -154,15 +154,15 @@ namespace Shared.Rules.Tests.Rules
         {
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[]
+                PlayerHandCards = new[]
                 {
-                    DeckRules.GetCardById(DiamondOneCardId), DeckRules.GetCardById(ClubOneCardId)
+                    DeckRuleSet.GetCardById(DiamondOneCardId), DeckRuleSet.GetCardById(ClubOneCardId)
                 },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
-                CandidateCard = DeckRules.GetCardById(DiamondTwoCardId)
+                CandidateCard = DeckRuleSet.GetCardById(DiamondTwoCardId)
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.CardNotInHand));
         }
@@ -171,15 +171,15 @@ namespace Shared.Rules.Tests.Rules
         [TestCase(SpecialSpadeCardId)]
         public void ValidatePlay_EmptyTrickWithCardInHand_IsLegal(int cardId)
         {
-            Card candidateCard = DeckRules.GetCardById(cardId);
+            Card candidateCard = DeckRuleSet.GetCardById(cardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { candidateCard },
+                PlayerHandCards = new[] { candidateCard },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.IsLegal, Is.True);
         }
@@ -187,15 +187,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_EmptyTrickWithCardInHand_ReturnsNoneRejectionReason()
         {
-            Card candidateCard = DeckRules.GetCardById(DiamondOneCardId);
+            Card candidateCard = DeckRuleSet.GetCardById(DiamondOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { candidateCard },
+                PlayerHandCards = new[] { candidateCard },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.None));
         }
@@ -203,15 +203,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_FollowingLeadSuit_IsLegal()
         {
-            Card candidateCard = DeckRules.GetCardById(DiamondTwoCardId);
+            Card candidateCard = DeckRuleSet.GetCardById(DiamondTwoCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { candidateCard, DeckRules.GetCardById(ClubOneCardId) },
+                PlayerHandCards = new[] { candidateCard, DeckRuleSet.GetCardById(ClubOneCardId) },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) },
                 CandidateCard = candidateCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.IsLegal, Is.True);
         }
@@ -219,15 +219,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_HoldingLeadSuitAndPlayingDifferentNormalSuit_IsNotLegal()
         {
-            Card offSuitCard = DeckRules.GetCardById(ClubOneCardId);
+            Card offSuitCard = DeckRuleSet.GetCardById(ClubOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondTwoCardId), offSuitCard },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondTwoCardId), offSuitCard },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) },
                 CandidateCard = offSuitCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.IsLegal, Is.False);
         }
@@ -235,15 +235,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_HoldingLeadSuitAndPlayingDifferentNormalSuit_ReturnsMustFollowLeadSuit()
         {
-            Card offSuitCard = DeckRules.GetCardById(ClubOneCardId);
+            Card offSuitCard = DeckRuleSet.GetCardById(ClubOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondTwoCardId), offSuitCard },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondTwoCardId), offSuitCard },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) },
                 CandidateCard = offSuitCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.MustFollowLeadSuit));
         }
@@ -251,15 +251,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_HoldingLeadSuitAndPlayingSpecialCard_IsLegal()
         {
-            Card specialCard = DeckRules.GetCardById(SpecialSpadeCardId);
+            Card specialCard = DeckRuleSet.GetCardById(SpecialSpadeCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondTwoCardId), specialCard },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondTwoCardId), specialCard },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) },
                 CandidateCard = specialCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.IsLegal, Is.True);
         }
@@ -267,15 +267,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_VoidInLeadSuitAndPlayingDifferentNormalSuit_IsLegal()
         {
-            Card discardCard = DeckRules.GetCardById(ClubOneCardId);
+            Card discardCard = DeckRuleSet.GetCardById(ClubOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { discardCard, DeckRules.GetCardById(HeartOneCardId) },
+                PlayerHandCards = new[] { discardCard, DeckRuleSet.GetCardById(HeartOneCardId) },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) },
                 CandidateCard = discardCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.IsLegal, Is.True);
         }
@@ -283,15 +283,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_SpecialLeadSuitWhileHoldingSpecialAndPlayingNormalCard_ReturnsMustFollowLeadSuit()
         {
-            Card normalCard = DeckRules.GetCardById(DiamondOneCardId);
+            Card normalCard = DeckRuleSet.GetCardById(DiamondOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { normalCard, DeckRules.GetCardById(SpecialHeartCardId) },
+                PlayerHandCards = new[] { normalCard, DeckRuleSet.GetCardById(SpecialHeartCardId) },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, SpecialSpadeCardId, PlayOrderFirst) },
                 CandidateCard = normalCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.MustFollowLeadSuit));
         }
@@ -299,15 +299,15 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_SpecialLeadSuitWithoutSpecialInHand_AllowsNormalCard()
         {
-            Card normalCard = DeckRules.GetCardById(DiamondOneCardId);
+            Card normalCard = DeckRuleSet.GetCardById(DiamondOneCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { normalCard, DeckRules.GetCardById(ClubOneCardId) },
+                PlayerHandCards = new[] { normalCard, DeckRuleSet.GetCardById(ClubOneCardId) },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, SpecialSpadeCardId, PlayOrderFirst) },
                 CandidateCard = normalCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.IsLegal, Is.True);
         }
@@ -315,11 +315,11 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void ValidatePlay_UnorderedTrickPlays_FollowsSuitOfLowestPlayOrder()
         {
-            Card clubCard = DeckRules.GetCardById(ClubThreeCardId);
+            Card clubCard = DeckRuleSet.GetCardById(ClubThreeCardId);
             TrickPlayContext context = new TrickPlayContextBuilder
             {
                 PlayerCount = FourPlayers,
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondTwoCardId), clubCard },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondTwoCardId), clubCard },
                 CurrentTrickPlayedCards = new[]
                 {
                     CreatePlay(SeatOne, ClubOneCardId, PlayOrderSecond),
@@ -328,7 +328,7 @@ namespace Shared.Rules.Tests.Rules
                 CandidateCard = clubCard
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.MustFollowLeadSuit));
         }
@@ -339,12 +339,12 @@ namespace Shared.Rules.Tests.Rules
             TrickPlayContext context = new TrickPlayContextBuilder
             {
                 PlayerCount = TwoPlayers,
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondOneCardId) },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondOneCardId) },
                 CurrentTrickPlayedCards = CreateSequentialPlays(ThreePlayers),
-                CandidateCard = DeckRules.GetCardById(DiamondOneCardId)
+                CandidateCard = DeckRuleSet.GetCardById(DiamondOneCardId)
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.InvalidPlayContext));
         }
@@ -357,12 +357,12 @@ namespace Shared.Rules.Tests.Rules
                 PlayerSeat = SeatOne,
                 CurrentTurnSeat = SeatTwo,
                 PlayerCount = ThreePlayers,
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondOneCardId) },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondOneCardId) },
                 CurrentTrickPlayedCards = CreateSequentialPlays(ThreePlayers),
-                CandidateCard = DeckRules.GetCardById(DiamondOneCardId)
+                CandidateCard = DeckRuleSet.GetCardById(DiamondOneCardId)
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.TrickAlreadyCompleted));
         }
@@ -374,12 +374,12 @@ namespace Shared.Rules.Tests.Rules
             {
                 PlayerSeat = SeatOne,
                 CurrentTurnSeat = SeatTwo,
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondOneCardId) },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondOneCardId) },
                 CurrentTrickPlayedCards = Array.Empty<TrickCardPlay>(),
-                CandidateCard = DeckRules.GetCardById(ClubOneCardId)
+                CandidateCard = DeckRuleSet.GetCardById(ClubOneCardId)
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.NotPlayerTurn));
         }
@@ -389,12 +389,12 @@ namespace Shared.Rules.Tests.Rules
         {
             TrickPlayContext context = new TrickPlayContextBuilder
             {
-                PlayerHand = new[] { DeckRules.GetCardById(DiamondTwoCardId) },
+                PlayerHandCards = new[] { DeckRuleSet.GetCardById(DiamondTwoCardId) },
                 CurrentTrickPlayedCards = new[] { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) },
-                CandidateCard = DeckRules.GetCardById(ClubOneCardId)
+                CandidateCard = DeckRuleSet.GetCardById(ClubOneCardId)
             }.Build();
 
-            TrickPlayValidationResult result = TrickFollowSuitRules.ValidatePlay(context);
+            TrickPlayValidationResult result = TrickFollowSuitRuleSet.ValidatePlay(context);
 
             Assert.That(result.RejectionReason, Is.EqualTo(TrickPlayRejectionReason.CardNotInHand));
         }
@@ -402,7 +402,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetPlayableCards_NullPlayerHand_ReturnsEmptyList()
         {
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(null,
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(null,
                 Array.Empty<TrickCardPlay>());
 
             Assert.That(playableCards, Is.Empty);
@@ -411,7 +411,7 @@ namespace Shared.Rules.Tests.Rules
         [Test]
         public void GetPlayableCards_EmptyPlayerHand_ReturnsEmptyList()
         {
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(Array.Empty<Card>(),
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(Array.Empty<Card>(),
                 Array.Empty<TrickCardPlay>());
 
             Assert.That(playableCards, Is.Empty);
@@ -422,11 +422,11 @@ namespace Shared.Rules.Tests.Rules
         {
             Card[] hand =
             {
-                DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(ClubOneCardId),
-                DeckRules.GetCardById(SpecialSpadeCardId)
+                DeckRuleSet.GetCardById(DiamondTwoCardId), DeckRuleSet.GetCardById(ClubOneCardId),
+                DeckRuleSet.GetCardById(SpecialSpadeCardId)
             };
 
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(hand, null);
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(hand, null);
 
             Assert.That(playableCards, Is.EqualTo(new[] { DiamondTwoCardId, ClubOneCardId, SpecialSpadeCardId }));
         }
@@ -436,11 +436,11 @@ namespace Shared.Rules.Tests.Rules
         {
             Card[] hand =
             {
-                DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(ClubOneCardId),
-                DeckRules.GetCardById(SpecialSpadeCardId)
+                DeckRuleSet.GetCardById(DiamondTwoCardId), DeckRuleSet.GetCardById(ClubOneCardId),
+                DeckRuleSet.GetCardById(SpecialSpadeCardId)
             };
 
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(hand,
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(hand,
                 Array.Empty<TrickCardPlay>());
 
             Assert.That(playableCards, Is.EqualTo(new[] { DiamondTwoCardId, ClubOneCardId, SpecialSpadeCardId }));
@@ -451,12 +451,12 @@ namespace Shared.Rules.Tests.Rules
         {
             Card[] hand =
             {
-                DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(ClubOneCardId),
-                DeckRules.GetCardById(DiamondSevenCardId), DeckRules.GetCardById(SpecialHeartCardId)
+                DeckRuleSet.GetCardById(DiamondTwoCardId), DeckRuleSet.GetCardById(ClubOneCardId),
+                DeckRuleSet.GetCardById(DiamondSevenCardId), DeckRuleSet.GetCardById(SpecialHeartCardId)
             };
             TrickCardPlay[] trickPlays = { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) };
 
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(hand, trickPlays);
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(hand, trickPlays);
 
             Assert.That(playableCards, Is.EqualTo(new[] { DiamondTwoCardId, DiamondSevenCardId, SpecialHeartCardId }));
         }
@@ -466,12 +466,12 @@ namespace Shared.Rules.Tests.Rules
         {
             Card[] hand =
             {
-                DeckRules.GetCardById(ClubOneCardId), DeckRules.GetCardById(HeartOneCardId),
-                DeckRules.GetCardById(SpecialSpadeCardId)
+                DeckRuleSet.GetCardById(ClubOneCardId), DeckRuleSet.GetCardById(HeartOneCardId),
+                DeckRuleSet.GetCardById(SpecialSpadeCardId)
             };
             TrickCardPlay[] trickPlays = { CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst) };
 
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(hand, trickPlays);
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(hand, trickPlays);
 
             Assert.That(playableCards, Is.EqualTo(new[] { ClubOneCardId, HeartOneCardId, SpecialSpadeCardId }));
         }
@@ -481,12 +481,12 @@ namespace Shared.Rules.Tests.Rules
         {
             Card[] hand =
             {
-                DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(SpecialHeartCardId),
-                DeckRules.GetCardById(SpecialDiamondCardId)
+                DeckRuleSet.GetCardById(DiamondTwoCardId), DeckRuleSet.GetCardById(SpecialHeartCardId),
+                DeckRuleSet.GetCardById(SpecialDiamondCardId)
             };
             TrickCardPlay[] trickPlays = { CreatePlay(SeatZero, SpecialSpadeCardId, PlayOrderFirst) };
 
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(hand, trickPlays);
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(hand, trickPlays);
 
             Assert.That(playableCards, Is.EqualTo(new[] { SpecialHeartCardId, SpecialDiamondCardId }));
         }
@@ -496,8 +496,8 @@ namespace Shared.Rules.Tests.Rules
         {
             Card[] hand =
             {
-                DeckRules.GetCardById(DiamondTwoCardId), DeckRules.GetCardById(ClubThreeCardId),
-                DeckRules.GetCardById(SpecialSpadeCardId)
+                DeckRuleSet.GetCardById(DiamondTwoCardId), DeckRuleSet.GetCardById(ClubThreeCardId),
+                DeckRuleSet.GetCardById(SpecialSpadeCardId)
             };
             TrickCardPlay[] trickPlays =
             {
@@ -505,7 +505,7 @@ namespace Shared.Rules.Tests.Rules
                 CreatePlay(SeatZero, DiamondFiveCardId, PlayOrderFirst)
             };
 
-            IReadOnlyList<int> playableCards = TrickFollowSuitRules.GetPlayableCards(hand, trickPlays);
+            IReadOnlyList<int> playableCards = TrickFollowSuitRuleSet.GetPlayableCards(hand, trickPlays);
 
             Assert.That(playableCards, Is.EqualTo(new[] { DiamondTwoCardId, SpecialSpadeCardId }));
         }
@@ -515,7 +515,7 @@ namespace Shared.Rules.Tests.Rules
             public byte PlayerSeat { get; set; } = SeatOne;
             public byte CurrentTurnSeat { get; set; } = SeatOne;
             public int PlayerCount { get; set; } = ThreePlayers;
-            public IReadOnlyList<Card> PlayerHand { get; set; }
+            public IReadOnlyList<Card> PlayerHandCards { get; set; }
             public IReadOnlyList<TrickCardPlay> CurrentTrickPlayedCards { get; set; }
             public Card CandidateCard { get; set; }
 
@@ -526,7 +526,7 @@ namespace Shared.Rules.Tests.Rules
                     PlayerSeat = PlayerSeat,
                     CurrentTurnSeat = CurrentTurnSeat,
                     PlayerCount = PlayerCount,
-                    PlayerHand = PlayerHand,
+                    PlayerHandCards = PlayerHandCards,
                     CurrentTrickPlayedCards = CurrentTrickPlayedCards,
                     CandidateCard = CandidateCard
                 };
@@ -537,7 +537,7 @@ namespace Shared.Rules.Tests.Rules
         {
             return new TrickCardPlay
             {
-                Seat = seat, Card = DeckRules.GetCardById(cardId), PlayOrder = playOrder
+                Seat = seat, Card = DeckRuleSet.GetCardById(cardId), PlayOrder = playOrder
             };
         }
 
@@ -546,7 +546,7 @@ namespace Shared.Rules.Tests.Rules
             TrickCardPlay[] plays = new TrickCardPlay[playCount];
             for (int index = 0; index < playCount; index++)
             {
-                plays[index] = CreatePlay((byte)index, DeckRules.MinimumCardId + index, (byte)index);
+                plays[index] = CreatePlay((byte)index, DeckRuleSet.MinimumCardId + index, (byte)index);
             }
 
             return plays;

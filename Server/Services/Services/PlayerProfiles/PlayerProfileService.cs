@@ -69,7 +69,7 @@ namespace Services.Services
 
         private static void ValidatePublicLookup(PublicPlayerProfileLookup profileLookup)
         {
-            if (profileLookup == null || !PlayerProfileLookupRules.IsProfileLookupValid(
+            if (profileLookup == null || !PlayerProfileLookupPolicy.IsProfileLookupValid(
                 profileLookup.ProfileOwnerUserId, profileLookup.ProfileOwnerUsername))
             {
                 throw CreateFault(PlayerProfileFailureReason.ProfileNotFound);
@@ -98,7 +98,7 @@ namespace Services.Services
 
         public string UpdateOwnBiography(ProfileBiographyUpdate biographyUpdate)
         {
-            if (biographyUpdate == null || !PlayerBiographyRules.IsBiographyValid(biographyUpdate.Biography))
+            if (biographyUpdate == null || !PlayerBiographyPolicy.IsBiographyValid(biographyUpdate.Biography))
             {
                 throw CreateFault(PlayerProfileFailureReason.InvalidBiography);
             }

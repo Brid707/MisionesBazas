@@ -8,7 +8,7 @@ namespace TrickTakingMissions.Rules.Rules
     /// <summary>
     /// Builds the official 40-card deck and resolves cards by their identifier.
     /// </summary>
-    public static class DeckRules
+    public static class DeckRuleSet
     {
         public const int TotalDeckSize = 40;
         public const int MinimumCardId = FirstNormalCardId;
@@ -35,7 +35,7 @@ namespace TrickTakingMissions.Rules.Rules
         };
 
         // Declared after the suit arrays because static initializers run in textual order.
-        private static readonly IReadOnlyList<Card> StandardDeck = CreateStandardDeck();
+        private static readonly IReadOnlyList<Card> StandardDeckCards = CreateStandardDeck();
 
         public static IReadOnlyList<Card> CreateStandardDeck()
         {
@@ -52,7 +52,7 @@ namespace TrickTakingMissions.Rules.Rules
                 throw new ArgumentOutOfRangeException(nameof(idCard));
             }
 
-            return StandardDeck[idCard - FirstNormalCardId];
+            return StandardDeckCards[idCard - FirstNormalCardId];
         }
 
         private static void AddNormalCards(List<Card> cards)

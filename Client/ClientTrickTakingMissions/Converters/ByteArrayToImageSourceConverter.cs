@@ -21,7 +21,7 @@ namespace View.Converters
         {
             BitmapImage image = null;
             if (value is byte[] imageBytes && imageBytes.Length > 0 &&
-                imageBytes.Length <= ProfileImageLimits.MaximumStoredImageBytes)
+                imageBytes.Length <= ProfileImageLimitPolicy.MaximumStoredImageBytes)
             {
                 try
                 {
@@ -50,7 +50,7 @@ namespace View.Converters
             {
                 image.BeginInit();
                 image.CacheOption = BitmapCacheOption.OnLoad;
-                image.DecodePixelWidth = ProfileImageLimits.OutputPixelSize;
+                image.DecodePixelWidth = ProfileImageLimitPolicy.OutputPixelSize;
                 image.StreamSource = imageStream;
                 image.EndInit();
                 image.Freeze();

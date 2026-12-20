@@ -98,13 +98,13 @@ namespace Model.Services
             {
                 _logger.Warning(ConnectionFailedLogTemplate, ex.GetType().Name);
                 Dispose();
-                throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageConnectionUnavailable, ex);
+                throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.ImageConnectionUnavailable, ex);
             }
             catch (TimeoutException ex)
             {
                 _logger.Warning(ConnectionTimedOutLogTemplate, ex.GetType().Name);
                 Dispose();
-                throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageConnectionUnavailable, ex);
+                throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.ImageConnectionUnavailable, ex);
             }
             catch (ConfigurationErrorsException ex)
             {
@@ -133,7 +133,8 @@ namespace Model.Services
         {
             _logger.Warning("Profile image channel setup failed with {ExceptionType}.", failure.GetType().Name);
             Dispose();
-            return new ProfileImageOperationException(ProfileImageFailureCodes.ImageConnectionUnavailable, failure);
+            return new ProfileImageOperationException(ProfileImageFailureCodeCatalog.ImageConnectionUnavailable,
+                failure);
         }
 
         private void EnsureChannel()
@@ -169,8 +170,8 @@ namespace Model.Services
         {
             var binding = new NetTcpBinding(SecurityMode.Transport)
             {
-                MaxReceivedMessageSize = ProfileImageLimits.MaximumTransportMessageBytes,
-                MaxBufferSize = ProfileImageLimits.MaximumTransportMessageBytes,
+                MaxReceivedMessageSize = ProfileImageLimitPolicy.MaximumTransportMessageBytes,
+                MaxBufferSize = ProfileImageLimitPolicy.MaximumTransportMessageBytes,
                 CloseTimeout = TimeSpan.FromSeconds(CloseTimeoutSeconds),
                 OpenTimeout = TimeSpan.FromSeconds(OpenTimeoutSeconds),
                 SendTimeout = TimeSpan.FromSeconds(SendTimeoutSeconds)
@@ -178,7 +179,7 @@ namespace Model.Services
             binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.Certificate;
             binding.Security.Transport.ProtectionLevel = ProtectionLevel.EncryptAndSign;
             binding.Security.Transport.SslProtocols = SslProtocols.Tls12;
-            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimits.MaximumUploadBytes;
+            binding.ReaderQuotas.MaxArrayLength = ProfileImageLimitPolicy.MaximumUploadBytes;
             return binding;
         }
 

@@ -16,7 +16,7 @@ namespace Domain
         private const int FirstSpecialCardRank = (int)SpecialCardSymbol.Diamond;
 
         private static readonly int RequiredHeartCardCount =
-            TrickTakingMissions.Rules.Rules.DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
+            TrickTakingMissions.Rules.Rules.DeckRuleSet.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
         /// <summary>
         /// Evaluates a completed trick, verifying captured objectives and evaluating active special mission rules.
         /// </summary>

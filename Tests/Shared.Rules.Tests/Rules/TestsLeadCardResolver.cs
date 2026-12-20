@@ -105,7 +105,7 @@ namespace Shared.Rules.Tests.Rules
             return new TrickCardPlay
             {
                 Seat = seat,
-                Card = DeckRules.GetCardById(cardId),
+                Card = DeckRuleSet.GetCardById(cardId),
                 PlayOrder = playOrder
             };
         }

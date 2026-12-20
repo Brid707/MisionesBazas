@@ -301,9 +301,9 @@ namespace Server.Application.Tests.Match
                 TotalTricksInMission = ThreePlayerTotalTricks,
                 HandsBySeat = new IReadOnlyList<Card>[]
                 {
-                    new[] { DeckRules.GetCardById(FirstCardId), DeckRules.GetCardById(SecondCardId) },
-                    new[] { DeckRules.GetCardById(ThirdCardId) },
-                    new[] { DeckRules.GetCardById(FourthCardId) }
+                    new[] { DeckRuleSet.GetCardById(FirstCardId), DeckRuleSet.GetCardById(SecondCardId) },
+                    new[] { DeckRuleSet.GetCardById(ThirdCardId) },
+                    new[] { DeckRuleSet.GetCardById(FourthCardId) }
                 }
             });
             deckDealer.CreateMissionObjectives(Arg.Any<MissionDefinition>()).Returns(_ => new[]

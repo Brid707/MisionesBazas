@@ -66,12 +66,12 @@ namespace Infrastructure.ProfileImages
         private static void ValidatePixelBudget(int imageWidth, int imageHeight)
         {
             bool isWithinBudget = imageWidth > 0 && imageHeight > 0 &&
-                imageWidth <= ProfileImageLimits.MaximumSourceDimension &&
-                imageHeight <= ProfileImageLimits.MaximumSourceDimension &&
-                (long)imageWidth * imageHeight <= ProfileImageLimits.MaximumPixelCount;
+                imageWidth <= ProfileImageLimitPolicy.MaximumSourceDimension &&
+                imageHeight <= ProfileImageLimitPolicy.MaximumSourceDimension &&
+                (long)imageWidth * imageHeight <= ProfileImageLimitPolicy.MaximumPixelCount;
             if (!isWithinBudget)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageDimensionsExceeded);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageDimensionsExceeded);
             }
         }
 
@@ -82,7 +82,7 @@ namespace Infrastructure.ProfileImages
             if (imageBytes.Length < JpegMinimumHeaderLength || imageBytes[0] != JpegMarkerPrefix ||
                 imageBytes[1] != JpegStartOfImageMarker)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageFormat);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageFormat);
             }
             int segmentPosition = JpegInitialSegmentPosition;
             while (segmentPosition + JpegMinimumRemainingBytesForMarker < imageBytes.Length && imageWidth == 0)
@@ -108,7 +108,7 @@ namespace Infrastructure.ProfileImages
         {
             if (imageBytes[segmentPosition++] != JpegMarkerPrefix)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageFormat);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageFormat);
             }
             while (segmentPosition < imageBytes.Length && imageBytes[segmentPosition] == JpegMarkerPrefix)
             {
@@ -116,7 +116,7 @@ namespace Infrastructure.ProfileImages
             }
             if (segmentPosition + JpegLengthFieldByteCount >= imageBytes.Length)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageFormat);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageFormat);
             }
             return imageBytes[segmentPosition++];
         }
@@ -126,7 +126,7 @@ namespace Infrastructure.ProfileImages
             int segmentLength = imageBytes[segmentPosition] * ByteMultiplier + imageBytes[segmentPosition + 1];
             if (segmentLength < JpegMinimumSegmentLength || segmentLength > imageBytes.Length - segmentPosition)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageFormat);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageFormat);
             }
             return segmentLength;
         }

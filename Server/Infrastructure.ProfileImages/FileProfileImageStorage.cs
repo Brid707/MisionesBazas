@@ -45,11 +45,11 @@ namespace Infrastructure.ProfileImages
             }
             catch (IOException ex)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageStorageUnavailable, ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageStorageUnavailable, ex);
             }
             finally
             {
@@ -66,11 +66,11 @@ namespace Infrastructure.ProfileImages
             }
             catch (IOException ex)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageStorageUnavailable, ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageStorageUnavailable, ex);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageStorageUnavailable, ex);
             }
 
             return imageBytes;
@@ -82,20 +82,20 @@ namespace Infrastructure.ProfileImages
             var imageFile = new FileInfo(imagePath);
             if (!imageFile.Exists)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageNotFound);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageNotFound);
             }
-            if (imageFile.Length > ProfileImageLimits.MaximumStoredImageBytes)
+            if (imageFile.Length > ProfileImageLimitPolicy.MaximumStoredImageBytes)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidStoredImage);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidStoredImage);
             }
             byte[] imageBytes;
             using (var imageStream = new FileStream(imagePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (var imageReader = new BinaryReader(imageStream))
             {
-                imageBytes = imageReader.ReadBytes(ProfileImageLimits.MaximumStoredImageBytes + 1);
-                if (imageBytes.Length > ProfileImageLimits.MaximumStoredImageBytes)
+                imageBytes = imageReader.ReadBytes(ProfileImageLimitPolicy.MaximumStoredImageBytes + 1);
+                if (imageBytes.Length > ProfileImageLimitPolicy.MaximumStoredImageBytes)
                 {
-                    throw new ProfileImageException(ProfileImageFailureCodes.InvalidStoredImage);
+                    throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidStoredImage);
                 }
             }
             return imageBytes;

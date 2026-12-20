@@ -130,7 +130,7 @@ namespace Server.Domain.Tests.Match
             return new TrickCardPlay
             {
                 Seat = seat,
-                Card = DeckRules.GetCardById(cardId),
+                Card = DeckRuleSet.GetCardById(cardId),
                 PlayOrder = playOrder
             };
         }

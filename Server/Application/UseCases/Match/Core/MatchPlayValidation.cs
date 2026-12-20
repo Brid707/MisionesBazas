@@ -70,8 +70,8 @@ namespace Application.UseCases
             {
                 playRejectionReason = MatchRejectionReason.NotPlayerTurn;
             }
-            else if (cardPlaySubmission.CardId < DeckRules.MinimumCardId ||
-                cardPlaySubmission.CardId > DeckRules.TotalDeckSize ||
+            else if (cardPlaySubmission.CardId < DeckRuleSet.MinimumCardId ||
+                cardPlaySubmission.CardId > DeckRuleSet.TotalDeckSize ||
                 !matchState.PlayerHandCardIdsBySeat[participantSeat].Contains(cardPlaySubmission.CardId))
             {
                 playRejectionReason = MatchRejectionReason.CardNotInHand;
@@ -91,17 +91,17 @@ namespace Application.UseCases
                 PlayerSeat = (byte)participantSeat,
                 CurrentTurnSeat = (byte)matchState.CurrentTurnPlayerSeat,
                 PlayerCount = matchState.ParticipantUserIds.Length,
-                PlayerHand = matchState.PlayerHandCardIdsBySeat[participantSeat]
-                    .Select(DeckRules.GetCardById).ToArray(),
-                CandidateCard = DeckRules.GetCardById(candidateCardId),
+                PlayerHandCards = matchState.PlayerHandCardIdsBySeat[participantSeat]
+                    .Select(DeckRuleSet.GetCardById).ToArray(),
+                CandidateCard = DeckRuleSet.GetCardById(candidateCardId),
                 CurrentTrickPlayedCards = matchState.CurrentTrickCardPlays.Select((play, playOrder) => new TrickCardPlay
                 {
                     PlayOrder = (byte)playOrder,
                     Seat = (byte)Array.IndexOf(matchState.ParticipantUserIds, play.PlayerUserId),
-                    Card = DeckRules.GetCardById(play.CardId)
+                    Card = DeckRuleSet.GetCardById(play.CardId)
                 }).ToArray()
             };
-            TrickPlayValidationResult validation = TrickFollowSuitRules.ValidatePlay(playContext);
+            TrickPlayValidationResult validation = TrickFollowSuitRuleSet.ValidatePlay(playContext);
             return validation.IsLegal ? MatchRejectionReason.None : MatchRejectionReason.MustFollowLeadSuit;
         }
     }

@@ -18,7 +18,7 @@ namespace Application.UseCases
             {
                 PlayOrder = (byte)playOrder,
                 Seat = (byte)Array.IndexOf(matchState.ParticipantUserIds, play.PlayerUserId),
-                Card = DeckRules.GetCardById(play.CardId)
+                Card = DeckRuleSet.GetCardById(play.CardId)
             }).ToArray();
             TrickCardPlay winningTrickPlay = TrickWinnerRules.DetermineTrickWinner(domainTrickPlays);
             PreparedTrickEvaluation preparedEvaluation = CreateMissionEvaluationContext(
@@ -65,7 +65,8 @@ namespace Application.UseCases
                 CapturedHeartCardCount = CreateCandidateHeartCaptureCount(matchState,
                     completedTrickPlays, winningTrickPlay),
                 TricksWonWithNormalOneCount = candidateStatistics.TricksWonWithNormalOneCount,
-                SpecialCardsWonSoFar = candidateStatistics.SpecialWinningCardIds.Select(DeckRules.GetCardById).ToArray()
+                SpecialCardsWonSoFar = candidateStatistics.SpecialWinningCardIds
+                    .Select(DeckRuleSet.GetCardById).ToArray()
             };
             return new PreparedTrickEvaluation { Context = context, Statistics = candidateStatistics };
         }

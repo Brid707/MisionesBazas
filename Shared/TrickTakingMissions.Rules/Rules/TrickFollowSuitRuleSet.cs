@@ -5,7 +5,10 @@ using TrickTakingMissions.Rules.Models;
 
 namespace TrickTakingMissions.Rules.Rules
 {
-    public static class TrickFollowSuitRules
+    /// <summary>
+    /// Enforces the follow-suit invariants when validating candidate plays and computing playable cards.
+    /// </summary>
+    public static class TrickFollowSuitRuleSet
     {
         private const int MinimumPlayerCount = 3;
         private const int MaximumPlayerCount = 4;
@@ -14,23 +17,23 @@ namespace TrickTakingMissions.Rules.Rules
         {
             TrickPlayRejectionReason rejectionReason = GetRejectionReason(trickPlayContext);
             TrickPlayValidationResult validationResult = rejectionReason == TrickPlayRejectionReason.None
-                ? TrickPlayValidationResult.Legal()
-                : TrickPlayValidationResult.Illegal(rejectionReason);
+                ? TrickPlayValidationResult.Allow()
+                : TrickPlayValidationResult.Reject(rejectionReason);
 
             return validationResult;
         }
 
-        public static IReadOnlyList<int> GetPlayableCards(IReadOnlyList<Card> playerHand,
+        public static IReadOnlyList<int> GetPlayableCards(IReadOnlyList<Card> playerHandCards,
             IReadOnlyList<TrickCardPlay> currentTrickPlayedCards)
         {
             List<int> playableCardIds = new List<int>();
 
-            if (playerHand != null)
+            if (playerHandCards != null)
             {
                 TrickCardPlay leadPlay = LeadCardResolver.GetLeadPlay(currentTrickPlayedCards);
-                bool shouldFollowLeadSuit = leadPlay != null && HasCardOfSuit(playerHand, leadPlay.Card.Suit);
+                bool shouldFollowLeadSuit = leadPlay != null && HasCardOfSuit(playerHandCards, leadPlay.Card.Suit);
 
-                foreach (Card card in playerHand)
+                foreach (Card card in playerHandCards)
                 {
                     if (!shouldFollowLeadSuit || card.Suit == leadPlay.Card.Suit || card.Suit == CardSuit.Special)
                     {
@@ -57,7 +60,7 @@ namespace TrickTakingMissions.Rules.Rules
             {
                 rejectionReason = TrickPlayRejectionReason.NotPlayerTurn;
             }
-            else if (!IsCardInHand(context.PlayerHand, context.CandidateCard))
+            else if (!IsCardInHand(context.PlayerHandCards, context.CandidateCard))
             {
                 rejectionReason = TrickPlayRejectionReason.CardNotInHand;
             }
@@ -71,21 +74,21 @@ namespace TrickTakingMissions.Rules.Rules
         private static bool IsContextValid(TrickPlayContext context)
         {
             return context != null
-                && context.PlayerHand != null
+                && context.PlayerHandCards != null
                 && context.CurrentTrickPlayedCards != null
                 && context.CandidateCard != null
                 && context.PlayerCount >= MinimumPlayerCount
                 && context.PlayerCount <= MaximumPlayerCount;
         }
 
-        private static bool IsCardInHand(IReadOnlyList<Card> playerHand, Card candidateCard)
+        private static bool IsCardInHand(IReadOnlyList<Card> playerHandCards, Card candidateCard)
         {
             bool isCardInHand = false;
             int cardIndex = 0;
 
-            while (!isCardInHand && cardIndex < playerHand.Count)
+            while (!isCardInHand && cardIndex < playerHandCards.Count)
             {
-                isCardInHand = playerHand[cardIndex].IdCard == candidateCard.IdCard;
+                isCardInHand = playerHandCards[cardIndex].IdCard == candidateCard.IdCard;
                 cardIndex++;
             }
 
@@ -102,20 +105,20 @@ namespace TrickTakingMissions.Rules.Rules
                 CardSuit leadSuit = leadPlay.Card.Suit;
                 isFollowSuitViolated = context.CandidateCard.Suit != leadSuit
                     && context.CandidateCard.Suit != CardSuit.Special
-                    && HasCardOfSuit(context.PlayerHand, leadSuit);
+                    && HasCardOfSuit(context.PlayerHandCards, leadSuit);
             }
 
             return isFollowSuitViolated;
         }
 
-        private static bool HasCardOfSuit(IReadOnlyList<Card> playerHand, CardSuit suit)
+        private static bool HasCardOfSuit(IReadOnlyList<Card> playerHandCards, CardSuit suit)
         {
             bool hasCardOfSuit = false;
             int cardIndex = 0;
 
-            while (!hasCardOfSuit && cardIndex < playerHand.Count)
+            while (!hasCardOfSuit && cardIndex < playerHandCards.Count)
             {
-                hasCardOfSuit = playerHand[cardIndex].Suit == suit;
+                hasCardOfSuit = playerHandCards[cardIndex].Suit == suit;
                 cardIndex++;
             }
 

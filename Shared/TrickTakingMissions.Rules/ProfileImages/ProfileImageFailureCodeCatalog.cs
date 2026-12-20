@@ -1,7 +1,7 @@
 namespace ProfileImages
 {
     /// <summary>Names stable profile image failures shared by the application and transport adapters.</summary>
-    public static class ProfileImageFailureCodes
+    public static class ProfileImageFailureCodeCatalog
     {
         public const string OperationFailed = "OperationFailed";
         public const string AuthenticationRequired = "AuthenticationRequired";

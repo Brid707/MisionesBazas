@@ -8,10 +8,10 @@ namespace TrickTakingMissions.Logging.Abstractions
     /// </summary>
     public sealed class NullLoggerFactory : ILoggerFactory
     {
-
         private NullLoggerFactory()
         {
         }
+
         public static ILoggerFactory Instance { get; } = new NullLoggerFactory();
 
         public ILoggerService CreateLogger(Type callerType)

@@ -13,7 +13,7 @@ namespace TrickTakingMissions.Rules.Models
 
         public RadioTokenPosition ResolvedPosition { get; init; }
 
-        public static RadioCommunicationValidationResult Success(RadioTokenPosition position)
+        public static RadioCommunicationValidationResult Accept(RadioTokenPosition position)
         {
             return new RadioCommunicationValidationResult
             {

@@ -460,7 +460,7 @@ namespace ViewModel.ViewModels
             {
                 foreach (int cardId in snapshot.OwnHandCardIds)
                 {
-                    Card card = DeckRules.GetCardById(cardId);
+                    Card card = DeckRuleSet.GetCardById(cardId);
                     if (card.Suit != CardSuit.Special)
                     {
                         EligibleDistressCardIds.Add(cardId);

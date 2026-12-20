@@ -1,7 +1,7 @@
 namespace TrickTakingMissions.Rules.Rules
 {
     /// <summary>Defines the UTF-16 biography capacity and valid character invariants.</summary>
-    public static class PlayerBiographyRules
+    public static class PlayerBiographyPolicy
     {
         public const int MaximumBiographyLength = 300;
         private const int FirstCharacterIndex = 0;

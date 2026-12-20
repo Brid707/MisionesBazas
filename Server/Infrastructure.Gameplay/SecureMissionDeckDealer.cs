@@ -51,7 +51,7 @@ namespace Infrastructure.Gameplay
 
         private static MissionDeal CreateMissionDealCore(int participantCount)
         {
-            var shuffledCards = new List<Card>(DeckRules.CreateStandardDeck());
+            var shuffledCards = new List<Card>(DeckRuleSet.CreateStandardDeck());
             int firstSpecialCardReceivingSeat = InitialSeatIndex;
             using (RandomNumberGenerator randomGenerator = RandomNumberGenerator.Create())
             {
@@ -66,7 +66,7 @@ namespace Infrastructure.Gameplay
 
         private static IReadOnlyList<MissionObjective> CreateMissionObjectivesCore(MissionDefinition definition)
         {
-            var shuffledCards = new List<Card>(DeckRules.CreateStandardDeck());
+            var shuffledCards = new List<Card>(DeckRuleSet.CreateStandardDeck());
             using (RandomNumberGenerator randomGenerator = RandomNumberGenerator.Create())
             {
                 ShuffleCards(shuffledCards, randomGenerator);

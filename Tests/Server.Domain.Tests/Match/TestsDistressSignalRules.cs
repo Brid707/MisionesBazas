@@ -154,8 +154,8 @@ namespace Server.Domain.Tests.Match
         {
             Dictionary<byte, Card> incompleteSelections = new Dictionary<byte, Card>
             {
-                [SeatZero] = DeckRules.GetCardById(SeatZeroPassCardId),
-                [SeatOne] = DeckRules.GetCardById(SeatOnePassCardId)
+                [SeatZero] = DeckRuleSet.GetCardById(SeatZeroPassCardId),
+                [SeatOne] = DeckRuleSet.GetCardById(SeatOnePassCardId)
             };
             DistressSignalContext context = CreateThreePlayerContext() with
             {
@@ -205,7 +205,7 @@ namespace Server.Domain.Tests.Match
                 CreateHand(SeatTwoPassCardId, SeatTwoKeepCardId)
             };
             Dictionary<byte, Card> selections = CreateThreePlayerSelections();
-            selections[SeatZero] = DeckRules.GetCardById(SpecialSpadeCardId);
+            selections[SeatZero] = DeckRuleSet.GetCardById(SpecialSpadeCardId);
             DistressSignalContext context = CreateThreePlayerContext() with
             {
                 HandsBySeat = hands,
@@ -221,7 +221,7 @@ namespace Server.Domain.Tests.Match
         public void CanExecuteDistressSignal_SelectedCardNotInHand_ReturnsFalse()
         {
             Dictionary<byte, Card> selections = CreateThreePlayerSelections();
-            selections[SeatTwo] = DeckRules.GetCardById(UnownedCardId);
+            selections[SeatTwo] = DeckRuleSet.GetCardById(UnownedCardId);
             DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardBySeat = selections };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
@@ -313,8 +313,8 @@ namespace Server.Domain.Tests.Match
         {
             return new[]
             {
-                DeckRules.GetCardById(firstCardId),
-                DeckRules.GetCardById(secondCardId)
+                DeckRuleSet.GetCardById(firstCardId),
+                DeckRuleSet.GetCardById(secondCardId)
             };
         }
 
@@ -322,9 +322,9 @@ namespace Server.Domain.Tests.Match
         {
             return new Dictionary<byte, Card>
             {
-                [SeatZero] = DeckRules.GetCardById(SeatZeroPassCardId),
-                [SeatOne] = DeckRules.GetCardById(SeatOnePassCardId),
-                [SeatTwo] = DeckRules.GetCardById(SeatTwoPassCardId)
+                [SeatZero] = DeckRuleSet.GetCardById(SeatZeroPassCardId),
+                [SeatOne] = DeckRuleSet.GetCardById(SeatOnePassCardId),
+                [SeatTwo] = DeckRuleSet.GetCardById(SeatTwoPassCardId)
             };
         }
 
@@ -367,10 +367,10 @@ namespace Server.Domain.Tests.Match
                 },
                 SelectedPassCardBySeat = new Dictionary<byte, Card>
                 {
-                    [SeatZero] = DeckRules.GetCardById(SeatZeroPassCardId),
-                    [SeatOne] = DeckRules.GetCardById(SeatOnePassCardId),
-                    [SeatTwo] = DeckRules.GetCardById(SeatTwoPassCardId),
-                    [SeatThree] = DeckRules.GetCardById(SeatThreePassCardId)
+                    [SeatZero] = DeckRuleSet.GetCardById(SeatZeroPassCardId),
+                    [SeatOne] = DeckRuleSet.GetCardById(SeatOnePassCardId),
+                    [SeatTwo] = DeckRuleSet.GetCardById(SeatTwoPassCardId),
+                    [SeatThree] = DeckRuleSet.GetCardById(SeatThreePassCardId)
                 }
             };
         }
@@ -384,17 +384,17 @@ namespace Server.Domain.Tests.Match
             };
             Dictionary<byte, Card> selections = new Dictionary<byte, Card>
             {
-                [SeatZero] = DeckRules.GetCardById(SeatZeroPassCardId),
-                [SeatOne] = DeckRules.GetCardById(SeatOnePassCardId)
+                [SeatZero] = DeckRuleSet.GetCardById(SeatZeroPassCardId),
+                [SeatOne] = DeckRuleSet.GetCardById(SeatOnePassCardId)
             };
             if (playerCount == FivePlayers)
             {
                 hands.Add(CreateHand(SeatTwoPassCardId, SeatTwoKeepCardId));
                 hands.Add(CreateHand(SeatThreePassCardId, SeatThreeKeepCardId));
                 hands.Add(CreateHand(SeatFourPassCardId, SeatFourKeepCardId));
-                selections[SeatTwo] = DeckRules.GetCardById(SeatTwoPassCardId);
-                selections[SeatThree] = DeckRules.GetCardById(SeatThreePassCardId);
-                selections[SeatFour] = DeckRules.GetCardById(SeatFourPassCardId);
+                selections[SeatTwo] = DeckRuleSet.GetCardById(SeatTwoPassCardId);
+                selections[SeatThree] = DeckRuleSet.GetCardById(SeatThreePassCardId);
+                selections[SeatFour] = DeckRuleSet.GetCardById(SeatFourPassCardId);
             }
 
             return new DistressSignalContext

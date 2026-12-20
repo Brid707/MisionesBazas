@@ -66,7 +66,7 @@ namespace Application.UseCases
             byte? targetSeat = MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(
                 state.MissionAttempt.RoleConfig, state.ParticipantUserIds.Length);
             return targetSeat.HasValue ? state.WonCardIdsBySeat[targetSeat.Value].Count(cardId =>
-                DeckRules.GetCardById(cardId).Suit == CardSuit.Heart) : 0;
+                DeckRuleSet.GetCardById(cardId).Suit == CardSuit.Heart) : 0;
         }
     }
 }

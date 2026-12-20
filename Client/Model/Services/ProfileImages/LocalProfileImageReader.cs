@@ -19,11 +19,11 @@ namespace Model.Services
             }
             catch (IOException ex)
             {
-                throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageFileUnavailable, ex);
+                throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.ImageFileUnavailable, ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                throw new ProfileImageOperationException(ProfileImageFailureCodes.ImageFileUnavailable, ex);
+                throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.ImageFileUnavailable, ex);
             }
 
             return readResult;
@@ -40,7 +40,7 @@ namespace Model.Services
                 if (status == LocalProfileImageReadStatus.Succeeded)
                 {
                     byte[] selectedBytes = reader.ReadBytes(
-                        ProfileImageLimits.MaximumUploadBytes + OverflowProbeBytes);
+                        ProfileImageLimitPolicy.MaximumUploadBytes + OverflowProbeBytes);
                     status = ResolveLengthStatus(selectedBytes.Length);
                     if (status == LocalProfileImageReadStatus.Succeeded)
                     {
@@ -61,7 +61,7 @@ namespace Model.Services
             {
                 status = LocalProfileImageReadStatus.EmptyFile;
             }
-            else if (selectedImageLength > ProfileImageLimits.MaximumUploadBytes)
+            else if (selectedImageLength > ProfileImageLimitPolicy.MaximumUploadBytes)
             {
                 status = LocalProfileImageReadStatus.SizeExceeded;
             }

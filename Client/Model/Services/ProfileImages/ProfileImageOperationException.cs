@@ -8,7 +8,7 @@ namespace Model.Services
     /// </summary>
     public sealed class ProfileImageOperationException : Exception
     {
-        public ProfileImageOperationException() : this(ProfileImageFailureCodes.OperationFailed)
+        public ProfileImageOperationException() : this(ProfileImageFailureCodeCatalog.OperationFailed)
         {
         }
 

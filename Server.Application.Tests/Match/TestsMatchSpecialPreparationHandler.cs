@@ -449,16 +449,16 @@ namespace Server.Application.Tests.Match
             IReadOnlyList<Card>[] hands = playerCount == FourPlayers
                 ? new IReadOnlyList<Card>[]
                 {
-                    new[] { DeckRules.GetCardById(DiamondOneCardId) },
-                    new[] { DeckRules.GetCardById(HeartNineCardId) },
-                    new[] { DeckRules.GetCardById(ClubOneCardId) },
-                    new[] { DeckRules.GetCardById(SpadeOneCardId) }
+                    new[] { DeckRuleSet.GetCardById(DiamondOneCardId) },
+                    new[] { DeckRuleSet.GetCardById(HeartNineCardId) },
+                    new[] { DeckRuleSet.GetCardById(ClubOneCardId) },
+                    new[] { DeckRuleSet.GetCardById(SpadeOneCardId) }
                 }
                 : new IReadOnlyList<Card>[]
                 {
-                    new[] { DeckRules.GetCardById(DiamondOneCardId), DeckRules.GetCardById(DiamondTwoCardId) },
-                    new[] { DeckRules.GetCardById(HeartNineCardId) },
-                    new[] { DeckRules.GetCardById(ClubOneCardId) }
+                    new[] { DeckRuleSet.GetCardById(DiamondOneCardId), DeckRuleSet.GetCardById(DiamondTwoCardId) },
+                    new[] { DeckRuleSet.GetCardById(HeartNineCardId) },
+                    new[] { DeckRuleSet.GetCardById(ClubOneCardId) }
                 };
             return new MissionDeal
             {

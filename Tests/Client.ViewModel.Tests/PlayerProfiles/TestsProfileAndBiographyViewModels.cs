@@ -264,7 +264,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                 SelectionFeedback = ProfileImageFeedback.None
             }));
             _profileImageCache.ChangeOwnProfileImageAsync(selectedBytes).Returns(_ =>
-                Task.FromException(new ProfileImageOperationException(ProfileImageFailureCodes.ImageServiceBusy)));
+                Task.FromException(new ProfileImageOperationException(
+                    ProfileImageFailureCodeCatalog.ImageServiceBusy)));
             ProfileViewModel viewModel = CreateProfileViewModel();
 
             viewModel.ChangeProfilePhotoCommand.Execute(null);

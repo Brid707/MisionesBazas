@@ -52,7 +52,7 @@ namespace ViewModel.ViewModels
 
         public bool IsRegisteredAccount => !string.IsNullOrWhiteSpace(_accountSessionToken);
 
-        public int MaximumBiographyLength => PlayerBiographyRules.MaximumBiographyLength;
+        public int MaximumBiographyLength => PlayerBiographyPolicy.MaximumBiographyLength;
 
         public PlayerProfilePresentation ProfileDetails
         {
@@ -187,7 +187,7 @@ namespace ViewModel.ViewModels
         private bool CanSaveBiography()
         {
             return IsRegisteredAccount && IsBiographyEditing && !IsBusy && !_hasUnconfirmedSave &&
-                PlayerBiographyRules.IsBiographyValid(BiographyDraft) && BiographyDraft != Biography;
+                PlayerBiographyPolicy.IsBiographyValid(BiographyDraft) && BiographyDraft != Biography;
         }
 
         private void BeginBiographyEditing()

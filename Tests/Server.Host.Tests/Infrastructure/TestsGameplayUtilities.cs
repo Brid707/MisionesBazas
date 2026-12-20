@@ -36,7 +36,7 @@ namespace Server.Host.Tests.Infrastructure
 
             Assert.That(deal.HandsBySeat.Count == ThreePlayers &&
                 deal.HandsBySeat.SelectMany(hand => hand).Select(card => card.IdCard).Distinct().Count() ==
-                DeckRules.TotalDeckSize, Is.True);
+                DeckRuleSet.TotalDeckSize, Is.True);
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace Server.Host.Tests.Infrastructure
             Assert.That(deal.HandsBySeat.Count == FourPlayers &&
                 deal.CaptainSeat >= ZeroIndex && deal.CaptainSeat < FourPlayers &&
                 deal.HandsBySeat.SelectMany(hand => hand).Select(card => card.IdCard).Distinct().Count() ==
-                DeckRules.TotalDeckSize, Is.True);
+                DeckRuleSet.TotalDeckSize, Is.True);
         }
 
         [Test]
@@ -71,7 +71,8 @@ namespace Server.Host.Tests.Infrastructure
             IReadOnlyList<MissionObjective> objectives = dealer.CreateMissionObjectives(definition);
 
             Assert.That(objectives.Count == ExpectedThreeObjectivesCount &&
-                objectives.All(objective => DeckRules.GetCardById(objective.CardId).Suit != CardSuit.Special), Is.True);
+                objectives.All(objective => DeckRuleSet.GetCardById(objective.CardId).Suit != CardSuit.Special),
+                Is.True);
         }
 
         [Test]

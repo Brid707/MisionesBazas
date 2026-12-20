@@ -48,12 +48,12 @@ namespace Application.UseCases
         {
             if (authenticatedAccountUserId <= 0)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.AuthenticationRequired);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.AuthenticationRequired);
             }
             if (!_uploadSlots.Wait(ImmediateSlotWaitMilliseconds))
             {
                 _logger.Warning(ProfileImageServiceBusyTemplate, authenticatedAccountUserId);
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageServiceBusy);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageServiceBusy);
             }
             PlayerProfileImageData updatedProfileImage;
             try
@@ -94,9 +94,10 @@ namespace Application.UseCases
 
         public PlayerProfileImageData[] GetPlayerProfileImages(int[] profileOwnerUserIds)
         {
-            if (profileOwnerUserIds == null || profileOwnerUserIds.Length > ProfileImageLimits.MaximumRequestedPlayers)
+            if (profileOwnerUserIds == null ||
+                profileOwnerUserIds.Length > ProfileImageLimitPolicy.MaximumRequestedPlayers)
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.InvalidImageRequest);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageRequest);
             }
             int[] distinctOwnerIds = profileOwnerUserIds.Where(ownerId => ownerId > 0).Distinct().ToArray();
             return _playerProfileRepository.GetProfileImages(distinctOwnerIds);
@@ -108,7 +109,7 @@ namespace Application.UseCases
                 !(_playerProfileRepository is IActiveProfileImageLookup activeImages &&
                     activeImages.IsProfileImageAvailable(profileImageId)))
             {
-                throw new ProfileImageException(ProfileImageFailureCodes.ImageNotFound);
+                throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageNotFound);
             }
             return _profileImageStorage.ReadProfileImage(profileImageId);
         }

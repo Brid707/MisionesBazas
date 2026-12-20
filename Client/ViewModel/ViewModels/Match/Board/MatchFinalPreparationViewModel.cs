@@ -24,7 +24,7 @@ namespace ViewModel.ViewModels
         private const string HeartCapturerRoleLabelKey = "MissionRole_Label_HeartCapturer";
 
         private static readonly int RequiredHeartCardCount =
-            DeckRules.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
+            DeckRuleSet.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
 
         private readonly string _lobbyCode;
         private readonly int _participantUserId;

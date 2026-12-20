@@ -80,7 +80,7 @@ namespace ViewModel.ViewModels
         {
             return !_isUsernameLookupInProgress && _profileClient != null && _profileNavigation != null &&
                 HasRegisteredAccount() && parameter is string username &&
-                PlayerProfileLookupRules.IsProfileLookupValid(UnassignedUserId, username.Trim());
+                PlayerProfileLookupPolicy.IsProfileLookupValid(UnassignedUserId, username.Trim());
         }
 
         public async Task OpenByUserIdAsync(object parameter)

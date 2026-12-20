@@ -104,12 +104,12 @@ namespace Services.Services
             catch (PlayerProfileUnavailableException ex)
             {
                 _logger.Warning(ProfileImageMetadataUnavailableTemplate, ex.GetType().Name);
-                throw CreateImageFault(ProfileImageFailureCodes.ImageStorageUnavailable);
+                throw CreateImageFault(ProfileImageFailureCodeCatalog.ImageStorageUnavailable);
             }
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, ProfileImageMetadataUnavailableTemplate);
-                throw CreateImageFault(ProfileImageFailureCodes.ImageStorageUnavailable);
+                throw CreateImageFault(ProfileImageFailureCodeCatalog.ImageStorageUnavailable);
             }
             return result;
         }

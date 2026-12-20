@@ -1,7 +1,7 @@
 namespace TrickTakingMissions.Rules.Rules
 {
     /// <summary>Bounds exact account-profile lookup using the existing Username NVARCHAR(50) capacity.</summary>
-    public static class PlayerProfileLookupRules
+    public static class PlayerProfileLookupPolicy
     {
         public const int MaximumProfileUsernameLength = 50;
 
