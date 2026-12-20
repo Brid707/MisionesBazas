@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-
 using Application.Models;
 using Application.Models.Friendship;
 using Application.Ports;

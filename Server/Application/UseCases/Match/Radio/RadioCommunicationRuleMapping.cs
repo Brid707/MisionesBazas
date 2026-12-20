@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-
 using Application.Models;
 using TrickTakingMissions.Rules.Enums;
 

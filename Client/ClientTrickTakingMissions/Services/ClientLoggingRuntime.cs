@@ -1,7 +1,6 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
-
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions;

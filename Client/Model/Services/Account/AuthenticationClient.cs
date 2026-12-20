@@ -1,7 +1,6 @@
 using System;
 using System.Configuration;
 using System.ServiceModel;
-
 using Model.GameServices;
 using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;

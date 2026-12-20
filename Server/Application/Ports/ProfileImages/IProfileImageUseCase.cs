@@ -1,5 +1,4 @@
 using System;
-
 using Application.Models;
 
 namespace Application.Ports

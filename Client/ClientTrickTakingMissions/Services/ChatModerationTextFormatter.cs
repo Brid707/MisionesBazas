@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-
 using Model.GameServices;
 using View.Properties.Langs;
 

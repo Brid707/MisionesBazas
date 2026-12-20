@@ -3,7 +3,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Security.Cryptography;
 using System.Text;
-
 using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 

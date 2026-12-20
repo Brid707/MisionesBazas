@@ -1,5 +1,4 @@
 using System;
-
 using Application.Ports;
 
 namespace Infrastructure.Gameplay

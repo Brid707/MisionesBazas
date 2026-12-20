@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using Application.Models;
-
 using Domain;
 
 namespace Application.UseCases

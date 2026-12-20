@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;

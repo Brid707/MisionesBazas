@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
-
 using Model.IFriendShipService;
 using Model.Services;
 using Model.Session;

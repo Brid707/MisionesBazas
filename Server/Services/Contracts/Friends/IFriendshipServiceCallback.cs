@@ -1,5 +1,4 @@
 using System.ServiceModel;
-
 using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship

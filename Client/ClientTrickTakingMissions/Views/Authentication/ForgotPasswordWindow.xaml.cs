@@ -1,6 +1,5 @@
 using System;
 using System.Windows;
-
 using View.Composition;
 using ViewModel.Models;
 using ViewModel.ViewModels;

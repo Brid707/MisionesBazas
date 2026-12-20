@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-
 using Model.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 

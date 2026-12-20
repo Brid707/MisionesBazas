@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Windows;
-
 using View.Views;
 using ViewModel.Models;
 using ViewModel.Services;

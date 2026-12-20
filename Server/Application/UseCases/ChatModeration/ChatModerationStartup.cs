@@ -1,5 +1,4 @@
 using System;
-
 using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;

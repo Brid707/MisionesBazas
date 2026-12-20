@@ -1,6 +1,5 @@
 using System;
 using System.Data.SqlClient;
-
 using Application.Models;
 using Application.Ports;
 using Domain;

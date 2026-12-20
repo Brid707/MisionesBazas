@@ -16,17 +16,17 @@ GO
 -- 1. Crear o actualizar inicio de sesión (Login)
 IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'TrickTakingMissionsUser')
 BEGIN
-    CREATE LOGIN [TrickTakingMissionsUser] 
-    WITH PASSWORD = N'bukxuk-1cafgi-myCfyp', 
-         DEFAULT_DATABASE = [master], 
-         CHECK_EXPIRATION = OFF, 
+    CREATE LOGIN [TrickTakingMissionsUser]
+    WITH PASSWORD = N'bukxuk-1cafgi-myCfyp',
+         DEFAULT_DATABASE = [master],
+         CHECK_EXPIRATION = OFF,
          CHECK_POLICY = OFF;
 END
 ELSE
 BEGIN
-    ALTER LOGIN [TrickTakingMissionsUser] 
+    ALTER LOGIN [TrickTakingMissionsUser]
     WITH PASSWORD = N'bukxuk-1cafgi-myCfyp',
-         CHECK_EXPIRATION = OFF, 
+         CHECK_EXPIRATION = OFF,
          CHECK_POLICY = OFF;
 END
 GO

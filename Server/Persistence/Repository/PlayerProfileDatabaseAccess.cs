@@ -2,7 +2,6 @@ using System;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
-
 using Application.Models;
 using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;

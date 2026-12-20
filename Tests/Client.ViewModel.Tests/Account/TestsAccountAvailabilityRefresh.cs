@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-
 using Model.Session;
 using NSubstitute;
 using NUnit.Framework;

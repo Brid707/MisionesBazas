@@ -434,7 +434,7 @@ namespace Services.Services
                     SentAt = DateTime.UtcNow
                 };
                 BroadcastToRoom(chatMessageSubmission.LobbyCode, null, participantCallback =>
-                participantCallback.OnReceiveLobbyChatMessage(publishedChatMessage));
+                    participantCallback.OnReceiveLobbyChatMessage(publishedChatMessage));
             }
 
             return chatMessageSubmissionOutcome;

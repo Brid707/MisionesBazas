@@ -4,7 +4,6 @@ using System.IO;
 using System.ServiceModel;
 using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
-
 using Application;
 using Application.Models;
 using Application.Ports;

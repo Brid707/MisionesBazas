@@ -58,7 +58,7 @@ namespace Services.Services
 
         public async Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            FriendshipActionOutcome outcome = await 
+            FriendshipActionOutcome outcome = await
                 _friendshipUseCase.RejectFriendRequestAsync(receiverUserId, senderUserId);
 
             return MapToOperationResult(outcome);
@@ -66,18 +66,18 @@ namespace Services.Services
 
         public async Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
-            FriendshipActionOutcome outcome = await 
+            FriendshipActionOutcome outcome = await
                 _friendshipUseCase.CancelFriendRequestAsync(senderUserId, receiverUserId);
-            
+
             return MapToOperationResult(outcome);
         }
 
         public async Task<List<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId)
         {
             List<FriendRequest> pendingRequests = new List<FriendRequest>();
-            List<FriendRequestData> domainRequests = await 
+            List<FriendRequestData> domainRequests = await
                 _friendshipUseCase.GetPendingFriendRequestsByUserIdAsync(userId);
-            
+
             foreach (FriendRequestData friendRequestData in domainRequests)
             {
                 pendingRequests.Add(MapToFriendRequest(friendRequestData));
@@ -89,9 +89,9 @@ namespace Services.Services
         public async Task<List<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId)
         {
             List<FriendRequest> sentRequests = new List<FriendRequest>();
-            List<FriendRequestData> domainRequests = await 
+            List<FriendRequestData> domainRequests = await
                 _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(userId);
-            
+
             foreach (FriendRequestData friendRequestData in domainRequests)
             {
                 sentRequests.Add(MapToFriendRequest(friendRequestData));
@@ -107,7 +107,7 @@ namespace Services.Services
 
             foreach (FriendRequestData requestData in sentRequests)
             {
-                if (string.Equals(requestData.ReceiverUsername, targetUsername?.Trim(), 
+                if (string.Equals(requestData.ReceiverUsername, targetUsername?.Trim(),
                     StringComparison.OrdinalIgnoreCase))
                 {
                     FriendRequest friendRequest = MapToFriendRequest(requestData);

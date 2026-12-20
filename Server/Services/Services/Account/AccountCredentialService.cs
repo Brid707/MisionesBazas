@@ -1,7 +1,6 @@
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
-
 using Application.Models;
 using Application.Ports;
 using Domain;

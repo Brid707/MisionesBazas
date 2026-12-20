@@ -2,7 +2,6 @@ using System;
 using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
-
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services

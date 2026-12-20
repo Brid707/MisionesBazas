@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
-
 using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;

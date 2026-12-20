@@ -5,7 +5,6 @@ using System.Net.Security;
 using System.Security.Authentication;
 using System.ServiceModel;
 using System.ServiceModel.Description;
-
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;

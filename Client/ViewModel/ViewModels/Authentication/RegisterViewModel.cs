@@ -121,8 +121,13 @@ namespace ViewModel.ViewModels
                 string email = Email.Trim();
                 AccountCredentialNotice notice = await _credentials.Client.ExecuteAsync(
                     AccountCredentialOperation.RegisterPendingAccount,
-                    new AccountCredentialSubmission { Email = email, Username = Username?.Trim(),
-                    NewPassword = Password, EmailCultureName = _credentials.GetCultureName() });
+                    new AccountCredentialSubmission
+                    {
+                        Email = email,
+                        Username = Username?.Trim(),
+                        NewPassword = Password,
+                        EmailCultureName = _credentials.GetCultureName()
+                    });
                 if (!_isDisposed)
                 {
                     FeedbackResourceKey = "Credential_" + notice.Status;

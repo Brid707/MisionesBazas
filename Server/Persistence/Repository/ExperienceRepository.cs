@@ -4,7 +4,6 @@ using System.Data;
 using System.Data.Entity.Core;
 using System.Data.SqlClient;
 using System.Linq;
-
 using Application.Models;
 using Application.Ports;
 using Persistence.Entities;

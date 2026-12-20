@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-
 using Application.Models;
 using Infrastructure.Email;
 using NSubstitute;

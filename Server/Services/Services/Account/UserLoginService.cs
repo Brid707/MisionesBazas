@@ -1,6 +1,5 @@
 using System;
 using System.ServiceModel;
-
 using Application.Models;
 using Application.Ports;
 using Services.Contracts;

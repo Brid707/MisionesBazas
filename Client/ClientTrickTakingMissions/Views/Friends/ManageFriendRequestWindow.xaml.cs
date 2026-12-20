@@ -1,6 +1,5 @@
 using System;
 using System.Windows;
-
 using ViewModel.ViewModels;
 
 namespace View.Views

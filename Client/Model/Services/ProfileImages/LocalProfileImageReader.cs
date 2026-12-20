@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-
 using ProfileImages;
 
 namespace Model.Services

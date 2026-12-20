@@ -2,7 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ServiceModel;
-
 using Application.Models.Friendship;
 using Application.Ports;
 using Services.Contracts.Friendship;

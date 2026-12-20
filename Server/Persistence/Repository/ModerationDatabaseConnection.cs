@@ -1,5 +1,4 @@
 using System.Data.SqlClient;
-
 using Persistence.Entities;
 
 namespace Persistence.Repository

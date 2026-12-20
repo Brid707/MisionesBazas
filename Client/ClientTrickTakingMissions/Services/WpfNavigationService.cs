@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 using System.Windows.Threading;
-
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Composition;
 using View.Views;

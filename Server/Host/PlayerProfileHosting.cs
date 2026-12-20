@@ -1,7 +1,6 @@
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Description;
-
 using Application.Ports;
 using Application.UseCases;
 using Host.Security;

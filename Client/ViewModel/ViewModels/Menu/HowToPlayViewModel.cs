@@ -1,6 +1,5 @@
 using System;
 using System.Windows.Input;
-
 using ViewModel.Base;
 
 namespace ViewModel.ViewModels

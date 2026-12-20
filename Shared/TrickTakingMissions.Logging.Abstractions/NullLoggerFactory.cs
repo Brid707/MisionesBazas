@@ -1,5 +1,4 @@
 using System;
-
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace TrickTakingMissions.Logging.Abstractions

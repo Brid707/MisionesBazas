@@ -2,7 +2,6 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
-
 using Model.PlayerProfileService;
 using Model.Services;
 using ViewModel.Base;

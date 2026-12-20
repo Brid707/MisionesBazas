@@ -1,7 +1,6 @@
 using System;
 using System.Text;
 using System.Text.RegularExpressions;
-
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using log4net;
 using log4net.Core;
@@ -124,7 +123,7 @@ namespace TrickTakingMissions.Logging
                     }
                 }
 
-                messageBuilder.Append(formattedMessage, currentTextPosition, 
+                messageBuilder.Append(formattedMessage, currentTextPosition,
                     formattedMessage.Length - currentTextPosition);
                 formattedMessage = messageBuilder.ToString();
             }

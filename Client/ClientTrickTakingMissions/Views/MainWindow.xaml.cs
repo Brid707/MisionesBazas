@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.ViewModels;
 

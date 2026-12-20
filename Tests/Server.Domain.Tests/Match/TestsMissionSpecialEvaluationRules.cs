@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-
 using Domain;
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Enums;

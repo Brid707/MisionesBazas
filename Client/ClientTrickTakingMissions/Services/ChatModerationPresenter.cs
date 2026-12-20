@@ -1,6 +1,5 @@
 using System;
 using System.Windows;
-
 using Model.GameServices;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Properties.Langs;

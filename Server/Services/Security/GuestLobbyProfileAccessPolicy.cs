@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
-
 using Application.Models;
 using Application.Ports;
 using Services.Contracts;

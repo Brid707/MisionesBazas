@@ -1,5 +1,4 @@
 using System;
-
 using Model.GameServices;
 using ViewModel.Models;
 

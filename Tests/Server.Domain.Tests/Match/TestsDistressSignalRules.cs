@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using Domain;
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Models;

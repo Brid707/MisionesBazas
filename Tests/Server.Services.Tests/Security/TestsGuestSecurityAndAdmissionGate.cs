@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
 using System.ServiceModel;
-
 using Application.Models;
 using NSubstitute;
 using NUnit.Framework;

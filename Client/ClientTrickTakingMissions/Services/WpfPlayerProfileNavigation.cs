@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Windows;
-
 using Model.PlayerProfileService;
 using View.Composition;
 using View.Views;

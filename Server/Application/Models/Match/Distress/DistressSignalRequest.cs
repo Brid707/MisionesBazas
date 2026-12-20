@@ -1,5 +1,4 @@
 using System;
-
 using Domain;
 using TrickTakingMissions.Rules.Enums;
 

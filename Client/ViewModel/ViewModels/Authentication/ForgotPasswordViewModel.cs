@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
-
 using Model.AccountCredentialService;
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
@@ -84,8 +83,11 @@ namespace ViewModel.ViewModels
                     string email = Email.Trim();
                     AccountCredentialNotice notice = await _services.Client.ExecuteAsync(
                         AccountCredentialOperation.RequestPasswordRecovery,
-                        new AccountCredentialSubmission { Email = email,
-                        EmailCultureName = _services.GetCultureName() });
+                        new AccountCredentialSubmission
+                        {
+                            Email = email,
+                            EmailCultureName = _services.GetCultureName()
+                        });
                     if (!_isDisposed)
                     {
                         ApplyRecoveryNotice(notice, email);
