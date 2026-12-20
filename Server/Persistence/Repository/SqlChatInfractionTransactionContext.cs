@@ -35,20 +35,20 @@ namespace Persistence.Repository
         private const string ChatAccountBanEndsAtUtcParameter = "@chatAccountBanEndsAtUtc";
 
         private const string InsertAccountStateSql =
-            "IF NOT EXISTS (SELECT 1 FROM dbo.ChatModerationAccount WHERE AccountUserId=@accountUserId) " +
-            "INSERT INTO dbo.ChatModerationAccount(AccountUserId) VALUES(@accountUserId)";
+            "IF NOT EXISTS (SELECT 1 FROM dbo.ChatModerationAccount WHERE IdUser=@accountUserId) " +
+            "INSERT INTO dbo.ChatModerationAccount(IdUser) VALUES(@accountUserId)";
         private const string SelectDatabaseUtcTimeSql = "SELECT SYSUTCDATETIME()";
         private const string SelectAccountStateSql =
             "SELECT AccumulatedChatInfractionPoints, ThreateningChatMessageCount, PreviousTemporaryChatBanCount, " +
             "IsChatAccountPermanentlyBanned, ChatAccountBanEndsAtUtc FROM dbo.ChatModerationAccount " +
-            "WHERE AccountUserId=@accountUserId";
+            "WHERE IdUser=@accountUserId";
         private const string SelectSubmissionSql =
             "SELECT ChatMessageContentDigest, CurrentMessageInfractionPoints " +
-            "FROM dbo.ChatModerationSubmission WHERE AccountUserId=@accountUserId " +
+            "FROM dbo.ChatModerationSubmission WHERE IdUser=@accountUserId " +
             "AND ChatMessageSubmissionId=@chatMessageSubmissionId";
         private const string InsertSubmissionSql =
             "INSERT INTO dbo.ChatModerationSubmission " +
-            "(AccountUserId,ChatMessageSubmissionId,ChatMessageContentDigest,CurrentMessageInfractionPoints) " +
+            "(IdUser,ChatMessageSubmissionId,ChatMessageContentDigest,CurrentMessageInfractionPoints) " +
             "VALUES(@accountUserId,@chatMessageSubmissionId," +
             "@chatMessageContentDigest,@currentMessageInfractionPoints)";
         private const string UpdateAccountStateSql =
@@ -56,10 +56,11 @@ namespace Persistence.Repository
             "ThreateningChatMessageCount=@threateningChatMessageCount, " +
             "PreviousTemporaryChatBanCount=@previousTemporaryChatBanCount, " +
             "IsChatAccountPermanentlyBanned=@isChatAccountPermanentlyBanned, " +
-            "ChatAccountBanEndsAtUtc=@chatAccountBanEndsAtUtc WHERE AccountUserId=@accountUserId";
+            "ChatAccountBanEndsAtUtc=@chatAccountBanEndsAtUtc, UpdatedAt=SYSUTCDATETIME() " +
+            "WHERE IdUser=@accountUserId";
         private const string InsertSanctionAuditSql =
             "INSERT INTO dbo.ChatSanctionAudit " +
-            "(AccountUserId, ChatMessageSubmissionId, OffendingMessageText, InfractionCategory, AssignedPoints, " +
+            "(IdUser, ChatMessageSubmissionId, OffendingMessageText, InfractionCategory, AssignedPoints, " +
             "SanctionType) " +
             "VALUES (@accountUserId, @chatMessageSubmissionId, @offendingMessageText, @infractionCategory, " +
             "@assignedPoints, @sanctionType)";

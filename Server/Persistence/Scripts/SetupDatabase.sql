@@ -8,6 +8,10 @@
 --   1. En SSMS haz clic derecho sobre la instancia -> Propiedades -> Seguridad.
 --   2. Selecciona 'Modo de autenticación de SQL Server y de Windows'.
 --   3. Haz clic derecho sobre el servidor y selecciona 'Reiniciar'.
+-- PROVISIÓN SEGURA DE CREDENCIALES (Regla 6.4 — SQLCMD):
+--   Ejecutar pasando la variable TrickTakingMissionsDbPassword externamente:
+--   sqlcmd -S <Instancia> -v TrickTakingMissionsDbPassword="<PasswordLocal>" -i SetupDatabase.sql
+--   Configurar el mismo valor en los archivos locales ignorados ConnectionStrings.local.config.
 -- =========================================================================================
 
 USE [master];
@@ -17,7 +21,7 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'TrickTakingMissionsUser')
 BEGIN
     CREATE LOGIN [TrickTakingMissionsUser]
-    WITH PASSWORD = N'bukxuk-1cafgi-myCfyp',
+    WITH PASSWORD = N'$(TrickTakingMissionsDbPassword)',
          DEFAULT_DATABASE = [master],
          CHECK_EXPIRATION = OFF,
          CHECK_POLICY = OFF;
@@ -25,7 +29,7 @@ END
 ELSE
 BEGIN
     ALTER LOGIN [TrickTakingMissionsUser]
-    WITH PASSWORD = N'bukxuk-1cafgi-myCfyp',
+    WITH PASSWORD = N'$(TrickTakingMissionsDbPassword)',
          CHECK_EXPIRATION = OFF,
          CHECK_POLICY = OFF;
 END
@@ -75,12 +79,16 @@ CREATE TABLE dbo.[User] (
     [PasswordHash] NVARCHAR(255)  NULL,
     [Status]       TINYINT        NOT NULL CONSTRAINT [DF_User_Status]    DEFAULT (1),
     [CreatedAt]    DATETIME2(0)   NOT NULL CONSTRAINT [DF_User_CreatedAt] DEFAULT (SYSUTCDATETIME()),
+    [UpdatedAt]    DATETIME2(0)   NULL,
     [LastLoginAt]  DATETIME2(0)   NULL,
     CONSTRAINT [PK_User_0]  PRIMARY KEY ([IdUser]),
     CONSTRAINT [UQ_User_1]  UNIQUE ([Username]),
     CONSTRAINT [CK_User_0]  CHECK ([Status] BETWEEN 1 AND 3),
     CONSTRAINT [CK_User_1]  CHECK ([LastLoginAt] IS NULL OR ([CreatedAt] IS NOT NULL AND [LastLoginAt] >= [CreatedAt])),
-    CONSTRAINT [CK_User_2]  CHECK (([Email] IS NULL AND [PasswordHash] IS NULL) OR ([Email] IS NOT NULL AND [PasswordHash] IS NOT NULL))
+    CONSTRAINT [CK_User_2]  CHECK (
+        ([Email] IS NULL AND [PasswordHash] IS NULL) OR ([Email] IS NOT NULL AND [PasswordHash] IS NOT NULL)
+    ),
+    CONSTRAINT [CK_User_UpdatedAt] CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
 );
 
 CREATE TABLE dbo.[PlayerProfile] (
@@ -91,27 +99,33 @@ CREATE TABLE dbo.[PlayerProfile] (
     [CreatedAt]   DATETIME2(0)   NOT NULL CONSTRAINT [DF_PlayerProfile_CreatedAt] DEFAULT (SYSUTCDATETIME()),
     [UpdatedAt]   DATETIME2(0)   NULL,
     CONSTRAINT [PK_PlayerProfile_0] PRIMARY KEY ([IdUser]),
-    CONSTRAINT [CK_PlayerProfile_0] CHECK ([UpdatedAt] IS NULL OR ([CreatedAt] IS NOT NULL AND [UpdatedAt] >= [CreatedAt]))
+    CONSTRAINT [CK_PlayerProfile_0] CHECK (
+        [UpdatedAt] IS NULL OR ([CreatedAt] IS NOT NULL AND [UpdatedAt] >= [CreatedAt])
+    )
 );
 
 CREATE TABLE dbo.[Experience] (
-    [IdUser]    INT       NOT NULL,
-    [TotalXP]   BIGINT    NOT NULL CONSTRAINT [DF_Experience_TotalXP] DEFAULT (0),
+    [IdUser]    INT          NOT NULL,
+    [TotalXP]   BIGINT       NOT NULL CONSTRAINT [DF_Experience_TotalXP] DEFAULT (0),
+    [CreatedAt] DATETIME2(0) NOT NULL CONSTRAINT [DF_Experience_CreatedAt] DEFAULT (SYSUTCDATETIME()),
     [UpdatedAt] DATETIME2(0) NULL,
     CONSTRAINT [PK_Experience_0] PRIMARY KEY ([IdUser]),
-    CONSTRAINT [CK_Experience_0] CHECK ([TotalXP] >= 0)
+    CONSTRAINT [CK_Experience_0] CHECK ([TotalXP] >= 0),
+    CONSTRAINT [CK_Experience_UpdatedAt] CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
 );
 
 CREATE TABLE dbo.[Friendship] (
-    [IdUserLow]      INT          NOT NULL,
-    [IdUserHigh]     INT          NOT NULL,
-    [RequestedByLow] BIT          NOT NULL,
-    [Status]         TINYINT      NOT NULL CONSTRAINT [DF_Friendship_Status]      DEFAULT (1),
-    [RequestedAt]    DATETIME2(0) NOT NULL CONSTRAINT [DF_Friendship_RequestedAt] DEFAULT (SYSUTCDATETIME()),
-    [RespondedAt]    DATETIME2(0) NULL,
+    [IdUserLow]        INT          NOT NULL,
+    [IdUserHigh]       INT          NOT NULL,
+    [IsRequestedByLow] BIT          NOT NULL,
+    [Status]           TINYINT      NOT NULL CONSTRAINT [DF_Friendship_Status]      DEFAULT (1),
+    [RequestedAt]      DATETIME2(0) NOT NULL CONSTRAINT [DF_Friendship_RequestedAt] DEFAULT (SYSUTCDATETIME()),
+    [RespondedAt]      DATETIME2(0) NULL,
     CONSTRAINT [PK_Friendship_0]  PRIMARY KEY ([IdUserLow], [IdUserHigh]),
     CONSTRAINT [CK_Friendship_0]  CHECK ([Status] BETWEEN 1 AND 3),
-    CONSTRAINT [CK_Friendship_1]  CHECK ([RespondedAt] IS NULL OR ([RequestedAt] IS NOT NULL AND [RespondedAt] >= [RequestedAt])),
+    CONSTRAINT [CK_Friendship_1]  CHECK (
+        [RespondedAt] IS NULL OR ([RequestedAt] IS NOT NULL AND [RespondedAt] >= [RequestedAt])
+    ),
     CONSTRAINT [CK_Friendship_2]  CHECK ([IdUserLow] < [IdUserHigh])
 );
 
@@ -123,12 +137,18 @@ CREATE TABLE dbo.[PlayerBlock] (
     CONSTRAINT [CK_PlayerBlock_0] CHECK ([IdBlockerUser] <> [IdBlockedUser])
 );
 
-ALTER TABLE dbo.[PlayerProfile] WITH CHECK ADD CONSTRAINT [FK_R01_PlayerProfile_User]  FOREIGN KEY ([IdUser])      REFERENCES dbo.[User] ([IdUser]);
-ALTER TABLE dbo.[Experience]    WITH CHECK ADD CONSTRAINT [FK_R49_Experience_User]      FOREIGN KEY ([IdUser])      REFERENCES dbo.[User] ([IdUser]);
-ALTER TABLE dbo.[Friendship]    WITH CHECK ADD CONSTRAINT [FK_R02_Friendship_User]      FOREIGN KEY ([IdUserLow])   REFERENCES dbo.[User] ([IdUser]);
-ALTER TABLE dbo.[Friendship]    WITH CHECK ADD CONSTRAINT [FK_R03_Friendship_User]      FOREIGN KEY ([IdUserHigh])  REFERENCES dbo.[User] ([IdUser]);
-ALTER TABLE dbo.[PlayerBlock]   WITH CHECK ADD CONSTRAINT [FK_R04_PlayerBlock_User]     FOREIGN KEY ([IdBlockerUser]) REFERENCES dbo.[User] ([IdUser]);
-ALTER TABLE dbo.[PlayerBlock]   WITH CHECK ADD CONSTRAINT [FK_R05_PlayerBlock_User]     FOREIGN KEY ([IdBlockedUser]) REFERENCES dbo.[User] ([IdUser]);
+ALTER TABLE dbo.[PlayerProfile] WITH CHECK ADD CONSTRAINT [FK_R01_PlayerProfile_User] FOREIGN KEY ([IdUser])
+    REFERENCES dbo.[User] ([IdUser]);
+ALTER TABLE dbo.[Experience] WITH CHECK ADD CONSTRAINT [FK_R49_Experience_User] FOREIGN KEY ([IdUser])
+    REFERENCES dbo.[User] ([IdUser]);
+ALTER TABLE dbo.[Friendship] WITH CHECK ADD CONSTRAINT [FK_R02_Friendship_User] FOREIGN KEY ([IdUserLow])
+    REFERENCES dbo.[User] ([IdUser]);
+ALTER TABLE dbo.[Friendship] WITH CHECK ADD CONSTRAINT [FK_R03_Friendship_User] FOREIGN KEY ([IdUserHigh])
+    REFERENCES dbo.[User] ([IdUser]);
+ALTER TABLE dbo.[PlayerBlock] WITH CHECK ADD CONSTRAINT [FK_R04_PlayerBlock_User] FOREIGN KEY ([IdBlockerUser])
+    REFERENCES dbo.[User] ([IdUser]);
+ALTER TABLE dbo.[PlayerBlock] WITH CHECK ADD CONSTRAINT [FK_R05_PlayerBlock_User] FOREIGN KEY ([IdBlockedUser])
+    REFERENCES dbo.[User] ([IdUser]);
 
 -- Índice filtrado: solo correos de cuentas activas son únicos (permite reutilización tras baja lógica)
 CREATE UNIQUE NONCLUSTERED INDEX [IX_User_ActiveEmail]
@@ -178,7 +198,9 @@ INSERT INTO dbo.[Experience] ([IdUser], [TotalXP], [UpdatedAt]) VALUES
 (5, 0, NULL),
 (6, 0, NULL);
 
-INSERT INTO dbo.[Friendship] ([IdUserLow], [IdUserHigh], [RequestedByLow], [Status], [RequestedAt], [RespondedAt]) VALUES
+INSERT INTO dbo.[Friendship] (
+    [IdUserLow], [IdUserHigh], [IsRequestedByLow], [Status], [RequestedAt], [RespondedAt]
+) VALUES
 (1, 2, 1, 2, N'2026-09-13T12:00:00', N'2026-09-13T12:10:00'),
 (2, 3, 1, 1, N'2026-09-13T12:00:00', NULL);
 
@@ -265,28 +287,42 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 IF OBJECT_ID(N'dbo.ChatModerationAccount', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.ChatModerationAccount
+    CREATE TABLE dbo.[ChatModerationAccount]
     (
-        AccountUserId int NOT NULL PRIMARY KEY,
-        AccumulatedChatInfractionPoints int NOT NULL DEFAULT 0 CHECK (AccumulatedChatInfractionPoints >= 0),
-        ThreateningChatMessageCount int NOT NULL DEFAULT 0 CHECK (ThreateningChatMessageCount >= 0),
-        PreviousTemporaryChatBanCount int NOT NULL DEFAULT 0 CHECK (PreviousTemporaryChatBanCount >= 0),
-        IsChatAccountPermanentlyBanned bit NOT NULL DEFAULT 0,
-        ChatAccountBanEndsAtUtc datetime2 NULL
+        [IdUser] INT NOT NULL,
+        [AccumulatedChatInfractionPoints] INT NOT NULL
+            CONSTRAINT [DF_ChatModerationAccount_AccumulatedPoints] DEFAULT (0),
+        [ThreateningChatMessageCount] INT NOT NULL
+            CONSTRAINT [DF_ChatModerationAccount_ThreateningCount] DEFAULT (0),
+        [PreviousTemporaryChatBanCount] INT NOT NULL
+            CONSTRAINT [DF_ChatModerationAccount_PreviousTempBanCount] DEFAULT (0),
+        [IsChatAccountPermanentlyBanned] BIT NOT NULL
+            CONSTRAINT [DF_ChatModerationAccount_IsPermanentlyBanned] DEFAULT (0),
+        [ChatAccountBanEndsAtUtc] DATETIME2(0) NULL,
+        [CreatedAt] DATETIME2(0) NOT NULL
+            CONSTRAINT [DF_ChatModerationAccount_CreatedAt] DEFAULT (SYSUTCDATETIME()),
+        [UpdatedAt] DATETIME2(0) NULL,
+        CONSTRAINT [PK_ChatModerationAccount] PRIMARY KEY ([IdUser]),
+        CONSTRAINT [FK_ChatModerationAccount_User] FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
+        CONSTRAINT [CK_ChatModerationAccount_AccumulatedPoints] CHECK ([AccumulatedChatInfractionPoints] >= 0),
+        CONSTRAINT [CK_ChatModerationAccount_ThreateningCount] CHECK ([ThreateningChatMessageCount] >= 0),
+        CONSTRAINT [CK_ChatModerationAccount_PreviousTempBanCount] CHECK ([PreviousTemporaryChatBanCount] >= 0),
+        CONSTRAINT [CK_ChatModerationAccount_UpdatedAt] CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
     );
 END;
 IF OBJECT_ID(N'dbo.ChatModerationSubmission', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.ChatModerationSubmission
+    CREATE TABLE dbo.[ChatModerationSubmission]
     (
-        AccountUserId int NOT NULL,
-        ChatMessageSubmissionId uniqueidentifier NOT NULL,
-        ChatMessageContentDigest nvarchar(44) NOT NULL,
-        CurrentMessageInfractionPoints int NOT NULL,
-        SubmittedAtUtc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
-        CONSTRAINT PK_ChatModerationSubmission PRIMARY KEY (AccountUserId, ChatMessageSubmissionId),
-        CONSTRAINT FK_ChatModerationSubmission_Account FOREIGN KEY (AccountUserId)
-            REFERENCES dbo.ChatModerationAccount(AccountUserId)
+        [IdUser] INT NOT NULL,
+        [ChatMessageSubmissionId] UNIQUEIDENTIFIER NOT NULL,
+        [ChatMessageContentDigest] NVARCHAR(44) NOT NULL,
+        [CurrentMessageInfractionPoints] INT NOT NULL,
+        [CreatedAt] DATETIME2(0) NOT NULL
+            CONSTRAINT [DF_ChatModerationSubmission_CreatedAt] DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT [PK_ChatModerationSubmission] PRIMARY KEY ([IdUser], [ChatMessageSubmissionId]),
+        CONSTRAINT [FK_ChatModerationSubmission_ChatModerationAccount] FOREIGN KEY ([IdUser])
+            REFERENCES dbo.[ChatModerationAccount] ([IdUser])
     );
 END;
 COMMIT;
@@ -301,23 +337,27 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 IF OBJECT_ID(N'dbo.PermanentlyBlockedAccountEmail', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.PermanentlyBlockedAccountEmail
+    CREATE TABLE dbo.[PermanentlyBlockedAccountEmail]
     (
-        NormalizedAccountEmailDigest binary(32) NOT NULL PRIMARY KEY,
-        BlockedAtUtc datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+        [IdPermanentlyBlockedAccountEmail] INT IDENTITY(1,1) NOT NULL,
+        [NormalizedAccountEmailDigest] BINARY(32) NOT NULL,
+        [CreatedAt] DATETIME2(0) NOT NULL
+            CONSTRAINT [DF_PermanentlyBlockedAccountEmail_CreatedAt] DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT [PK_PermanentlyBlockedAccountEmail] PRIMARY KEY ([IdPermanentlyBlockedAccountEmail]),
+        CONSTRAINT [UQ_PermanentlyBlockedAccountEmail_Digest] UNIQUE ([NormalizedAccountEmailDigest])
     );
 END;
 -- Preservar restricciones de cuentas sancionadas antes de esta migración.
-INSERT INTO dbo.PermanentlyBlockedAccountEmail (NormalizedAccountEmailDigest)
-SELECT DISTINCT HASHBYTES('SHA2_256', CONVERT(nvarchar(320), UPPER(LTRIM(RTRIM(u.Email)))))
+INSERT INTO dbo.[PermanentlyBlockedAccountEmail] ([NormalizedAccountEmailDigest])
+SELECT DISTINCT HASHBYTES('SHA2_256', CONVERT(NVARCHAR(320), UPPER(LTRIM(RTRIM(u.[Email])))))
 FROM dbo.[User] u
-JOIN dbo.ChatModerationAccount m ON m.AccountUserId = u.IdUser
-WHERE m.IsChatAccountPermanentlyBanned = 1 AND u.Email IS NOT NULL
+INNER JOIN dbo.[ChatModerationAccount] m ON m.[IdUser] = u.[IdUser]
+WHERE m.[IsChatAccountPermanentlyBanned] = 1 AND u.[Email] IS NOT NULL
 AND NOT EXISTS
 (
-    SELECT 1 FROM dbo.PermanentlyBlockedAccountEmail b
-    WHERE b.NormalizedAccountEmailDigest =
-        HASHBYTES('SHA2_256', CONVERT(nvarchar(320), UPPER(LTRIM(RTRIM(u.Email)))))
+    SELECT 1 FROM dbo.[PermanentlyBlockedAccountEmail] b
+    WHERE b.[NormalizedAccountEmailDigest] =
+        HASHBYTES('SHA2_256', CONVERT(NVARCHAR(320), UPPER(LTRIM(RTRIM(u.[Email])))))
 );
 COMMIT;
 
@@ -338,34 +378,27 @@ BEGIN TRY
     IF OBJECT_ID(N'dbo.ChatSanctionAudit', N'U') IS NULL
     BEGIN
         CREATE TABLE dbo.[ChatSanctionAudit] (
-            [IdChatSanctionAudit]       INT            IDENTITY(1,1) NOT NULL,
-            [AccountUserId]             INT            NOT NULL,
+            [IdChatSanctionAudit]       INT              IDENTITY(1,1) NOT NULL,
+            [IdUser]                    INT              NOT NULL,
             [ChatMessageSubmissionId]   UNIQUEIDENTIFIER NOT NULL,
-            [OffendingMessageText]      NVARCHAR(500)  NOT NULL,
-            [InfractionCategory]        TINYINT        NOT NULL,
-            [AssignedPoints]            INT            NOT NULL,
-            [SanctionType]              TINYINT        NOT NULL,
-            [CreatedAt]                 DATETIME2(0)   NOT NULL
+            [OffendingMessageText]      NVARCHAR(500)    NOT NULL,
+            [InfractionCategory]        TINYINT          NOT NULL,
+            [AssignedPoints]            INT              NOT NULL,
+            [SanctionType]              TINYINT          NOT NULL,
+            [CreatedAt]                 DATETIME2(0)     NOT NULL
                 CONSTRAINT [DF_ChatSanctionAudit_CreatedAt] DEFAULT (SYSUTCDATETIME()),
-            CONSTRAINT [PK_ChatSanctionAudit]
-                PRIMARY KEY ([IdChatSanctionAudit]),
-            CONSTRAINT [UQ_ChatSanctionAudit_Submission]
-                UNIQUE ([AccountUserId], [ChatMessageSubmissionId]),
-            CONSTRAINT [FK_ChatSanctionAudit_User]
-                FOREIGN KEY ([AccountUserId]) REFERENCES dbo.[User] ([IdUser]),
-            CONSTRAINT [FK_ChatSanctionAudit_ChatModerationSubmission]
-                FOREIGN KEY ([AccountUserId], [ChatMessageSubmissionId])
-                REFERENCES dbo.[ChatModerationSubmission] ([AccountUserId], [ChatMessageSubmissionId]),
-            CONSTRAINT [CK_ChatSanctionAudit_InfractionCategory]
-                CHECK ([InfractionCategory] IN (1, 2)),
-            CONSTRAINT [CK_ChatSanctionAudit_AssignedPoints]
-                CHECK ([AssignedPoints] > 0),
-            CONSTRAINT [CK_ChatSanctionAudit_SanctionType]
-                CHECK ([SanctionType] BETWEEN 1 AND 3)
+            CONSTRAINT [PK_ChatSanctionAudit] PRIMARY KEY ([IdChatSanctionAudit]),
+            CONSTRAINT [UQ_ChatSanctionAudit_Submission] UNIQUE ([IdUser], [ChatMessageSubmissionId]),
+            CONSTRAINT [FK_ChatSanctionAudit_User] FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
+            CONSTRAINT [FK_ChatSanctionAudit_ChatModerationSubmission] FOREIGN KEY ([IdUser], [ChatMessageSubmissionId])
+                REFERENCES dbo.[ChatModerationSubmission] ([IdUser], [ChatMessageSubmissionId]),
+            CONSTRAINT [CK_ChatSanctionAudit_InfractionCategory] CHECK ([InfractionCategory] IN (1, 2)),
+            CONSTRAINT [CK_ChatSanctionAudit_AssignedPoints] CHECK ([AssignedPoints] > 0),
+            CONSTRAINT [CK_ChatSanctionAudit_SanctionType] CHECK ([SanctionType] BETWEEN 1 AND 3)
         );
 
-        CREATE NONCLUSTERED INDEX [IX_ChatSanctionAudit_AccountUserId_CreatedAt]
-            ON dbo.[ChatSanctionAudit] ([AccountUserId], [CreatedAt] DESC);
+        CREATE NONCLUSTERED INDEX [IX_ChatSanctionAudit_IdUser_CreatedAt]
+            ON dbo.[ChatSanctionAudit] ([IdUser], [CreatedAt] DESC);
     END;
 
     IF OBJECT_ID(N'dbo.AccountVerificationCode', N'U') IS NULL
@@ -384,18 +417,12 @@ BEGIN TRY
             [CreatedAt]                 DATETIME2(0)  NOT NULL
                 CONSTRAINT [DF_AccountVerificationCode_CreatedAt]     DEFAULT (SYSUTCDATETIME()),
             [UpdatedAt]                 DATETIME2(0)  NULL,
-            CONSTRAINT [PK_AccountVerificationCode]
-                PRIMARY KEY ([IdAccountVerificationCode]),
-            CONSTRAINT [FK_AccountVerificationCode_User]
-                FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
-            CONSTRAINT [CK_AccountVerificationCode_Purpose]
-                CHECK ([Purpose] IN (1, 2)),
-            CONSTRAINT [CK_AccountVerificationCode_AttemptsCount]
-                CHECK ([AttemptsCount] >= 0),
-            CONSTRAINT [CK_AccountVerificationCode_ExpiresAt]
-                CHECK ([ExpiresAt] > [CreatedAt]),
-            CONSTRAINT [CK_AccountVerificationCode_UpdatedAt]
-                CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
+            CONSTRAINT [PK_AccountVerificationCode] PRIMARY KEY ([IdAccountVerificationCode]),
+            CONSTRAINT [FK_AccountVerificationCode_User] FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
+            CONSTRAINT [CK_AccountVerificationCode_Purpose] CHECK ([Purpose] IN (1, 2)),
+            CONSTRAINT [CK_AccountVerificationCode_AttemptsCount] CHECK ([AttemptsCount] >= 0),
+            CONSTRAINT [CK_AccountVerificationCode_ExpiresAt] CHECK ([ExpiresAt] > [CreatedAt]),
+            CONSTRAINT [CK_AccountVerificationCode_UpdatedAt] CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
         );
 
         CREATE NONCLUSTERED INDEX [IX_AccountVerificationCode_Email_Purpose]
@@ -437,14 +464,10 @@ BEGIN TRY
             [XPGranted]     INT              NOT NULL,
             [GrantedAt]     DATETIME2(0)     NOT NULL
                 CONSTRAINT [DF_MissionExperienceGrant_GrantedAt] DEFAULT (SYSUTCDATETIME()),
-            CONSTRAINT [PK_MissionExperienceGrant]
-                PRIMARY KEY ([MatchId], [MissionNumber], [IdUser]),
-            CONSTRAINT [FK_MissionExperienceGrant_User]
-                FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
-            CONSTRAINT [CK_MissionExperienceGrant_MissionNumber]
-                CHECK ([MissionNumber] BETWEEN 1 AND 50),
-            CONSTRAINT [CK_MissionExperienceGrant_XPGranted]
-                CHECK ([XPGranted] > 0)
+            CONSTRAINT [PK_MissionExperienceGrant] PRIMARY KEY ([MatchId], [MissionNumber], [IdUser]),
+            CONSTRAINT [FK_MissionExperienceGrant_User] FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
+            CONSTRAINT [CK_MissionExperienceGrant_MissionNumber] CHECK ([MissionNumber] BETWEEN 1 AND 50),
+            CONSTRAINT [CK_MissionExperienceGrant_XPGranted] CHECK ([XPGranted] > 0)
         );
     END;
 
@@ -460,7 +483,7 @@ CREATE OR ALTER PROCEDURE dbo.[usp_Experience_GrantMissionReward]
     @MatchId       UNIQUEIDENTIFIER,
     @MissionNumber TINYINT,
     @IdUser        INT,
-    @XPMision      INT
+    @MissionXp     INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -472,29 +495,29 @@ BEGIN
         THROW 51111, 'Mission number must be between 1 and 50.', 1;
     IF @IdUser IS NULL OR @IdUser <= 0
         THROW 51112, 'User identifier must reference a registered user.', 1;
-    IF @XPMision IS NULL OR @XPMision <= 0
+    IF @MissionXp IS NULL OR @MissionXp <= 0
         THROW 51113, 'Mission experience reward must be positive.', 1;
 
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        DECLARE @userStatus TINYINT;
-        SELECT @userStatus = u.[Status]
+        DECLARE @UserStatus TINYINT;
+        SELECT @UserStatus = u.[Status]
         FROM dbo.[User] u WITH (HOLDLOCK)
         WHERE u.[IdUser] = @IdUser;
 
-        IF @userStatus IS NULL OR @userStatus <> 1
+        IF @UserStatus IS NULL OR @UserStatus <> 1
         BEGIN
             COMMIT TRANSACTION;
             RETURN;
         END;
 
-        DECLARE @locked BIGINT;
-        SELECT @locked = e.[TotalXP]
+        DECLARE @LockedTotalXp BIGINT;
+        SELECT @LockedTotalXp = e.[TotalXP]
         FROM dbo.[Experience] e WITH (UPDLOCK, HOLDLOCK)
         WHERE e.[IdUser] = @IdUser;
 
-        IF @locked IS NULL
+        IF @LockedTotalXp IS NULL
             THROW 51114, 'Participant experience record is missing.', 1;
 
         IF EXISTS (
@@ -509,17 +532,17 @@ BEGIN
             RETURN;
         END;
 
-        IF @locked > CONVERT(BIGINT, 9223372036854775807) - @XPMision
+        IF @LockedTotalXp > CONVERT(BIGINT, 9223372036854775807) - @MissionXp
             THROW 51115, 'Experience total would exceed the supported range.', 1;
 
-        DECLARE @now DATETIME2(0) = SYSUTCDATETIME();
+        DECLARE @CurrentUtcTimestamp DATETIME2(0) = SYSUTCDATETIME();
 
         INSERT INTO dbo.[MissionExperienceGrant] ([MatchId], [MissionNumber], [IdUser], [XPGranted], [GrantedAt])
-        VALUES (@MatchId, @MissionNumber, @IdUser, @XPMision, @now);
+        VALUES (@MatchId, @MissionNumber, @IdUser, @MissionXp, @CurrentUtcTimestamp);
 
         UPDATE dbo.[Experience]
-        SET [TotalXP] = [TotalXP] + CONVERT(BIGINT, @XPMision),
-            [UpdatedAt] = @now
+        SET [TotalXP] = [TotalXP] + CONVERT(BIGINT, @MissionXp),
+            [UpdatedAt] = @CurrentUtcTimestamp
         WHERE [IdUser] = @IdUser;
 
         COMMIT TRANSACTION;

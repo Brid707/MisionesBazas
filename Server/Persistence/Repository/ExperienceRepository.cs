@@ -34,7 +34,7 @@ namespace Persistence.Repository
         private const string MatchIdParameter = "@MatchId";
         private const string MissionNumberParameter = "@MissionNumber";
         private const string UserIdParameter = "@IdUser";
-        private const string MissionXpParameter = "@XPMision";
+        private const string MissionXpParameter = "@MissionXp";
 
         private const string GrantFailureTemplate =
             "Experience persistence failed for match {MatchId}, mission {MissionNumber}.";

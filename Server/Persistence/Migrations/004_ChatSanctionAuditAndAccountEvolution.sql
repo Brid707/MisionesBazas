@@ -20,36 +20,29 @@ BEGIN TRY
     IF OBJECT_ID(N'dbo.ChatSanctionAudit', N'U') IS NULL
     BEGIN
         CREATE TABLE dbo.[ChatSanctionAudit] (
-            [IdChatSanctionAudit]       INT            IDENTITY(1,1) NOT NULL,
-            [AccountUserId]             INT            NOT NULL,
+            [IdChatSanctionAudit]       INT              IDENTITY(1,1) NOT NULL,
+            [IdUser]                    INT              NOT NULL,
             [ChatMessageSubmissionId]   UNIQUEIDENTIFIER NOT NULL,
-            [OffendingMessageText]      NVARCHAR(500)  NOT NULL,
-            [InfractionCategory]        TINYINT        NOT NULL,
-            [AssignedPoints]            INT            NOT NULL,
-            [SanctionType]              TINYINT        NOT NULL,
-            [CreatedAt]                 DATETIME2(0)   NOT NULL
+            [OffendingMessageText]      NVARCHAR(500)    NOT NULL,
+            [InfractionCategory]        TINYINT          NOT NULL,
+            [AssignedPoints]            INT              NOT NULL,
+            [SanctionType]              TINYINT          NOT NULL,
+            [CreatedAt]                 DATETIME2(0)     NOT NULL
                 CONSTRAINT [DF_ChatSanctionAudit_CreatedAt] DEFAULT (SYSUTCDATETIME()),
-            CONSTRAINT [PK_ChatSanctionAudit]
-                PRIMARY KEY ([IdChatSanctionAudit]),
-            CONSTRAINT [UQ_ChatSanctionAudit_Submission]
-                UNIQUE ([AccountUserId], [ChatMessageSubmissionId]),
-            CONSTRAINT [FK_ChatSanctionAudit_User]
-                FOREIGN KEY ([AccountUserId]) REFERENCES dbo.[User] ([IdUser]),
-            CONSTRAINT [FK_ChatSanctionAudit_ChatModerationSubmission]
-                FOREIGN KEY ([AccountUserId], [ChatMessageSubmissionId])
-                REFERENCES dbo.[ChatModerationSubmission] ([AccountUserId], [ChatMessageSubmissionId]),
+            CONSTRAINT [PK_ChatSanctionAudit] PRIMARY KEY ([IdChatSanctionAudit]),
+            CONSTRAINT [UQ_ChatSanctionAudit_Submission] UNIQUE ([IdUser], [ChatMessageSubmissionId]),
+            CONSTRAINT [FK_ChatSanctionAudit_User] FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
+            CONSTRAINT [FK_ChatSanctionAudit_ChatModerationSubmission] FOREIGN KEY ([IdUser], [ChatMessageSubmissionId])
+                REFERENCES dbo.[ChatModerationSubmission] ([IdUser], [ChatMessageSubmissionId]),
             -- InfractionCategory: 1 = Profanity, 2 = HateSpeech (categorías activas de ChatInfractionCategory)
-            CONSTRAINT [CK_ChatSanctionAudit_InfractionCategory]
-                CHECK ([InfractionCategory] IN (1, 2)),
-            CONSTRAINT [CK_ChatSanctionAudit_AssignedPoints]
-                CHECK ([AssignedPoints] > 0),
+            CONSTRAINT [CK_ChatSanctionAudit_InfractionCategory] CHECK ([InfractionCategory] IN (1, 2)),
+            CONSTRAINT [CK_ChatSanctionAudit_AssignedPoints] CHECK ([AssignedPoints] > 0),
             -- SanctionType: 1 = PointsWarning, 2 = TemporaryBan, 3 = PermanentBan
-            CONSTRAINT [CK_ChatSanctionAudit_SanctionType]
-                CHECK ([SanctionType] BETWEEN 1 AND 3)
+            CONSTRAINT [CK_ChatSanctionAudit_SanctionType] CHECK ([SanctionType] BETWEEN 1 AND 3)
         );
 
-        CREATE NONCLUSTERED INDEX [IX_ChatSanctionAudit_AccountUserId_CreatedAt]
-            ON dbo.[ChatSanctionAudit] ([AccountUserId], [CreatedAt] DESC);
+        CREATE NONCLUSTERED INDEX [IX_ChatSanctionAudit_IdUser_CreatedAt]
+            ON dbo.[ChatSanctionAudit] ([IdUser], [CreatedAt] DESC);
     END;
 
     -- 2. Tabla de códigos de verificación para recuperación de contraseña (CU-03) y registro (CU-01)
@@ -69,19 +62,13 @@ BEGIN TRY
             [CreatedAt]                 DATETIME2(0)  NOT NULL
                 CONSTRAINT [DF_AccountVerificationCode_CreatedAt]      DEFAULT (SYSUTCDATETIME()),
             [UpdatedAt]                 DATETIME2(0)  NULL,
-            CONSTRAINT [PK_AccountVerificationCode]
-                PRIMARY KEY ([IdAccountVerificationCode]),
-            CONSTRAINT [FK_AccountVerificationCode_User]
-                FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
+            CONSTRAINT [PK_AccountVerificationCode] PRIMARY KEY ([IdAccountVerificationCode]),
+            CONSTRAINT [FK_AccountVerificationCode_User] FOREIGN KEY ([IdUser]) REFERENCES dbo.[User] ([IdUser]),
             -- Purpose: 1 = RegistrationVerification, 2 = PasswordRecovery
-            CONSTRAINT [CK_AccountVerificationCode_Purpose]
-                CHECK ([Purpose] IN (1, 2)),
-            CONSTRAINT [CK_AccountVerificationCode_AttemptsCount]
-                CHECK ([AttemptsCount] >= 0),
-            CONSTRAINT [CK_AccountVerificationCode_ExpiresAt]
-                CHECK ([ExpiresAt] > [CreatedAt]),
-            CONSTRAINT [CK_AccountVerificationCode_UpdatedAt]
-                CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
+            CONSTRAINT [CK_AccountVerificationCode_Purpose] CHECK ([Purpose] IN (1, 2)),
+            CONSTRAINT [CK_AccountVerificationCode_AttemptsCount] CHECK ([AttemptsCount] >= 0),
+            CONSTRAINT [CK_AccountVerificationCode_ExpiresAt] CHECK ([ExpiresAt] > [CreatedAt]),
+            CONSTRAINT [CK_AccountVerificationCode_UpdatedAt] CHECK ([UpdatedAt] IS NULL OR [UpdatedAt] >= [CreatedAt])
         );
 
         CREATE NONCLUSTERED INDEX [IX_AccountVerificationCode_Email_Purpose]

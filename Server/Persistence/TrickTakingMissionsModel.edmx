@@ -20,7 +20,7 @@
           </Key>
           <Property Name="IdUserLow" Type="int" Nullable="false" />
           <Property Name="IdUserHigh" Type="int" Nullable="false" />
-          <Property Name="RequestedByLow" Type="bit" Nullable="false" />
+          <Property Name="IsRequestedByLow" Type="bit" Nullable="false" />
           <Property Name="Status" Type="tinyint" Nullable="false" />
           <Property Name="RequestedAt" Type="datetime2" Precision="0" Nullable="false" />
           <Property Name="RespondedAt" Type="datetime2" Precision="0" />
@@ -352,7 +352,7 @@
               <MappingFragment StoreEntitySet="Friendship">
                 <ScalarProperty Name="IdUserLow" ColumnName="IdUserLow" />
                 <ScalarProperty Name="IdUserHigh" ColumnName="IdUserHigh" />
-                <ScalarProperty Name="RequestedByLow" ColumnName="RequestedByLow" />
+                <ScalarProperty Name="RequestedByLow" ColumnName="IsRequestedByLow" />
                 <ScalarProperty Name="Status" ColumnName="Status" />
                 <ScalarProperty Name="RequestedAt" ColumnName="RequestedAt" />
                 <ScalarProperty Name="RespondedAt" ColumnName="RespondedAt" />
