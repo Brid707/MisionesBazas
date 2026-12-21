@@ -1003,4 +1003,22 @@
   <data name="Profile_Error_AccountDeleted" xml:space="preserve"><value>Esta cuenta ya no está disponible.</value></data>
   <data name="Common_Button_Cancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="AccountDeletion_Button_ReturnHome" xml:space="preserve"><value>Volver al inicio</value></data>
+  <data name="ClientStartup_Window_Title" xml:space="preserve">
+    <value>No se pudo iniciar Misiones de Bazas</value>
+  </data>
+  <data name="ClientStartup_Error_Configuration" xml:space="preserve">
+    <value>No se pudo iniciar el cliente por un problema de configuración. Revisa la configuración local e inténtalo nuevamente.</value>
+  </data>
+  <data name="ClientStartup_Error_Storage" xml:space="preserve">
+    <value>No se pudo iniciar el cliente porque no puede acceder a los archivos locales. Revisa los permisos y el espacio disponible e inténtalo nuevamente.</value>
+  </data>
+  <data name="ClientStartup_Error_Security" xml:space="preserve">
+    <value>No se pudo iniciar el cliente con la configuración de seguridad actual. Revisa los certificados y los permisos locales antes de intentarlo nuevamente.</value>
+  </data>
+  <data name="ClientStartup_Error_Connection" xml:space="preserve">
+    <value>No se pudo completar el inicio del cliente por un problema de conexión. Revisa la conexión y vuelve a abrir el juego.</value>
+  </data>
+  <data name="ClientStartup_Error_Resources" xml:space="preserve">
+    <value>No se pudieron cargar los recursos de la interfaz. Revisa que los archivos del cliente estén completos y vuelve a abrir el juego.</value>
+  </data>
 </root>

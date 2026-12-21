@@ -1,16 +1,20 @@
 using System;
 using System.Configuration;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Resources;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Composition;
+using View.Properties.Langs;
 using View.Services;
 
 namespace View
@@ -31,6 +35,17 @@ namespace View
         private const string AppDomainUnhandledTemplate =
             "Unhandled AppDomain exception occurred. IsTerminating: {IsTerminating}.";
         private const string UnobservedTaskTemplate = "Unobserved background task exception occurred.";
+        private const int StartupFailureExitCode = 1;
+        private const string SpanishCultureCode = "es-MX";
+        private const string EnglishCultureCode = "en-US";
+        private const string InvalidProfileImageEndpointMessage = "The profile image endpoint must use Net.TCP.";
+        private const string StartupFailureTemplate =
+            "Client startup failed. Category={FailureCategory}; ExceptionType={ExceptionType}.";
+        private const string StartupFailureTraceFormat = "Client startup failed. Category={0}; ExceptionType={1}.";
+        private const string StartupNoticeUnavailableTraceFormat =
+            "Startup notice resources are unavailable. ExceptionType={0}.";
+        private const string StartupCultureFallbackTemplate =
+            "Unsupported interface culture in startup settings; using {CultureCode}.";
 
         private ILoggerService _applicationLogger;
 
@@ -71,18 +86,99 @@ namespace View
         /// <param name="e">A StartupEventArgs that contains the event data.</param>
         protected override void OnStartup(StartupEventArgs e)
         {
+            var startup = new ClientStartupCoordinator(() => InitializeClient(e), ReportStartupFailure,
+                ReleaseStartupResources);
+            if (!startup.TryStart())
+            {
+                Shutdown(StartupFailureExitCode);
+            }
+        }
+
+        private void InitializeClient(StartupEventArgs startupEventArgs)
+        {
             ILoggerFactory loggerFactory = ConfigureClientLogging();
+            string languageCode = View.Properties.Settings.Default.LanguageCode;
+            string startupCultureCode = ResolveStartupCultureCode(languageCode);
+            if (!string.Equals(languageCode, startupCultureCode, StringComparison.OrdinalIgnoreCase))
+            {
+                _applicationLogger.Warning(StartupCultureFallbackTemplate, startupCultureCode);
+            }
+            ApplyCulture(startupCultureCode);
+            InitializeComponent();
             InitializeProfileImageCache(loggerFactory);
 
-            string languageCode = View.Properties.Settings.Default.LanguageCode;
-            ApplyCulture(languageCode);
-
             ClientCompositionRoot compositionRoot = new ClientCompositionRoot(loggerFactory, ProfileImages);
-            _applicationLogger.Information(ClientStartedTemplate);
-            base.OnStartup(e);
+            base.OnStartup(startupEventArgs);
 
             MainWindow = compositionRoot.CreateMainWindow();
             MainWindow.Show();
+            _applicationLogger.Information(ClientStartedTemplate);
+        }
+
+        internal static string ResolveStartupCultureCode(string languageCode)
+        {
+            string startupCultureCode = SpanishCultureCode;
+            if (string.Equals(languageCode?.Trim(), EnglishCultureCode, StringComparison.OrdinalIgnoreCase))
+            {
+                startupCultureCode = EnglishCultureCode;
+            }
+            return startupCultureCode;
+        }
+
+        private void ReleaseStartupResources()
+        {
+            IProfileImageCache profileImages = ProfileImages;
+            ProfileImages = null;
+            profileImages?.Dispose();
+        }
+
+        private void ReportStartupFailure(ClientStartupFailureKind failureKind, string exceptionTypeName)
+        {
+            if (_applicationLogger != null)
+            {
+                _applicationLogger.Fatal(StartupFailureTemplate, failureKind, exceptionTypeName);
+            }
+            else
+            {
+                Trace.TraceError(StartupFailureTraceFormat, failureKind, exceptionTypeName);
+            }
+            try
+            {
+                MessageBox.Show(ResolveStartupFailureMessage(failureKind),
+                    ClientStartupResources.ClientStartup_Window_Title, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (MissingManifestResourceException ex)
+            {
+                Trace.TraceError(StartupNoticeUnavailableTraceFormat, ex.GetType().Name);
+            }
+            catch (MissingSatelliteAssemblyException ex)
+            {
+                Trace.TraceError(StartupNoticeUnavailableTraceFormat, ex.GetType().Name);
+            }
+        }
+
+        private static string ResolveStartupFailureMessage(ClientStartupFailureKind failureKind)
+        {
+            string message;
+            switch (failureKind)
+            {
+                case ClientStartupFailureKind.Configuration:
+                    message = ClientStartupResources.ClientStartup_Error_Configuration;
+                    break;
+                case ClientStartupFailureKind.Storage:
+                    message = ClientStartupResources.ClientStartup_Error_Storage;
+                    break;
+                case ClientStartupFailureKind.Security:
+                    message = ClientStartupResources.ClientStartup_Error_Security;
+                    break;
+                case ClientStartupFailureKind.Connection:
+                    message = ClientStartupResources.ClientStartup_Error_Connection;
+                    break;
+                default:
+                    message = ClientStartupResources.ClientStartup_Error_Resources;
+                    break;
+            }
+            return message;
         }
 
         private ILoggerFactory ConfigureClientLogging()
@@ -112,10 +208,23 @@ namespace View
             string endpointAddress = string.IsNullOrWhiteSpace(configuredEndpoint)
                 ? ServerEndpointConfig.BuildServiceAddress(ServerEndpointConfig.ProfileImageServicePath)
                 : configuredEndpoint;
+            Uri profileImageEndpoint = ValidateProfileImageEndpoint(endpointAddress);
             ProfileImageClient profileImageClient = new ProfileImageClient(
-                endpointAddress,
+                profileImageEndpoint.AbsoluteUri,
                 loggerFactory.CreateLogger<ProfileImageClient>());
             ProfileImages = new ProfileImageCache(profileImageClient);
+        }
+
+        internal static Uri ValidateProfileImageEndpoint(string endpointAddress)
+        {
+            Uri endpoint;
+            if (!Uri.TryCreate(endpointAddress, UriKind.Absolute, out endpoint) ||
+                endpoint.Scheme != Uri.UriSchemeNetTcp || string.IsNullOrWhiteSpace(endpoint.Host) ||
+                !string.IsNullOrEmpty(endpoint.UserInfo))
+            {
+                throw new UriFormatException(InvalidProfileImageEndpointMessage);
+            }
+            return endpoint;
         }
 
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

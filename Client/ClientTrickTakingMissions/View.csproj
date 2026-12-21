@@ -8,6 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>View</RootNamespace>
     <AssemblyName>View</AssemblyName>
+    <StartupObject>View.ClientEntryPoint</StartupObject>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -77,6 +78,10 @@
     <Page Include="Views\Profile\AccountDeletionWindow.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
     <Compile Include="Properties\Langs\AccountDeletionResources.cs" />
     <Compile Include="Properties\Langs\CommonResources.cs" />
+    <Compile Include="Properties\Langs\ClientStartupResources.cs" />
+    <Compile Include="ClientEntryPoint.cs" />
+    <Compile Include="Composition\ClientStartupCoordinator.cs" />
+    <Compile Include="Composition\ClientStartupFailureKind.cs" />
     <Compile Include="Views\Profile\AccountDeletionWindow.xaml.cs" />
     <Compile Include="Services\ChatModerationPresenter.cs" />
     <Compile Include="Controls\OverlappingCardHandPanel.cs" />
