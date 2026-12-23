@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 
 namespace Model.Services
 {
@@ -9,6 +10,6 @@ namespace Model.Services
 
         event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
-        bool SubmitLogin(string email, string plainPassword);
+        Task<bool> SubmitLoginAsync(string email, string plainPassword);
     }
 }

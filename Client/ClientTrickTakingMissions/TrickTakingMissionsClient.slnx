@@ -12,6 +12,7 @@
     <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageLimitPolicy.cs" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="../../Tests/Client.Model.Tests/Client.Model.Tests.csproj" />
     <Project Path="../../Tests/Client.View.Tests/Client.View.Tests.csproj" />
   </Folder>
 </Solution>

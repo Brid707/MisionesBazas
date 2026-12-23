@@ -1,187 +1,234 @@
 using System;
 using System.Configuration;
+using System.Security;
+using System.Security.Cryptography;
 using System.ServiceModel;
+using System.Threading;
+using System.Threading.Tasks;
+
 using Model.GameServices;
 using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
 {
-    /// <summary>
-    /// Manages client-side WCF communication and handles duplex authentication callbacks.
-    /// </summary>
-    public sealed class AuthenticationClient : IAuthenticationClient, IUserLoginCallback
+    /// <summary>Runs one bounded login attempt at a time and publishes results outside the WCF callback.</summary>
+    public sealed class AuthenticationClient : IAuthenticationClient
     {
-        private const string EndpointConfigurationName = "NetTcpBinding_IUserLogin";
-        private const string StageConfiguration = "Configuration";
-        private const string StageChannelOpening = "ChannelOpening";
-        private const string StageSubmitted = "Submitted";
-        private const string LoginOperationName = "Login";
-        private const string CategoryConnection = "Connection";
-        private const string CategoryTimeout = "Timeout";
-        private const string CategoryCommunicationOrSecurity = "CommunicationOrSecurity";
-        private const string CategoryConfiguration = "Configuration";
-        private const string CategoryConfigurationOrChannelState = "ConfigurationOrChannelState";
         private const string LoginFailureTemplate =
-            "Login request failed: {FailureCategory}, {Operation}, {Stage}.";
-        private const string DisposeCloseFaultTemplate =
-            "Communication fault ({ExceptionType}) while closing authentication channel during dispose; aborting.";
-        private const string DisposeTimeoutTemplate =
-            "Timed out ({ExceptionType}) while closing authentication channel during dispose; aborting.";
-
+            "Login attempt failed. Failure={Failure}; ExceptionType={ExceptionType}.";
+        private const string ChannelConfigurationFailureMessage = "The login channel configuration is invalid.";
+        private readonly object _attemptGate = new object();
         private readonly ILoggerService _logger;
-        private UserLoginClient _client;
+        private readonly Func<IUserLoginCallback, ILoginRequestChannel> _createChannel;
+        private readonly Func<TimeSpan, CancellationToken, Task> _delayAsync;
+        private LoginAttemptCallback _activeAttempt;
+        private volatile bool _isDisposed;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AuthenticationClient"/> class.
-        /// </summary>
-        /// <param name="logger">The logger used to record WCF communication faults.</param>
         public AuthenticationClient(ILoggerService logger)
+            : this(logger, callback => new LoginRequestChannel(callback), Task.Delay)
+        {
+        }
+
+        internal AuthenticationClient(ILoggerService logger,
+            Func<IUserLoginCallback, ILoginRequestChannel> createChannel,
+            Func<TimeSpan, CancellationToken, Task> delayAsync)
         {
             _logger = logger;
+            _createChannel = createChannel;
+            _delayAsync = delayAsync;
         }
 
-        /// <summary>
-        /// Occurs when an authentication request completes on the server.
-        /// </summary>
         public event EventHandler<LoginCompletedEventArgs> LoginCompleted;
 
-        /// <summary>
-        /// Occurs when a network or communication fault prevents completing the request.
-        /// </summary>
         public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
-        /// <summary>
-        /// Hashes the supplied password and submits an asynchronous login request to the server.
-        /// </summary>
-        /// <param name="email">The normalized email address of the account to authenticate.</param>
-        /// <param name="plainPassword">The plain-text password provided by the user.</param>
-        /// <returns>True if the request was dispatched to the server; otherwise, false.</returns>
-        public bool SubmitLogin(string email, string plainPassword)
+        /// <summary>Awaits one callback or a bounded failure; no request is automatically resent.</summary>
+        public async Task<bool> SubmitLoginAsync(string email, string plainPassword)
         {
-            string passwordHash = PasswordHasher.ComputeSha256Hash(plainPassword);
-            return IsLoginRequestSent(email, passwordHash);
-        }
-
-        /// <summary>
-        /// Sends an asynchronous user login request to the authentication service.
-        /// </summary>
-        /// <param name="emailOrUsername">The email or username of the account to authenticate.</param>
-        /// <param name="passwordHash">The SHA-256 hash of the password.</param>
-        /// <returns>True if the request was successfully dispatched to the server; otherwise, false.</returns>
-        public bool IsLoginRequestSent(string emailOrUsername, string passwordHash)
-        {
-            bool isRequestSent = false;
-            string stage = StageConfiguration;
-
-            try
+            LoginAttemptCallback attempt = ReserveAttempt();
+            bool hasResponse = false;
+            if (attempt != null)
             {
-                _client?.Abort();
-                InitializeClient();
-                stage = StageChannelOpening;
-                _client.Open();
-                stage = StageSubmitted;
-                _client.Login(emailOrUsername, passwordHash);
-                isRequestSent = true;
-            }
-            catch (EndpointNotFoundException)
-            {
-                HandleSubmissionFailure(AuthenticationErrorType.ConnectionFailed, CategoryConnection, stage);
-            }
-            catch (TimeoutException)
-            {
-                HandleSubmissionFailure(AuthenticationErrorType.Timeout, CategoryTimeout, stage);
-            }
-            catch (CommunicationException)
-            {
-                HandleSubmissionFailure(AuthenticationErrorType.CommunicationError,
-                    CategoryCommunicationOrSecurity, stage);
-            }
-            catch (ConfigurationErrorsException)
-            {
-                HandleSubmissionFailure(AuthenticationErrorType.ClientConfigurationInvalid,
-                    CategoryConfiguration, stage);
-            }
-            catch (ArgumentException)
-            {
-                HandleSubmissionFailure(AuthenticationErrorType.ClientConfigurationInvalid,
-                    CategoryConfiguration, stage);
-            }
-            catch (InvalidOperationException)
-            {
-                AuthenticationErrorType errorType = stage == StageConfiguration
-                    ? AuthenticationErrorType.ClientConfigurationInvalid
-                    : AuthenticationErrorType.ConnectionFailed;
-                HandleSubmissionFailure(errorType, CategoryConfigurationOrChannelState, stage);
-            }
-
-            return isRequestSent;
-        }
-
-        /// <summary>
-        /// Callback method invoked by the server with the result of a login operation.
-        /// </summary>
-        /// <param name="isSuccessful">Indicates whether the authentication attempt succeeded.</param>
-        /// <param name="message">A descriptive response message regarding the login result.</param>
-        /// <param name="user">The authenticated user profile data, or null if login failed.</param>
-        public void LoginResult(bool isSuccessful, string message, User user)
-        {
-            LoginCompleted?.Invoke(this, new LoginCompletedEventArgs(isSuccessful, message, user));
-        }
-
-        /// <summary>
-        /// Releases all managed resources used by the <see cref="AuthenticationClient"/>.
-        /// </summary>
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        private void InitializeClient()
-        {
-            InstanceContext instanceContext = new InstanceContext(this);
-            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
-                ServerEndpointConfig.UserLoginServicePath);
-            _client = new UserLoginClient(instanceContext, EndpointConfigurationName, endpointAddress);
-        }
-
-        private void HandleSubmissionFailure(AuthenticationErrorType errorType, string category, string stage)
-        {
-            _client?.Abort();
-            _logger.Warning(LoginFailureTemplate, category, LoginOperationName, stage);
-            ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(errorType));
-        }
-
-        private void Dispose(bool shouldDispose)
-        {
-            if (shouldDispose && _client != null)
-            {
+                LoginCompletedEventArgs result;
                 try
                 {
-                    if (_client.State != CommunicationState.Closed && _client.State != CommunicationState.Faulted)
-                    {
-                        _client.Close();
-                    }
-                    else
-                    {
-                        _client.Abort();
-                    }
-                }
-                catch (CommunicationException ex)
-                {
-                    _logger.Warning(DisposeCloseFaultTemplate, ex.GetType().Name);
-                    _client.Abort();
-                }
-                catch (TimeoutException ex)
-                {
-                    _logger.Warning(DisposeTimeoutTemplate, ex.GetType().Name);
-                    _client.Abort();
+                    result = await Task.Run(() => RunAttemptAsync(attempt, email, plainPassword));
                 }
                 finally
                 {
-                    _client = null;
+                    lock (_attemptGate)
+                    {
+                        _activeAttempt = null;
+                    }
                 }
+                if (!_isDisposed && !attempt.IsCanceled)
+                {
+                    hasResponse = HasPublishedResponse(result, attempt.Failure);
+                }
+            }
+            return hasResponse;
+        }
+
+        public void Dispose()
+        {
+            LoginAttemptCallback attempt;
+            lock (_attemptGate)
+            {
+                _isDisposed = true;
+                attempt = _activeAttempt;
+            }
+            attempt?.Cancel();
+        }
+
+        private bool HasPublishedResponse(LoginCompletedEventArgs result, AuthenticationErrorType? failure)
+        {
+            bool hasResponse = false;
+            if (result != null)
+            {
+                hasResponse = true;
+                LoginCompleted?.Invoke(this, result);
+            }
+            else if (failure.HasValue)
+            {
+                ConnectionErrorOccurred?.Invoke(this, new ConnectionErrorEventArgs(failure.Value));
+            }
+            return hasResponse;
+        }
+
+        private LoginAttemptCallback ReserveAttempt()
+        {
+            LoginAttemptCallback attempt = null;
+            lock (_attemptGate)
+            {
+                if (!_isDisposed && _activeAttempt == null)
+                {
+                    attempt = new LoginAttemptCallback(_logger);
+                    _activeAttempt = attempt;
+                }
+            }
+            return attempt;
+        }
+
+        private async Task<LoginCompletedEventArgs> RunAttemptAsync(LoginAttemptCallback attempt, string email,
+            string plainPassword)
+        {
+            try
+            {
+                string passwordHash = PasswordHasher.ComputeSha256Hash(plainPassword);
+                ILoginRequestChannel channel = CreateConfiguredChannel(attempt);
+                attempt.AttachChannel(channel);
+                await SendAndAwaitResponseAsync(attempt, email, passwordHash);
+            }
+            catch (EndpointNotFoundException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.ConnectionFailed, ex.GetType().Name);
+            }
+            catch (TimeoutException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.Timeout, ex.GetType().Name);
+            }
+            catch (CommunicationException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.CommunicationError, ex.GetType().Name);
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.ClientConfigurationInvalid, ex.GetType().Name);
+            }
+            catch (UriFormatException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.ClientConfigurationInvalid, ex.GetType().Name);
+            }
+            catch (ArgumentException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.ClientConfigurationInvalid, ex.GetType().Name);
+            }
+            catch (SecurityException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.ClientConfigurationInvalid, ex.GetType().Name);
+            }
+            catch (CryptographicException ex)
+            {
+                RecordFailure(attempt, AuthenticationErrorType.ClientConfigurationInvalid, ex.GetType().Name);
+            }
+            catch (InvalidOperationException) when (attempt.HasCompleted)
+            {
+                // Cancellation or a channel fault already completed the attempt before WCF observed Abort().
+            }
+            finally
+            {
+                attempt.ReleaseChannel(_logger);
+            }
+            return await attempt.Completion;
+        }
+
+        private ILoginRequestChannel CreateConfiguredChannel(IUserLoginCallback callback)
+        {
+            ILoginRequestChannel channel;
+            try
+            {
+                channel = _createChannel(callback);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new ConfigurationErrorsException(ChannelConfigurationFailureMessage, ex);
+            }
+            return channel;
+        }
+
+        private async Task SendAndAwaitResponseAsync(LoginAttemptCallback attempt, string email, string passwordHash)
+        {
+            ILoginRequestChannel channel = attempt.Channel;
+            using (var deadlineCancellation = new CancellationTokenSource())
+            {
+                Task deadlineTask = WatchResponseDeadlineAsync(attempt, channel.ResponseTimeout,
+                    deadlineCancellation.Token);
+                try
+                {
+                    await OpenAndSendAsync(attempt, email, passwordHash);
+                    await attempt.Completion;
+                }
+                finally
+                {
+                    deadlineCancellation.Cancel();
+                    await deadlineTask;
+                }
+            }
+        }
+
+        private static async Task OpenAndSendAsync(LoginAttemptCallback attempt, string email, string passwordHash)
+        {
+            if (!attempt.HasCompleted)
+            {
+                await attempt.Channel.OpenAsync();
+                if (!attempt.HasCompleted)
+                {
+                    await attempt.Channel.LoginAsync(email, passwordHash);
+                }
+            }
+        }
+
+        private async Task WatchResponseDeadlineAsync(LoginAttemptCallback attempt, TimeSpan responseTimeout,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _delayAsync(responseTimeout, cancellationToken);
+                RecordFailure(attempt, AuthenticationErrorType.Timeout, nameof(TimeoutException));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // The attempt already finished; cancellation only releases its deadline timer.
+            }
+        }
+
+        private void RecordFailure(LoginAttemptCallback attempt, AuthenticationErrorType failure, string exceptionType)
+        {
+            if (attempt.HasRecordedFailure(failure))
+            {
+                attempt.AbortChannel();
+                _logger.Warning(LoginFailureTemplate, failure, exceptionType);
             }
         }
     }

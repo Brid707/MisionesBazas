@@ -1,5 +1,6 @@
 using System;
 using System.ServiceModel;
+
 using Application.Models;
 using Application.Ports;
 using Services.Contracts;
@@ -29,11 +30,19 @@ namespace Services.Services
 
         private readonly IUserLoginUseCase _userLoginUseCase;
         private readonly ILoggerService _logger;
+        private readonly Action<bool, string, User> _notifyLoginResult;
 
         public UserLoginService(IUserLoginUseCase userLoginUseCase, ILoggerService logger)
+            : this(userLoginUseCase, logger, NotifyCurrentCallback)
+        {
+        }
+
+        internal UserLoginService(IUserLoginUseCase userLoginUseCase, ILoggerService logger,
+            Action<bool, string, User> notifyLoginResult)
         {
             _userLoginUseCase = userLoginUseCase;
             _logger = logger;
+            _notifyLoginResult = notifyLoginResult;
         }
 
         public void Login(string email, string password)
@@ -51,9 +60,9 @@ namespace Services.Services
                 _logger.Error(ex, LoginPersistenceFailureTemplate);
                 NotifyLoginStorageFailure();
             }
-            catch (InvalidOperationException ex)
+            catch (UserAccountStorageException)
             {
-                _logger.Error(ex, LoginPersistenceFailureTemplate);
+                // The persistence adapter already logged a sanitized failure and retained its original cause.
                 NotifyLoginStorageFailure();
             }
             catch (TimeoutException ex)
@@ -82,9 +91,7 @@ namespace Services.Services
         {
             try
             {
-                OperationContext.Current?
-                    .GetCallbackChannel<IUserLoginCallback>()?
-                    .LoginResult(isLoginSuccessful, responseMessage, user);
+                _notifyLoginResult(isLoginSuccessful, responseMessage, user);
             }
             catch (CommunicationException)
             {
@@ -94,6 +101,12 @@ namespace Services.Services
             {
                 _logger.Warning(LoginCallbackTimeoutFailureTemplate);
             }
+        }
+
+        private static void NotifyCurrentCallback(bool isLoginSuccessful, string responseMessage, User user)
+        {
+            OperationContext.Current?.GetCallbackChannel<IUserLoginCallback>()?
+                .LoginResult(isLoginSuccessful, responseMessage, user);
         }
 
         private static string ResolveLoginResponseMessage(LoginAuthenticationStatus status)

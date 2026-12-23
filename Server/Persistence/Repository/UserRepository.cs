@@ -1,8 +1,10 @@
 using System;
+using System.Configuration;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
+
 using Application.Models;
 using Application.Ports;
 using Persistence.Entities;
@@ -18,23 +20,13 @@ namespace Persistence.Repository
 
         private const byte ActiveUserStatus = 1;
 
-        private const string GetUserByEmailEntityFailureTemplate =
-            "Entity Framework connection failed while querying user by email [redacted].";
-        private const string GetUserByEmailSqlFailureTemplate =
-            "SQL execution failed while querying user by email [redacted].";
-
-        private const string GetUserByIdEntityFailureTemplate =
-            "Entity Framework connection failed while querying user by id {UserId}.";
-        private const string GetUserByIdSqlFailureTemplate =
-            "SQL execution failed while querying user by id {UserId}.";
-
         private const string GetUserByUsernameEntityFailureTemplate =
             "Entity Framework connection failed while querying user by username {Username}.";
         private const string GetUserByUsernameSqlFailureTemplate =
             "SQL execution failed while querying user by username {Username}.";
 
-        private const string UpdateLastLoginEntityFailureTemplate =
-            "Entity Framework connection failed while updating last login timestamp for user {UserId}.";
+        private const string LoginStorageFailureTemplate =
+            "Account storage failed. Operation={Operation}; ExceptionType={ExceptionType}.";
 
         private const string CreateUserDbUpdateFailureTemplate =
             "Database update failed while inserting user account for username {Username}.";
@@ -51,10 +43,17 @@ namespace Persistence.Repository
             "the database.";
         private const string ExecuteInsertQueryFailureMessage = "Failed to execute insert query in the database.";
         private readonly ILoggerService _logger;
+        private readonly Func<TrickTakingMissionsBDEntities> _createLoginContext;
 
         public UserRepository(ILoggerService logger)
+            : this(logger, () => new TrickTakingMissionsBDEntities())
+        {
+        }
+
+        internal UserRepository(ILoggerService logger, Func<TrickTakingMissionsBDEntities> createLoginContext)
         {
             _logger = logger;
+            _createLoginContext = createLoginContext;
         }
 
         public UserAccount GetUserByEmail(string email)
@@ -63,7 +62,7 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = CreateLoginContext())
                 {
                     IQueryable<User> query = from user in context.User
                                              where user.Email == email && user.Status == ActiveUserStatus
@@ -78,13 +77,18 @@ namespace Persistence.Repository
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, GetUserByEmailEntityFailureTemplate);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
+                _logger.Error(LoginStorageFailureTemplate, nameof(GetUserByEmail), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseConnectionFailureMessage, ex);
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, GetUserByEmailSqlFailureTemplate);
-                throw new InvalidOperationException(DatabaseQueryFailureMessage, ex);
+                _logger.Error(LoginStorageFailureTemplate, nameof(GetUserByEmail), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseQueryFailureMessage, ex);
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                _logger.Error(LoginStorageFailureTemplate, nameof(GetUserByEmail), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseConnectionFailureMessage, ex);
             }
 
             return foundUserAccount;
@@ -96,7 +100,7 @@ namespace Persistence.Repository
 
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = CreateLoginContext())
                 {
                     User foundUser = context.User.Find(userId);
                     if (foundUser != null && foundUser.Status == ActiveUserStatus)
@@ -107,13 +111,18 @@ namespace Persistence.Repository
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, GetUserByIdEntityFailureTemplate, userId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
+                _logger.Error(LoginStorageFailureTemplate, nameof(GetUserById), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseConnectionFailureMessage, ex);
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, GetUserByIdSqlFailureTemplate, userId);
-                throw new InvalidOperationException(DatabaseQueryFailureMessage, ex);
+                _logger.Error(LoginStorageFailureTemplate, nameof(GetUserById), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseQueryFailureMessage, ex);
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                _logger.Error(LoginStorageFailureTemplate, nameof(GetUserById), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseConnectionFailureMessage, ex);
             }
 
             return foundUserAccount;
@@ -156,7 +165,7 @@ namespace Persistence.Repository
         {
             try
             {
-                using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+                using (TrickTakingMissionsBDEntities context = CreateLoginContext())
                 {
                     User user = context.User.Find(userId);
                     if (user != null)
@@ -166,11 +175,41 @@ namespace Persistence.Repository
                     }
                 }
             }
+            catch (DbUpdateException ex)
+            {
+                _logger.Error(LoginStorageFailureTemplate, nameof(UpdateLastLogin), ex.GetType().Name);
+                throw new UserAccountStorageException(UpdateUserSessionFailureMessage, ex);
+            }
             catch (EntityException ex)
             {
-                _logger.Error(ex, UpdateLastLoginEntityFailureTemplate, userId);
-                throw new InvalidOperationException(UpdateUserSessionFailureMessage, ex);
+                _logger.Error(LoginStorageFailureTemplate, nameof(UpdateLastLogin), ex.GetType().Name);
+                throw new UserAccountStorageException(UpdateUserSessionFailureMessage, ex);
             }
+            catch (SqlException ex)
+            {
+                _logger.Error(LoginStorageFailureTemplate, nameof(UpdateLastLogin), ex.GetType().Name);
+                throw new UserAccountStorageException(UpdateUserSessionFailureMessage, ex);
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                _logger.Error(LoginStorageFailureTemplate, nameof(UpdateLastLogin), ex.GetType().Name);
+                throw new UserAccountStorageException(UpdateUserSessionFailureMessage, ex);
+            }
+        }
+
+        private TrickTakingMissionsBDEntities CreateLoginContext()
+        {
+            TrickTakingMissionsBDEntities context;
+            try
+            {
+                context = _createLoginContext();
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.Error(LoginStorageFailureTemplate, nameof(CreateLoginContext), ex.GetType().Name);
+                throw new UserAccountStorageException(DatabaseConnectionFailureMessage, ex);
+            }
+            return context;
         }
 
         private static void UpdateInitialDisplayName(TrickTakingMissionsBDEntities context, int accountUserId,

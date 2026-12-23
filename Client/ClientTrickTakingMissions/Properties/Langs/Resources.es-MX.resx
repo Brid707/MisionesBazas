@@ -1021,4 +1021,7 @@
   <data name="ClientStartup_Error_Resources" xml:space="preserve">
     <value>No se pudieron cargar los recursos de la interfaz. Revisa que los archivos del cliente estén completos y vuelve a abrir el juego.</value>
   </data>
+  <data name="Credential_LoginResponseInvalid" xml:space="preserve">
+    <value>La respuesta del servidor no permitió confirmar tu sesión. Intenta iniciar sesión nuevamente.</value>
+  </data>
 </root>

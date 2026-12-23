@@ -98,6 +98,9 @@
     <Compile Include="Services\Account\UserRegisterContract.cs" />
     <Compile Include="Services\Account\AccountManagementClient.cs" />
     <Compile Include="Services\Account\AuthenticationClient.cs" />
+    <Compile Include="Services\Account\ILoginRequestChannel.cs" />
+    <Compile Include="Services\Account\LoginRequestChannel.cs" />
+    <Compile Include="Services\Account\LoginAttemptCallback.cs" />
     <Compile Include="Services\Account\IAuthenticationClient.cs" />
     <Compile Include="Services\Friendship\FriendRemovedEventArgs.cs" />
     <Compile Include="Services\Friendship\FriendRequestReceivedEventArgs.cs" />

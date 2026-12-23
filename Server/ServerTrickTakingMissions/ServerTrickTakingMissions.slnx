@@ -17,4 +17,7 @@
     <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageFailureCodeCatalog.cs" />
     <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageLimitPolicy.cs" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="../../Tests/Server.Persistence.Tests/Server.Persistence.Tests.csproj" />
+  </Folder>
 </Solution>

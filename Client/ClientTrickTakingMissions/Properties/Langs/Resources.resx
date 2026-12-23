@@ -1021,4 +1021,7 @@
   <data name="ClientStartup_Error_Resources" xml:space="preserve">
     <value>The interface resources could not be loaded. Check that the client files are complete and reopen the game.</value>
   </data>
+  <data name="Credential_LoginResponseInvalid" xml:space="preserve">
+    <value>The server response could not confirm your session. Please try signing in again.</value>
+  </data>
 </root>
