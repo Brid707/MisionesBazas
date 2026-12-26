@@ -94,7 +94,7 @@ namespace Host
             bool isCreated = false;
             try
             {
-                var dependencies = new AccountCredentialDependencies
+                var dependencies = new AccountCredentialDependencyContext
                 {
                     Challenges = context.Challenges,
                     Repository = new AccountCredentialRepository(

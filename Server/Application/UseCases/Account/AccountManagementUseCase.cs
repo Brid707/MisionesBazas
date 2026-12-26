@@ -65,7 +65,7 @@ namespace Application.UseCases
         /// </summary>
         /// <param name="dependencies">The persistence and clock ports required by account management.</param>
         /// <param name="logger">The logger used to record account registration events and failures.</param>
-        public AccountManagementUseCase(AccountManagementDependencies dependencies, ILoggerService logger)
+        public AccountManagementUseCase(AccountManagementDependencyContext dependencies, ILoggerService logger)
         {
             _userRepository = dependencies.UserRepository;
             _blockedAccountEmailRepository = dependencies.BlockedAccountEmailRepository;
@@ -85,8 +85,8 @@ namespace Application.UseCases
             if (!IsInputValid(normalizedUsername, normalizedEmail, normalizedPasswordHash))
             {
                 _logger.Warning(RegistrationValidationFailedTemplate, normalizedUsername);
-                registrationOutcome = CreateRegistrationOutcome(
-                    false, ErrorCodeValidationFailed, MessageValidationFailed);
+                registrationOutcome = CreateFailedRegistrationOutcome(
+                    ErrorCodeValidationFailed, MessageValidationFailed);
             }
             else
             {
@@ -112,8 +112,8 @@ namespace Application.UseCases
                 if (_blockedAccountEmailRepository.IsAccountEmailPermanentlyBlocked(email))
                 {
                     _logger.Warning(RegistrationRejectedPermanentlyBlockedEmailTemplate);
-                    registrationOutcome = CreateRegistrationOutcome(
-                        false, ErrorCodePermanentlyBlockedEmail, MessageEmailPermanentlyBlocked);
+                    registrationOutcome = CreateFailedRegistrationOutcome(
+                        ErrorCodePermanentlyBlockedEmail, MessageEmailPermanentlyBlocked);
                 }
                 else
                 {
@@ -123,8 +123,8 @@ namespace Application.UseCases
             catch (InvalidOperationException)
             {
                 _logger.Warning(RegistrationAbortedPersistenceFailureTemplate);
-                registrationOutcome = CreateRegistrationOutcome(
-                    false, ErrorCodePersistenceFailure, MessagePersistenceFailure);
+                registrationOutcome = CreateFailedRegistrationOutcome(
+                    ErrorCodePersistenceFailure, MessagePersistenceFailure);
             }
 
             return registrationOutcome;
@@ -136,14 +136,14 @@ namespace Application.UseCases
             if (_userRepository.GetUserByEmail(email) != null)
             {
                 _logger.Warning(RegistrationRejectedEmailAlreadyRegisteredTemplate);
-                registrationOutcome = CreateRegistrationOutcome(
-                    false, ErrorCodeEmailAlreadyRegistered, MessageEmailAlreadyRegistered);
+                registrationOutcome = CreateFailedRegistrationOutcome(
+                    ErrorCodeEmailAlreadyRegistered, MessageEmailAlreadyRegistered);
             }
             else if (_userRepository.GetUserByUsername(username) != null)
             {
                 _logger.Warning(RegistrationRejectedUsernameAlreadyRegisteredTemplate, username);
-                registrationOutcome = CreateRegistrationOutcome(false, ErrorCodeUsernameAlreadyRegistered,
-                    MessageUsernameAlreadyRegistered);
+                registrationOutcome = CreateFailedRegistrationOutcome(
+                    ErrorCodeUsernameAlreadyRegistered, MessageUsernameAlreadyRegistered);
             }
             else
             {
@@ -166,20 +166,12 @@ namespace Application.UseCases
 
             int createdUserId = _userRepository.CreateUser(newUser, username);
             _logger.Information(UserRegisteredSuccessfullyTemplate, username, createdUserId);
-            UserRegistrationOutcome registrationOutcome = CreateRegistrationOutcome(
-                true, ErrorCodeSuccess, MessageSuccess);
-            registrationOutcome.CreatedUserId = createdUserId;
-            return registrationOutcome;
+            return UserRegistrationOutcome.CreateSucceeded(createdUserId, MessageSuccess);
         }
 
-        private static UserRegistrationOutcome CreateRegistrationOutcome(bool isSuccess, int errorCode, string message)
+        private static UserRegistrationOutcome CreateFailedRegistrationOutcome(int errorCode, string message)
         {
-            return new UserRegistrationOutcome
-            {
-                IsSuccess = isSuccess,
-                ErrorCode = errorCode,
-                Message = message
-            };
+            return UserRegistrationOutcome.CreateFailed(errorCode, message);
         }
 
         /// <inheritdoc />
@@ -213,12 +205,9 @@ namespace Application.UseCases
 
         private static UserDeactivationOutcome CreateDeactivationOutcome(bool isSuccess, int errorCode, string message)
         {
-            return new UserDeactivationOutcome
-            {
-                IsSuccess = isSuccess,
-                ErrorCode = errorCode,
-                Message = message
-            };
+            return isSuccess
+                ? UserDeactivationOutcome.CreateSucceeded(message)
+                : UserDeactivationOutcome.CreateFailed(errorCode, message);
         }
     }
 }

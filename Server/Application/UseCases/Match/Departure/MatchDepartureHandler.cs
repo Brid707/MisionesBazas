@@ -30,12 +30,8 @@ namespace Application.UseCases
 
         public MatchDepartureOutcome LeaveMatch(string lobbyCode, int participantUserId)
         {
-            var matchDepartureOutcome = new MatchDepartureOutcome
-            {
-                IsProcessed = false,
-                ResolutionStatus = MatchDepartureResolutionStatus.None,
-                DepartedUserId = participantUserId
-            };
+            MatchDepartureOutcome matchDepartureOutcome =
+                MatchDepartureOutcome.CreateNotProcessed(participantUserId);
 
             if (!string.IsNullOrWhiteSpace(lobbyCode) && lobbyCode.Length <= MaximumLobbyCodeLength)
             {
@@ -121,13 +117,8 @@ namespace Application.UseCases
 
         private static MatchDepartureOutcome ProcessLeaveUnderLock(MatchState matchState, int participantUserId)
         {
-            var matchDepartureOutcome = new MatchDepartureOutcome
-            {
-                IsProcessed = false,
-                ResolutionStatus = MatchDepartureResolutionStatus.None,
-                DepartedUserId = participantUserId,
-                CommittedMatchStateVersion = matchState.MatchStateVersion
-            };
+            MatchDepartureOutcome matchDepartureOutcome = MatchDepartureOutcome.CreateNotProcessed(
+                participantUserId, matchState.MatchStateVersion);
             int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
 
             if (participantSeat >= 0 && !matchState.DepartureState.HasDeparted(participantUserId))
@@ -154,27 +145,15 @@ namespace Application.UseCases
             {
                 matchState.DepartureState.Clear();
                 matchState.ReconnectionState.Clear();
-                matchState.MatchStateVersion++;
-                matchDepartureOutcome = new MatchDepartureOutcome
-                {
-                    IsProcessed = true,
-                    ResolutionStatus = MatchDepartureResolutionStatus.ReturnedToLobby,
-                    DepartedUserId = participantUserId,
-                    CommittedMatchStateVersion = matchState.MatchStateVersion,
-                    ShouldRemoveMatch = true
-                };
+                matchState.AdvanceStateVersion();
+                matchDepartureOutcome = MatchDepartureOutcome.CreateReturnedToLobby(
+                    participantUserId, matchState.MatchStateVersion);
             }
             else
             {
                 StartVotingPauseIfNeeded(matchState, participantUserId);
-                matchDepartureOutcome = new MatchDepartureOutcome
-                {
-                    IsProcessed = true,
-                    ResolutionStatus = MatchDepartureResolutionStatus.VotingResolution,
-                    DepartedUserId = participantUserId,
-                    CommittedMatchStateVersion = matchState.MatchStateVersion,
-                    ShouldRemoveMatch = false
-                };
+                matchDepartureOutcome = MatchDepartureOutcome.CreateVotingResolution(
+                    participantUserId, matchState.MatchStateVersion);
             }
 
             return matchDepartureOutcome;
@@ -186,17 +165,11 @@ namespace Application.UseCases
             if (hasNoRemainingParticipants)
             {
                 matchState.DepartureState.Clear();
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
             }
 
-            return new MatchDepartureOutcome
-            {
-                IsProcessed = true,
-                ResolutionStatus = MatchDepartureResolutionStatus.TerminatedMatchExit,
-                DepartedUserId = participantUserId,
-                CommittedMatchStateVersion = matchState.MatchStateVersion,
-                ShouldRemoveMatch = hasNoRemainingParticipants
-            };
+            return MatchDepartureOutcome.CreateTerminatedExit(
+                participantUserId, matchState.MatchStateVersion, hasNoRemainingParticipants);
         }
 
         internal static bool IsMatchTerminated(MatchState matchState)
@@ -276,7 +249,7 @@ namespace Application.UseCases
             if (decision == DisconnectionResolutionOption.ReturnToLobby)
             {
                 matchState.DepartureState.Clear();
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
                 departureResolutionCommit = CreateAcceptedVoteCommit(MatchDepartureResolutionStatus.ReturnedToLobby,
                     matchState.MatchStateVersion);
             }
@@ -288,7 +261,7 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
                 departureResolutionCommit = CreateAcceptedVoteCommit(MatchDepartureResolutionStatus.VotingResolution,
                     matchState.MatchStateVersion);
             }

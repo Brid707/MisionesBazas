@@ -71,8 +71,8 @@ namespace Application.UseCases
 
             if (participantSeat >= 0 && !matchState.DepartureState.HasDeparted(participantUserId))
             {
-                bool hasParticipantBeenInGrace = matchState.ReconnectionState.MarkReconnected(
-                    participantUserId, nowMilliseconds);
+                bool hasParticipantBeenInGrace = matchState.ReconnectionState.HasGracePeriod(participantUserId);
+                matchState.ReconnectionState.MarkReconnected(participantUserId, nowMilliseconds);
                 if (hasParticipantBeenInGrace)
                 {
                     ResumePhaseOrBumpVersionUnderLock(matchState);
@@ -299,7 +299,7 @@ namespace Application.UseCases
 
             if (!matchState.ReconnectionState.HasGracePeriod(participantUserId))
             {
-                if (!matchState.ReconnectionState.TryGetLastSeen(participantUserId, out _))
+                if (!matchState.ReconnectionState.GetLastSeenMilliseconds(participantUserId).HasValue)
                 {
                     matchState.ReconnectionState.MarkSeen(participantUserId, nowMilliseconds);
                 }
@@ -316,8 +316,9 @@ namespace Application.UseCases
             long nowMilliseconds)
         {
             long silentToleranceMilliseconds = MissionTransitionPolicy.PresenceLeaseSeconds * MillisecondsPerSecond;
-            return matchState.ReconnectionState.TryGetLastSeen(participantUserId, out long lastSeenMilliseconds) &&
-                nowMilliseconds - lastSeenMilliseconds >= silentToleranceMilliseconds;
+            long? lastSeenMilliseconds = matchState.ReconnectionState.GetLastSeenMilliseconds(participantUserId);
+            return lastSeenMilliseconds.HasValue &&
+                nowMilliseconds - lastSeenMilliseconds.Value >= silentToleranceMilliseconds;
         }
 
         private static void ResumePhaseOrBumpVersionUnderLock(MatchState matchState)
@@ -336,7 +337,7 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
             }
         }
 
@@ -346,9 +347,10 @@ namespace Application.UseCases
             bool hasGracePeriodStarted = false;
 
             if (matchState.MissionAttempt != null &&
-                matchState.ReconnectionState.BeginGracePeriod(
-                    participantUserId, graceDeadlineMilliseconds, matchState.MissionAttempt.Phase))
+                !matchState.ReconnectionState.HasGracePeriod(participantUserId))
             {
+                matchState.ReconnectionState.BeginGracePeriod(
+                    participantUserId, graceDeadlineMilliseconds, matchState.MissionAttempt.Phase);
                 ApplyGracePeriodPhaseUpdateUnderLock(matchState);
                 hasGracePeriodStarted = true;
             }
@@ -367,7 +369,7 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
             }
         }
 

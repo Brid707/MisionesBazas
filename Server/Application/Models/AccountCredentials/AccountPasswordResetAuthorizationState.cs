@@ -6,6 +6,7 @@ namespace Application.Models
     public sealed class AccountPasswordResetAuthorizationState
     {
         public int AccountUserId { get; set; }
+
         public DateTime ExpiresAtUtc { get; set; }
     }
 }

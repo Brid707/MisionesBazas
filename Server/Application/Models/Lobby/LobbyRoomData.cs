@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Application.Ports;
+using Domain;
 
 namespace Application.Models
 {
@@ -8,27 +11,212 @@ namespace Application.Models
     /// </summary>
     public sealed class LobbyRoomData
     {
-        public Guid LobbyInstanceId { get; } = Guid.NewGuid();
+        private const long InitialStateVersion = 1;
+        private const string MissingLobbyCodeMessage = "A lobby room requires a non-empty lobby code.";
 
-        public string LobbyCode { get; set; }
+        private readonly HashSet<int> _kickedParticipantUserIds;
+        private readonly List<LobbyParticipantData> _players;
 
-        public int HostUserId { get; set; }
+        public LobbyRoomData(string lobbyCode, LobbyParticipantData hostParticipant, LobbyConfiguration configuration)
+        {
+            if (string.IsNullOrWhiteSpace(lobbyCode))
+            {
+                throw new ArgumentException(MissingLobbyCodeMessage, nameof(lobbyCode));
+            }
 
-        public byte TargetMissionCount { get; set; }
+            if (hostParticipant == null)
+            {
+                throw new ArgumentNullException(nameof(hostParticipant));
+            }
 
-        public byte PlayerLimit { get; set; }
+            if (configuration == null)
+            {
+                throw new ArgumentNullException(nameof(configuration));
+            }
 
-        public byte Status { get; set; }
+            LobbyInstanceId = Guid.NewGuid();
+            LobbyCode = lobbyCode;
+            HostUserId = hostParticipant.IdUser;
+            TargetMissionCount = configuration.TargetMissionCount;
+            PlayerLimit = configuration.PlayerLimit;
+            Status = LobbyRoomRules.StatusWaiting;
+            IsPrivate = configuration.IsPrivate;
+            StateVersion = InitialStateVersion;
+            _kickedParticipantUserIds = new HashSet<int>();
+            _players = new List<LobbyParticipantData> { hostParticipant };
+        }
 
-        public bool IsInGame { get; set; }
+        private LobbyRoomData(LobbyRoomData source)
+        {
+            LobbyInstanceId = source.LobbyInstanceId;
+            LobbyCode = source.LobbyCode;
+            HostUserId = source.HostUserId;
+            TargetMissionCount = source.TargetMissionCount;
+            PlayerLimit = source.PlayerLimit;
+            Status = source.Status;
+            IsPrivate = source.IsPrivate;
+            StateVersion = source.StateVersion;
+            _kickedParticipantUserIds = new HashSet<int>(source._kickedParticipantUserIds);
+            _players = source._players.Select(CloneParticipant).ToList();
+        }
 
-        public bool IsPrivate { get; set; } = true;
+        public Guid LobbyInstanceId { get; }
 
-        public long StateVersion { get; set; }
+        public string LobbyCode { get; }
 
-        /// <summary>Server-only room restrictions retained until the current host authorizes reentry.</summary>
-        public HashSet<int> KickedParticipantUserIds { get; } = new HashSet<int>();
+        public int HostUserId { get; private set; }
 
-        public List<LobbyParticipantData> Players { get; set; } = new List<LobbyParticipantData>();
+        public byte TargetMissionCount { get; private set; }
+
+        public byte PlayerLimit { get; private set; }
+
+        public byte Status { get; private set; }
+
+        public bool IsInGame => Status == LobbyRoomRules.StatusInGame;
+
+        public bool IsPrivate { get; private set; }
+
+        public long StateVersion { get; private set; }
+
+        public IReadOnlyList<LobbyParticipantData> Players => _players;
+
+        public LobbyRoomData CreateSnapshot()
+        {
+            return new LobbyRoomData(this);
+        }
+
+        public bool IsParticipantKicked(int participantUserId)
+        {
+            return _kickedParticipantUserIds.Contains(participantUserId);
+        }
+
+        public void AuthorizeKickedParticipantReentry(int participantUserId)
+        {
+            _kickedParticipantUserIds.Remove(participantUserId);
+        }
+
+        public void AddParticipant(LobbyParticipantData participant)
+        {
+            if (participant == null)
+            {
+                throw new ArgumentNullException(nameof(participant));
+            }
+
+            _players.Add(participant);
+            StateVersion++;
+        }
+
+        public void RemoveParticipant(LobbyParticipantData participant, ILobbyHostSelection hostSelection)
+        {
+            if (participant == null)
+            {
+                throw new ArgumentNullException(nameof(participant));
+            }
+
+            _players.Remove(participant);
+            bool isDisbanded = _players.Count == 0;
+            if (isDisbanded)
+            {
+                Status = LobbyRoomRules.StatusClosed;
+            }
+            else if (participant.IsHost && hostSelection != null)
+            {
+                TransferHost(hostSelection);
+            }
+
+            StateVersion++;
+        }
+
+        public void KickParticipant(LobbyParticipantData targetParticipant)
+        {
+            if (targetParticipant == null)
+            {
+                throw new ArgumentNullException(nameof(targetParticipant));
+            }
+
+            _kickedParticipantUserIds.Add(targetParticipant.IdUser);
+            _players.Remove(targetParticipant);
+            StateVersion++;
+        }
+
+        public void UpdateParticipantReadiness(LobbyParticipantData participant, bool isReady)
+        {
+            if (participant == null)
+            {
+                throw new ArgumentNullException(nameof(participant));
+            }
+
+            participant.IsReady = isReady;
+            StateVersion++;
+        }
+
+        public void ApplyConfiguration(LobbyConfiguration configuration)
+        {
+            if (configuration == null)
+            {
+                throw new ArgumentNullException(nameof(configuration));
+            }
+
+            bool hasConfigurationChanged = TargetMissionCount != configuration.TargetMissionCount ||
+                PlayerLimit != configuration.PlayerLimit ||
+                IsPrivate != configuration.IsPrivate;
+            if (hasConfigurationChanged)
+            {
+                TargetMissionCount = configuration.TargetMissionCount;
+                PlayerLimit = configuration.PlayerLimit;
+                IsPrivate = configuration.IsPrivate;
+                foreach (LobbyParticipantData participant in _players)
+                {
+                    participant.IsReady = false;
+                }
+
+                StateVersion++;
+            }
+        }
+
+        public void MarkMatchStarted()
+        {
+            Status = LobbyRoomRules.StatusInGame;
+            StateVersion++;
+        }
+
+        public void CloseDisbandedRoom()
+        {
+            Status = LobbyRoomRules.StatusClosed;
+            StateVersion++;
+        }
+
+        public void ReturnToWaiting()
+        {
+            Status = LobbyRoomRules.StatusWaiting;
+            foreach (LobbyParticipantData participant in _players)
+            {
+                participant.IsReady = participant.IsHost;
+            }
+
+            StateVersion++;
+        }
+
+        private void TransferHost(ILobbyHostSelection hostSelection)
+        {
+            int selectedHostUserId = hostSelection.SelectHostUserId(
+                _players.Select(participant => participant.IdUser).ToList());
+            HostUserId = selectedHostUserId;
+            foreach (LobbyParticipantData participant in _players)
+            {
+                participant.IsHost = participant.IdUser == selectedHostUserId;
+            }
+        }
+
+        private static LobbyParticipantData CloneParticipant(LobbyParticipantData source)
+        {
+            return new LobbyParticipantData
+            {
+                IdUser = source.IdUser,
+                Username = source.Username,
+                IsHost = source.IsHost,
+                IsReady = source.IsReady
+            };
+        }
     }
 }

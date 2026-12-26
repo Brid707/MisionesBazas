@@ -50,7 +50,7 @@ namespace Host
         internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
             var useCase = new ProfileImageUseCase(
-                new ProfileImageDependencies
+                new ProfileImageDependencyContext
                 {
                     ProfileImageProcessor = new ProfileImageProcessor(),
                     ProfileImageStorage = CreateStorage(loggerFactory),

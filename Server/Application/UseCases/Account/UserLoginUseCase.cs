@@ -26,7 +26,7 @@ namespace Application
         private readonly ISystemClock _systemClock;
         private readonly ILoggerService _logger;
 
-        public UserLoginUseCase(UserLoginDependencies dependencies, ILoggerService logger)
+        public UserLoginUseCase(UserLoginDependencyContext dependencies, ILoggerService logger)
         {
             _userRepository = dependencies.UserRepository;
             _credentialRepository = dependencies.CredentialRepository;
@@ -54,10 +54,7 @@ namespace Application
 
         public LoginAuthenticationOutcome AuthenticateSession(string email, string passwordHash)
         {
-            LoginAuthenticationOutcome outcome = new LoginAuthenticationOutcome
-            {
-                Status = LoginAuthenticationStatus.InvalidCredentials
-            };
+            LoginAuthenticationOutcome outcome = LoginAuthenticationOutcome.CreateInvalidCredentials();
 
             AuthenticatedUserData user = AuthenticateUser(email, passwordHash);
             if (user != null)
@@ -76,27 +73,22 @@ namespace Application
 
         private LoginAuthenticationOutcome EvaluateAuthenticatedAccountAccess(AuthenticatedUserData user)
         {
-            LoginAuthenticationOutcome outcome = new LoginAuthenticationOutcome
-            {
-                Status = LoginAuthenticationStatus.EmailVerificationRequired,
-                User = user
-            };
+            LoginAuthenticationOutcome outcome = LoginAuthenticationOutcome.CreateEmailVerificationRequired(user);
 
             if (user.IsEmailVerified)
             {
                 string accountSessionToken = _accountAccessPolicy.CreateAllowedAccountSession(user.IdUser);
                 if (!string.IsNullOrEmpty(accountSessionToken))
                 {
-                    outcome.Status = LoginAuthenticationStatus.Succeeded;
-                    outcome.AccountSessionToken = accountSessionToken;
+                    outcome = LoginAuthenticationOutcome.CreateSucceeded(user, accountSessionToken);
                 }
                 else
                 {
+                    DateTime evaluatedAtUtc = _systemClock.UtcNow;
                     ChatAccountInfractionState banState = _accountAccessPolicy.GetAccountBanState(user.IdUser);
-                    outcome.Status = LoginAuthenticationStatus.AccountBanned;
-                    outcome.IsPermanentBan = banState.IsChatAccountPermanentlyBanned;
-                    outcome.BanEndsAtUtc = banState.ChatAccountBanEndsAtUtc;
-                    outcome.EvaluatedAtUtc = _systemClock.UtcNow;
+                    outcome = banState != null && banState.IsBannedAt(evaluatedAtUtc)
+                        ? LoginAuthenticationOutcome.CreateAccountBanned(user, banState, evaluatedAtUtc)
+                        : LoginAuthenticationOutcome.CreateInvalidCredentials();
                 }
             }
 

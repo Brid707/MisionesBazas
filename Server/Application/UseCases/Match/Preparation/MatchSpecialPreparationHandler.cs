@@ -173,7 +173,7 @@ namespace Application.UseCases
             MissionPreparationRequest request, int participantUserId)
         {
             MissionPreparationRejection rejection = MissionPreparationRejection.RequestLimitReached;
-            if (MatchActionRequestLimits.ConsumeParticipantWindow(matchState.PreparationBudgetsByParticipant,
+            if (MatchActionRequestLimitPolicy.ConsumeParticipantWindow(matchState.PreparationBudgetsByParticipant,
                 participantUserId, MaximumPreparationRequestsPerSecond) != null)
             {
                 rejection = ValidatePreparationStage(matchState, request);

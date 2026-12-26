@@ -117,7 +117,7 @@ namespace Application.UseCases
             RadioCommunicationRequest request, int participantUserId)
         {
             RadioCommunicationRejection rejection = RadioCommunicationRejection.RequestLimitReached;
-            if (MatchActionRequestLimits.ConsumeParticipantWindow(matchState.RadioBudgetsByParticipantUserId,
+            if (MatchActionRequestLimitPolicy.ConsumeParticipantWindow(matchState.RadioBudgetsByParticipantUserId,
                 participantUserId, MaximumRadioRequestsPerSecond) != null)
             {
                 rejection = ValidateRadioPhase(matchState, request);

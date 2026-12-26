@@ -2,6 +2,7 @@ using System;
 
 namespace Application.Models.Friendship
 {
+    /// <summary>Represents a persisted bidirectional friendship relationship between two accounts.</summary>
     public sealed class FriendshipRecordData
     {
         public int IdUserLow { get; set; }

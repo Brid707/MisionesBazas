@@ -8,6 +8,7 @@ namespace Application.Models
     public sealed class PlayerProfileImageData
     {
         public int ProfileOwnerUserId { get; set; }
+
         public Guid ProfileImageId { get; set; }
     }
 }

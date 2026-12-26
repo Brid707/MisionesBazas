@@ -158,7 +158,7 @@ namespace Application.UseCases
         private static ObjectiveDraftRejectionReason ConsumeObjectiveDraftBudget(
             MatchState matchState, int participantUserId)
         {
-            MatchActionRequestBudget requestBudget = MatchActionRequestLimits.ConsumeParticipantWindow(
+            MatchActionRequestBudget requestBudget = MatchActionRequestLimitPolicy.ConsumeParticipantWindow(
                 matchState.ObjectiveDraftBudgetsByParticipant, participantUserId,
                 MaximumObjectiveDraftRequestsPerSecond);
             return requestBudget == null ? ObjectiveDraftRejectionReason.RequestLimitReached :
@@ -168,11 +168,11 @@ namespace Application.UseCases
         private static void RetainObjectiveDraftDecision(
             MatchState matchState, int participantUserId, ProcessedObjectiveDraft processedDraft)
         {
-            if (!matchState.ObjectiveDraftHistoryByParticipant.TryGetValue(participantUserId,
+            if (!matchState.ObjectiveDraftHistoriesByParticipant.TryGetValue(participantUserId,
                 out Queue<Guid> participantHistory))
             {
                 participantHistory = new Queue<Guid>();
-                matchState.ObjectiveDraftHistoryByParticipant.Add(participantUserId, participantHistory);
+                matchState.ObjectiveDraftHistoriesByParticipant.Add(participantUserId, participantHistory);
             }
             if (participantHistory.Count >= MaximumRetainedObjectiveDraftDecisionsPerParticipant)
             {

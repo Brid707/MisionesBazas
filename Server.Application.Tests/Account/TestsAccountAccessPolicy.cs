@@ -39,7 +39,7 @@ namespace Server.Application.Tests.Account
             _systemClock = Substitute.For<ISystemClock>();
             _logger = Substitute.For<ILoggerService>();
             _systemClock.UtcNow.Returns(ReferenceUtc);
-            AccountAccessDependencies dependencies = new AccountAccessDependencies
+            AccountAccessDependencyContext dependencies = new AccountAccessDependencyContext
             {
                 AccountSessionRegistry = _sessionRegistry,
                 ChatInfractionRepository = _infractionRepository,

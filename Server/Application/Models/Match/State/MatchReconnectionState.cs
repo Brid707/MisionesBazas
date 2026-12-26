@@ -5,9 +5,13 @@ using Domain;
 
 namespace Application.Models
 {
-    /// <summary>Tracks server-only reconnection grace deadlines while a match pauses for disconnected players.</summary>
+    /// <summary>
+    /// Tracks server-only reconnection grace deadlines while a match pauses for disconnected players.
+    /// </summary>
     public sealed class MatchReconnectionState
     {
+        private const double MillisecondsPerSecond = 1000.0;
+
         private readonly Dictionary<int, long> _lastSeenMillisecondsByUserId = new Dictionary<int, long>();
         private readonly Dictionary<int, long> _graceDeadlineMillisecondsByUserId = new Dictionary<int, long>();
 
@@ -27,15 +31,19 @@ namespace Application.Models
             _lastSeenMillisecondsByUserId[participantUserId] = timestampMilliseconds;
         }
 
-        public bool TryGetLastSeen(int participantUserId, out long lastSeenMilliseconds)
+        public long? GetLastSeenMilliseconds(int participantUserId)
         {
-            return _lastSeenMillisecondsByUserId.TryGetValue(participantUserId, out lastSeenMilliseconds);
+            long? lastSeenResult = null;
+            if (_lastSeenMillisecondsByUserId.TryGetValue(participantUserId, out long lastSeenMilliseconds))
+            {
+                lastSeenResult = lastSeenMilliseconds;
+            }
+
+            return lastSeenResult;
         }
 
-        public bool BeginGracePeriod(int participantUserId, long deadlineMilliseconds, MissionAttemptPhase currentPhase)
+        public void BeginGracePeriod(int participantUserId, long deadlineMilliseconds, MissionAttemptPhase currentPhase)
         {
-            bool hasGracePeriodStarted = false;
-
             if (!_graceDeadlineMillisecondsByUserId.ContainsKey(participantUserId))
             {
                 if (!IsPauseActive && currentPhase != MissionAttemptPhase.PausedByDisconnection)
@@ -45,13 +53,10 @@ namespace Application.Models
 
                 IsPauseActive = true;
                 _graceDeadlineMillisecondsByUserId[participantUserId] = deadlineMilliseconds;
-                hasGracePeriodStarted = true;
             }
-
-            return hasGracePeriodStarted;
         }
 
-        public bool MarkReconnected(int participantUserId, long timestampMilliseconds)
+        public void MarkReconnected(int participantUserId, long timestampMilliseconds)
         {
             _lastSeenMillisecondsByUserId[participantUserId] = timestampMilliseconds;
             bool hasParticipantBeenInGrace = _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
@@ -59,20 +64,16 @@ namespace Application.Models
             {
                 IsPauseActive = false;
             }
-
-            return hasParticipantBeenInGrace;
         }
 
-        public bool RemoveParticipant(int participantUserId)
+        public void RemoveParticipant(int participantUserId)
         {
             _lastSeenMillisecondsByUserId.Remove(participantUserId);
-            bool hasGracePeriodBeenRemoved = _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
+            _graceDeadlineMillisecondsByUserId.Remove(participantUserId);
             if (_graceDeadlineMillisecondsByUserId.Count == 0)
             {
                 IsPauseActive = false;
             }
-
-            return hasGracePeriodBeenRemoved;
         }
 
         public int[] GetExpiredParticipantUserIds(long currentTimestampMilliseconds)
@@ -98,7 +99,7 @@ namespace Application.Models
             {
                 long earliestDeadline = _graceDeadlineMillisecondsByUserId.Values.Min();
                 long remainingMilliseconds = Math.Max(0L, earliestDeadline - currentTimestampMilliseconds);
-                int computedSeconds = (int)Math.Ceiling(remainingMilliseconds / 1000.0);
+                int computedSeconds = (int)Math.Ceiling(remainingMilliseconds / MillisecondsPerSecond);
                 remainingSeconds = Math.Min(DisconnectionPolicy.ReconnectionGracePeriodSeconds, computedSeconds);
             }
 

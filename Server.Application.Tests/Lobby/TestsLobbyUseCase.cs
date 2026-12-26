@@ -73,7 +73,7 @@ namespace Server.Application.Tests.Lobby
             RegisterUserAccount(FourthUserId, FourthUsername);
             _lobbyHostSelection.SelectHostUserId(Arg.Any<IReadOnlyList<int>>())
                 .Returns(callInfo => callInfo.Arg<IReadOnlyList<int>>()[FirstParticipantIndex]);
-            LobbyUseCaseDependencies dependencies = new LobbyUseCaseDependencies
+            LobbyUseCaseDependencyContext dependencies = new LobbyUseCaseDependencyContext
             {
                 AccountOperations = new PassThroughAccountOperationLock(),
                 UserRepository = _userRepository,

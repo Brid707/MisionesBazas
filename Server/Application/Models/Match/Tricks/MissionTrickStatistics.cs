@@ -10,7 +10,9 @@ namespace Application.Models
     public sealed record MissionTrickStatistics
     {
         private const int NormalOneCardNumber = 1;
+
         public int TricksWonWithNormalOneCount { get; init; }
+
         public IReadOnlyList<int> SpecialWinningCardIds { get; init; } = Array.Empty<int>();
 
         internal MissionTrickStatistics IncludeWinner(Card winningCard)

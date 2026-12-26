@@ -17,14 +17,14 @@ namespace Server.Application.Tests
         private const int AccountUserId = 7;
         private const int OtherAccountUserId = 9;
         private static readonly string PasswordHash = new string('A', 64);
-        private AccountDeletionDependencies _dependencies;
+        private AccountDeletionDependencyContext _dependencies;
         private AccountDeletionUseCase _useCase;
         private AccountDeletionRequest _request;
 
         [SetUp]
         public void SetUp()
         {
-            _dependencies = new AccountDeletionDependencies
+            _dependencies = new AccountDeletionDependencyContext
             {
                 AccountAccess = Substitute.For<IAccountAccessPolicy>(),
                 Challenges = new MemoryAccountCredentialChallengeStore(),
@@ -43,7 +43,7 @@ namespace Server.Application.Tests
             _dependencies.AccountAccess.IsAccountOperationAllowed(AccountUserId, _request.AccountSessionToken)
                 .Returns(true);
             _dependencies.Repository.AnonymizeAccount(AccountUserId, PasswordHash).Returns(
-                AccountAnonymizationOutcome.Deleted(Guid.Empty, new[]
+                AccountAnonymizationOutcome.CreateDeleted(Guid.Empty, new[]
             {
                 OtherAccountUserId
             }));
@@ -96,7 +96,7 @@ namespace Server.Application.Tests
         public void DeleteOwnAccount_InvalidPassword_DoesNotPublishDeletion()
         {
             _dependencies.Repository.AnonymizeAccount(AccountUserId, PasswordHash).Returns(
-                AccountAnonymizationOutcome.Rejected(AccountDeletionStatus.InvalidPassword));
+                AccountAnonymizationOutcome.CreateRejected(AccountDeletionStatus.InvalidPassword));
 
             _useCase.DeleteOwnAccount(_request);
 
@@ -199,7 +199,7 @@ namespace Server.Application.Tests
             });
             ILobbyCodeGenerator codes = Substitute.For<ILobbyCodeGenerator>();
             codes.GenerateCode().Returns("ABCDE");
-            var lobby = new global::Application.LobbyUseCase(new LobbyUseCaseDependencies
+            var lobby = new global::Application.LobbyUseCase(new LobbyUseCaseDependencyContext
             {
                 UserRepository = users,
                 LobbyCodeGenerator = codes,
@@ -237,7 +237,8 @@ namespace Server.Application.Tests
             {
                 OtherAccountUserId
             };
-            AccountAnonymizationOutcome outcome = AccountAnonymizationOutcome.Deleted(Guid.Empty, affectedAccounts);
+            AccountAnonymizationOutcome outcome = AccountAnonymizationOutcome.CreateDeleted(
+                Guid.Empty, affectedAccounts);
 
             affectedAccounts[0] = AccountUserId;
 
@@ -252,7 +253,7 @@ namespace Server.Application.Tests
         {
             AccountDeletionStatus status = AccountDeletionStatus.InvalidPassword;
 
-            AccountAnonymizationOutcome outcome = AccountAnonymizationOutcome.Rejected(status);
+            AccountAnonymizationOutcome outcome = AccountAnonymizationOutcome.CreateRejected(status);
 
             Assert.That(outcome.AffectedAccountUserIds, Is.Empty);
         }
@@ -261,7 +262,7 @@ namespace Server.Application.Tests
         public void GetProfileImage_NoActiveReference_DoesNotReadStorage()
         {
             IPlayerProfileRepository profiles = Substitute.For<IPlayerProfileRepository, IActiveProfileImageLookup>();
-            var images = new ProfileImageUseCase(new ProfileImageDependencies
+            var images = new ProfileImageUseCase(new ProfileImageDependencyContext
             {
                 PlayerProfileRepository = profiles,
                 ProfileImageStorage = _dependencies.ProfileImages,
@@ -284,7 +285,7 @@ namespace Server.Application.Tests
         [Test]
         public void CreateAllowedAccountSession_DeletedAccount_RejectsOldLoginResult()
         {
-            var policy = new global::Application.AccountAccessPolicy(new AccountAccessDependencies
+            var policy = new global::Application.AccountAccessPolicy(new AccountAccessDependencyContext
             {
                 UserRepository = Substitute.For<IUserRepository>(),
                 AccountOperations = _dependencies.Challenges,
@@ -301,7 +302,7 @@ namespace Server.Application.Tests
         [Test]
         public void CreateAllowedAccountSession_MissingSynchronization_FailsClosed()
         {
-            var policy = new global::Application.AccountAccessPolicy(new AccountAccessDependencies
+            var policy = new global::Application.AccountAccessPolicy(new AccountAccessDependencyContext
             {
                 UserRepository = Substitute.For<IUserRepository>(),
                 AccountSessionRegistry = Substitute.For<IAuthenticatedAccountSessionRegistry>(),

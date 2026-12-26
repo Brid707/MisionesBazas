@@ -27,7 +27,7 @@ namespace Server.Application.Tests
             _repository = Substitute.For<IPlayerProfileRepository>();
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
             identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
-            _imageUseCase = new ProfileImageUseCase(new ProfileImageDependencies
+            _imageUseCase = new ProfileImageUseCase(new ProfileImageDependencyContext
             {
                 ProfileImageProcessor = _processor,
                 ProfileImageStorage = _storage,

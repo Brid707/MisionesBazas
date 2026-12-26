@@ -16,8 +16,7 @@ namespace Application.Models
         {
         }
 
-        public ProfileImageException(string failureCode, Exception innerException)
-            : base(failureCode, innerException)
+        public ProfileImageException(string failureCode, Exception innerException) : base(failureCode, innerException)
         {
             FailureCode = failureCode;
         }

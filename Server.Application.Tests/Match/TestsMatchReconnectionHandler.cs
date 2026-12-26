@@ -394,7 +394,7 @@ namespace Server.Application.Tests.Match
             _participantPresence = Substitute.For<IMatchParticipantPresence>();
             ConfigureMissingParticipants(Array.Empty<int>());
             _participantPresence.IsParticipantResponsive(Arg.Any<MatchPresenceQuery>()).Returns(false);
-            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = _matchClock,
                 ParticipantPresence = _participantPresence,

@@ -99,7 +99,7 @@ namespace Server.Application.Tests
             systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
             identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
-            return new AccountCredentialCoordinator(new AccountCredentialDependencies
+            return new AccountCredentialCoordinator(new AccountCredentialDependencyContext
             {
                 Repository = repository,
                 Cryptography = cryptography,
@@ -128,7 +128,7 @@ namespace Server.Application.Tests
             systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
             identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
-            return new AccountCredentialCoordinator(new AccountCredentialDependencies
+            return new AccountCredentialCoordinator(new AccountCredentialDependencyContext
             {
                 Challenges = challenges,
                 Cryptography = cryptography,

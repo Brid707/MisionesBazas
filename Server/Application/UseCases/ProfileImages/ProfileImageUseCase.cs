@@ -35,7 +35,7 @@ namespace Application.UseCases
         private readonly SemaphoreSlim _uploadSlots =
             new SemaphoreSlim(MaximumConcurrentUploadSlots, MaximumConcurrentUploadSlots);
 
-        public ProfileImageUseCase(ProfileImageDependencies dependencies, ILoggerService logger = null)
+        public ProfileImageUseCase(ProfileImageDependencyContext dependencies, ILoggerService logger = null)
         {
             _profileImageProcessor = dependencies.ProfileImageProcessor;
             _profileImageStorage = dependencies.ProfileImageStorage;

@@ -32,7 +32,6 @@ namespace Server.Application.Tests.Match
 
         private const int WrongAttemptId = 99;
         private const int SecondArgIndex = 1;
-        private const int SecondTrickNumber = 2;
         private const int ThreePlayerTotalTricks = 13;
         private const int InvalidActionValue = 99;
         private const int ExpectedIncrementedAttemptNumber = 2;
@@ -193,7 +192,7 @@ namespace Server.Application.Tests.Match
         public void SubmitDistressSignal_SecondTrickStarted_ReturnsTrickAlreadyStarted()
         {
             StartPlayingPhaseMatch();
-            _matchState.CurrentTrickNumber = SecondTrickNumber;
+            CompleteFirstTrick();
             DistressSignalRequest request = CreateDistressRequest(DistressSignalActionType.ProposeUsage);
 
             DistressSignalCommit commit = _matchUseCase.SubmitDistressSignal(request, FirstUserId);
@@ -484,7 +483,7 @@ namespace Server.Application.Tests.Match
         public void SubmitDistressSignal_PenaltyAlreadyAppliedInMission_DoesNotIncrementAttemptNumberAgain()
         {
             StartPlayingPhaseMatch();
-            _matchState.HasAppliedDistressPenaltyInCurrentMission = true;
+            _matchState.MarkDistressPenaltyApplied();
             int initialAttemptNumber = _matchState.MissionAttempt.AttemptNumber;
             AdvanceToSelectingCard(PassDirection.Left);
             _matchUseCase.SubmitDistressSignal(CreatePassCardRequest(DiamondOneCardId), FirstUserId);
@@ -548,7 +547,7 @@ namespace Server.Application.Tests.Match
             {
                 new MissionObjective { CardId = DiamondOneCardId, IsRevealed = true }
             });
-            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = Substitute.For<IMatchClock>(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
@@ -610,6 +609,26 @@ namespace Server.Application.Tests.Match
             return CreateDistressRequest(DistressSignalActionType.SubmitPassCard) with
             {
                 CardIdToPass = cardId
+            };
+        }
+
+        private void CompleteFirstTrick()
+        {
+            _matchUseCase.PlayCard(CreateCardPlaySubmission(DiamondFiveCardId), FirstUserId);
+            _matchUseCase.PlayCard(CreateCardPlaySubmission(DiamondNineCardId), SecondUserId);
+            _matchUseCase.PlayCard(CreateCardPlaySubmission(ClubEightCardId), ThirdUserId);
+        }
+
+        private CardPlaySubmission CreateCardPlaySubmission(int cardId)
+        {
+            return new CardPlaySubmission
+            {
+                LobbyCode = LobbyCode,
+                MatchId = _matchState.MatchId,
+                MissionAttemptId = _matchState.MissionAttempt.MissionAttemptId,
+                CardPlaySubmissionId = Guid.NewGuid(),
+                ExpectedMatchStateVersion = _matchState.MatchStateVersion,
+                CardId = cardId
             };
         }
     }

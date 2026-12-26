@@ -41,7 +41,7 @@ namespace Server.Application.Tests.Account
             _systemClock = Substitute.For<ISystemClock>();
             _logger = Substitute.For<ILoggerService>();
             _systemClock.UtcNow.Returns(ReferenceUtc);
-            UserLoginDependencies dependencies = new UserLoginDependencies
+            UserLoginDependencyContext dependencies = new UserLoginDependencyContext
             {
                 UserRepository = _userRepository,
                 CredentialRepository = _credentialRepository,

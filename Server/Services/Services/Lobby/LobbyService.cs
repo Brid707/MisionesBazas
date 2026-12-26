@@ -896,7 +896,7 @@ namespace Services.Services
         {
             lock (_matchActionRequestGate)
             {
-                MatchActionRequestBudget requestBudget = MatchActionRequestLimits.ConsumeWindow(
+                MatchActionRequestBudget requestBudget = MatchActionRequestLimitPolicy.ConsumeWindow(
                     _matchActionSessionBudget, MaximumMatchActionMessagesPerSecond);
                 if (requestBudget == null)
                 {

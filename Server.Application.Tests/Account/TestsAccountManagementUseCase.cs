@@ -51,7 +51,7 @@ namespace Server.Application.Tests.Account
             _systemClock = Substitute.For<ISystemClock>();
             _logger = Substitute.For<ILoggerService>();
             _systemClock.UtcNow.Returns(ReferenceUtc);
-            AccountManagementDependencies dependencies = new AccountManagementDependencies
+            AccountManagementDependencyContext dependencies = new AccountManagementDependencyContext
             {
                 UserRepository = _userRepository,
                 BlockedAccountEmailRepository = _blockedEmailRepository,

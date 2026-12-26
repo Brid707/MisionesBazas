@@ -17,17 +17,24 @@ namespace Application.Models
         }
 
         public AccountDeletionStatus Status { get; }
+
         public Guid ProfileImageId { get; }
+
         public int[] AffectedAccountUserIds => (int[])_affectedAccountUserIds.Clone();
 
-        public static AccountAnonymizationOutcome Deleted(Guid profileImageId, int[] affectedAccountUserIds)
+        public static AccountAnonymizationOutcome CreateDeleted(Guid profileImageId, int[] affectedAccountUserIds)
         {
             return new AccountAnonymizationOutcome(AccountDeletionStatus.Deleted, profileImageId,
                 affectedAccountUserIds ?? Array.Empty<int>());
         }
 
-        public static AccountAnonymizationOutcome Rejected(AccountDeletionStatus status)
+        public static AccountAnonymizationOutcome CreateRejected(AccountDeletionStatus status)
         {
+            if (!Enum.IsDefined(typeof(AccountDeletionStatus), status))
+            {
+                throw new ArgumentOutOfRangeException(nameof(status));
+            }
+
             if (status == AccountDeletionStatus.Deleted)
             {
                 throw new ArgumentException(InvalidRejectionMessage, nameof(status));

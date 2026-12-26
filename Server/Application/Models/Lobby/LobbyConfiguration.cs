@@ -4,7 +4,9 @@ namespace Application.Models
     public sealed record LobbyConfiguration
     {
         public byte TargetMissionCount { get; init; }
+
         public byte PlayerLimit { get; init; }
+
         public bool IsPrivate { get; init; }
     }
 }

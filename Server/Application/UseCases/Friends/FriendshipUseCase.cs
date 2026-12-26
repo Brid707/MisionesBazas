@@ -531,12 +531,9 @@ namespace Application.UseCases
         private static FriendshipActionOutcome CreateFriendshipActionOutcome(bool isSuccess, int errorCode,
             string message)
         {
-            return new FriendshipActionOutcome
-            {
-                IsSuccess = isSuccess,
-                ErrorCode = errorCode,
-                Message = message
-            };
+            return isSuccess
+                ? FriendshipActionOutcome.CreateSucceeded(message)
+                : FriendshipActionOutcome.CreateFailed(errorCode, message);
         }
     }
 }

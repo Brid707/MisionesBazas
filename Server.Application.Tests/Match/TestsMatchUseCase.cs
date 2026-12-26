@@ -191,7 +191,7 @@ namespace Server.Application.Tests
                 => MissionObjectiveDealRuleSet.DrawObjectives(call.Arg<MissionDefinition>(), new Random(173)));
             _deckDealer.CreateMissionDeal(participantCount).Returns(_ => DeckDealRuleSet.DealCards(DeckRuleSet
                 .CreateStandardDeck(), participantCount));
-            _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = Substitute.For<IMatchClock>(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),

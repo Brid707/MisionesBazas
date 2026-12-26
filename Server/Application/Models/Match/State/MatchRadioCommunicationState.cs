@@ -7,8 +7,10 @@ namespace Application.Models
     {
         public Dictionary<int, CommittedRadioCommunication> RadioCommunicationsByParticipantUserId { get; } =
             new Dictionary<int, CommittedRadioCommunication>();
+
         public Dictionary<Guid, CommittedRadioCommunication> ProcessedRadioCommunicationsBySubmissionId { get; } =
             new Dictionary<Guid, CommittedRadioCommunication>();
+
         public Dictionary<int, MatchActionRequestBudget> RadioBudgetsByParticipantUserId { get; } =
             new Dictionary<int, MatchActionRequestBudget>();
 

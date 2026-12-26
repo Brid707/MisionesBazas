@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Domain;
 using TrickTakingMissions.Rules.Enums;
+using TrickTakingMissions.Rules.Models;
 
 namespace Application.Models
 {
@@ -12,93 +13,159 @@ namespace Application.Models
         private const long InitialMatchStateVersion = 1;
         private const int InitialTrickNumber = 1;
 
-        public Domain.MissionAttemptState MissionAttempt { get; private set; }
-        public Domain.MissionEvaluationResult LastMissionEvaluation { get; private set; }
+        public MatchState()
+        {
+        }
+
+        public MatchState(MatchStartContext startContext)
+        {
+            if (startContext == null)
+            {
+                throw new ArgumentNullException(nameof(startContext));
+            }
+
+            LobbyInstanceId = startContext.LobbyInstanceId;
+            TargetMissionCount = startContext.TargetMissionCount;
+            ParticipantUserIds = startContext.ParticipantUserIds != null
+                ? (int[])startContext.ParticipantUserIds.Clone()
+                : Array.Empty<int>();
+        }
+
+        public MissionAttemptState MissionAttempt { get; private set; }
+
+        public MissionEvaluationResult LastMissionEvaluation { get; private set; }
 
         public MissionTrickStatistics TrickStatistics { get; private set; } = new MissionTrickStatistics();
 
         public int LastEvaluatedTrickNumber { get; private set; }
 
         public HashSet<int> RewardedMissionNumbers { get; } = new HashSet<int>();
+
         public int LastMissionEarnedXp { get; private set; }
 
         public Guid CurrentObjectiveDraftSubmissionId { get; private set; }
-        public Dictionary<int, Queue<Guid>> ObjectiveDraftHistoryByParticipant { get; } =
+
+        public Dictionary<int, Queue<Guid>> ObjectiveDraftHistoriesByParticipant { get; } =
             new Dictionary<int, Queue<Guid>>();
+
         public Dictionary<Guid, int> ObjectiveCardIdsByObjectiveId { get; private set; } = new Dictionary<Guid, int>();
+
         public Dictionary<Guid, ProcessedObjectiveDraft> ProcessedObjectiveDrafts { get; } =
             new Dictionary<Guid, ProcessedObjectiveDraft>();
+
         public Dictionary<int, MatchActionRequestBudget> ObjectiveDraftBudgetsByParticipant { get; } =
             new Dictionary<int, MatchActionRequestBudget>();
 
-        public Guid LobbyInstanceId { get; set; }
+        public Guid LobbyInstanceId { get; init; }
+
         public int TargetMissionCount { get; init; }
+
         public Guid MatchId { get; } = Guid.NewGuid();
-        public long MatchStateVersion { get; set; } = InitialMatchStateVersion;
-        public int[] ParticipantUserIds { get; set; }
-        public List<int>[] PlayerHandCardIdsBySeat { get; set; }
-        public List<int>[] WonCardIdsBySeat { get; set; }
-        public int[] WonTrickCountsBySeat { get; set; }
-        public int CurrentTurnPlayerSeat { get; set; }
-        public int MissionCaptainSeat { get; set; }
-        public int CurrentTrickNumber { get; set; } = InitialTrickNumber;
-        public int MaximumMissionTrickCount { get; set; }
-        public bool IsDealCompleted { get; set; }
+
+        public long MatchStateVersion { get; private set; } = InitialMatchStateVersion;
+
+        public int[] ParticipantUserIds { get; private set; }
+
+        public List<int>[] PlayerHandCardIdsBySeat { get; private set; }
+
+        public List<int>[] WonCardIdsBySeat { get; private set; }
+
+        public int[] WonTrickCountsBySeat { get; private set; }
+
+        public int CurrentTurnPlayerSeat { get; private set; }
+
+        public int MissionCaptainSeat { get; private set; }
+
+        public int CurrentTrickNumber { get; private set; } = InitialTrickNumber;
+
+        public int MaximumMissionTrickCount { get; private set; }
+
+        public bool IsDealCompleted { get; private set; }
+
         public List<MatchCardPlay> CurrentTrickCardPlays { get; } = new List<MatchCardPlay>();
-        public MatchCardPlay[] LastCompletedTrickCardPlays { get; set; } = new MatchCardPlay[0];
-        public int LastTrickWinnerUserId { get; set; }
+
+        public MatchCardPlay[] LastCompletedTrickCardPlays { get; private set; } = Array.Empty<MatchCardPlay>();
+
+        public int LastTrickWinnerUserId { get; private set; }
+
         public List<MatchCardPlay> CapturedCardPlays { get; } = new List<MatchCardPlay>();
+
         public Dictionary<Guid, ProcessedCardPlay> ProcessedCardPlayDecisionsBySubmissionId { get; } =
             new Dictionary<Guid, ProcessedCardPlay>();
+
         public Dictionary<byte, int> PendingDistressPassCardIdsBySeat { get; } =
             new Dictionary<byte, int>();
-        public Dictionary<byte, Domain.PassDirection>
-            PendingDistressDirectionsBySeat { get; } =
-            new Dictionary<byte, Domain.PassDirection>();
-        public Domain.DistressSignalStep DistressStep { get; set; }
-        public HashSet<byte> DistressUsageYesVotesBySeat { get; } =
-            new HashSet<byte>();
-        public Dictionary<byte, Domain.PassDirection>
-            DistressDirectionVotesBySeat { get; } =
-            new Dictionary<byte, Domain.PassDirection>();
-        public int? DistressInitiatorUserId { get; set; }
-        public Domain.PassDirection? DistressAgreedDirection { get; set; }
-        public bool HasDistressBeenRejected { get; set; }
-        public bool HasAppliedDistressPenaltyInCurrentMission { get; set; }
+
+        public Dictionary<byte, PassDirection> PendingDistressDirectionsBySeat { get; } =
+            new Dictionary<byte, PassDirection>();
+
+        public DistressSignalStep DistressStep { get; private set; }
+
+        public HashSet<byte> DistressUsageYesVotesBySeat { get; } = new HashSet<byte>();
+
+        public Dictionary<byte, PassDirection> DistressDirectionVotesBySeat { get; } =
+            new Dictionary<byte, PassDirection>();
+
+        public int? DistressInitiatorUserId { get; private set; }
+
+        public PassDirection? DistressAgreedDirection { get; private set; }
+
+        public bool HasDistressBeenRejected { get; private set; }
+
+        public bool HasAppliedDistressPenaltyInCurrentMission { get; private set; }
 
         public MatchRadioCommunicationState RadioState { get; } = new MatchRadioCommunicationState();
+
         public MatchSpecialPreparationState SpecialPreparationState { get; } = new MatchSpecialPreparationState();
+
         public MatchTransitionState TransitionState { get; } = new MatchTransitionState();
+
         public MatchDepartureResolutionState DepartureState { get; } = new MatchDepartureResolutionState();
+
         public MatchReconnectionState ReconnectionState { get; } = new MatchReconnectionState();
 
-        // Radio State Passthroughs
         public Dictionary<int, CommittedRadioCommunication> RadioCommunicationsByParticipantUserId =>
             RadioState.RadioCommunicationsByParticipantUserId;
+
         public Dictionary<Guid, CommittedRadioCommunication> ProcessedRadioCommunicationsBySubmissionId =>
             RadioState.ProcessedRadioCommunicationsBySubmissionId;
+
         public Dictionary<int, MatchActionRequestBudget> RadioBudgetsByParticipantUserId =>
             RadioState.RadioBudgetsByParticipantUserId;
 
-        // Special Preparation Passthroughs
         public Guid MissionPreparationStageId => SpecialPreparationState.MissionPreparationStageId;
+
         public long PreparationStageOpenedVersion => SpecialPreparationState.PreparationStageOpenedVersion;
+
         public IReadOnlyDictionary<byte, BlindObjectiveCapableResponse> BlindResponsesBySeat =>
             SpecialPreparationState.BlindResponsesBySeat;
+
         public Dictionary<Guid, ProcessedMissionPreparation> ProcessedPreparationSubmissions =>
             SpecialPreparationState.ProcessedPreparationSubmissions;
+
         public Dictionary<int, MatchActionRequestBudget> PreparationBudgetsByParticipant =>
             SpecialPreparationState.PreparationBudgetsByParticipant;
 
-        // Transition Passthroughs
         public MissionTransitionScheduleStatus MissionTransitionStatus => TransitionState.MissionTransitionStatus;
+
         public MissionTransitionAction TransitionAction => TransitionState.TransitionAction;
+
         public int DestinationMissionNumber => TransitionState.DestinationMissionNumber;
+
         public bool HasStartedTransitionExecution => TransitionState.HasStartedTransitionExecution;
+
         public Guid MissionTransitionScheduleId => TransitionState.MissionTransitionScheduleId;
+
         public long MissionTransitionDeadlineMilliseconds => TransitionState.MissionTransitionDeadlineMilliseconds;
+
         public long MissionTransitionConnectionVersion => TransitionState.MissionTransitionConnectionVersion;
+
         public int[] MissingTransitionParticipantUserIds => TransitionState.MissingTransitionParticipantUserIds;
+
+        internal void AdvanceStateVersion()
+        {
+            MatchStateVersion++;
+        }
 
         internal RadioCommunicationCommit CommitRadioCommunication(CommittedRadioCommunication communication)
         {
@@ -140,8 +207,7 @@ namespace Application.Models
         }
 
         internal void SetMissionTransitionSchedule(MissionTransitionScheduleStatus status,
-            MatchParticipantPresence presence,
-            long deadlineMilliseconds)
+            MatchParticipantPresence presence, long deadlineMilliseconds)
         {
             TransitionState.SetMissionTransitionSchedule(status, presence, deadlineMilliseconds);
             MatchStateVersion++;
@@ -164,14 +230,17 @@ namespace Application.Models
             MatchStateVersion++;
         }
 
-        internal bool TryReserveMissionExperienceReward(int missionNumber, int earnedXp)
+        internal bool HasRewardedMission(int missionNumber)
         {
-            bool hasReservedReward = RewardedMissionNumbers.Add(missionNumber);
-            if (hasReservedReward)
+            return RewardedMissionNumbers.Contains(missionNumber);
+        }
+
+        internal void RecordMissionExperienceReward(int missionNumber, int earnedXp)
+        {
+            if (RewardedMissionNumbers.Add(missionNumber))
             {
                 LastMissionEarnedXp = earnedXp;
             }
-            return hasReservedReward;
         }
 
         internal void RestartAttemptWithRemainingParticipants(int[] remainingParticipantUserIds,
@@ -194,6 +263,7 @@ namespace Application.Models
             {
                 HasAppliedDistressPenaltyInCurrentMission = false;
             }
+
             MissionAttempt = preparedAttempt.MissionAttempt;
             ResetSpecialPreparationState(isInitialAttempt);
             PlayerHandCardIdsBySeat = preparedAttempt.PlayerHandCardIdsBySeat;
@@ -217,16 +287,78 @@ namespace Application.Models
             ProcessedCardPlayDecisionsBySubmissionId.Clear();
             RadioState.Clear();
             ProcessedObjectiveDrafts.Clear();
-            ObjectiveDraftHistoryByParticipant.Clear();
+            ObjectiveDraftHistoriesByParticipant.Clear();
             ResetDistressState();
             HasDistressBeenRejected = false;
             DepartureState.Clear();
             ReconnectionState.Clear();
         }
 
+        public void BeginDistressUsageVote(int initiatorUserId, byte initiatorSeat)
+        {
+            DistressStep = DistressSignalStep.VotingToUse;
+            DistressInitiatorUserId = initiatorUserId;
+            HasDistressBeenRejected = false;
+            DistressUsageYesVotesBySeat.Clear();
+            DistressUsageYesVotesBySeat.Add(initiatorSeat);
+            MatchStateVersion++;
+        }
+
+        internal void RecordDistressUsageAcceptVote(byte participantSeat)
+        {
+            DistressUsageYesVotesBySeat.Add(participantSeat);
+            if (DistressUsageYesVotesBySeat.Count >= ParticipantUserIds.Length)
+            {
+                DistressStep = DistressSignalStep.VotingDirection;
+                DistressDirectionVotesBySeat.Clear();
+            }
+
+            MatchStateVersion++;
+        }
+
+        internal void BeginDistressCardSelection(PassDirection agreedDirection)
+        {
+            DistressAgreedDirection = agreedDirection;
+            DistressStep = DistressSignalStep.SelectingCard;
+            PendingDistressPassCardIdsBySeat.Clear();
+            MatchStateVersion++;
+        }
+
+        internal void RejectDistressSignal()
+        {
+            ResetDistressState();
+            HasDistressBeenRejected = true;
+            MatchStateVersion++;
+        }
+
+        public void MarkDistressPenaltyApplied()
+        {
+            HasAppliedDistressPenaltyInCurrentMission = true;
+        }
+
+        internal void CommitDistressCardExchange(IReadOnlyList<IReadOnlyList<Card>> updatedHandsBySeat,
+            int updatedAttemptNumber)
+        {
+            for (int seatIndex = 0; seatIndex < ParticipantUserIds.Length; seatIndex++)
+            {
+                PlayerHandCardIdsBySeat[seatIndex] = updatedHandsBySeat[seatIndex]
+                    .Select(card => card.IdCard)
+                    .ToList();
+            }
+
+            HasAppliedDistressPenaltyInCurrentMission = true;
+            CommitMissionAttemptUpdate(MissionAttempt with
+            {
+                HasUsedDistressSignal = true,
+                AttemptNumber = updatedAttemptNumber
+            });
+            ResetDistressState();
+            HasDistressBeenRejected = false;
+        }
+
         public void ResetDistressState()
         {
-            DistressStep = Domain.DistressSignalStep.None;
+            DistressStep = DistressSignalStep.None;
             PendingDistressPassCardIdsBySeat.Clear();
             PendingDistressDirectionsBySeat.Clear();
             DistressUsageYesVotesBySeat.Clear();
@@ -235,15 +367,31 @@ namespace Application.Models
             DistressAgreedDirection = null;
         }
 
-        public void CommitMissionAttemptUpdate(Domain.MissionAttemptState missionAttempt)
+        public void CommitMissionAttemptUpdate(MissionAttemptState missionAttempt)
         {
             MissionAttempt = missionAttempt;
             MatchStateVersion++;
         }
 
-        public void CommitObjectiveDraft(Domain.MissionAttemptState missionAttempt)
+        public void CommitObjectiveDraft(MissionAttemptState missionAttempt)
         {
             SetMissionAttempt(missionAttempt);
+            MatchStateVersion++;
+        }
+
+        internal void AdvanceTrickPlay(int participantSeat, MatchCardPlay acceptedPlay, int nextTurnPlayerSeat)
+        {
+            PlayerHandCardIdsBySeat[participantSeat].Remove(acceptedPlay.CardId);
+            CurrentTrickCardPlays.Add(acceptedPlay);
+            CurrentTurnPlayerSeat = nextTurnPlayerSeat;
+            MatchStateVersion++;
+        }
+
+        internal void CommitCompletedTrickPlay(int participantSeat, int playedCardId,
+            CompletedTrickResolution completedTrick)
+        {
+            PlayerHandCardIdsBySeat[participantSeat].Remove(playedCardId);
+            CommitCompletedTrick(completedTrick);
             MatchStateVersion++;
         }
 
@@ -254,7 +402,7 @@ namespace Application.Models
             LastTrickWinnerUserId = ParticipantUserIds[completedTrick.WinningParticipantSeat];
             WonTrickCountsBySeat[completedTrick.WinningParticipantSeat]++;
             WonCardIdsBySeat[completedTrick.WinningParticipantSeat].AddRange(
-                System.Linq.Enumerable.Select(completedTrick.CompletedTrickCardPlays, play => play.CardId));
+                completedTrick.CompletedTrickCardPlays.Select(play => play.CardId));
             LastCompletedTrickCardPlays = completedTrick.CompletedTrickCardPlays;
             CapturedCardPlays.AddRange(completedTrick.CompletedTrickCardPlays);
             CurrentTrickCardPlays.Clear();
@@ -262,14 +410,13 @@ namespace Application.Models
             LastMissionEvaluation = completedTrick.MissionEvaluation;
             LastEvaluatedTrickNumber = completedTrick.CompletedTrickNumber;
             IsDealCompleted = completedTrick.CompletedTrickNumber == MaximumMissionTrickCount;
-            if (!IsDealCompleted && MissionAttempt.Status ==
-                TrickTakingMissions.Rules.Enums.MissionAttemptStatus.InProgress)
+            if (!IsDealCompleted && MissionAttempt.Status == MissionAttemptStatus.InProgress)
             {
                 CurrentTrickNumber++;
             }
         }
 
-        private void SetMissionAttempt(Domain.MissionAttemptState missionAttempt)
+        private void SetMissionAttempt(MissionAttemptState missionAttempt)
         {
             MissionAttempt = missionAttempt;
             CurrentObjectiveDraftSubmissionId = Guid.NewGuid();

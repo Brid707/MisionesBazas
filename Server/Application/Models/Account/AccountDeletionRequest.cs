@@ -4,6 +4,7 @@ namespace Application.Models
     public sealed class AccountDeletionRequest
     {
         public string AccountSessionToken { get; set; }
+
         public string CurrentPasswordHash { get; set; }
     }
 }

@@ -189,12 +189,8 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.DistressStep = DistressSignalStep.VotingToUse;
-                matchState.DistressInitiatorUserId = participantAction.ParticipantUserId;
-                matchState.HasDistressBeenRejected = false;
-                matchState.DistressUsageYesVotesBySeat.Clear();
-                matchState.DistressUsageYesVotesBySeat.Add(participantAction.ParticipantSeat);
-                matchState.MatchStateVersion++;
+                matchState.BeginDistressUsageVote(
+                    participantAction.ParticipantUserId, participantAction.ParticipantSeat);
                 result = CreateAcceptedCommit(matchState, false);
             }
 
@@ -215,14 +211,7 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.DistressUsageYesVotesBySeat.Add(participantAction.ParticipantSeat);
-                int requiredPlayers = matchState.ParticipantUserIds.Length;
-                if (matchState.DistressUsageYesVotesBySeat.Count >= requiredPlayers)
-                {
-                    matchState.DistressStep = DistressSignalStep.VotingDirection;
-                    matchState.DistressDirectionVotesBySeat.Clear();
-                }
-                matchState.MatchStateVersion++;
+                matchState.RecordDistressUsageAcceptVote(participantAction.ParticipantSeat);
                 result = CreateAcceptedCommit(matchState, false);
             }
             return result;
@@ -260,7 +249,7 @@ namespace Application.UseCases
 
             if (matchState.DistressDirectionVotesBySeat.Count < requiredPlayers)
             {
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
                 result = CreateAcceptedCommit(matchState, false);
             }
             else
@@ -274,10 +263,8 @@ namespace Application.UseCases
 
                 if (isUnanimousLeft || isUnanimousRight)
                 {
-                    matchState.DistressAgreedDirection = isUnanimousLeft ? PassDirection.Left : PassDirection.Right;
-                    matchState.DistressStep = DistressSignalStep.SelectingCard;
-                    matchState.PendingDistressPassCardIdsBySeat.Clear();
-                    matchState.MatchStateVersion++;
+                    matchState.BeginDistressCardSelection(
+                        isUnanimousLeft ? PassDirection.Left : PassDirection.Right);
                     result = CreateAcceptedCommit(matchState, false);
                 }
                 else
@@ -336,7 +323,7 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.MatchStateVersion++;
+                matchState.AdvanceStateVersion();
                 result = CreateAcceptedCommit(matchState, false);
             }
 
@@ -355,9 +342,7 @@ namespace Application.UseCases
 
         private static DistressSignalCommit HandleDistressRejection(MatchState matchState)
         {
-            matchState.ResetDistressState();
-            matchState.HasDistressBeenRejected = true;
-            matchState.MatchStateVersion++;
+            matchState.RejectDistressSignal();
             return CreateAcceptedCommit(matchState, false);
         }
 
@@ -434,25 +419,10 @@ namespace Application.UseCases
         {
             IReadOnlyList<IReadOnlyList<Card>> newHands =
                 DistressSignalRules.ExecuteCardPass(distressContext);
-            int requiredPlayers = matchState.ParticipantUserIds.Length;
-
-            for (int seatIndex = 0; seatIndex < requiredPlayers; seatIndex++)
-            {
-                matchState.PlayerHandCardIdsBySeat[seatIndex] = newHands[seatIndex].Select(card => card.IdCard)
-                    .ToList();
-            }
-
             int updatedAttemptNumber = matchState.HasAppliedDistressPenaltyInCurrentMission
                 ? matchState.MissionAttempt.AttemptNumber
                 : matchState.MissionAttempt.AttemptNumber + 1;
-            matchState.HasAppliedDistressPenaltyInCurrentMission = true;
-            matchState.CommitMissionAttemptUpdate(matchState.MissionAttempt with
-            {
-                HasUsedDistressSignal = true,
-                AttemptNumber = updatedAttemptNumber
-            });
-            matchState.ResetDistressState();
-            matchState.HasDistressBeenRejected = false;
+            matchState.CommitDistressCardExchange(newHands, updatedAttemptNumber);
         }
 
         private static DistressSignalCommit CreateAcceptedCommit(MatchState matchState, bool isExecuted)

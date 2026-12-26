@@ -2,6 +2,7 @@ using System;
 
 namespace Application.Models
 {
+    /// <summary>Tracks countdown scheduling and participant readiness between consecutive mission attempts.</summary>
     public sealed class MatchTransitionState
     {
         public MissionTransitionScheduleStatus MissionTransitionStatus { get; private set; }
@@ -27,8 +28,7 @@ namespace Application.Models
         }
 
         public void SetMissionTransitionSchedule(MissionTransitionScheduleStatus status,
-            MatchParticipantPresence presence,
-            long deadlineMilliseconds)
+            MatchParticipantPresence presence, long deadlineMilliseconds)
         {
             MissionTransitionStatus = status;
             HasStartedTransitionExecution = false;

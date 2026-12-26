@@ -1,0 +1,18 @@
+using Application.Ports;
+
+namespace Application.Models
+{
+    /// <summary>Groups the ports required to orchestrate lobby rooms and match transitions.</summary>
+    public sealed class LobbyUseCaseDependencyContext
+    {
+        public IAccountOperationLock AccountOperations { get; init; }
+
+        public IUserRepository UserRepository { get; init; }
+
+        public ILobbyHostSelection LobbyHostSelection { get; init; }
+
+        public IMatchUseCase MatchUseCase { get; init; }
+
+        public ILobbyCodeGenerator LobbyCodeGenerator { get; init; }
+    }
+}

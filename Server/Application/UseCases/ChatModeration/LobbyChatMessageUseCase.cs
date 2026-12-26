@@ -44,13 +44,12 @@ namespace Application
 
         public LobbyChatMessageProcessing ProcessChatMessage(AuthenticatedChatMessageSubmission chatMessageSubmission)
         {
-            LobbyChatMessageProcessing chatMessageProcessing = new LobbyChatMessageProcessing
-            {
-                ChatMessageRejectionReason = ChatMessageRejectionReason.InvalidChatMessage
-            };
+            LobbyChatMessageProcessing chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
+                ChatMessageRejectionReason.InvalidChatMessage);
             if (!IsChatSendingAvailable)
             {
-                chatMessageProcessing.ChatMessageRejectionReason = ChatMessageRejectionReason.ChatModerationUnavailable;
+                chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
+                    ChatMessageRejectionReason.ChatModerationUnavailable);
             }
             else if (IsValidChatMessageSubmission(chatMessageSubmission))
             {
@@ -62,29 +61,29 @@ namespace Application
                 {
                     _moderationLogger.Warning(ChatModerationMatchingTimeoutTemplate,
                         chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode, ex.GetType().Name);
-                    chatMessageProcessing.ChatMessageRejectionReason =
-                        ChatMessageRejectionReason.ChatModerationUnavailable;
+                    chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
+                        ChatMessageRejectionReason.ChatModerationUnavailable);
                 }
                 catch (TimeoutException ex)
                 {
                     _moderationLogger.Warning(ChatModerationMessageTimeoutTemplate,
                         chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode, ex.GetType().Name);
-                    chatMessageProcessing.ChatMessageRejectionReason =
-                        ChatMessageRejectionReason.ChatModerationUnavailable;
+                    chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
+                        ChatMessageRejectionReason.ChatModerationUnavailable);
                 }
                 catch (ChatModerationPersistenceException)
                 {
                     _moderationLogger.Warning(ChatInfractionPersistenceFailureTemplate,
                         chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
-                    chatMessageProcessing.ChatMessageRejectionReason =
-                        ChatMessageRejectionReason.ChatModerationUnavailable;
+                    chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
+                        ChatMessageRejectionReason.ChatModerationUnavailable);
                 }
                 catch (InvalidOperationException)
                 {
                     _moderationLogger.Warning(ChatInfractionPersistenceFailureTemplate,
                         chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
-                    chatMessageProcessing.ChatMessageRejectionReason =
-                        ChatMessageRejectionReason.ChatModerationUnavailable;
+                    chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
+                        ChatMessageRejectionReason.ChatModerationUnavailable);
                 }
             }
 
@@ -140,14 +139,8 @@ namespace Application
                 chatMessageRejectionReason = ChatMessageRejectionReason.ChatAccountBanned;
             }
 
-            return new LobbyChatMessageProcessing
-            {
-                CanPublishChatMessage = chatMessageRejectionReason == ChatMessageRejectionReason.None &&
-                    !recordedChatInfraction.IsRepeatedChatMessageSubmission,
-                ChatMessageRejectionReason = chatMessageRejectionReason,
-                CensoredChatMessageText = moderationDecision.CensoredChatMessageText,
-                RecordedChatInfraction = recordedChatInfraction
-            };
+            return LobbyChatMessageProcessing.CreateEvaluated(chatMessageRejectionReason,
+                moderationDecision.CensoredChatMessageText, recordedChatInfraction);
         }
 
         private ChatInfractionRecord RecordChatMessageInfraction(ChatInfractionSubmission infractionSubmission)

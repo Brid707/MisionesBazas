@@ -6,9 +6,13 @@ namespace Application.Models
     public sealed class TransactionalEmailMessage
     {
         public bool ShouldSuppressDelivery { get; set; }
+
         public string RecipientAddress { get; set; }
+
         public string EmailCultureName { get; set; }
+
         public byte Purpose { get; set; }
+
         public string VerificationCode { get; set; }
     }
 }

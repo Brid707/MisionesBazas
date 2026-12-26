@@ -12,10 +12,10 @@ namespace Application.UseCases
     {
         private const int PasswordHashCharacters = 64;
         private const string PersistenceFailureTemplate = "Account anonymization failed ({ExceptionType}).";
-        private readonly AccountDeletionDependencies _dependencies;
+        private readonly AccountDeletionDependencyContext _dependencies;
         private readonly ILoggerService _logger;
 
-        public AccountDeletionUseCase(AccountDeletionDependencies dependencies, ILoggerService logger)
+        public AccountDeletionUseCase(AccountDeletionDependencyContext dependencies, ILoggerService logger)
         {
             _dependencies = dependencies;
             _logger = logger;
@@ -77,11 +77,11 @@ namespace Application.UseCases
 
         private AccountAnonymizationOutcome DeleteUnderAccountLock(AccountDeletionRequest request, int accountUserId)
         {
-            AccountAnonymizationOutcome receipt = AccountAnonymizationOutcome.Rejected(
+            AccountAnonymizationOutcome receipt = AccountAnonymizationOutcome.CreateRejected(
                 AccountDeletionStatus.AuthenticationRequired);
             if (_dependencies.AccountAccess.IsAccountOperationAllowed(accountUserId, request.AccountSessionToken))
             {
-                receipt = AccountAnonymizationOutcome.Rejected(AccountDeletionStatus.ActiveParticipation);
+                receipt = AccountAnonymizationOutcome.CreateRejected(AccountDeletionStatus.ActiveParticipation);
                 if (!_dependencies.Participation.HasActiveParticipation(accountUserId))
                 {
                     receipt = _dependencies.Repository.AnonymizeAccount(accountUserId,

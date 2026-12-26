@@ -189,7 +189,7 @@ namespace Server.Application.Tests.Match
         public void PlayCard_WhileDistressSignalActive_ReturnsInvalidSubmission()
         {
             StartPlayingPhaseMatch();
-            _matchState.DistressStep = DistressSignalStep.VotingToUse;
+            _matchState.BeginDistressUsageVote(FirstUserId, FirstSeat);
             CardPlaySubmission submission = CreatePlaySubmission(DiamondFiveCardId);
 
             CardPlayDecision decision = _matchUseCase.PlayCard(submission, FirstUserId);
@@ -200,11 +200,21 @@ namespace Server.Application.Tests.Match
         [Test]
         public void PlayCard_WhenDealAlreadyCompleted_ReturnsDealCompleted()
         {
-            StartPlayingPhaseMatch();
-            _matchState.IsDealCompleted = true;
-            CardPlaySubmission submission = CreatePlaySubmission(DiamondFiveCardId);
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId }, HeartFourCardId, OneTrickWon);
+            _matchState.CommitMissionAttemptUpdate(_matchState.MissionAttempt with
+            {
+                Phase = MissionAttemptPhase.PlayingTricks
+            });
+            _matchUseCase.PlayCard(CreatePlaySubmission(DiamondFiveCardId), FirstUserId);
+            _matchUseCase.PlayCard(CreatePlaySubmission(DiamondNineCardId), SecondUserId);
+            _matchUseCase.PlayCard(CreatePlaySubmission(ClubEightCardId), ThirdUserId);
+            _matchState.CommitMissionAttemptUpdate(_matchState.MissionAttempt with
+            {
+                Phase = MissionAttemptPhase.PlayingTricks
+            });
+            CardPlaySubmission submission = CreatePlaySubmission(ClubTwoCardId);
 
-            CardPlayDecision decision = _matchUseCase.PlayCard(submission, FirstUserId);
+            CardPlayDecision decision = _matchUseCase.PlayCard(submission, SecondUserId);
 
             Assert.That(decision.RejectionReason, Is.EqualTo(MatchRejectionReason.DealCompleted));
         }
@@ -349,7 +359,8 @@ namespace Server.Application.Tests.Match
             Assert.That(decision.IsAccepted, Is.True);
         }
 
-        private void StartControlledMatch(int[] participantUserIds, int objectiveCardId = DiamondOneCardId)
+        private void StartControlledMatch(int[] participantUserIds, int objectiveCardId = DiamondOneCardId,
+            int totalTricksInMission = ThreePlayerTotalTricks)
         {
             _matchState = null;
             IMatchStateStore stateStore = Substitute.For<IMatchStateStore>();
@@ -360,7 +371,7 @@ namespace Server.Application.Tests.Match
             deckDealer.CreateMissionDeal(ThreePlayers).Returns(_ => new MissionDeal
             {
                 CaptainSeat = FirstSeat,
-                TotalTricksInMission = ThreePlayerTotalTricks,
+                TotalTricksInMission = totalTricksInMission,
                 HandsBySeat = new IReadOnlyList<Card>[]
                 {
                     new[] { DeckRuleSet.GetCardById(DiamondOneCardId), DeckRuleSet.GetCardById(DiamondFiveCardId) },
@@ -373,7 +384,7 @@ namespace Server.Application.Tests.Match
                 new MissionObjective { CardId = objectiveCardId, IsRevealed = true }
             });
             _experienceRepository = Substitute.For<IExperienceRepository>();
-            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = Substitute.For<IMatchClock>(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),

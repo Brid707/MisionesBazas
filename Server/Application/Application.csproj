@@ -43,7 +43,7 @@
     <Compile Include="Models\Account\AccountDeletionPersistenceException.cs" />
     <Compile Include="Ports\ProfileImages\IActiveProfileImageLookup.cs" />
     <Compile Include="UseCases\Account\AccountDeletionUseCase.cs" />
-    <Compile Include="Models\Account\AccountDeletionDependencies.cs" />
+    <Compile Include="Models\Account\AccountDeletionDependencyContext.cs" />
     <Compile Include="Ports\Account\IAccountDeletionUseCase.cs" />
     <Compile Include="Ports\Account\IAccountDeletionPublisher.cs" />
     <Compile Include="Ports\Account\IAccountParticipationGuard.cs" />
@@ -80,7 +80,7 @@
     <Compile Include="Models\Account\AuthenticatedUserData.cs" />
     <Compile Include="Models\Account\LoginAuthenticationStatus.cs" />
     <Compile Include="Models\Account\LoginAuthenticationOutcome.cs" />
-    <Compile Include="Models\Account\UserLoginDependencies.cs" />
+    <Compile Include="Models\Account\UserLoginDependencyContext.cs" />
     <Compile Include="Models\Lobby\LobbyActionOutcome.cs" />
     <Compile Include="Models\Lobby\LobbyMatchStartOutcome.cs" />
     <Compile Include="Models\Lobby\LobbyParticipantData.cs" />
@@ -102,10 +102,10 @@
     <Compile Include="Ports\Common\ISystemClock.cs" />
     <Compile Include="Ports\Common\IIdentifierGenerator.cs" />
     <Compile Include="Ports\Lobby\ILobbyCodeGenerator.cs" />
-    <Compile Include="Models\Account\AccountAccessDependencies.cs" />
-    <Compile Include="Models\Account\AccountManagementDependencies.cs" />
-    <Compile Include="Models\ProfileImages\ProfileImageDependencies.cs" />
-    <Compile Include="Models\Lobby\LobbyUseCaseDependencies.cs" />
+    <Compile Include="Models\Account\AccountAccessDependencyContext.cs" />
+    <Compile Include="Models\Account\AccountManagementDependencyContext.cs" />
+    <Compile Include="Models\ProfileImages\ProfileImageDependencyContext.cs" />
+    <Compile Include="Models\Lobby\LobbyUseCaseDependencyContext.cs" />
     <Compile Include="Ports\Account\IAccountManagementUseCase.cs" />
     <Compile Include="Ports\Account\IUserRepository.cs" />
     <Compile Include="UseCases\Friends\FriendshipUseCase.cs" />
@@ -222,7 +222,7 @@
     <Compile Include="Ports\Match\IMatchClock.cs" />
     <Compile Include="Ports\Match\IMatchParticipantPresence.cs" />
     <Compile Include="Ports\Match\IMatchStateChangePublisher.cs" />
-    <Compile Include="Models\Match\State\MatchExecutionDependencies.cs" />
+    <Compile Include="Models\Match\State\MatchExecutionDependencyContext.cs" />
     <Compile Include="Models\Match\State\MatchPresenceQuery.cs" />
     <Compile Include="Models\Match\State\MatchParticipantPresence.cs" />
     <Compile Include="Models\Match\Transition\MissionTransitionWork.cs" />
@@ -239,7 +239,7 @@
     <Compile Include="Models\Match\Draft\ObjectiveDraftRejectionReason.cs" />
     <Compile Include="UseCases\Match\ObjectiveDraft\MatchObjectiveDraftHandler.cs" />
     <Compile Include="UseCases\Match\ObjectiveDraft\MatchObjectiveDraftSnapshotProjector.cs" />
-    <Compile Include="Models\Match\State\MatchActionRequestLimits.cs" />
+    <Compile Include="Models\Match\State\MatchActionRequestLimitPolicy.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\Match\State\MatchStartContext.cs" />
@@ -308,7 +308,7 @@
     <Compile Include="Ports\Experience\IExperienceRepository.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Models\AccountCredentials\AccountCredentialDependencies.cs" />
+    <Compile Include="Models\AccountCredentials\AccountCredentialDependencyContext.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialOutcome.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialRequest.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialStorageException.cs" />

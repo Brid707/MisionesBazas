@@ -136,7 +136,7 @@ namespace Server.Application.Tests.Match
         public void LeaveMatch_FourPlayerActiveMatchWithActiveDistress_ResetsDistressState()
         {
             StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
-            _matchState.DistressStep = DistressSignalStep.VotingToUse;
+            _matchState.BeginDistressUsageVote(FirstUserId, FirstSeat);
 
             _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
 
@@ -500,7 +500,7 @@ namespace Server.Application.Tests.Match
             });
             IMatchClock matchClock = Substitute.For<IMatchClock>();
             matchClock.GetTimestampMilliseconds().Returns(InitialTimestampMilliseconds);
-            _matchUseCase = new MatchUseCase(_stateStore, deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(_stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = matchClock,
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),

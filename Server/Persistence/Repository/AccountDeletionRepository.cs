@@ -80,7 +80,7 @@ namespace Persistence.Repository
         private static AccountAnonymizationOutcome AnonymizeUnderTransaction(TrickTakingMissionsBDEntities context,
             int accountUserId, string currentPasswordHash)
         {
-            AccountAnonymizationOutcome receipt = AccountAnonymizationOutcome.Rejected(
+            AccountAnonymizationOutcome receipt = AccountAnonymizationOutcome.CreateRejected(
                 AccountDeletionStatus.InvalidPassword);
             int matchingAccounts = context.Database.SqlQuery<int>(
                 "SELECT COUNT(*) FROM dbo.[User] WITH (UPDLOCK,HOLDLOCK) " +
@@ -131,7 +131,7 @@ namespace Persistence.Repository
             context.SaveChanges();
             context.Database.ExecuteSqlCommand("UPDATE dbo.[User] SET IsEmailVerified=0 WHERE IdUser=@AccountUserId",
                 new SqlParameter("@AccountUserId", accountUserId));
-            return AccountAnonymizationOutcome.Deleted(profileImageId, affectedAccountUserIds);
+            return AccountAnonymizationOutcome.CreateDeleted(profileImageId, affectedAccountUserIds);
         }
     }
 }

@@ -406,7 +406,7 @@ namespace Server.Application.Tests.Match
             {
                 new MissionObjective { CardId = DiamondOneCardId, IsRevealed = true }
             });
-            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = Substitute.For<IMatchClock>(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),

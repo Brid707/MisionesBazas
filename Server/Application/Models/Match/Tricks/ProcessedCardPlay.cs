@@ -1,14 +1,16 @@
-
 namespace Application.Models
 {
     /// <summary>Retains the request fingerprint and detached decision for safe replays.</summary>
-    public sealed class ProcessedCardPlay
+    public sealed record ProcessedCardPlay
     {
-        public int ParticipantUserId { get; set; }
-        public int MissionAttemptId { get; set; }
+        public int ParticipantUserId { get; init; }
 
-        public int CardId { get; set; }
-        public long ExpectedMatchStateVersion { get; set; }
-        public CardPlayDecision Decision { get; set; }
+        public int MissionAttemptId { get; init; }
+
+        public int CardId { get; init; }
+
+        public long ExpectedMatchStateVersion { get; init; }
+
+        public CardPlayDecision Decision { get; init; }
     }
 }

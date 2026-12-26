@@ -502,7 +502,7 @@ namespace Server.Application.Tests.Match
             _participantPresence = Substitute.For<IMatchParticipantPresence>();
             ConfigurePresence(InitialConnectionVersion, Array.Empty<int>());
             _participantPresence.IsPresenceConfirmed(Arg.Any<MatchPresenceQuery>()).Returns(true);
-            _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencies
+            _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = _matchClock,
                 ParticipantPresence = _participantPresence,

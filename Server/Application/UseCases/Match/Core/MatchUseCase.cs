@@ -44,7 +44,7 @@ namespace Application.UseCases
         private readonly MatchReconnectionHandler _reconnectionHandler;
 
         public MatchUseCase(IMatchStateStore matchStateStore, IMissionDeckDealer missionDeckDealer,
-            MatchExecutionDependencies executionDependencies)
+            MatchExecutionDependencyContext executionDependencies)
         {
             _matchStateStore = matchStateStore;
             _missionDeckDealer = missionDeckDealer;
@@ -109,14 +109,11 @@ namespace Application.UseCases
 
         public CardPlayDecision PlayCard(CardPlaySubmission cardPlaySubmission, int participantUserId)
         {
-            var playOutcome = new PlayProcessingOutcome
+            PlayProcessingOutcome playOutcome = PlayProcessingOutcome.CreateFromDecision(new CardPlayDecision
             {
-                Decision = new CardPlayDecision
-                {
-                    CardPlaySubmissionId = cardPlaySubmission?.CardPlaySubmissionId ?? Guid.Empty,
-                    RejectionReason = MatchRejectionReason.MatchUnavailable
-                }
-            };
+                CardPlaySubmissionId = cardPlaySubmission?.CardPlaySubmissionId ?? Guid.Empty,
+                RejectionReason = MatchRejectionReason.MatchUnavailable
+            });
             if (cardPlaySubmission != null && !string.IsNullOrWhiteSpace(cardPlaySubmission.LobbyCode))
             {
                 MatchState matchState = _matchStateStore.FindMatch(cardPlaySubmission.LobbyCode);
@@ -216,12 +213,7 @@ namespace Application.UseCases
 
         private MatchState CreateMatchState(MatchStartContext startContext)
         {
-            var matchState = new MatchState
-            {
-                LobbyInstanceId = startContext.LobbyInstanceId,
-                TargetMissionCount = startContext.TargetMissionCount,
-                ParticipantUserIds = (int[])startContext.ParticipantUserIds.Clone()
-            };
+            var matchState = new MatchState(startContext);
             PreparedMissionAttempt preparedAttempt = MissionAttemptPreparation.Prepare(
                 new MissionAttemptPreparationContext
                 {
@@ -261,7 +253,7 @@ namespace Application.UseCases
             {
                 playOutcome = ProcessIdentifiedPlay(matchState, cardPlaySubmission, participantSeat);
             }
-            return playOutcome ?? new PlayProcessingOutcome { Decision = playDecision };
+            return playOutcome ?? PlayProcessingOutcome.CreateFromDecision(playDecision);
         }
 
         private PlayProcessingOutcome ProcessIdentifiedPlay(MatchState matchState,
@@ -271,11 +263,8 @@ namespace Application.UseCases
             if (matchState.ProcessedCardPlayDecisionsBySubmissionId.TryGetValue(cardPlaySubmission.CardPlaySubmissionId,
                 out ProcessedCardPlay processedPlay))
             {
-                playOutcome = new PlayProcessingOutcome
-                {
-                    Decision = ResolveRepeatedPlay(processedPlay, cardPlaySubmission,
-                        matchState.ParticipantUserIds[participantSeat])
-                };
+                playOutcome = PlayProcessingOutcome.CreateFromDecision(ResolveRepeatedPlay(processedPlay,
+                    cardPlaySubmission, matchState.ParticipantUserIds[participantSeat]));
             }
             else
             {
@@ -330,11 +319,7 @@ namespace Application.UseCases
                         Decision = MatchSnapshotProjection.CloneDecision(playDecision)
                     });
             }
-            return new PlayProcessingOutcome
-            {
-                Decision = playDecision,
-                PendingExperienceGrant = pendingExperienceGrant
-            };
+            return PlayProcessingOutcome.CreateEvaluated(playDecision, pendingExperienceGrant);
         }
 
         private static MissionExperienceGrantRequest ApplyAcceptedPlay(MatchState matchState, int playedCardId,
@@ -352,20 +337,18 @@ namespace Application.UseCases
             {
                 completedTrick = MatchMissionEvaluationHandler.PrepareCompletedTrick(matchState, candidateTrickPlays);
             }
-            matchState.PlayerHandCardIdsBySeat[participantSeat].Remove(playedCardId);
             MissionExperienceGrantRequest experienceGrant = null;
             if (completedTrick != null)
             {
-                matchState.CommitCompletedTrick(completedTrick);
+                matchState.CommitCompletedTrickPlay(participantSeat, playedCardId, completedTrick);
                 experienceGrant = TryCreateMissionExperienceGrant(matchState);
             }
             else
             {
-                matchState.CurrentTrickCardPlays.Add(acceptedPlay);
-                matchState.CurrentTurnPlayerSeat = TrickTurnRuleSet.GetNextTurnSeat((byte)participantSeat,
+                int nextTurnSeat = TrickTurnRuleSet.GetNextTurnSeat((byte)participantSeat,
                     matchState.ParticipantUserIds.Length);
+                matchState.AdvanceTrickPlay(participantSeat, acceptedPlay, nextTurnSeat);
             }
-            matchState.MatchStateVersion++;
             return experienceGrant;
         }
 
@@ -378,8 +361,9 @@ namespace Application.UseCases
                 int attemptNumber = matchState.MissionAttempt.AttemptNumber;
                 int earnedXp = MissionExperiencePolicy.CalculateMissionXp(missionNumber, attemptNumber);
 
-                if (matchState.TryReserveMissionExperienceReward(missionNumber, earnedXp))
+                if (!matchState.HasRewardedMission(missionNumber))
                 {
+                    matchState.RecordMissionExperienceReward(missionNumber, earnedXp);
                     int[] eligibleUserIds = matchState.ParticipantUserIds
                         .Where(userId => userId > 0 && !matchState.DepartureState.HasDeparted(userId))
                         .Distinct()

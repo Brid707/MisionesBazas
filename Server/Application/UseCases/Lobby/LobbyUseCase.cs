@@ -15,7 +15,6 @@ namespace Application
     /// </summary>
     public sealed class LobbyUseCase : ILobbyUseCase, IAccountParticipationGuard
     {
-        private const int InitialLobbyStateVersion = 1;
         private const int ErrorCodeSuccess = 0;
         private const int ErrorCodeHostRequired = 106;
         private const int ErrorCodeKickedParticipantReentryDenied = 107;
@@ -74,7 +73,7 @@ namespace Application
         private readonly ILoggerService _logger;
         private readonly ConcurrentDictionary<string, LobbyRoomData> _activeLobbies;
 
-        public LobbyUseCase(LobbyUseCaseDependencies dependencies, ILoggerService logger = null)
+        public LobbyUseCase(LobbyUseCaseDependencyContext dependencies, ILoggerService logger = null)
         {
             _accountOperations = dependencies.AccountOperations;
             Match = dependencies.MatchUseCase;
@@ -272,13 +271,13 @@ namespace Application
 
         public LobbyMatchStartOutcome StartMatchFromLobby(string lobbyCode, int hostUserId)
         {
-            LobbyMatchStartOutcome startOutcome = new LobbyMatchStartOutcome();
+            LobbyMatchStartOutcome startOutcome = LobbyMatchStartOutcome.CreateNotStarted();
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
             if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby) &&
                 TryTransitionLobbyToGameUnderLock(lobby, hostUserId))
             {
-                startOutcome.IsStarted = true;
-                startOutcome.GameId = normalizedCode.GetHashCode() & int.MaxValue;
+                int gameId = Math.Max(1, normalizedCode.GetHashCode() & int.MaxValue);
+                startOutcome = LobbyMatchStartOutcome.CreateStarted(gameId);
             }
 
             return startOutcome;
@@ -317,8 +316,7 @@ namespace Application
                 ParticipantUserIds = lobby.Players.Select(player => player.IdUser).ToArray(),
                 TargetMissionCount = lobby.TargetMissionCount
             });
-            lobby.Status = LobbyRoomRules.StatusInGame;
-            lobby.StateVersion++;
+            lobby.MarkMatchStarted();
             _logger.Information(LobbyTransitionedToGameTemplate, lobby.LobbyCode, lobby.Players.Count);
         }
 
@@ -350,39 +348,19 @@ namespace Application
             {
                 if (lobby.Players.Count == 0)
                 {
-                    lobby.Status = LobbyRoomRules.StatusClosed;
-                    lobby.StateVersion++;
-                    lobbyActionOutcome = new LobbyActionOutcome
-                    {
-                        IsSuccess = true,
-                        ErrorCode = ErrorCodeSuccess,
-                        Message = MessagePlayerLeft,
-                        IsRoomDisbanded = true,
-                        Lobby = CreateRoomSnapshot(lobby)
-                    };
+                    lobby.CloseDisbandedRoom();
+                    lobbyActionOutcome = LobbyActionOutcome.CreateDisbanded(
+                        MessagePlayerLeft, lobby.CreateSnapshot());
                 }
                 else
                 {
-                    lobby.Status = LobbyRoomRules.StatusWaiting;
-                    lobby.Players.ForEach(ResetParticipantReadinessForWaiting);
-                    lobby.StateVersion++;
-                    lobbyActionOutcome = new LobbyActionOutcome
-                    {
-                        IsSuccess = true,
-                        ErrorCode = ErrorCodeSuccess,
-                        Message = MessageReadinessUpdated,
-                        IsRoomDisbanded = false,
-                        Lobby = CreateRoomSnapshot(lobby)
-                    };
+                    lobby.ReturnToWaiting();
+                    lobbyActionOutcome = LobbyActionOutcome.CreateSucceeded(
+                        MessageReadinessUpdated, lobby.CreateSnapshot());
                 }
             }
 
             return lobbyActionOutcome;
-        }
-
-        private static void ResetParticipantReadinessForWaiting(LobbyParticipantData participant)
-        {
-            participant.IsReady = participant.IsHost;
         }
 
         public LobbyActionOutcome UpdateLobbySettings(string lobbyCode, int requesterUserId,
@@ -431,66 +409,36 @@ namespace Application
         private static LobbyActionOutcome ApplyLobbyConfiguration(LobbyRoomData lobby, int requesterUserId,
             LobbyConfiguration lobbyConfiguration)
         {
-            LobbyActionOutcome configurationUpdate = ValidateLobbyConfiguration(lobby, requesterUserId,
+            LobbyActionOutcome configurationUpdate = ValidateLobbyConfigurationFailure(lobby, requesterUserId,
                 lobbyConfiguration);
-            if (configurationUpdate.IsSuccess)
+            if (configurationUpdate == null)
             {
-                ApplyChangedLobbyRules(lobby, lobbyConfiguration);
-                configurationUpdate.Lobby = CreateRoomSnapshot(lobby);
+                lobby.ApplyConfiguration(lobbyConfiguration);
+                configurationUpdate = LobbyActionOutcome.CreateSucceeded(null, lobby.CreateSnapshot());
             }
 
             return configurationUpdate;
         }
 
-        private static LobbyActionOutcome ValidateLobbyConfiguration(LobbyRoomData lobby, int requesterUserId,
+        private static LobbyActionOutcome ValidateLobbyConfigurationFailure(LobbyRoomData lobby, int requesterUserId,
             LobbyConfiguration lobbyConfiguration)
         {
-            LobbyActionOutcome configurationValidation = new LobbyActionOutcome { IsSuccess = true };
+            LobbyActionOutcome configurationFailure = null;
             if (lobby.HostUserId != requesterUserId)
             {
-                configurationValidation = CreateErrorOutcome(ErrorCodeHostRequired, MessageHostRequired);
+                configurationFailure = CreateErrorOutcome(ErrorCodeHostRequired, MessageHostRequired);
             }
             else if (!LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
             {
-                configurationValidation = CreateErrorOutcome(ErrorCodeLobbyInProgress, MessageMatchInProgress);
+                configurationFailure = CreateErrorOutcome(ErrorCodeLobbyInProgress, MessageMatchInProgress);
             }
             else if (lobbyConfiguration == null || !LobbyRoomRules.IsConfigurationValid(
                 lobbyConfiguration.TargetMissionCount, lobbyConfiguration.PlayerLimit, lobby.Players.Count))
             {
-                configurationValidation = CreateErrorOutcome(ErrorCodeValidationFailed, MessageConfigurationInvalid);
+                configurationFailure = CreateErrorOutcome(ErrorCodeValidationFailed, MessageConfigurationInvalid);
             }
 
-            return configurationValidation;
-        }
-
-        private static void ApplyChangedLobbyRules(LobbyRoomData lobby, LobbyConfiguration lobbyConfiguration)
-        {
-            bool hasConfigurationChanged = lobby.TargetMissionCount != lobbyConfiguration.TargetMissionCount ||
-                lobby.PlayerLimit != lobbyConfiguration.PlayerLimit || lobby.IsPrivate != lobbyConfiguration.IsPrivate;
-            if (hasConfigurationChanged)
-            {
-                lobby.TargetMissionCount = lobbyConfiguration.TargetMissionCount;
-                lobby.PlayerLimit = lobbyConfiguration.PlayerLimit;
-                lobby.IsPrivate = lobbyConfiguration.IsPrivate;
-                lobby.Players.ForEach(ResetParticipantReadiness);
-                lobby.StateVersion++;
-            }
-        }
-
-        private static void ResetParticipantReadiness(LobbyParticipantData participant)
-        {
-            participant.IsReady = false;
-        }
-
-        private void TransferLobbyHost(LobbyRoomData lobby)
-        {
-            int selectedHostUserId = _lobbyHostSelection.SelectHostUserId(
-                lobby.Players.Select(participant => participant.IdUser).ToList());
-            lobby.HostUserId = selectedHostUserId;
-            foreach (LobbyParticipantData participant in lobby.Players)
-            {
-                participant.IsHost = participant.IdUser == selectedHostUserId;
-            }
+            return configurationFailure;
         }
 
         private LobbyActionOutcome InitializeNewLobby(
@@ -509,29 +457,20 @@ namespace Application
                 IsReady = true
             };
 
-            LobbyRoomData newLobby = new LobbyRoomData
+            var sanitizedConfiguration = new LobbyConfiguration
             {
-                LobbyCode = generatedCode,
-                HostUserId = hostAccount.IdUser,
                 TargetMissionCount = sanitizedMissions,
                 PlayerLimit = sanitizedLimit,
-                Status = LobbyRoomRules.StatusWaiting,
-                IsPrivate = lobbyConfiguration.IsPrivate,
-                StateVersion = InitialLobbyStateVersion,
-                Players = new List<LobbyParticipantData> { hostParticipant }
+                IsPrivate = lobbyConfiguration.IsPrivate
             };
+            var newLobby = new LobbyRoomData(generatedCode, hostParticipant, sanitizedConfiguration);
+            LobbyRoomData roomSnapshot = newLobby.CreateSnapshot();
+            LobbyParticipantData hostSnapshot = CloneParticipant(hostParticipant);
 
             _activeLobbies[generatedCode] = newLobby;
             _logger.Information(LobbyCreatedSuccessfullyTemplate, generatedCode, hostAccount.IdUser);
 
-            return new LobbyActionOutcome
-            {
-                IsSuccess = true,
-                ErrorCode = ErrorCodeSuccess,
-                Message = MessageLobbyCreated,
-                Lobby = CreateRoomSnapshot(newLobby),
-                AffectedPlayer = CloneParticipant(hostParticipant)
-            };
+            return LobbyActionOutcome.CreateSucceeded(MessageLobbyCreated, roomSnapshot, hostSnapshot);
         }
 
         private static LobbyActionOutcome AuthorizeReentryUnderLock(
@@ -540,44 +479,36 @@ namespace Application
             LobbyActionOutcome reentryAuthorization;
             lock (lobby)
             {
-                reentryAuthorization = ValidateReentryAuthorization(lobby, hostUserId, targetUserId);
-                if (reentryAuthorization.IsSuccess)
+                reentryAuthorization = ValidateReentryAuthorizationFailure(lobby, hostUserId, targetUserId);
+                if (reentryAuthorization == null)
                 {
-                    lobby.KickedParticipantUserIds.Remove(targetUserId);
-                    reentryAuthorization.Lobby = CreateRoomSnapshot(lobby);
+                    lobby.AuthorizeKickedParticipantReentry(targetUserId);
+                    reentryAuthorization = LobbyActionOutcome.CreateSucceeded(
+                        MessageReentryAuthorized, lobby.CreateSnapshot());
                 }
             }
 
             return reentryAuthorization;
         }
 
-        private static LobbyActionOutcome ValidateReentryAuthorization(
+        private static LobbyActionOutcome ValidateReentryAuthorizationFailure(
             LobbyRoomData lobby, int hostUserId, int targetUserId)
         {
-            LobbyActionOutcome reentryAuthorization;
+            LobbyActionOutcome reentryFailure = null;
             if (lobby.HostUserId != hostUserId)
             {
-                reentryAuthorization = CreateErrorOutcome(ErrorCodeHostRequired, MessageHostRequired);
+                reentryFailure = CreateErrorOutcome(ErrorCodeHostRequired, MessageHostRequired);
             }
             else if (!LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
             {
-                reentryAuthorization = CreateErrorOutcome(ErrorCodeLobbyInProgress, MessageMatchInProgress);
+                reentryFailure = CreateErrorOutcome(ErrorCodeLobbyInProgress, MessageMatchInProgress);
             }
             else if (targetUserId == hostUserId || targetUserId == 0)
             {
-                reentryAuthorization = CreateErrorOutcome(ErrorCodeValidationFailed, MessageReentryTargetInvalid);
-            }
-            else
-            {
-                reentryAuthorization = new LobbyActionOutcome
-                {
-                    IsSuccess = true,
-                    ErrorCode = ErrorCodeSuccess,
-                    Message = MessageReentryAuthorized
-                };
+                reentryFailure = CreateErrorOutcome(ErrorCodeValidationFailed, MessageReentryTargetInvalid);
             }
 
-            return reentryAuthorization;
+            return reentryFailure;
         }
 
         private LobbyActionOutcome TryAddParticipantToLobby(LobbyRoomData lobby, int userId)
@@ -609,7 +540,7 @@ namespace Application
             LobbyRoomData lobby, UserAccount userAccount)
         {
             LobbyActionOutcome lobbyEntryDecision;
-            if (lobby.KickedParticipantUserIds.Contains(userAccount.IdUser))
+            if (lobby.IsParticipantKicked(userAccount.IdUser))
             {
                 lobbyEntryDecision = CreateErrorOutcome(ErrorCodeKickedParticipantReentryDenied,
                     MessageKickedParticipantReentryDenied);
@@ -631,14 +562,8 @@ namespace Application
 
             if (existing != null)
             {
-                outcome = new LobbyActionOutcome
-                {
-                    IsSuccess = true,
-                    ErrorCode = ErrorCodeSuccess,
-                    Message = MessageRejoinedLobby,
-                    Lobby = CreateRoomSnapshot(lobby),
-                    AffectedPlayer = CloneParticipant(existing)
-                };
+                outcome = LobbyActionOutcome.CreateSucceeded(
+                    MessageRejoinedLobby, lobby.CreateSnapshot(), CloneParticipant(existing));
             }
             else if (!LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
             {
@@ -658,17 +583,9 @@ namespace Application
                     IsReady = false
                 };
 
-                lobby.Players.Add(newParticipant);
-                lobby.StateVersion++;
-
-                outcome = new LobbyActionOutcome
-                {
-                    IsSuccess = true,
-                    ErrorCode = ErrorCodeSuccess,
-                    Message = MessageJoinedLobby,
-                    Lobby = CreateRoomSnapshot(lobby),
-                    AffectedPlayer = CloneParticipant(newParticipant)
-                };
+                lobby.AddParticipant(newParticipant);
+                outcome = LobbyActionOutcome.CreateSucceeded(
+                    MessageJoinedLobby, lobby.CreateSnapshot(), CloneParticipant(newParticipant));
             }
 
             return outcome;
@@ -685,28 +602,13 @@ namespace Application
                 LobbyParticipantData existing = FindParticipantById(lobby, userId);
                 if (existing != null)
                 {
-                    lobby.Players.Remove(existing);
+                    LobbyParticipantData departedSnapshot = CloneParticipant(existing);
+                    lobby.RemoveParticipant(existing, _lobbyHostSelection);
                     bool isDisbanded = lobby.Players.Count == 0;
-                    if (isDisbanded)
-                    {
-                        lobby.Status = LobbyRoomRules.StatusClosed;
-                    }
-                    if (existing.IsHost && !isDisbanded)
-                    {
-                        TransferLobbyHost(lobby);
-                    }
-
-                    lobby.StateVersion++;
-
-                    outcome = new LobbyActionOutcome
-                    {
-                        IsSuccess = true,
-                        ErrorCode = ErrorCodeSuccess,
-                        Message = MessagePlayerLeft,
-                        IsRoomDisbanded = isDisbanded,
-                        Lobby = CreateRoomSnapshot(lobby),
-                        AffectedPlayer = CloneParticipant(existing)
-                    };
+                    LobbyRoomData roomSnapshot = lobby.CreateSnapshot();
+                    outcome = isDisbanded
+                        ? LobbyActionOutcome.CreateDisbanded(MessagePlayerLeft, roomSnapshot, departedSnapshot)
+                        : LobbyActionOutcome.CreateSucceeded(MessagePlayerLeft, roomSnapshot, departedSnapshot);
                 }
             }
 
@@ -727,18 +629,11 @@ namespace Application
                 LobbyParticipantData target = FindParticipantById(lobby, targetUserId);
                 if (lobby.HostUserId == hostUserId && target != null && lobby.Status == LobbyRoomRules.StatusWaiting)
                 {
-                    lobby.KickedParticipantUserIds.Add(targetUserId);
-                    lobby.Players.Remove(target);
-                    lobby.StateVersion++;
+                    LobbyParticipantData targetSnapshot = CloneParticipant(target);
+                    lobby.KickParticipant(target);
                     _logger.Warning(ParticipantKickedFromLobbyTemplate, targetUserId, lobby.LobbyCode, hostUserId);
-                    outcome = new LobbyActionOutcome
-                    {
-                        IsSuccess = true,
-                        ErrorCode = ErrorCodeSuccess,
-                        Message = MessagePlayerKicked,
-                        Lobby = CreateRoomSnapshot(lobby),
-                        AffectedPlayer = CloneParticipant(target)
-                    };
+                    outcome = LobbyActionOutcome.CreateSucceeded(
+                        MessagePlayerKicked, lobby.CreateSnapshot(), targetSnapshot);
                 }
             }
 
@@ -757,16 +652,9 @@ namespace Application
                 LobbyParticipantData participant = FindParticipantById(lobby, userId);
                 if (participant != null)
                 {
-                    participant.IsReady = isReady;
-                    lobby.StateVersion++;
-                    outcome = new LobbyActionOutcome
-                    {
-                        IsSuccess = true,
-                        ErrorCode = ErrorCodeSuccess,
-                        Message = MessageReadinessUpdated,
-                        Lobby = CreateRoomSnapshot(lobby),
-                        AffectedPlayer = CloneParticipant(participant)
-                    };
+                    lobby.UpdateParticipantReadiness(participant, isReady);
+                    outcome = LobbyActionOutcome.CreateSucceeded(
+                        MessageReadinessUpdated, lobby.CreateSnapshot(), CloneParticipant(participant));
                 }
             }
 
@@ -819,26 +707,6 @@ namespace Application
             return candidateCode;
         }
 
-        private static LobbyRoomData CreateRoomSnapshot(LobbyRoomData source)
-        {
-            List<LobbyParticipantData> clonedPlayers = source.Players
-                .Select(CloneParticipant)
-                .ToList();
-
-            return new LobbyRoomData
-            {
-                LobbyCode = source.LobbyCode,
-                HostUserId = source.HostUserId,
-                TargetMissionCount = source.TargetMissionCount,
-                PlayerLimit = source.PlayerLimit,
-                Status = source.Status,
-                IsInGame = source.Status == LobbyRoomRules.StatusInGame,
-                IsPrivate = source.IsPrivate,
-                StateVersion = source.StateVersion,
-                Players = clonedPlayers
-            };
-        }
-
         private static LobbyParticipantData CloneParticipant(LobbyParticipantData source)
         {
             return new LobbyParticipantData
@@ -852,15 +720,7 @@ namespace Application
 
         private static LobbyActionOutcome CreateErrorOutcome(int errorCode, string message)
         {
-            return new LobbyActionOutcome
-            {
-                IsSuccess = false,
-                ErrorCode = errorCode,
-                Message = message,
-                IsRoomDisbanded = false,
-                Lobby = null,
-                AffectedPlayer = null
-            };
+            return LobbyActionOutcome.CreateFailed(errorCode, message);
         }
     }
 }

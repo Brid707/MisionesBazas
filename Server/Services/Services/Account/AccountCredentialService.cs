@@ -73,7 +73,7 @@ namespace Services.Services
         private AccountCredentialNotice Execute(AccountCredentialSubmission submission,
             Func<AccountCredentialRequest, AccountCredentialOutcome> operation, bool isPasswordUpdate = false)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.Rejected("InvalidInput");
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected("InvalidInput");
             try
             {
                 if (_admission.TryEnter())
@@ -85,24 +85,24 @@ namespace Services.Services
                 }
                 else
                 {
-                    outcome = AccountCredentialOutcome.Rejected("RetryLater");
+                    outcome = AccountCredentialOutcome.CreateRejected("RetryLater");
                 }
             }
             catch (AccountCredentialStorageException)
             {
-                outcome = AccountCredentialOutcome.Rejected(isPasswordUpdate
+                outcome = AccountCredentialOutcome.CreateRejected(isPasswordUpdate
                     ? "PasswordUpdateUnconfirmed" : "Unavailable");
             }
             catch (InvalidOperationException)
             {
                 _logger.Warning("Account credential dependency is unavailable.");
-                outcome = AccountCredentialOutcome.Rejected(isPasswordUpdate
+                outcome = AccountCredentialOutcome.CreateRejected(isPasswordUpdate
                     ? "PasswordUpdateUnconfirmed" : "Unavailable");
             }
             catch (TimeoutException)
             {
                 _logger.Warning("Account credential operation timed out; result may be unconfirmed.");
-                outcome = AccountCredentialOutcome.Rejected(isPasswordUpdate
+                outcome = AccountCredentialOutcome.CreateRejected(isPasswordUpdate
                     ? "PasswordUpdateUnconfirmed" : "Unavailable");
             }
 

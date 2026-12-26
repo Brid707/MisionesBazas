@@ -93,7 +93,7 @@ namespace Host
                     loggerFactory.CreateLogger<ChatInfractionRepository>());
                 var credentialChallenges = new MemoryAccountCredentialChallengeStore();
                 var accountAccessPolicy = new AccountAccessPolicy(
-                    new AccountAccessDependencies
+                    new AccountAccessDependencyContext
                     {
                         AccountSessionRegistry = new AuthenticatedAccountSessionRegistry(),
                         UserRepository = userRepository,
@@ -133,7 +133,7 @@ namespace Host
                     AccountOperations = credentialChallenges
                 };
                 lobbyHost = CreateLobbyServiceHost(lobbyContext);
-                accountManagementHost = CreateAccountManagementServiceHost(new AccountDeletionDependencies
+                accountManagementHost = CreateAccountManagementServiceHost(new AccountDeletionDependencyContext
                 {
                     AccountAccess = accountAccessPolicy,
                     Challenges = credentialChallenges,
@@ -232,7 +232,7 @@ namespace Host
         private static ServiceHost CreateUserLoginServiceHost(IUserRepository userRepository,
             IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
-            UserLoginDependencies loginDependencies = new UserLoginDependencies
+            var loginDependencies = new UserLoginDependencyContext
             {
                 UserRepository = userRepository,
                 CredentialRepository = new AccountCredentialRepository(
@@ -260,7 +260,7 @@ namespace Host
             IAccountAccessPolicy accountAccessPolicy = context.AccountAccessPolicy;
             ILoggerFactory loggerFactory = context.LoggerFactory;
             var matchUseCase = new MatchUseCase(new InMemoryMatchStateStore(), new SecureMissionDeckDealer(),
-                new MatchExecutionDependencies
+                new MatchExecutionDependencyContext
                 {
                     Logger = loggerFactory.CreateLogger<MatchUseCase>(),
                     MatchClock = new MonotonicMatchClock(),
@@ -268,7 +268,7 @@ namespace Host
                     ExperienceRepository = context.ExperienceRepository
                 });
             var lobbyUseCase = new LobbyUseCase(
-                new LobbyUseCaseDependencies
+                new LobbyUseCaseDependencyContext
                 {
                     UserRepository = userRepository,
                     AccountOperations = context.AccountOperations,
@@ -302,13 +302,14 @@ namespace Host
             return serviceHost;
         }
 
-        private static ServiceHost CreateAccountManagementServiceHost(AccountDeletionDependencies deletionDependencies,
-            IUserRepository userRepository, ILoggerFactory loggerFactory)
+        private static ServiceHost CreateAccountManagementServiceHost(
+            AccountDeletionDependencyContext deletionDependencies, IUserRepository userRepository,
+            ILoggerFactory loggerFactory)
         {
             var blockedAccountEmailRepository = new BlockedAccountEmailRepository(
                 loggerFactory.CreateLogger<BlockedAccountEmailRepository>());
             var accountManagementUseCase = new AccountManagementUseCase(
-                new AccountManagementDependencies
+                new AccountManagementDependencyContext
                 {
                     UserRepository = userRepository,
                     BlockedAccountEmailRepository = blockedAccountEmailRepository,

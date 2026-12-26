@@ -28,7 +28,7 @@ namespace Application
         private readonly ISystemClock _systemClock;
         private readonly ILoggerService _logger;
 
-        public AccountAccessPolicy(AccountAccessDependencies dependencies, ILoggerService logger)
+        public AccountAccessPolicy(AccountAccessDependencyContext dependencies, ILoggerService logger)
         {
             _accountSessionRegistry = dependencies.AccountSessionRegistry;
             _chatInfractionRepository = dependencies.ChatInfractionRepository;

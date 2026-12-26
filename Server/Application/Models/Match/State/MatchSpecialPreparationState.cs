@@ -8,11 +8,15 @@ namespace Application.Models
     public sealed class MatchSpecialPreparationState
     {
         public Guid MissionPreparationStageId { get; private set; }
+
         public long PreparationStageOpenedVersion { get; private set; }
+
         public IReadOnlyDictionary<byte, BlindObjectiveCapableResponse> BlindResponsesBySeat { get; private set; } =
             new Dictionary<byte, BlindObjectiveCapableResponse>();
+
         public Dictionary<Guid, ProcessedMissionPreparation> ProcessedPreparationSubmissions { get; } =
             new Dictionary<Guid, ProcessedMissionPreparation>();
+
         public Dictionary<int, MatchActionRequestBudget> PreparationBudgetsByParticipant { get; } =
             new Dictionary<int, MatchActionRequestBudget>();
 
