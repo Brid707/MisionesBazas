@@ -53,10 +53,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void GetAccountBanState_ValidAccountUserId_ReturnsRepositoryState()
         {
-            ChatAccountInfractionState expectedState = new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = true
-            };
+            ChatAccountInfractionState expectedState = ChatAccountInfractionState.CreatePermanentlyBanned();
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(expectedState);
 
             ChatAccountInfractionState banState = _policy.GetAccountBanState(AccountUserId);
@@ -78,10 +75,8 @@ namespace Server.Application.Tests.Account
         [Test]
         public void CreateAllowedAccountSession_ExpiredTemporaryBan_ReturnsCreatedSessionToken()
         {
-            ChatAccountInfractionState expiredState = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc
-            };
+            ChatAccountInfractionState expiredState =
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(expiredState);
             _sessionRegistry.CreateAccountSession(AccountUserId).Returns(ValidSessionToken);
 
@@ -93,10 +88,8 @@ namespace Server.Application.Tests.Account
         [Test]
         public void CreateAllowedAccountSession_ActiveTemporaryBan_ReturnsNull()
         {
-            ChatAccountInfractionState bannedState = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(OneHourOffset)
-            };
+            ChatAccountInfractionState bannedState =
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset));
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 
             string sessionToken = _policy.CreateAllowedAccountSession(AccountUserId);
@@ -108,10 +101,8 @@ namespace Server.Application.Tests.Account
         public void CreateAllowedAccountSession_ActiveTemporaryBan_DoesNotCreateSessionInRegistry()
         {
             bool hasCreatedSession = false;
-            ChatAccountInfractionState bannedState = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(OneHourOffset)
-            };
+            ChatAccountInfractionState bannedState =
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset));
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
             _sessionRegistry.When(registry => registry.CreateAccountSession(AccountUserId))
                 .Do(_ => hasCreatedSession = true);
@@ -124,10 +115,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void CreateAllowedAccountSession_PermanentlyBannedAccount_ReturnsNull()
         {
-            ChatAccountInfractionState bannedState = new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = true
-            };
+            ChatAccountInfractionState bannedState = ChatAccountInfractionState.CreatePermanentlyBanned();
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 
             string sessionToken = _policy.CreateAllowedAccountSession(AccountUserId);
@@ -172,10 +160,8 @@ namespace Server.Application.Tests.Account
         [Test]
         public void ResolveAllowedAccountUserId_ValidSessionActiveTemporaryBan_ReturnsUnauthenticatedUserId()
         {
-            ChatAccountInfractionState bannedState = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(OneHourOffset)
-            };
+            ChatAccountInfractionState bannedState =
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset));
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 
@@ -187,10 +173,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void ResolveAllowedAccountUserId_ValidSessionPermanentBan_ReturnsUnauthenticatedUserId()
         {
-            ChatAccountInfractionState bannedState = new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = true
-            };
+            ChatAccountInfractionState bannedState = ChatAccountInfractionState.CreatePermanentlyBanned();
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 
@@ -235,10 +218,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void IsAccountOperationAllowed_BannedAccountWithValidSession_ReturnsFalse()
         {
-            ChatAccountInfractionState bannedState = new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = true
-            };
+            ChatAccountInfractionState bannedState = ChatAccountInfractionState.CreatePermanentlyBanned();
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 

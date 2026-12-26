@@ -7,7 +7,7 @@ namespace Domain
     /// <summary>
     /// Governs sequential mission progression and unanimous player voting for transitions.
     /// </summary>
-    public static class MissionProgressionRules
+    public static class MissionProgressionPolicy
     {
         public const int MinimumMissionNumber = 1;
         public const int MaximumMissionNumber = 50;
@@ -54,7 +54,7 @@ namespace Domain
         {
             bool isUnanimous = false;
             if (currentVotes != null &&
-                MatchPlayerCountRules.IsPlayerCountSupported(playerCount))
+                MatchPlayerCountPolicy.IsPlayerCountSupported(playerCount))
             {
                 isUnanimous = currentVotes.Distinct().Count() == playerCount &&
                     currentVotes.All(seat => seat < playerCount);

@@ -37,7 +37,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext();
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.True);
         }
@@ -47,7 +47,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = null;
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -57,7 +57,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext() with { Definition = null };
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -67,7 +67,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext() with { CurrentObjectives = null };
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -78,7 +78,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext(playerCount: playerCount);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -89,7 +89,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext(objectiveIndex: objectiveIndex);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -99,7 +99,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext(attemptingSeat: ThreePlayers);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -107,11 +107,11 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanDraftObjective_ObjectiveAlreadyAssigned_ReturnsFalse()
         {
-            IReadOnlyList<MissionObjective> objectives = MissionSetupRules.AssignObjective(CreateUnassignedObjectives(),
-                FirstObjectiveIndex, SeatZero);
+            IReadOnlyList<MissionObjective> objectives = MissionSetupRuleSet.AssignObjective(
+                CreateUnassignedObjectives(), FirstObjectiveIndex, SeatZero);
             MissionDraftContext context = CreateDraftContext(objectives: objectives);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -122,7 +122,7 @@ namespace Server.Domain.Tests.Match
             MissionDraftContext context = CreateDraftContext(attemptingSeat: SeatOne,
                 currentDraftSeat: SeatZero);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -138,7 +138,7 @@ namespace Server.Domain.Tests.Match
             MissionDraftContext context = CreateDraftContext(specialRule: specialRule, attemptingSeat: SeatTwo,
                 currentDraftSeat: SeatZero, roleConfig: roleConfig);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.True);
         }
@@ -149,7 +149,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext(specialRule: specialRule) with { RoleConfig = null };
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -165,7 +165,7 @@ namespace Server.Domain.Tests.Match
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
                 attemptingSeat: SeatOne, roleConfig: roleConfig);
 
-            bool canDraft = MissionSetupRules.CanDraftObjective(context);
+            bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
             Assert.That(canDraft, Is.False);
         }
@@ -175,7 +175,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRules.AssignObjective(objectives,
+            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AssignObjective(objectives,
                 FirstObjectiveIndex, SeatTwo);
 
             Assert.That(updated[FirstObjectiveIndex].AssignedSeat, Is.EqualTo(SeatTwo));
@@ -186,7 +186,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateHiddenUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRules.AssignObjective(objectives,
+            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AssignObjective(objectives,
                 FirstObjectiveIndex, SeatTwo);
 
             Assert.That(updated[FirstObjectiveIndex].IsRevealed, Is.True);
@@ -197,7 +197,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRules.AssignObjective(objectives,
+            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AssignObjective(objectives,
                 FirstObjectiveIndex, SeatTwo);
 
             Assert.That(updated[SecondObjectiveIndex].AssignedSeat, Is.Null);
@@ -208,7 +208,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateUnassignedObjectives();
 
-            MissionSetupRules.AssignObjective(objectives, FirstObjectiveIndex, SeatTwo);
+            MissionSetupRuleSet.AssignObjective(objectives, FirstObjectiveIndex, SeatTwo);
 
             Assert.That(objectives[FirstObjectiveIndex].AssignedSeat, Is.Null);
         }
@@ -218,7 +218,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateHiddenUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRules.AutoAssignAllObjectives(objectives, SeatOne);
+            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AutoAssignAllObjectives(objectives, SeatOne);
 
             Assert.That(updated.Select(objective => objective.AssignedSeat), Is.All.EqualTo(SeatOne));
         }
@@ -228,7 +228,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateHiddenUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRules.AutoAssignAllObjectives(objectives, SeatOne);
+            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AutoAssignAllObjectives(objectives, SeatOne);
 
             Assert.That(updated.Select(objective => objective.IsRevealed), Is.All.True);
         }
@@ -243,7 +243,7 @@ namespace Server.Domain.Tests.Match
                     [SeatTwo] = BlindObjectiveCapableResponse.No
                 };
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
 
             Assert.That(areRecorded, Is.True);
         }
@@ -259,7 +259,7 @@ namespace Server.Domain.Tests.Match
                     [SeatThree] = BlindObjectiveCapableResponse.Yes
                 };
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, FourPlayers, SeatOne);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, FourPlayers, SeatOne);
 
             Assert.That(areRecorded, Is.True);
         }
@@ -269,7 +269,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyDictionary<byte, BlindObjectiveCapableResponse> responses = null;
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
 
             Assert.That(areRecorded, Is.False);
         }
@@ -284,7 +284,7 @@ namespace Server.Domain.Tests.Match
                     [SeatOne] = BlindObjectiveCapableResponse.Yes
                 };
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, playerCount, SeatZero);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, playerCount, SeatZero);
 
             Assert.That(areRecorded, Is.False);
         }
@@ -300,7 +300,7 @@ namespace Server.Domain.Tests.Match
                     [SeatTwo] = BlindObjectiveCapableResponse.Yes
                 };
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatThree);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatThree);
 
             Assert.That(areRecorded, Is.False);
         }
@@ -315,7 +315,7 @@ namespace Server.Domain.Tests.Match
                     [SeatTwo] = BlindObjectiveCapableResponse.Pending
                 };
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
 
             Assert.That(areRecorded, Is.False);
         }
@@ -329,7 +329,7 @@ namespace Server.Domain.Tests.Match
                     [SeatOne] = BlindObjectiveCapableResponse.Yes
                 };
 
-            bool areRecorded = MissionSetupRules.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
+            bool areRecorded = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses, ThreePlayers, SeatZero);
 
             Assert.That(areRecorded, Is.False);
         }
@@ -339,7 +339,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleConfiguration roleConfig = MissionRoleConfiguration.Default;
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(null, roleConfig, ThreePlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(null, roleConfig, ThreePlayers);
 
             Assert.That(isValid, Is.False);
         }
@@ -349,7 +349,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.None);
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, null, ThreePlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, null, ThreePlayers);
 
             Assert.That(isValid, Is.False);
         }
@@ -359,7 +359,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.None);
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, MissionRoleConfiguration.Default,
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, MissionRoleConfiguration.Default,
                 ZeroPlayers);
 
             Assert.That(isValid, Is.False);
@@ -370,7 +370,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.None);
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, MissionRoleConfiguration.Default,
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, MissionRoleConfiguration.Default,
                 ThreePlayers);
 
             Assert.That(isValid, Is.True);
@@ -382,7 +382,7 @@ namespace Server.Domain.Tests.Match
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.M11_CaptainSilencesOnePlayer);
             MissionRoleConfiguration roleConfig = new MissionRoleConfiguration { SilencedPlayerSeat = SeatOne };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
 
             Assert.That(isValid, Is.True);
         }
@@ -392,7 +392,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.M11_CaptainSilencesOnePlayer);
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, MissionRoleConfiguration.Default,
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, MissionRoleConfiguration.Default,
                 ThreePlayers);
 
             Assert.That(isValid, Is.False);
@@ -406,7 +406,7 @@ namespace Server.Domain.Tests.Match
             MissionDefinition definition = CreateDefinition(specialRule);
             MissionRoleConfiguration roleConfig = new MissionRoleConfiguration { SoleObjectiveAssigneeSeat = SeatTwo };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
 
             Assert.That(isValid, Is.True);
         }
@@ -418,7 +418,7 @@ namespace Server.Domain.Tests.Match
                 SpecialMissionRuleType.M33_SelectedPlayerWinsExactlyOneTrickWithoutSpecialCard);
             MissionRoleConfiguration roleConfig = new MissionRoleConfiguration { SingleTrickWinnerSeat = SeatOne };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
 
             Assert.That(isValid, Is.True);
         }
@@ -433,7 +433,7 @@ namespace Server.Domain.Tests.Match
                 FirstAndLastTrickWinnerSeat = SeatTwo
             };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, ThreePlayers);
 
             Assert.That(isValid, Is.True);
         }
@@ -448,7 +448,7 @@ namespace Server.Domain.Tests.Match
                 LastTrickWinnerSeat = SeatTwo
             };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, FourPlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, FourPlayers);
 
             Assert.That(isValid, Is.True);
         }
@@ -463,7 +463,7 @@ namespace Server.Domain.Tests.Match
                 LastTrickWinnerSeat = SeatOne
             };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, FourPlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, FourPlayers);
 
             Assert.That(isValid, Is.False);
         }
@@ -478,7 +478,7 @@ namespace Server.Domain.Tests.Match
                 LastTrickWinnerSeat = OutOfBoundsSeat
             };
 
-            bool isValid = MissionSetupRules.IsRoleConfigurationValid(definition, roleConfig, FourPlayers);
+            bool isValid = MissionSetupRuleSet.IsRoleConfigurationValid(definition, roleConfig, FourPlayers);
 
             Assert.That(isValid, Is.False);
         }
@@ -488,7 +488,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext();
 
-            bool canPass = MissionSetupRules.CanPassObjectiveDraft(context);
+            bool canPass = MissionSetupRuleSet.CanPassObjectiveDraft(context);
 
             Assert.That(canPass, Is.True);
         }
@@ -498,7 +498,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDraftContext context = CreateDraftContext(attemptingSeat: SeatOne, currentDraftSeat: SeatZero);
 
-            bool canPass = MissionSetupRules.CanPassObjectiveDraft(context);
+            bool canPass = MissionSetupRuleSet.CanPassObjectiveDraft(context);
 
             Assert.That(canPass, Is.False);
         }
@@ -509,7 +509,7 @@ namespace Server.Domain.Tests.Match
             MissionDraftContext context = CreateDraftContext(specialRule:
                 SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer);
 
-            bool canPass = MissionSetupRules.CanPassObjectiveDraft(context);
+            bool canPass = MissionSetupRuleSet.CanPassObjectiveDraft(context);
 
             Assert.That(canPass, Is.False);
         }
@@ -517,11 +517,11 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanPassObjectiveDraft_AllObjectivesAssigned_ReturnsFalse()
         {
-            IReadOnlyList<MissionObjective> assignedObjectives = MissionSetupRules.AutoAssignAllObjectives(
+            IReadOnlyList<MissionObjective> assignedObjectives = MissionSetupRuleSet.AutoAssignAllObjectives(
                 CreateUnassignedObjectives(), SeatZero);
             MissionDraftContext context = CreateDraftContext(objectives: assignedObjectives);
 
-            bool canPass = MissionSetupRules.CanPassObjectiveDraft(context);
+            bool canPass = MissionSetupRuleSet.CanPassObjectiveDraft(context);
 
             Assert.That(canPass, Is.False);
         }
@@ -531,7 +531,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionAttemptState attempt = CreateAttemptState(SeatTwo, TwoConsecutivePasses);
 
-            MissionAttemptState updated = MissionSetupRules.AdvanceObjectiveDraft(attempt, true);
+            MissionAttemptState updated = MissionSetupRuleSet.AdvanceObjectiveDraft(attempt, true);
 
             Assert.That(updated.CurrentObjectiveDraftSeat, Is.EqualTo(SeatZero));
         }
@@ -541,7 +541,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionAttemptState attempt = CreateAttemptState(SeatOne, TwoConsecutivePasses);
 
-            MissionAttemptState updated = MissionSetupRules.AdvanceObjectiveDraft(attempt, true);
+            MissionAttemptState updated = MissionSetupRuleSet.AdvanceObjectiveDraft(attempt, true);
 
             Assert.That(updated.ConsecutiveObjectiveDraftPassCount, Is.EqualTo(ZeroConsecutivePasses));
         }
@@ -551,7 +551,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionAttemptState attempt = CreateAttemptState(SeatZero, OneConsecutivePass);
 
-            MissionAttemptState updated = MissionSetupRules.AdvanceObjectiveDraft(attempt, false);
+            MissionAttemptState updated = MissionSetupRuleSet.AdvanceObjectiveDraft(attempt, false);
 
             Assert.That(updated.ConsecutiveObjectiveDraftPassCount, Is.EqualTo(TwoConsecutivePasses));
         }
@@ -561,7 +561,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionAttemptState attempt = CreateAttemptState(SeatTwo, TwoConsecutivePasses);
 
-            MissionAttemptState updated = MissionSetupRules.AdvanceObjectiveDraft(attempt, false);
+            MissionAttemptState updated = MissionSetupRuleSet.AdvanceObjectiveDraft(attempt, false);
 
             Assert.That(updated.ConsecutiveObjectiveDraftPassCount, Is.EqualTo(ZeroConsecutivePasses));
         }
@@ -572,7 +572,7 @@ namespace Server.Domain.Tests.Match
         {
             SpecialMissionRuleType evaluatedRule = specialRule;
 
-            bool isBlindRule = MissionSetupRules.IsBlindObjectiveAssignmentRule(evaluatedRule);
+            bool isBlindRule = MissionSetupRuleSet.IsBlindObjectiveAssignmentRule(evaluatedRule);
 
             Assert.That(isBlindRule, Is.True);
         }
@@ -584,7 +584,7 @@ namespace Server.Domain.Tests.Match
         {
             SpecialMissionRuleType evaluatedRule = specialRule;
 
-            bool isBlindRule = MissionSetupRules.IsBlindObjectiveAssignmentRule(evaluatedRule);
+            bool isBlindRule = MissionSetupRuleSet.IsBlindObjectiveAssignmentRule(evaluatedRule);
 
             Assert.That(isBlindRule, Is.False);
         }
@@ -593,7 +593,7 @@ namespace Server.Domain.Tests.Match
         {
             return new MissionDefinition
             {
-                MissionNumber = MissionProgressionRules.MinimumMissionNumber,
+                MissionNumber = MissionProgressionPolicy.MinimumMissionNumber,
                 SpecialRule = specialRule
             };
         }

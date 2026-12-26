@@ -10,7 +10,7 @@ namespace Domain
     /// <summary>
     /// Shuffles the official deck and deals it among the seated players, identifying the mission captain.
     /// </summary>
-    public static class DeckDealRules
+    public static class DeckDealRuleSet
     {
         private const int NormalDeckCardCount = 36;
         private const int DefaultFirstSpecialCardReceivingSeat = 0;
@@ -18,14 +18,7 @@ namespace Domain
         public static IReadOnlyList<Card> ShuffleDeck(IReadOnlyList<Card> deck, Random randomGenerator)
         {
             var shuffledCards = new List<Card>(deck);
-
-            for (int currentIndex = shuffledCards.Count - 1; currentIndex > 0; currentIndex--)
-            {
-                int swapIndex = randomGenerator.Next(currentIndex + 1);
-                Card displacedCard = shuffledCards[currentIndex];
-                shuffledCards[currentIndex] = shuffledCards[swapIndex];
-                shuffledCards[swapIndex] = displacedCard;
-            }
+            RandomCollectionShuffler.Shuffle(shuffledCards, randomGenerator);
 
             return shuffledCards.AsReadOnly();
         }
@@ -38,7 +31,7 @@ namespace Domain
                 throw new ArgumentOutOfRangeException(nameof(shuffledDeck));
             }
 
-            if (!MatchPlayerCountRules.IsPlayerCountSupported(playerCount))
+            if (!MatchPlayerCountPolicy.IsPlayerCountSupported(playerCount))
             {
                 throw new ArgumentOutOfRangeException(nameof(playerCount));
             }
@@ -69,7 +62,7 @@ namespace Domain
 
             return new MissionDeal
             {
-                HandsBySeat = ToReadOnlyHands(handsBySeat),
+                HandsBySeat = ConvertToReadOnlyHands(handsBySeat),
                 CaptainSeat = captainSeat,
                 TotalTricksInMission = DeckRuleSet.TotalDeckSize / playerCount
             };
@@ -109,7 +102,7 @@ namespace Domain
             return emptyHands;
         }
 
-        private static IReadOnlyList<IReadOnlyList<Card>> ToReadOnlyHands(List<List<Card>> handsBySeat)
+        private static IReadOnlyList<IReadOnlyList<Card>> ConvertToReadOnlyHands(List<List<Card>> handsBySeat)
         {
             var readOnlyHands = new List<IReadOnlyList<Card>>(handsBySeat.Count);
             foreach (List<Card> hand in handsBySeat)

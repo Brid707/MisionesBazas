@@ -3,7 +3,7 @@ namespace Domain
     /// <summary>
     /// Centralizes standardized error reason messages and domain constants for mission attempts.
     /// </summary>
-    public static class MissionFailureReasons
+    public static class MissionFailureReasonCatalog
     {
         public const string ObjectiveCapturedByWrongSeat = "Objective card was captured by an unassigned player seat.";
         public const string MultipleOrderedTokensInSameTrick = "Multiple sequential order tokens cannot be completed" +

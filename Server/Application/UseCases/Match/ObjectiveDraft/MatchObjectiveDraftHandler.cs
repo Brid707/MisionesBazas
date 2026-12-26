@@ -244,8 +244,8 @@ namespace Application.UseCases
                 RoleConfig = missionAttempt.RoleConfig
             };
             bool isAllowed = objectiveDraftSubmission.ObjectiveDraftAction == ObjectiveDraftAction.Pass
-                ? MissionSetupRules.CanPassObjectiveDraft(draftContext)
-                : MissionSetupRules.CanDraftObjective(draftContext);
+                ? MissionSetupRuleSet.CanPassObjectiveDraft(draftContext)
+                : MissionSetupRuleSet.CanDraftObjective(draftContext);
             return isAllowed ? ObjectiveDraftRejectionReason.None : ObjectiveDraftRejectionReason.ObjectiveUnavailable;
         }
 
@@ -263,13 +263,13 @@ namespace Application.UseCases
                     .FindIndex(objective => objective.CardId == selectedCardId);
                 missionAttempt = missionAttempt with
                 {
-                    Objectives = MissionSetupRules.AssignObjective(missionAttempt.Objectives, objectiveIndex,
+                    Objectives = MissionSetupRuleSet.AssignObjective(missionAttempt.Objectives, objectiveIndex,
                         (byte)Array.IndexOf(matchState.ParticipantUserIds, participantUserId))
                 };
             }
             bool hasCompletedCycle = !hasSelectedObjective &&
                 missionAttempt.ConsecutiveObjectiveDraftPassCount == missionAttempt.PlayerCount - 1;
-            missionAttempt = MissionSetupRules.AdvanceObjectiveDraft(missionAttempt, hasSelectedObjective);
+            missionAttempt = MissionSetupRuleSet.AdvanceObjectiveDraft(missionAttempt, hasSelectedObjective);
             if (missionAttempt.Objectives.All(objective => objective.AssignedSeat.HasValue))
             {
                 missionAttempt = missionAttempt with { Phase = MissionAttemptPhase.PlayingTricks };

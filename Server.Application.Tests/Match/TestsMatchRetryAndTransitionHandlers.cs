@@ -270,7 +270,7 @@ namespace Server.Application.Tests.Match
 
             Assert.That(result.HasAppliedMissionTransition &&
                 _matchState.MissionAttempt.MissionNumber == NextMissionNumber &&
-                _matchState.MissionAttempt.AttemptNumber == MissionProgressionRules.InitialAttemptNumber, Is.True);
+                _matchState.MissionAttempt.AttemptNumber == MissionProgressionPolicy.InitialAttemptNumber, Is.True);
         }
 
         [Test]

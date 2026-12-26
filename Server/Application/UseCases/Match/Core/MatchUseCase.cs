@@ -227,7 +227,7 @@ namespace Application.UseCases
                 {
                     MissionNumber = MissionCatalog.MinimumMissionNumber,
                     MissionAttemptId = MissionAttemptPreparation.InitialMissionAttemptId,
-                    AttemptNumber = Domain.MissionProgressionRules.InitialAttemptNumber,
+                    AttemptNumber = Domain.MissionProgressionPolicy.InitialAttemptNumber,
                     ParticipantUserIds = matchState.ParticipantUserIds
                 }, _missionDeckDealer);
             matchState.InitializePreparedMissionAttempt(preparedAttempt);
@@ -362,7 +362,7 @@ namespace Application.UseCases
             else
             {
                 matchState.CurrentTrickCardPlays.Add(acceptedPlay);
-                matchState.CurrentTurnPlayerSeat = TrickTurnRules.GetNextTurnSeat((byte)participantSeat,
+                matchState.CurrentTurnPlayerSeat = TrickTurnRuleSet.GetNextTurnSeat((byte)participantSeat,
                     matchState.ParticipantUserIds.Length);
             }
             matchState.MatchStateVersion++;
@@ -376,7 +376,7 @@ namespace Application.UseCases
             {
                 int missionNumber = matchState.MissionAttempt.MissionNumber;
                 int attemptNumber = matchState.MissionAttempt.AttemptNumber;
-                int earnedXp = MissionExperienceRules.CalculateMissionXp(missionNumber, attemptNumber);
+                int earnedXp = MissionExperiencePolicy.CalculateMissionXp(missionNumber, attemptNumber);
 
                 if (matchState.TryReserveMissionExperienceReward(missionNumber, earnedXp))
                 {

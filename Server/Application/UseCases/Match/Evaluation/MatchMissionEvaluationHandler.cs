@@ -20,11 +20,11 @@ namespace Application.UseCases
                 Seat = (byte)Array.IndexOf(matchState.ParticipantUserIds, play.PlayerUserId),
                 Card = DeckRuleSet.GetCardById(play.CardId)
             }).ToArray();
-            TrickCardPlay winningTrickPlay = TrickWinnerRules.DetermineTrickWinner(domainTrickPlays);
+            TrickCardPlay winningTrickPlay = TrickWinnerResolver.DetermineTrickWinner(domainTrickPlays);
             PreparedTrickEvaluation preparedEvaluation = CreateMissionEvaluationContext(
                 matchState, domainTrickPlays, winningTrickPlay);
             MissionEvaluationResult missionEvaluationResult =
-                MissionEvaluationRules.EvaluateCompletedTrick(preparedEvaluation.Context);
+                MissionEvaluationPolicy.EvaluateCompletedTrick(preparedEvaluation.Context);
             MissionAttemptState updatedMissionAttempt = matchState.MissionAttempt with
             {
                 Objectives = missionEvaluationResult.UpdatedObjectives.ToArray(),
@@ -85,7 +85,7 @@ namespace Application.UseCases
             TrickCardPlay winningPlay)
         {
             int capturedHeartCardCount = MatchFinalMissionPreparationHandler.CountCapturedHearts(state);
-            byte? requiredSeat = MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(
+            byte? requiredSeat = MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(
                 state.MissionAttempt.RoleConfig, state.ParticipantUserIds.Length);
             if (requiredSeat == winningPlay.Seat)
             {

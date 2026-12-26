@@ -9,7 +9,7 @@ namespace Domain
     /// <summary>
     /// Evaluates completed tricks against active mission objectives and special mission victory conditions.
     /// </summary>
-    public static class MissionEvaluationRules
+    public static class MissionEvaluationPolicy
     {
         private const int FirstMissionTrickNumber = 1;
         private const int RequiredSingleTrickWinCount = 1;
@@ -17,6 +17,7 @@ namespace Domain
 
         private static readonly int RequiredHeartCardCount =
             TrickTakingMissions.Rules.Rules.DeckRuleSet.CreateStandardDeck().Count(card => card.Suit == CardSuit.Heart);
+
         /// <summary>
         /// Evaluates a completed trick, verifying captured objectives and evaluating active special mission rules.
         /// </summary>
@@ -28,7 +29,7 @@ namespace Domain
         {
             var updatedObjectives = new List<MissionObjective>(context.CurrentObjectives);
             MissionEvaluationResult missionEvaluation =
-                MissionObjectiveEvaluationRules.EvaluateObjectivesInTrick(context, updatedObjectives);
+                MissionObjectiveEvaluator.EvaluateObjectivesInTrick(context, updatedObjectives);
             if (missionEvaluation == null)
             {
                 missionEvaluation = EvaluateSpecialRule(context, updatedObjectives);
@@ -74,19 +75,19 @@ namespace Domain
                 if (hasEveryParticipantWon)
                 {
                     result = MissionEvaluationResult.Fail(updatedObjectives,
-                        MissionFailureReasons.Mission05AllPlayersWonTrick);
+                        MissionFailureReasonCatalog.Mission05AllPlayersWonTrick);
                 }
             }
             else if (context.Definition.SpecialRule == SpecialMissionRuleType.M29_MaxTrickDifferenceTwo ||
                 context.Definition.SpecialRule ==
                     SpecialMissionRuleType.M34_CaptainWinsFirstAndLastTrickAndMaxDifferenceTwo)
             {
-                int wonTrickDifference = CalculateTrickDifferenceSpread(
-                    context.TotalTricksWonBySeat, context.PlayerCount);
-                if (wonTrickDifference > MissionFailureReasons.MaxTrickDifferenceThreshold)
+                int wonTrickDifference = CalculateTrickDifferenceSpread(context.TotalTricksWonBySeat,
+                    context.PlayerCount);
+                if (wonTrickDifference > MissionFailureReasonCatalog.MaxTrickDifferenceThreshold)
                 {
                     result = MissionEvaluationResult.Fail(updatedObjectives,
-                        MissionFailureReasons.Mission29TrickDifferenceExceeded);
+                        MissionFailureReasonCatalog.Mission29TrickDifferenceExceeded);
                 }
             }
             return result;
@@ -104,10 +105,10 @@ namespace Domain
                 case SpecialMissionRuleType.M16_NoTrickWonWithNumberNine:
                 case SpecialMissionRuleType.M17_NoTrickWonWithNumberNine:
                     if (context.WinningPlay.Card.Suit != CardSuit.Special &&
-                        context.WinningPlay.Card.Number == MissionFailureReasons.ForbiddenTrickWinnerCardNumber)
+                        context.WinningPlay.Card.Number == MissionFailureReasonCatalog.ForbiddenTrickWinnerCardNumber)
                     {
                         result = MissionEvaluationResult.Fail(updatedObjectives,
-                            MissionFailureReasons.Mission16TrickWonWithNine);
+                            MissionFailureReasonCatalog.Mission16TrickWonWithNine);
                     }
                     break;
                 case SpecialMissionRuleType.M26_TwoTricksWonWithNumberOne:
@@ -122,18 +123,18 @@ namespace Domain
         private static MissionEvaluationResult EvaluateTwoWinningNormalOnes(MissionEvaluationContext context,
             List<MissionObjective> updatedObjectives)
         {
-            int missingWinningNormalOnes = MissionFailureReasons.Mission26RequiredOnesCount -
+            int missingWinningNormalOnes = MissionFailureReasonCatalog.Mission26RequiredOnesCount -
                 context.TricksWonWithNormalOneCount;
             MissionEvaluationResult result = null;
             if (missingWinningNormalOnes <= 0)
             {
-                result = MissionEvaluationResult.Success(updatedObjectives,
-                    MissionFailureReasons.MissionSuccessMessage);
+                result = MissionEvaluationResult.CreateSuccess(updatedObjectives,
+                    MissionFailureReasonCatalog.MissionSuccessMessage);
             }
             else if (missingWinningNormalOnes > context.TotalTricksInMission - context.CurrentTrickNumber)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission26LessTwoTricksWonWithOne);
+                    MissionFailureReasonCatalog.Mission26LessTwoTricksWonWithOne);
             }
             return result;
         }
@@ -144,13 +145,13 @@ namespace Domain
             MissionEvaluationResult result = null;
             if (context.TricksWonWithNormalOneCount > 0)
             {
-                result = MissionEvaluationResult.Success(updatedObjectives,
-                    MissionFailureReasons.MissionSuccessMessage);
+                result = MissionEvaluationResult.CreateSuccess(updatedObjectives,
+                    MissionFailureReasonCatalog.MissionSuccessMessage);
             }
             else if (context.CurrentTrickNumber == context.TotalTricksInMission)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission09NoTrickWonWithOne);
+                    MissionFailureReasonCatalog.Mission09NoTrickWonWithOne);
             }
             return result;
         }
@@ -158,23 +159,24 @@ namespace Domain
         private static MissionEvaluationResult EvaluateSpecialCardProgress(MissionEvaluationContext context,
             List<MissionObjective> updatedObjectives)
         {
-            int remainingSpecialToWin = MissionFailureReasons.TotalSpecialCardsCount - CountSpecialCardsWon(context);
+            int remainingSpecialToWin =
+                MissionFailureReasonCatalog.TotalSpecialCardsCount - CountSpecialCardsWon(context);
             MissionEvaluationResult result = null;
             if (context.Definition.SpecialRule == SpecialMissionRuleType.M44_SpecialCardsWinTricksInAscendingOrder &&
                 context.WinningPlay.Card.Suit == CardSuit.Special && !IsSpecialCardAscending(context))
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission44SpecialOrderViolated);
+                    MissionFailureReasonCatalog.Mission44SpecialOrderViolated);
             }
             if (result == null && remainingSpecialToWin == 0)
             {
-                result = MissionEvaluationResult.Success(updatedObjectives,
-                    MissionFailureReasons.MissionSuccessMessage);
+                result = MissionEvaluationResult.CreateSuccess(updatedObjectives,
+                    MissionFailureReasonCatalog.MissionSuccessMessage);
             }
             if (result == null && remainingSpecialToWin > context.TotalTricksInMission - context.CurrentTrickNumber)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission13NotAllSpecialCardsWon);
+                    MissionFailureReasonCatalog.Mission13NotAllSpecialCardsWon);
             }
             return result;
         }
@@ -193,7 +195,7 @@ namespace Domain
                     play.Card.Suit == CardSuit.Special && play != context.WinningPlay);
                 result = hasLostSpecialCard
                     ? MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission13SpecialCardLostTrick)
+                        MissionFailureReasonCatalog.Mission13SpecialCardLostTrick)
                     : EvaluateSpecialCardProgress(context, updatedObjectives);
             }
 
@@ -210,8 +212,7 @@ namespace Domain
             return currentSymbol == expectedSymbol;
         }
 
-        private static MissionEvaluationResult EvaluateAssignedPlayerConstraints(
-            MissionEvaluationContext context,
+        private static MissionEvaluationResult EvaluateAssignedPlayerConstraints(MissionEvaluationContext context,
             List<MissionObjective> updatedObjectives)
         {
             MissionEvaluationResult result = null;
@@ -236,7 +237,7 @@ namespace Domain
             List<MissionObjective> updatedObjectives)
         {
             MissionEvaluationResult result = MissionEvaluationResult.Fail(updatedObjectives,
-                MissionFailureReasons.Mission33RoleUnassigned);
+                MissionFailureReasonCatalog.Mission33RoleUnassigned);
             byte? selectedParticipantSeat = context.RoleConfig?.SingleTrickWinnerSeat;
             if (selectedParticipantSeat.HasValue && selectedParticipantSeat.Value < context.PlayerCount)
             {
@@ -255,18 +256,18 @@ namespace Domain
                 context.WinningPlay.Card.Suit == CardSuit.Special)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission33WonWithSpecialCard);
+                    MissionFailureReasonCatalog.Mission33WonWithSpecialCard);
             }
             else if (selectedParticipantWonTrickCount > RequiredSingleTrickWinCount)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission33WonMultipleTricks);
+                    MissionFailureReasonCatalog.Mission33WonMultipleTricks);
             }
             else if (context.CurrentTrickNumber == context.TotalTricksInMission &&
                 selectedParticipantWonTrickCount != RequiredSingleTrickWinCount)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission33DidNotWinExactlyOneTrick);
+                    MissionFailureReasonCatalog.Mission33DidNotWinExactlyOneTrick);
             }
             return result;
         }
@@ -279,13 +280,13 @@ namespace Domain
                 context.WinningPlay.Seat != context.CaptainSeat)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission34CaptainDidNotWinFirstTrick);
+                    MissionFailureReasonCatalog.Mission34CaptainDidNotWinFirstTrick);
             }
             else if (context.CurrentTrickNumber == context.TotalTricksInMission &&
                 context.WinningPlay.Seat != context.CaptainSeat)
             {
                 result = MissionEvaluationResult.Fail(updatedObjectives,
-                    MissionFailureReasons.Mission34CaptainDidNotWinLastTrick);
+                    MissionFailureReasonCatalog.Mission34CaptainDidNotWinLastTrick);
             }
             return result;
         }
@@ -294,7 +295,7 @@ namespace Domain
             List<MissionObjective> updatedObjectives)
         {
             MissionEvaluationResult result = MissionEvaluationResult.Fail(updatedObjectives,
-                MissionFailureReasons.Mission41RoleUnassigned);
+                MissionFailureReasonCatalog.Mission41RoleUnassigned);
             byte? selectedSeat = context.RoleConfig?.FirstAndLastTrickWinnerSeat;
             if (selectedSeat.HasValue && selectedSeat.Value < context.PlayerCount)
             {
@@ -316,7 +317,7 @@ namespace Domain
             }
             else if (hasSelectedWinner)
             {
-                failureReason = MissionFailureReasons.Mission41IntermediateTrickWonBySelected;
+                failureReason = MissionFailureReasonCatalog.Mission41IntermediateTrickWonBySelected;
             }
             return failureReason == null ? null : MissionEvaluationResult.Fail(objectives, failureReason);
         }
@@ -328,14 +329,14 @@ namespace Domain
             if (!hasSelectedWinner)
             {
                 failureReason = isFirstTrick
-                    ? MissionFailureReasons.Mission41FirstTrickNotWonBySelected
-                    : MissionFailureReasons.Mission41LastTrickNotWonBySelected;
+                    ? MissionFailureReasonCatalog.Mission41FirstTrickNotWonBySelected
+                    : MissionFailureReasonCatalog.Mission41LastTrickNotWonBySelected;
             }
             else if (context.WinningPlay.Card.Suit == CardSuit.Special)
             {
                 failureReason = isFirstTrick
-                    ? MissionFailureReasons.Mission41FirstTrickWonWithSpecial
-                    : MissionFailureReasons.Mission41LastTrickWonWithSpecial;
+                    ? MissionFailureReasonCatalog.Mission41FirstTrickWonWithSpecial
+                    : MissionFailureReasonCatalog.Mission41LastTrickWonWithSpecial;
             }
             return failureReason;
         }
@@ -362,7 +363,7 @@ namespace Domain
             MissionEvaluationResult result = null;
             if (!context.HeartNineOwnerSeat.HasValue || context.HeartNineOwnerSeat.Value >= context.PlayerCount)
             {
-                failureReason = MissionFailureReasons.Mission46HeartNineUnidentified;
+                failureReason = MissionFailureReasonCatalog.Mission46HeartNineUnidentified;
             }
             else
             {
@@ -374,26 +375,26 @@ namespace Domain
             }
             else if (context.CapturedHeartCardCount == RequiredHeartCardCount)
             {
-                result = MissionEvaluationResult.Success(updatedObjectives,
-                    MissionFailureReasons.MissionSuccessMessage);
+                result = MissionEvaluationResult.CreateSuccess(updatedObjectives,
+                    MissionFailureReasonCatalog.MissionSuccessMessage);
             }
             return result;
         }
 
         private static string GetHeartCaptureFailure(MissionEvaluationContext context)
         {
-            byte targetSeat = ParticipantSeatRules.GetNextClockwiseSeat(context.HeartNineOwnerSeat.Value,
+            byte targetSeat = ParticipantSeatRuleSet.GetNextClockwiseSeat(context.HeartNineOwnerSeat.Value,
                 context.PlayerCount);
             bool hasHeartCard = context.CompletedTrickPlays.Any(play => play.Card.Suit == CardSuit.Heart);
             string failureReason = null;
             if (hasHeartCard && context.WinningPlay.Seat != targetSeat)
             {
-                failureReason = MissionFailureReasons.Mission46HeartCapturedByWrongSeat;
+                failureReason = MissionFailureReasonCatalog.Mission46HeartCapturedByWrongSeat;
             }
             else if (context.CurrentTrickNumber == context.TotalTricksInMission &&
                 context.CapturedHeartCardCount != RequiredHeartCardCount)
             {
-                failureReason = MissionFailureReasons.Mission46HeartsIncomplete;
+                failureReason = MissionFailureReasonCatalog.Mission46HeartsIncomplete;
             }
             return failureReason;
         }
@@ -401,8 +402,8 @@ namespace Domain
         private static MissionEvaluationResult EvaluateMission50(MissionEvaluationContext context,
             List<MissionObjective> updatedObjectives)
         {
-            string failureReason = MissionFailureReasons.Mission50RolesUnassigned;
-            if (MissionSetupRules.IsRoleConfigurationValid(context.Definition, context.RoleConfig,
+            string failureReason = MissionFailureReasonCatalog.Mission50RolesUnassigned;
+            if (MissionSetupRuleSet.IsRoleConfigurationValid(context.Definition, context.RoleConfig,
                 context.PlayerCount))
             {
                 failureReason = GetTrickDistributionFailure(context);
@@ -414,11 +415,11 @@ namespace Domain
         {
             string failureReason = null;
             bool isLastTrick = context.CurrentTrickNumber == context.TotalTricksInMission;
-            if (context.CurrentTrickNumber <= MissionFailureReasons.Mission50InitialTricksCount)
+            if (context.CurrentTrickNumber <= MissionFailureReasonCatalog.Mission50InitialTricksCount)
             {
                 if (context.WinningPlay.Seat != context.RoleConfig.FirstFourTricksWinnerSeat)
                 {
-                    failureReason = MissionFailureReasons.Mission50FirstFourTricksWrongWinner;
+                    failureReason = MissionFailureReasonCatalog.Mission50FirstFourTricksWrongWinner;
                 }
             }
             else
@@ -433,7 +434,7 @@ namespace Domain
                     .All(seat => GetTricksWon(context.TotalTricksWonBySeat, seat) > 0);
                 if (!areRemainingParticipantsWinners)
                 {
-                    failureReason = MissionFailureReasons.Mission50RemainingPlayerWonNoTrick;
+                    failureReason = MissionFailureReasonCatalog.Mission50RemainingPlayerWonNoTrick;
                 }
             }
             return failureReason;
@@ -444,15 +445,15 @@ namespace Domain
             string failureReason = null;
             if (context.WinningPlay.Seat == context.RoleConfig.FirstFourTricksWinnerSeat)
             {
-                failureReason = MissionFailureReasons.Mission50FirstFourWinnerWonExtra;
+                failureReason = MissionFailureReasonCatalog.Mission50FirstFourWinnerWonExtra;
             }
             else if (!isLastTrick && context.WinningPlay.Seat == context.RoleConfig.LastTrickWinnerSeat)
             {
-                failureReason = MissionFailureReasons.Mission50LastTrickWinnerWonEarly;
+                failureReason = MissionFailureReasonCatalog.Mission50LastTrickWinnerWonEarly;
             }
             else if (isLastTrick && context.WinningPlay.Seat != context.RoleConfig.LastTrickWinnerSeat)
             {
-                failureReason = MissionFailureReasons.Mission50LastTrickWrongWinner;
+                failureReason = MissionFailureReasonCatalog.Mission50LastTrickWrongWinner;
             }
             return failureReason;
         }
@@ -463,23 +464,25 @@ namespace Domain
             MissionEvaluationResult result = EvaluateMission48PenultimateTrick(context, updatedObjectives);
             if (result == null)
             {
-                bool areAllObjectivesCompleted = updatedObjectives.All(o => o.Status == ObjectiveStatus.Completed);
+                bool areAllObjectivesCompleted =
+                    updatedObjectives.All(objective => objective.Status == ObjectiveStatus.Completed);
                 bool isLastTrick = context.CurrentTrickNumber == context.TotalTricksInMission;
                 if (!areAllObjectivesCompleted && isLastTrick)
                 {
-                    MissionObjective firstPending = updatedObjectives.First(o => o.Status != ObjectiveStatus.Completed);
-                    result = MissionObjectiveEvaluationRules.FailObjective(updatedObjectives, firstPending.CardId,
-                        MissionFailureReasons.ObjectivesIncompleteAtMissionEnd);
+                    MissionObjective firstPending = updatedObjectives.First(objective =>
+                        objective.Status != ObjectiveStatus.Completed);
+                    result = MissionObjectiveEvaluator.FailObjective(updatedObjectives, firstPending.CardId,
+                        MissionFailureReasonCatalog.ObjectivesIncompleteAtMissionEnd);
                 }
                 else if (areAllObjectivesCompleted &&
                     (!HasOngoingSpecialRuleConstraints(context.Definition.SpecialRule) || isLastTrick))
                 {
-                    result = MissionEvaluationResult.Success(updatedObjectives,
-                        MissionFailureReasons.MissionSuccessMessage);
+                    result = MissionEvaluationResult.CreateSuccess(updatedObjectives,
+                        MissionFailureReasonCatalog.MissionSuccessMessage);
                 }
                 else
                 {
-                    result = MissionEvaluationResult.InProgress(updatedObjectives);
+                    result = MissionEvaluationResult.CreateInProgress(updatedObjectives);
                 }
             }
             return result;
@@ -493,12 +496,12 @@ namespace Domain
             if (context.Definition.SpecialRule == SpecialMissionRuleType.M48_OmegaObjectiveCompletedInLastTrick &&
                 isPenultimateTrick)
             {
-                MissionObjective pendingNonOmega = updatedObjectives
-                    .FirstOrDefault(o => o.Token != ObjectiveTokenType.Omega && o.Status != ObjectiveStatus.Completed);
+                MissionObjective pendingNonOmega = updatedObjectives.FirstOrDefault(objective =>
+                    objective.Token != ObjectiveTokenType.Omega && objective.Status != ObjectiveStatus.Completed);
                 if (pendingNonOmega != null)
                 {
-                    result = MissionObjectiveEvaluationRules.FailObjective(updatedObjectives, pendingNonOmega.CardId,
-                        MissionFailureReasons.Mission48PendingNonOmegaBeforeLastTrick);
+                    result = MissionObjectiveEvaluator.FailObjective(updatedObjectives, pendingNonOmega.CardId,
+                        MissionFailureReasonCatalog.Mission48PendingNonOmegaBeforeLastTrick);
                 }
             }
             return result;
@@ -530,8 +533,8 @@ namespace Domain
         private static int CountSpecialCardsWon(MissionEvaluationContext context)
         {
             var wonSymbols = new HashSet<SpecialCardSymbol>(
-                (context.SpecialCardsWonSoFar ?? Array.Empty<Card>()).Where(c => c.Suit == CardSuit.Special)
-                    .Select(c => c.SpecialSymbol));
+                (context.SpecialCardsWonSoFar ?? Array.Empty<Card>()).Where(card => card.Suit == CardSuit.Special)
+                    .Select(card => card.SpecialSymbol));
 
             if (context.WinningPlay.Card.Suit == CardSuit.Special)
             {

@@ -39,7 +39,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatTwo, DiamondSevenCardId, ThirdPlayOrder)
             };
 
-            TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
+            TrickCardPlay winningPlay = TrickWinnerResolver.DetermineTrickWinner(trickPlays);
 
             Assert.That(winningPlay, Is.SameAs(expectedWinner));
         }
@@ -55,7 +55,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatTwo, HeartEightCardId, ThirdPlayOrder)
             };
 
-            TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
+            TrickCardPlay winningPlay = TrickWinnerResolver.DetermineTrickWinner(trickPlays);
 
             Assert.That(winningPlay, Is.SameAs(expectedWinner));
         }
@@ -71,7 +71,7 @@ namespace Server.Domain.Tests.Match
                 expectedWinner
             };
 
-            TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
+            TrickCardPlay winningPlay = TrickWinnerResolver.DetermineTrickWinner(trickPlays);
 
             Assert.That(winningPlay, Is.SameAs(expectedWinner));
         }
@@ -88,7 +88,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatThree, SpecialClubCardId, FourthPlayOrder)
             };
 
-            TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
+            TrickCardPlay winningPlay = TrickWinnerResolver.DetermineTrickWinner(trickPlays);
 
             Assert.That(winningPlay, Is.SameAs(expectedWinner));
         }
@@ -104,7 +104,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatTwo, ClubNineCardId, ThirdPlayOrder)
             };
 
-            TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
+            TrickCardPlay winningPlay = TrickWinnerResolver.DetermineTrickWinner(trickPlays);
 
             Assert.That(winningPlay, Is.SameAs(expectedWinner));
         }
@@ -120,7 +120,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatZero, DiamondThreeCardId, FirstPlayOrder)
             };
 
-            TrickCardPlay winningPlay = TrickWinnerRules.DetermineTrickWinner(trickPlays);
+            TrickCardPlay winningPlay = TrickWinnerResolver.DetermineTrickWinner(trickPlays);
 
             Assert.That(winningPlay, Is.SameAs(expectedWinner));
         }

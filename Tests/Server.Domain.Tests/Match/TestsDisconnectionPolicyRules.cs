@@ -10,10 +10,10 @@ namespace Server.Domain.Tests
     {
         private const int BoundaryOffsetSeconds = 1;
         private const int SecondsBeforeBoundary =
-            DisconnectionPolicyRules.ReconnectionGracePeriodSeconds - BoundaryOffsetSeconds;
-        private const int ExactBoundarySeconds = DisconnectionPolicyRules.ReconnectionGracePeriodSeconds;
+            DisconnectionPolicy.ReconnectionGracePeriodSeconds - BoundaryOffsetSeconds;
+        private const int ExactBoundarySeconds = DisconnectionPolicy.ReconnectionGracePeriodSeconds;
         private const int SecondsAfterBoundary =
-            DisconnectionPolicyRules.ReconnectionGracePeriodSeconds + BoundaryOffsetSeconds;
+            DisconnectionPolicy.ReconnectionGracePeriodSeconds + BoundaryOffsetSeconds;
 
         private const int ZeroPlayers = 0;
         private const int OnePlayer = 1;
@@ -34,7 +34,7 @@ namespace Server.Domain.Tests
         {
             DateTime evaluatedAtUtc = DisconnectedAtUtc.AddSeconds(elapsedSeconds);
 
-            bool hasExpired = DisconnectionPolicyRules.HasGracePeriodExpired(DisconnectedAtUtc, evaluatedAtUtc);
+            bool hasExpired = DisconnectionPolicy.HasGracePeriodExpired(DisconnectedAtUtc, evaluatedAtUtc);
 
             Assert.That(hasExpired, Is.EqualTo(shouldHaveExpired));
         }
@@ -46,7 +46,7 @@ namespace Server.Domain.Tests
         {
             int connectedPlayers = remainingPlayers;
 
-            bool shouldReturn = DisconnectionPolicyRules.ShouldReturnToLobbyImmediately(connectedPlayers);
+            bool shouldReturn = DisconnectionPolicy.ShouldReturnToLobbyImmediately(connectedPlayers);
 
             Assert.That(shouldReturn, Is.True);
         }
@@ -57,7 +57,7 @@ namespace Server.Domain.Tests
         {
             int connectedPlayers = remainingPlayers;
 
-            bool shouldReturn = DisconnectionPolicyRules.ShouldReturnToLobbyImmediately(connectedPlayers);
+            bool shouldReturn = DisconnectionPolicy.ShouldReturnToLobbyImmediately(connectedPlayers);
 
             Assert.That(shouldReturn, Is.False);
         }
@@ -67,7 +67,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyDictionary<byte, DisconnectionResolutionOption> votes = null;
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 TwoPlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.ReturnToLobby));
@@ -82,7 +82,7 @@ namespace Server.Domain.Tests
                     [SeatOne] = DisconnectionResolutionOption.RestartMissionWithThreePlayers
                 };
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 TwoPlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.ReturnToLobby));
@@ -98,7 +98,7 @@ namespace Server.Domain.Tests
                     [SeatTwo] = DisconnectionResolutionOption.RestartMissionWithThreePlayers
                 };
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 ThreePlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.ReturnToLobby));
@@ -115,7 +115,7 @@ namespace Server.Domain.Tests
                     [SeatTwo] = DisconnectionResolutionOption.RestartMissionWithThreePlayers
                 };
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 ThreePlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.RestartMissionWithThreePlayers));
@@ -126,7 +126,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyDictionary<byte, DisconnectionResolutionOption> votes = null;
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 ThreePlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.None));
@@ -141,7 +141,7 @@ namespace Server.Domain.Tests
                     [SeatOne] = DisconnectionResolutionOption.RestartMissionWithThreePlayers
                 };
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 ThreePlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.None));
@@ -157,7 +157,7 @@ namespace Server.Domain.Tests
                     [SeatTwo] = DisconnectionResolutionOption.None
                 };
 
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(votes,
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(votes,
                 ThreePlayers);
 
             Assert.That(decision, Is.EqualTo(DisconnectionResolutionOption.None));

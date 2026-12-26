@@ -47,7 +47,7 @@ namespace Server.Application.Tests.Match
         private const int ClubEightCardId = 17;
         private const int HeartFourCardId = 22;
 
-        private const int FirstMissionBaseXp = MissionExperienceRules.BaseMissionXp;
+        private const int FirstMissionBaseXp = MissionExperiencePolicy.BaseMissionXp;
         private const int ThreePlayerTotalTricks = 13;
 
         private MatchState _matchState;

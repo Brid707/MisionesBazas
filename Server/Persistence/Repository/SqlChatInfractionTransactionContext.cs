@@ -217,14 +217,13 @@ namespace Persistence.Repository
                     stateReader.GetDateTime(BanEndsAtUtcColumnIndex), DateTimeKind.Utc);
             }
 
-            return new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = stateReader.GetInt32(AccumulatedPointsColumnIndex),
-                ThreateningChatMessageCount = stateReader.GetInt32(ThreateningCountColumnIndex),
-                PreviousTemporaryChatBanCount = stateReader.GetInt32(TemporaryBanCountColumnIndex),
-                IsChatAccountPermanentlyBanned = stateReader.GetBoolean(PermanentlyBannedColumnIndex),
-                ChatAccountBanEndsAtUtc = chatAccountBanEndsAtUtc
-            };
+            var accountInfractionState = new ChatAccountInfractionState(
+                stateReader.GetInt32(AccumulatedPointsColumnIndex),
+                stateReader.GetInt32(ThreateningCountColumnIndex),
+                stateReader.GetInt32(TemporaryBanCountColumnIndex));
+
+            return accountInfractionState.RestoreBanState(stateReader.GetBoolean(PermanentlyBannedColumnIndex),
+                chatAccountBanEndsAtUtc);
         }
 
         private static void AddSubmissionIdentityParameters(SqlCommand moderationCommand,

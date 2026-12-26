@@ -81,7 +81,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanExecuteDistressSignal_NullSelectedCards_ReturnsFalse()
         {
-            DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardBySeat = null };
+            DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardsBySeat = null };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -159,7 +159,7 @@ namespace Server.Domain.Tests.Match
             };
             DistressSignalContext context = CreateThreePlayerContext() with
             {
-                SelectedPassCardBySeat = incompleteSelections
+                SelectedPassCardsBySeat = incompleteSelections
             };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
@@ -188,7 +188,7 @@ namespace Server.Domain.Tests.Match
         {
             Dictionary<byte, Card> selections = CreateThreePlayerSelections();
             selections[SeatOne] = null;
-            DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardBySeat = selections };
+            DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardsBySeat = selections };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -209,7 +209,7 @@ namespace Server.Domain.Tests.Match
             DistressSignalContext context = CreateThreePlayerContext() with
             {
                 HandsBySeat = hands,
-                SelectedPassCardBySeat = selections
+                SelectedPassCardsBySeat = selections
             };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
@@ -222,7 +222,7 @@ namespace Server.Domain.Tests.Match
         {
             Dictionary<byte, Card> selections = CreateThreePlayerSelections();
             selections[SeatTwo] = DeckRuleSet.GetCardById(UnownedCardId);
-            DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardBySeat = selections };
+            DistressSignalContext context = CreateThreePlayerContext() with { SelectedPassCardsBySeat = selections };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -345,7 +345,7 @@ namespace Server.Domain.Tests.Match
                     CreateHand(SeatOnePassCardId, SeatOneKeepCardId),
                     CreateHand(SeatTwoPassCardId, SeatTwoKeepCardId)
                 },
-                SelectedPassCardBySeat = CreateThreePlayerSelections()
+                SelectedPassCardsBySeat = CreateThreePlayerSelections()
             };
         }
 
@@ -365,7 +365,7 @@ namespace Server.Domain.Tests.Match
                     CreateHand(SeatTwoPassCardId, SeatTwoKeepCardId),
                     CreateHand(SeatThreePassCardId, SeatThreeKeepCardId)
                 },
-                SelectedPassCardBySeat = new Dictionary<byte, Card>
+                SelectedPassCardsBySeat = new Dictionary<byte, Card>
                 {
                     [SeatZero] = DeckRuleSet.GetCardById(SeatZeroPassCardId),
                     [SeatOne] = DeckRuleSet.GetCardById(SeatOnePassCardId),
@@ -402,7 +402,7 @@ namespace Server.Domain.Tests.Match
                 CurrentTrickNumber = FirstTrickNumber,
                 AgreedDirection = PassDirection.Left,
                 HandsBySeat = hands,
-                SelectedPassCardBySeat = selections
+                SelectedPassCardsBySeat = selections
             };
         }
     }

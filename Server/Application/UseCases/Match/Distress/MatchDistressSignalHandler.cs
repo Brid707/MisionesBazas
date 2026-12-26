@@ -426,7 +426,7 @@ namespace Application.UseCases
                 HasAnyPlayerCommunicated = HasAnyPlayerCommunicated(matchState),
                 AgreedDirection = agreedDirection,
                 HandsBySeat = hands.AsReadOnly(),
-                SelectedPassCardBySeat = selectedCards
+                SelectedPassCardsBySeat = selectedCards
             };
         }
 

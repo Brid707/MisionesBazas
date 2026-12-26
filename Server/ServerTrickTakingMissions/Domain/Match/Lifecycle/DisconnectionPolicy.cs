@@ -8,7 +8,7 @@ namespace Domain
     /// <summary>
     /// Encapsulates the 60-second reconnection grace period policy and post-timeout match resolution rules.
     /// </summary>
-    public static class DisconnectionPolicyRules
+    public static class DisconnectionPolicy
     {
         public const int ReconnectionGracePeriodSeconds = 60;
 
@@ -44,8 +44,7 @@ namespace Domain
         /// return or if fewer than 3 players remain; otherwise <see cref="DisconnectionResolutionOption.None"/>.
         /// </returns>
         public static DisconnectionResolutionOption ResolveRemainingPlayersDecision(
-            IReadOnlyDictionary<byte, DisconnectionResolutionOption> votesBySeat,
-            int remainingPlayerCount)
+            IReadOnlyDictionary<byte, DisconnectionResolutionOption> votesBySeat, int remainingPlayerCount)
         {
             DisconnectionResolutionOption decision = DisconnectionResolutionOption.None;
             bool hasReturnToLobbyVote = votesBySeat != null &&

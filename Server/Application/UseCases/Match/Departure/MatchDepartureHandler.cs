@@ -150,7 +150,7 @@ namespace Application.UseCases
                 matchDepartureOutcome = BuildTerminatedExitOutcome(
                     matchState, participantUserId, remainingParticipants.Length == 0);
             }
-            else if (DisconnectionPolicyRules.ShouldReturnToLobbyImmediately(remainingParticipants.Length))
+            else if (DisconnectionPolicy.ShouldReturnToLobbyImmediately(remainingParticipants.Length))
             {
                 matchState.DepartureState.Clear();
                 matchState.ReconnectionState.Clear();
@@ -218,7 +218,7 @@ namespace Application.UseCases
             {
                 if (attempt.Status == MissionAttemptStatus.Succeeded)
                 {
-                    int destinationMission = MissionProgressionRules.AdvanceToNextMission(
+                    int destinationMission = MissionProgressionPolicy.AdvanceToNextMission(
                         attempt.MissionNumber, matchState.TargetMissionCount);
                     isTerminal = destinationMission == attempt.MissionNumber ||
                         !MissionAttemptPreparation.CanPrepareMission(destinationMission);
@@ -269,7 +269,7 @@ namespace Application.UseCases
         private DepartureResolutionCommit ResolveRecordedVotes(MatchState matchState)
         {
             int[] remainingParticipants = GetRemainingParticipants(matchState);
-            DisconnectionResolutionOption decision = DisconnectionPolicyRules.ResolveRemainingPlayersDecision(
+            DisconnectionResolutionOption decision = DisconnectionPolicy.ResolveRemainingPlayersDecision(
                 matchState.DepartureState.VotesBySeat, remainingParticipants.Length);
             DepartureResolutionCommit departureResolutionCommit;
 
@@ -299,7 +299,7 @@ namespace Application.UseCases
         private void RestartMissionWithThreePlayers(MatchState matchState, int[] remainingParticipants)
         {
             int nextAttemptNumber = matchState.MissionAttempt.AttemptNumber < int.MaxValue
-                ? MissionProgressionRules.RestartAttempt(matchState.MissionAttempt.AttemptNumber)
+                ? MissionProgressionPolicy.RestartAttempt(matchState.MissionAttempt.AttemptNumber)
                 : int.MaxValue;
             PreparedMissionAttempt preparedAttempt = MissionAttemptPreparation.Prepare(
                 new MissionAttemptPreparationContext

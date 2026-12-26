@@ -51,7 +51,7 @@ namespace Server.Application.Tests.Match
         private const int DiamondOneCardId = 1;
         private const int DiamondTwoCardId = 2;
         private const int ClubOneCardId = 10;
-        private const int HeartNineCardId = MissionObjectiveDealRules.HeartNineCardId;
+        private const int HeartNineCardId = MissionObjectiveDealRuleSet.HeartNineCardId;
         private const int SpadeOneCardId = 28;
 
         private MatchState _matchState;

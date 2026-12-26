@@ -44,7 +44,7 @@ namespace Application.UseCases
                     CaptainSeat = missionDeal.CaptainSeat,
                     CurrentObjectiveDraftSeat = missionDeal.CaptainSeat,
                     PlayerCount = preparationContext.ParticipantUserIds.Length,
-                    Phase = MissionSpecialPreparationRules.GetInitialPhase(
+                    Phase = MissionSpecialPreparationPolicy.GetInitialPhase(
                         MissionCatalog.GetMission(preparationContext.MissionNumber)),
                     RoleConfig = CreateInitialMissionRoles(preparationContext.MissionNumber, missionDeal),
                     Status = MissionAttemptStatus.InProgress,
@@ -77,7 +77,7 @@ namespace Application.UseCases
                 SpecialMissionRuleType.M46_SeatLeftOfHeartNineWinsAllHearts)
             {
                 roles = roles with { HeartNineOwnerSeat =
-                    MissionObjectiveDealRules.GetHeartNineOwnerSeat(missionDeal.HandsBySeat) };
+                    MissionObjectiveDealRuleSet.GetHeartNineOwnerSeat(missionDeal.HandsBySeat) };
             }
             return roles;
         }

@@ -9,7 +9,7 @@ namespace Domain
     /// <summary>
     /// Handles the randomized drawing of mission objectives and assignment of priority tokens.
     /// </summary>
-    public static class MissionObjectiveDealRules
+    public static class MissionObjectiveDealRuleSet
     {
         private const string NineOfHeartsNotFoundMessage = "Heart 9 was not found in any dealt player hand.";
         private const int FirstNormalObjectiveCardId = 1;
@@ -33,11 +33,11 @@ namespace Domain
             return CreateObjectives(definition, normalCardIds);
         }
 
-        public static IReadOnlyList<MissionObjective> CreateObjectives(
-            MissionDefinition definition, IReadOnlyList<int> shuffledNormalCardIds)
+        public static IReadOnlyList<MissionObjective> CreateObjectives(MissionDefinition definition,
+            IReadOnlyList<int> shuffledNormalCardIds)
         {
             ValidateObjectiveDeck(definition, shuffledNormalCardIds);
-            bool shouldStartRevealed = !MissionSetupRules.IsBlindObjectiveAssignmentRule(definition.SpecialRule);
+            bool shouldStartRevealed = !MissionSetupRuleSet.IsBlindObjectiveAssignmentRule(definition.SpecialRule);
             var drawnObjectives = new List<MissionObjective>(definition.ObjectiveCardCount);
 
             for (int index = 0; index < definition.ObjectiveCardCount; index++)
@@ -94,7 +94,7 @@ namespace Domain
         private static bool IsHeartNine(Card card)
         {
             return card.Suit == CardSuit.Heart &&
-                card.Number == MissionFailureReasons.ForbiddenTrickWinnerCardNumber;
+                card.Number == MissionFailureReasonCatalog.ForbiddenTrickWinnerCardNumber;
         }
 
         /// <summary>
@@ -134,13 +134,7 @@ namespace Domain
 
         private static void ShuffleCardIds(int[] cardIds, Random randomGenerator)
         {
-            for (int currentIndex = cardIds.Length - 1; currentIndex > 0; currentIndex--)
-            {
-                int swapIndex = randomGenerator.Next(currentIndex + 1);
-                int displacedId = cardIds[currentIndex];
-                cardIds[currentIndex] = cardIds[swapIndex];
-                cardIds[swapIndex] = displacedId;
-            }
+            RandomCollectionShuffler.Shuffle(cardIds, randomGenerator);
         }
     }
 }

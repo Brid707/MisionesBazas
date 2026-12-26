@@ -10,7 +10,7 @@ namespace Domain
     /// Governs the pre-match draft phase, clockwise seat rotation, blind objective capability polling, and captain
     /// role assignments.
     /// </summary>
-    public static class MissionSetupRules
+    public static class MissionSetupRuleSet
     {
         /// <summary>
         /// Validates whether a participant is authorized to draft a specified objective card.
@@ -42,7 +42,7 @@ namespace Domain
             if (context != null && context.Definition != null)
             {
                 bool hasRequiredObjectives = context.CurrentObjectives != null;
-                bool isPlayerCountSupported = MatchPlayerCountRules.IsPlayerCountSupported(context.PlayerCount);
+                bool isPlayerCountSupported = MatchPlayerCountPolicy.IsPlayerCountSupported(context.PlayerCount);
                 bool areSeatsValid = context.CurrentObjectiveDraftSeat < context.PlayerCount &&
                     context.AttemptingSeat < context.PlayerCount;
 
@@ -88,15 +88,15 @@ namespace Domain
         public static IReadOnlyList<MissionObjective> AssignObjective(
             IReadOnlyList<MissionObjective> currentObjectives, int objectiveIndex, byte assignedSeat)
         {
-            var updatedList = new List<MissionObjective>(currentObjectives);
+            var updatedObjectives = new List<MissionObjective>(currentObjectives);
 
-            updatedList[objectiveIndex] = updatedList[objectiveIndex] with
+            updatedObjectives[objectiveIndex] = updatedObjectives[objectiveIndex] with
             {
                 AssignedSeat = assignedSeat,
                 IsRevealed = true
             };
 
-            return updatedList.AsReadOnly();
+            return updatedObjectives.AsReadOnly();
         }
 
         /// <summary>
@@ -111,18 +111,18 @@ namespace Domain
         public static IReadOnlyList<MissionObjective> AutoAssignAllObjectives(
             IReadOnlyList<MissionObjective> currentObjectives, byte assignedSeat)
         {
-            var updatedList = new List<MissionObjective>(currentObjectives.Count);
+            var updatedObjectives = new List<MissionObjective>(currentObjectives.Count);
 
             foreach (MissionObjective objective in currentObjectives)
             {
-                updatedList.Add(objective with
+                updatedObjectives.Add(objective with
                 {
                     AssignedSeat = assignedSeat,
                     IsRevealed = true
                 });
             }
 
-            return updatedList.AsReadOnly();
+            return updatedObjectives.AsReadOnly();
         }
 
         /// <summary>
@@ -138,7 +138,7 @@ namespace Domain
         {
             bool areResponsesComplete = false;
             bool hasValidParameters = responsesBySeat != null &&
-                MatchPlayerCountRules.IsPlayerCountSupported(playerCount);
+                MatchPlayerCountPolicy.IsPlayerCountSupported(playerCount);
 
             if (hasValidParameters && captainSeat < playerCount)
             {
@@ -226,8 +226,8 @@ namespace Domain
         public static MissionAttemptState AdvanceObjectiveDraft(MissionAttemptState attemptState,
             bool hasSelectedObjective)
         {
-            byte nextSeat = ParticipantSeatRules.GetNextClockwiseSeat(
-                attemptState.CurrentObjectiveDraftSeat, attemptState.PlayerCount);
+            byte nextSeat = ParticipantSeatRuleSet.GetNextClockwiseSeat(attemptState.CurrentObjectiveDraftSeat,
+                attemptState.PlayerCount);
             int nextPassCount = hasSelectedObjective ? 0 : attemptState.ConsecutiveObjectiveDraftPassCount + 1;
 
             if (nextPassCount >= attemptState.PlayerCount)

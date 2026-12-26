@@ -34,12 +34,12 @@ namespace Application.UseCases
 
         internal static MissionPreparationStage GetSpecialPreparationStage(MatchState state)
         {
-            bool isBlind = MissionSetupRules.IsBlindObjectiveAssignmentRule(
+            bool isBlind = MissionSetupRuleSet.IsBlindObjectiveAssignmentRule(
                 MissionCatalog.GetMission(state.MissionAttempt.MissionNumber).SpecialRule);
             MissionPreparationStage stage = GetRolePreparationStage(state);
             if (isBlind)
             {
-                stage = MissionSetupRules.AreAllBlindResponsesRecorded(state.BlindResponsesBySeat,
+                stage = MissionSetupRuleSet.AreAllBlindResponsesRecorded(state.BlindResponsesBySeat,
                     state.ParticipantUserIds.Length, (byte)state.MissionCaptainSeat)
                     ? MissionPreparationStage.AssigneeSelection : MissionPreparationStage.BlindResponses;
             }
@@ -77,7 +77,7 @@ namespace Application.UseCases
             else
             {
                 candidates = Enumerable.Range(0, state.ParticipantUserIds.Length).Where(target =>
-                    MissionSpecialPreparationRules.CanAssignRole(MatchUseCase.CreateRoleContext(state,
+                    MissionSpecialPreparationPolicy.CanAssignRole(MatchUseCase.CreateRoleContext(state,
                         participantSeat, target))).Select(target => state.ParticipantUserIds[target]).ToArray();
             }
             return candidates;

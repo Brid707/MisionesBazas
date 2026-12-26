@@ -41,7 +41,7 @@ namespace Server.Domain.Tests.Match
         {
             byte startingSeat = currentSeat;
 
-            byte nextSeat = ParticipantSeatRules.GetNextClockwiseSeat(startingSeat, playerCount);
+            byte nextSeat = ParticipantSeatRuleSet.GetNextClockwiseSeat(startingSeat, playerCount);
 
             Assert.That(nextSeat, Is.EqualTo(expectedNextSeat));
         }
@@ -56,7 +56,7 @@ namespace Server.Domain.Tests.Match
         {
             byte startingSeat = currentSeat;
 
-            byte nextSeat = TrickTurnRules.GetNextTurnSeat(startingSeat, playerCount);
+            byte nextSeat = TrickTurnRuleSet.GetNextTurnSeat(startingSeat, playerCount);
 
             Assert.That(nextSeat, Is.EqualTo(expectedNextSeat));
         }
@@ -66,7 +66,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<TrickCardPlay> trickPlays = null;
 
-            bool isComplete = TrickTurnRules.IsTrickComplete(trickPlays, ThreePlayers);
+            bool isComplete = TrickTurnRuleSet.IsTrickComplete(trickPlays, ThreePlayers);
 
             Assert.That(isComplete, Is.False);
         }
@@ -76,7 +76,7 @@ namespace Server.Domain.Tests.Match
         {
             TrickCardPlay[] trickPlays = CreateSequentialPlays(TwoPlaysCount);
 
-            bool isComplete = TrickTurnRules.IsTrickComplete(trickPlays, ThreePlayers);
+            bool isComplete = TrickTurnRuleSet.IsTrickComplete(trickPlays, ThreePlayers);
 
             Assert.That(isComplete, Is.False);
         }
@@ -87,7 +87,7 @@ namespace Server.Domain.Tests.Match
         {
             TrickCardPlay[] trickPlays = CreateSequentialPlays(playerCount);
 
-            bool isComplete = TrickTurnRules.IsTrickComplete(trickPlays, playerCount);
+            bool isComplete = TrickTurnRuleSet.IsTrickComplete(trickPlays, playerCount);
 
             Assert.That(isComplete, Is.True);
         }
@@ -97,7 +97,7 @@ namespace Server.Domain.Tests.Match
         {
             TrickCardPlay[] trickPlays = CreateSequentialPlays(FourPlayers);
 
-            bool isComplete = TrickTurnRules.IsTrickComplete(trickPlays, ThreePlayers);
+            bool isComplete = TrickTurnRuleSet.IsTrickComplete(trickPlays, ThreePlayers);
 
             Assert.That(isComplete, Is.False);
         }
@@ -112,7 +112,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatTwo, ClubNineCardId, ThirdPlayOrder)
             };
 
-            byte nextLeaderSeat = TrickTurnRules.GetNextTrickLeaderSeat(trickPlays, ThreePlayers);
+            byte nextLeaderSeat = TrickTurnRuleSet.GetNextTrickLeaderSeat(trickPlays, ThreePlayers);
 
             Assert.That(nextLeaderSeat, Is.EqualTo(SeatOne));
         }
@@ -127,7 +127,7 @@ namespace Server.Domain.Tests.Match
                 CreatePlay(SeatTwo, SpecialHeartCardId, ThirdPlayOrder)
             };
 
-            byte nextLeaderSeat = TrickTurnRules.GetNextTrickLeaderSeat(trickPlays, ThreePlayers);
+            byte nextLeaderSeat = TrickTurnRuleSet.GetNextTrickLeaderSeat(trickPlays, ThreePlayers);
 
             Assert.That(nextLeaderSeat, Is.EqualTo(SeatTwo));
         }

@@ -72,7 +72,7 @@ namespace Persistence.Repository
                 profile.Biography = profile.Biography ?? string.Empty;
                 long totalXp = profile.TotalXp ?? 0L;
                 profile.TotalXp = totalXp;
-                profile.Level = Domain.MissionExperienceRules.CalculateLevelProgress(totalXp).Level;
+                profile.Level = Domain.MissionExperiencePolicy.CalculateLevelProgress(totalXp).Level;
             }
             return profile;
         }
@@ -117,7 +117,7 @@ namespace Persistence.Repository
                 profile.Biography = profile.Biography ?? string.Empty;
                 long totalXp = profile.TotalXp ?? 0L;
                 profile.TotalXp = totalXp;
-                profile.Level = Domain.MissionExperienceRules.CalculateLevelProgress(totalXp).Level;
+                profile.Level = Domain.MissionExperiencePolicy.CalculateLevelProgress(totalXp).Level;
             }
             return profile;
         }

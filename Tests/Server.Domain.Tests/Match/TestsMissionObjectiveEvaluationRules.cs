@@ -40,7 +40,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, token);
 
-            bool isNumeric = MissionObjectiveEvaluationRules.IsNumericObjective(objective);
+            bool isNumeric = MissionObjectiveEvaluator.IsNumericObjective(objective);
 
             Assert.That(isNumeric, Is.True);
         }
@@ -53,7 +53,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, token);
 
-            bool isNumeric = MissionObjectiveEvaluationRules.IsNumericObjective(objective);
+            bool isNumeric = MissionObjectiveEvaluator.IsNumericObjective(objective);
 
             Assert.That(isNumeric, Is.False);
         }
@@ -66,7 +66,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, token);
 
-            bool isArrow = MissionObjectiveEvaluationRules.IsArrowObjective(objective);
+            bool isArrow = MissionObjectiveEvaluator.IsArrowObjective(objective);
 
             Assert.That(isArrow, Is.True);
         }
@@ -79,7 +79,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, token);
 
-            bool isArrow = MissionObjectiveEvaluationRules.IsArrowObjective(objective);
+            bool isArrow = MissionObjectiveEvaluator.IsArrowObjective(objective);
 
             Assert.That(isArrow, Is.False);
         }
@@ -89,7 +89,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, ObjectiveTokenType.ArrowOne);
 
-            bool isPendingPredecessor = MissionObjectiveEvaluationRules.IsPendingArrowPredecessor(objective,
+            bool isPendingPredecessor = MissionObjectiveEvaluator.IsPendingArrowPredecessor(objective,
                 ObjectiveTokenType.ArrowTwo);
 
             Assert.That(isPendingPredecessor, Is.True);
@@ -101,7 +101,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective objective = CreateObjective(FirstCardId, ObjectiveTokenType.ArrowOne,
                 ObjectiveStatus.Completed);
 
-            bool isPendingPredecessor = MissionObjectiveEvaluationRules.IsPendingArrowPredecessor(objective,
+            bool isPendingPredecessor = MissionObjectiveEvaluator.IsPendingArrowPredecessor(objective,
                 ObjectiveTokenType.ArrowTwo);
 
             Assert.That(isPendingPredecessor, Is.False);
@@ -114,7 +114,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, token);
 
-            bool isPendingPredecessor = MissionObjectiveEvaluationRules.IsPendingArrowPredecessor(objective,
+            bool isPendingPredecessor = MissionObjectiveEvaluator.IsPendingArrowPredecessor(objective,
                 ObjectiveTokenType.ArrowTwo);
 
             Assert.That(isPendingPredecessor, Is.False);
@@ -125,7 +125,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, ObjectiveTokenType.OrderTwo);
 
-            bool isDisplaced = MissionObjectiveEvaluationRules.IsDisplacedNumericObjective(objective, ZeroCompleted,
+            bool isDisplaced = MissionObjectiveEvaluator.IsDisplacedNumericObjective(objective, ZeroCompleted,
                 TwoFinalPosition);
 
             Assert.That(isDisplaced, Is.True);
@@ -137,7 +137,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective objective = CreateObjective(FirstCardId, ObjectiveTokenType.OrderTwo,
                 ObjectiveStatus.Completed);
 
-            bool isDisplaced = MissionObjectiveEvaluationRules.IsDisplacedNumericObjective(objective, ZeroCompleted,
+            bool isDisplaced = MissionObjectiveEvaluator.IsDisplacedNumericObjective(objective, ZeroCompleted,
                 TwoFinalPosition);
 
             Assert.That(isDisplaced, Is.False);
@@ -148,7 +148,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionObjective objective = CreateObjective(FirstCardId, ObjectiveTokenType.OrderThree);
 
-            bool isDisplaced = MissionObjectiveEvaluationRules.IsDisplacedNumericObjective(objective, ZeroCompleted,
+            bool isDisplaced = MissionObjectiveEvaluator.IsDisplacedNumericObjective(objective, ZeroCompleted,
                 TwoFinalPosition);
 
             Assert.That(isDisplaced, Is.False);
@@ -161,7 +161,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective arrowObjective = CreateObjective(SecondCardId, ObjectiveTokenType.ArrowOne);
             List<MissionObjective> updated = new List<MissionObjective> { plainObjective, arrowObjective };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateSimultaneousCaptureConflicts(
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateSimultaneousCaptureConflicts(
                 updated, updated);
 
             Assert.That(result, Is.Null);
@@ -174,7 +174,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective plainObjective = CreateObjective(SecondCardId, ObjectiveTokenType.None);
             List<MissionObjective> updated = new List<MissionObjective> { numericObjective, plainObjective };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateSimultaneousCaptureConflicts(
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateSimultaneousCaptureConflicts(
                 updated, updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.MultipleOrderedTokensInSameTrick));
@@ -187,7 +187,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective secondArrow = CreateObjective(SecondCardId, ObjectiveTokenType.ArrowTwo);
             List<MissionObjective> updated = new List<MissionObjective> { firstArrow, secondArrow };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateSimultaneousCaptureConflicts(
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateSimultaneousCaptureConflicts(
                 updated, updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.MultipleArrowTokensInSameTrick));
@@ -200,7 +200,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective plainObjective = CreateObjective(SecondCardId, ObjectiveTokenType.None);
             List<MissionObjective> updated = new List<MissionObjective> { omegaObjective, plainObjective };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateSimultaneousCaptureConflicts(
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateSimultaneousCaptureConflicts(
                 updated, updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.OmegaSimultaneousCompletion));
@@ -212,7 +212,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective orderOne = CreateObjective(FirstCardId, ObjectiveTokenType.OrderOne);
             List<MissionObjective> updated = new List<MissionObjective> { orderOne };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateNumericTokenPosition(orderOne,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateNumericTokenPosition(orderOne,
                 ZeroCompleted, updated);
 
             Assert.That(result, Is.Null);
@@ -224,7 +224,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective orderTwo = CreateObjective(FirstCardId, ObjectiveTokenType.OrderTwo);
             List<MissionObjective> updated = new List<MissionObjective> { orderTwo };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateNumericTokenPosition(orderTwo,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateNumericTokenPosition(orderTwo,
                 ZeroCompleted, updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.PrecedingOrderTokenNotCompleted));
@@ -237,7 +237,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective plainObjective = CreateObjective(SecondCardId, ObjectiveTokenType.None);
             List<MissionObjective> updated = new List<MissionObjective> { orderOne, plainObjective };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateNumericTokenPosition(
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateNumericTokenPosition(
                 plainObjective, ZeroCompleted, updated);
 
             Assert.That(result.UpdatedObjectives[FirstObjectiveIndex].Status, Is.EqualTo(ObjectiveStatus.Failed));
@@ -252,7 +252,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { firstPlain, secondPlain, orderTwo };
             MissionObjective[] captured = { firstPlain, secondPlain };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateReservedNumericPositions(captured,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateReservedNumericPositions(captured,
                 updated, ZeroCompleted);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.PrecedingOrderTokenNotCompleted));
@@ -266,7 +266,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { arrowOne, arrowTwo };
             MissionEvaluationContext context = CreateContext(Mission01, FirstTrickNumber, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateRelativeToken(context, arrowTwo,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateRelativeToken(context, arrowTwo,
                 updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.PrecedingArrowTokenNotCompleted));
@@ -281,7 +281,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { arrowOne, arrowTwo };
             MissionEvaluationContext context = CreateContext(Mission01, FirstTrickNumber, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateRelativeToken(context, arrowTwo,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateRelativeToken(context, arrowTwo,
                 updated);
 
             Assert.That(result, Is.Null);
@@ -295,7 +295,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { pendingObjective, omegaObjective };
             MissionEvaluationContext context = CreateContext(Mission01, FirstTrickNumber, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateOmegaPrecedence(context,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateOmegaPrecedence(context,
                 omegaObjective, updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.OmegaObjectiveNotCompletedLast));
@@ -310,7 +310,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { completedObjective, omegaObjective };
             MissionEvaluationContext context = CreateContext(Mission01, FirstTrickNumber, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateOmegaPrecedence(context,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateOmegaPrecedence(context,
                 omegaObjective, updated);
 
             Assert.That(result, Is.Null);
@@ -325,7 +325,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { completedObjective, omegaObjective };
             MissionEvaluationContext context = CreateContext(Mission48, FirstTrickNumber, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateOmegaPrecedence(context,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateOmegaPrecedence(context,
                 omegaObjective, updated);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.Mission48OmegaNotInLastTrick));
@@ -340,7 +340,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { completedObjective, omegaObjective };
             MissionEvaluationContext context = CreateContext(Mission48, TotalTricksThreePlayers, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateOmegaPrecedence(context,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateOmegaPrecedence(context,
                 omegaObjective, updated);
 
             Assert.That(result, Is.Null);
@@ -354,8 +354,8 @@ namespace Server.Domain.Tests.Match
                 CreateObjective(FirstCardId, ObjectiveTokenType.None)
             };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.FailObjective(updated, FirstCardId,
-                MissionFailureReasons.ObjectiveCapturedByWrongSeat);
+            MissionEvaluationResult result = MissionObjectiveEvaluator.FailObjective(updated, FirstCardId,
+                MissionFailureReasonCatalog.ObjectiveCapturedByWrongSeat);
 
             Assert.That(result.UpdatedObjectives[FirstObjectiveIndex].Status, Is.EqualTo(ObjectiveStatus.Failed));
         }
@@ -368,8 +368,8 @@ namespace Server.Domain.Tests.Match
                 CreateObjective(FirstCardId, ObjectiveTokenType.None)
             };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.FailObjective(updated, UnknownCardId,
-                MissionFailureReasons.ObjectivesIncompleteAtMissionEnd);
+            MissionEvaluationResult result = MissionObjectiveEvaluator.FailObjective(updated, UnknownCardId,
+                MissionFailureReasonCatalog.ObjectivesIncompleteAtMissionEnd);
 
             Assert.That(result.UpdatedObjectives[FirstObjectiveIndex].Status, Is.EqualTo(ObjectiveStatus.Pending));
         }
@@ -381,7 +381,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective untouched = CreateObjective(SecondCardId, ObjectiveTokenType.None);
             List<MissionObjective> updated = new List<MissionObjective> { captured, untouched };
 
-            MissionObjectiveEvaluationRules.ApplyCompletedObjectives(CompletedTrickNumber, new[] { captured },
+            MissionObjectiveEvaluator.ApplyCompletedObjectives(CompletedTrickNumber, new[] { captured },
                 updated);
 
             Assert.That(updated[FirstObjectiveIndex].Status, Is.EqualTo(ObjectiveStatus.Completed));
@@ -393,7 +393,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective captured = CreateObjective(FirstCardId, ObjectiveTokenType.None);
             List<MissionObjective> updated = new List<MissionObjective> { captured };
 
-            MissionObjectiveEvaluationRules.ApplyCompletedObjectives(CompletedTrickNumber, new[] { captured },
+            MissionObjectiveEvaluator.ApplyCompletedObjectives(CompletedTrickNumber, new[] { captured },
                 updated);
 
             Assert.That(updated[FirstObjectiveIndex].CompletedAtTrickNumber, Is.EqualTo(CompletedTrickNumber));
@@ -406,7 +406,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective untouched = CreateObjective(SecondCardId, ObjectiveTokenType.None);
             List<MissionObjective> updated = new List<MissionObjective> { captured, untouched };
 
-            MissionObjectiveEvaluationRules.ApplyCompletedObjectives(CompletedTrickNumber, new[] { captured },
+            MissionObjectiveEvaluator.ApplyCompletedObjectives(CompletedTrickNumber, new[] { captured },
                 updated);
 
             Assert.That(updated[SecondObjectiveIndex].Status, Is.EqualTo(ObjectiveStatus.Pending));
@@ -421,7 +421,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> updated = new List<MissionObjective> { orderOne, orderTwo };
             MissionEvaluationContext context = CreateContext(Mission01, CompletedTrickNumber, updated);
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateOrderPrecedence(context,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateOrderPrecedence(context,
                 new[] { orderTwo }, updated);
 
             Assert.That(result, Is.Null);
@@ -433,7 +433,7 @@ namespace Server.Domain.Tests.Match
             MissionObjective orderTwo = CreateObjective(SecondCardId, ObjectiveTokenType.OrderTwo);
             List<MissionObjective> updated = new List<MissionObjective> { orderTwo };
 
-            MissionEvaluationResult result = MissionObjectiveEvaluationRules.ValidateNumericTokenPosition(orderTwo,
+            MissionEvaluationResult result = MissionObjectiveEvaluator.ValidateNumericTokenPosition(orderTwo,
                 OneCompleted, updated);
 
             Assert.That(result, Is.Null);

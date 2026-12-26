@@ -3,7 +3,7 @@ namespace Domain
     /// <summary>
     /// Centralizes the supported player count range for an active match.
     /// </summary>
-    internal static class MatchPlayerCountRules
+    internal static class MatchPlayerCountPolicy
     {
         internal static bool IsPlayerCountSupported(int playerCount)
         {

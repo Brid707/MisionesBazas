@@ -33,10 +33,7 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void IsAccountBanned_PermanentlyBannedAccount_ReturnsTrue()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = true
-            };
+            ChatAccountInfractionState state = ChatAccountInfractionState.CreatePermanentlyBanned();
 
             bool isBanned = ChatInfractionRules.IsAccountBanned(state, ReferenceUtc);
 
@@ -46,10 +43,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void IsAccountBanned_ActiveTemporaryBan_ReturnsTrue()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddSeconds(OneSecondOffset)
-            };
+            ChatAccountInfractionState state =
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddSeconds(OneSecondOffset));
 
             bool isBanned = ChatInfractionRules.IsAccountBanned(state, ReferenceUtc);
 
@@ -59,10 +54,7 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void IsAccountBanned_TemporaryBanAtExactExpirationBoundary_ReturnsFalse()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc
-            };
+            ChatAccountInfractionState state = ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc);
 
             bool isBanned = ChatInfractionRules.IsAccountBanned(state, ReferenceUtc);
 
@@ -72,10 +64,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void IsAccountBanned_ExpiredTemporaryBan_ReturnsFalse()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddSeconds(-OneSecondOffset)
-            };
+            ChatAccountInfractionState state =
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddSeconds(-OneSecondOffset));
 
             bool isBanned = ChatInfractionRules.IsAccountBanned(state, ReferenceUtc);
 
@@ -125,12 +115,9 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ResetExpiredCycle_ActiveTemporaryBan_PreservesAccumulatedPoints()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ChatInfractionRules.ChatInfractionPointThreshold,
-                ThreateningChatMessageCount = SingleIncrement,
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(OneHourOffset)
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(
+                ChatInfractionRules.ChatInfractionPointThreshold, SingleIncrement)
+                .RestoreBanState(false, ReferenceUtc.AddHours(OneHourOffset));
 
             ChatInfractionRules.ResetExpiredCycle(state, ReferenceUtc);
 
@@ -141,11 +128,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ResetExpiredCycle_NoBanEndTimestamp_PreservesAccumulatedPoints()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ActiveCyclePoints,
-                ChatAccountBanEndsAtUtc = null
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(ActiveCyclePoints)
+                .RestoreBanState(false, null);
 
             ChatInfractionRules.ResetExpiredCycle(state, ReferenceUtc);
 
@@ -155,12 +139,9 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ResetExpiredCycle_PermanentlyBannedWithPastTimestamp_PreservesAccumulatedPoints()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ChatInfractionRules.ChatInfractionPointThreshold,
-                IsChatAccountPermanentlyBanned = true,
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(-OneHourOffset)
-            };
+            ChatAccountInfractionState state =
+                new ChatAccountInfractionState(ChatInfractionRules.ChatInfractionPointThreshold)
+                    .RestoreBanState(true, ReferenceUtc.AddHours(-OneHourOffset));
 
             ChatInfractionRules.ResetExpiredCycle(state, ReferenceUtc);
 
@@ -226,10 +207,7 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_NoneCategory_LeavesPointsUnchanged()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ActiveCyclePoints
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(ActiveCyclePoints);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.None, ReferenceUtc);
 
@@ -239,10 +217,7 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdFirstTime_IncrementsTemporaryBanCount()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = OnePointBelowThreshold
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(OnePointBelowThreshold);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Profanity, ReferenceUtc);
 
@@ -252,10 +227,7 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdFirstTime_SetsSevenDayBanExpiration()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = OnePointBelowThreshold
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(OnePointBelowThreshold);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Profanity, ReferenceUtc);
 
@@ -266,10 +238,7 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdFirstTime_DoesNotApplyPermanentBan()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = OnePointBelowThreshold
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(OnePointBelowThreshold);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Profanity, ReferenceUtc);
 
@@ -279,11 +248,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdWithThirdThreat_AppliesPermanentBan()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ThreePointsBelowThreshold,
-                ThreateningChatMessageCount = TwoThreatsCount
-            };
+            ChatAccountInfractionState state =
+                new ChatAccountInfractionState(ThreePointsBelowThreshold, TwoThreatsCount);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Threat, ReferenceUtc);
 
@@ -293,11 +259,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdWithThirdThreat_ClearsTemporaryBanExpiration()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ThreePointsBelowThreshold,
-                ThreateningChatMessageCount = TwoThreatsCount
-            };
+            ChatAccountInfractionState state =
+                new ChatAccountInfractionState(ThreePointsBelowThreshold, TwoThreatsCount);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Threat, ReferenceUtc);
 
@@ -307,11 +270,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdWithThirdThreat_LeavesTemporaryBanCountUnchanged()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ThreePointsBelowThreshold,
-                ThreateningChatMessageCount = TwoThreatsCount
-            };
+            ChatAccountInfractionState state =
+                new ChatAccountInfractionState(ThreePointsBelowThreshold, TwoThreatsCount);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Threat, ReferenceUtc);
 
@@ -321,11 +281,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_ReachingThresholdAtTemporaryBanLimit_AppliesPermanentBan()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = OnePointBelowThreshold,
-                PreviousTemporaryChatBanCount = ChatInfractionRules.TemporaryChatBanLimit
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(OnePointBelowThreshold, ZeroCount,
+                ChatInfractionRules.TemporaryChatBanLimit);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Profanity, ReferenceUtc);
 
@@ -335,11 +292,9 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_AccountWithActiveTemporaryBan_DoesNotAddPoints()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ChatInfractionRules.ChatInfractionPointThreshold,
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(OneHourOffset)
-            };
+            ChatAccountInfractionState state =
+                new ChatAccountInfractionState(ChatInfractionRules.ChatInfractionPointThreshold)
+                    .RestoreBanState(false, ReferenceUtc.AddHours(OneHourOffset));
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Threat, ReferenceUtc);
 
@@ -350,11 +305,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void ApplyMessageInfraction_PermanentlyBannedAccount_DoesNotIncrementThreatCount()
         {
-            ChatAccountInfractionState state = new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = true,
-                ThreateningChatMessageCount = SingleIncrement
-            };
+            ChatAccountInfractionState state = new ChatAccountInfractionState(ZeroCount, SingleIncrement)
+                .RestoreBanState(true, null);
 
             ChatInfractionRules.ApplyMessageInfraction(state, ChatInfractionCategory.Threat, ReferenceUtc);
 
@@ -384,14 +336,8 @@ namespace Server.Domain.Tests.ChatModeration
 
         private static ChatAccountInfractionState CreateExpiredTemporaryBanState()
         {
-            return new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ChatInfractionRules.ChatInfractionPointThreshold,
-                ThreateningChatMessageCount = SingleIncrement,
-                PreviousTemporaryChatBanCount = SingleIncrement,
-                IsChatAccountPermanentlyBanned = false,
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(-OneHourOffset)
-            };
+            return new ChatAccountInfractionState(ChatInfractionRules.ChatInfractionPointThreshold, SingleIncrement,
+                SingleIncrement).RestoreBanState(false, ReferenceUtc.AddHours(-OneHourOffset));
         }
     }
 }

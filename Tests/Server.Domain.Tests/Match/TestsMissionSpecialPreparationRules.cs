@@ -27,7 +27,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.None, ZeroObjectivesCount);
 
-            MissionAttemptPhase phase = MissionSpecialPreparationRules.GetInitialPhase(definition);
+            MissionAttemptPhase phase = MissionSpecialPreparationPolicy.GetInitialPhase(definition);
 
             Assert.That(phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
         }
@@ -37,7 +37,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(SpecialMissionRuleType.None, TwoObjectivesCount);
 
-            MissionAttemptPhase phase = MissionSpecialPreparationRules.GetInitialPhase(definition);
+            MissionAttemptPhase phase = MissionSpecialPreparationPolicy.GetInitialPhase(definition);
 
             Assert.That(phase, Is.EqualTo(MissionAttemptPhase.ObjectiveDrafting));
         }
@@ -54,7 +54,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionDefinition definition = CreateDefinition(specialRule, ZeroObjectivesCount);
 
-            MissionAttemptPhase phase = MissionSpecialPreparationRules.GetInitialPhase(definition);
+            MissionAttemptPhase phase = MissionSpecialPreparationPolicy.GetInitialPhase(definition);
 
             Assert.That(phase, Is.EqualTo(MissionAttemptPhase.RoleAndPreparation));
         }
@@ -67,7 +67,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext(specialRule: specialRule);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.True);
         }
@@ -80,7 +80,7 @@ namespace Server.Domain.Tests.Match
             MissionRoleAssignmentContext context = CreateRoleContext(specialRule: specialRule,
                 selectedSeat: SeatOne, responsesBySeat: CreateCompleteBlindResponses());
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.True);
         }
@@ -92,7 +92,7 @@ namespace Server.Domain.Tests.Match
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
                 selectedSeat: SeatZero, responsesBySeat: CreateCompleteBlindResponses());
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -104,7 +104,7 @@ namespace Server.Domain.Tests.Match
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
                 selectedSeat: SeatOne, responsesBySeat: new Dictionary<byte, BlindObjectiveCapableResponse>());
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -114,7 +114,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = null;
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -124,7 +124,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext() with { Attempt = null };
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -134,7 +134,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext() with { Definition = null };
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -146,7 +146,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext(specialRule: specialRule);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -156,7 +156,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext(phase: MissionAttemptPhase.PlayingTricks);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -166,7 +166,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext(actingSeat: SeatOne);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -177,7 +177,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext(selectedSeat: selectedSeat);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignRole(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -188,7 +188,7 @@ namespace Server.Domain.Tests.Match
             MissionRoleAssignmentContext context = CreateRoleContext(
                 specialRule: SpecialMissionRuleType.M11_CaptainSilencesOnePlayer, selectedSeat: SeatTwo);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.RoleConfig.SilencedPlayerSeat, Is.EqualTo(SeatTwo));
         }
@@ -199,7 +199,7 @@ namespace Server.Domain.Tests.Match
             MissionRoleAssignmentContext context = CreateRoleContext(
                 specialRule: SpecialMissionRuleType.M11_CaptainSilencesOnePlayer, selectedSeat: SeatTwo);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.Phase, Is.EqualTo(MissionAttemptPhase.ObjectiveDrafting));
         }
@@ -210,7 +210,7 @@ namespace Server.Domain.Tests.Match
             MissionRoleAssignmentContext context = CreateRoleContext(
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer, selectedSeat: SeatOne);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.RoleConfig.SoleObjectiveAssigneeSeat, Is.EqualTo(SeatOne));
         }
@@ -221,7 +221,7 @@ namespace Server.Domain.Tests.Match
             MissionRoleAssignmentContext context = CreateRoleContext(
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer, selectedSeat: SeatOne);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.Objectives.Select(objective => objective.AssignedSeat), Is.All.EqualTo(SeatOne));
         }
@@ -232,7 +232,7 @@ namespace Server.Domain.Tests.Match
             MissionRoleAssignmentContext context = CreateRoleContext(
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer, selectedSeat: SeatOne);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
         }
@@ -244,7 +244,7 @@ namespace Server.Domain.Tests.Match
                 specialRule: SpecialMissionRuleType.M33_SelectedPlayerWinsExactlyOneTrickWithoutSpecialCard,
                 selectedSeat: SeatTwo);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.RoleConfig.SingleTrickWinnerSeat, Is.EqualTo(SeatTwo));
         }
@@ -256,7 +256,7 @@ namespace Server.Domain.Tests.Match
                 specialRule: SpecialMissionRuleType.M41_SelectedPlayerWinsOnlyFirstAndLastTrickWithoutSpecialCard,
                 selectedSeat: SeatOne, roleConfig: null);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignRole(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
             Assert.That(updated.RoleConfig.FirstAndLastTrickWinnerSeat, Is.EqualTo(SeatOne));
         }
@@ -266,7 +266,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionTrickDistributionContext context = CreateDistributionContext();
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.True);
         }
@@ -276,7 +276,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionTrickDistributionContext context = null;
 
-            bool canAssign = FinalMissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = FinalMissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -287,7 +287,7 @@ namespace Server.Domain.Tests.Match
             MissionTrickDistributionContext context = CreateDistributionContext(specialRule:
                 SpecialMissionRuleType.None);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -298,7 +298,7 @@ namespace Server.Domain.Tests.Match
             MissionTrickDistributionContext context = CreateDistributionContext(phase:
                 MissionAttemptPhase.PlayingTricks);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -308,7 +308,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionTrickDistributionContext context = CreateDistributionContext(actingSeat: SeatOne);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -319,7 +319,7 @@ namespace Server.Domain.Tests.Match
             MissionTrickDistributionContext context = CreateDistributionContext(firstFourSeat: SeatOne,
                 lastTrickSeat: SeatOne);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -334,7 +334,7 @@ namespace Server.Domain.Tests.Match
             MissionTrickDistributionContext context = CreateDistributionContext(firstFourSeat: firstFourSeat,
                 lastTrickSeat: lastTrickSeat);
 
-            bool canAssign = MissionSpecialPreparationRules.CanAssignTrickDistribution(context);
+            bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
             Assert.That(canAssign, Is.False);
         }
@@ -345,7 +345,7 @@ namespace Server.Domain.Tests.Match
             MissionTrickDistributionContext context = CreateDistributionContext(firstFourSeat: SeatOne,
                 lastTrickSeat: SeatThree, roleConfig: null);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignTrickDistribution(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignTrickDistribution(context);
 
             Assert.That(updated.RoleConfig.FirstFourTricksWinnerSeat, Is.EqualTo(SeatOne));
         }
@@ -356,7 +356,7 @@ namespace Server.Domain.Tests.Match
             MissionTrickDistributionContext context = CreateDistributionContext(firstFourSeat: SeatOne,
                 lastTrickSeat: SeatThree, roleConfig: null);
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignTrickDistribution(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignTrickDistribution(context);
 
             Assert.That(updated.RoleConfig.LastTrickWinnerSeat, Is.EqualTo(SeatThree));
         }
@@ -366,7 +366,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionTrickDistributionContext context = CreateDistributionContext();
 
-            MissionAttemptState updated = MissionSpecialPreparationRules.AssignTrickDistribution(context);
+            MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignTrickDistribution(context);
 
             Assert.That(updated.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
         }
@@ -376,7 +376,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleConfiguration roles = null;
 
-            byte? requiredSeat = MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(roles, ThreePlayers);
+            byte? requiredSeat = MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(roles, ThreePlayers);
 
             Assert.That(requiredSeat, Is.Null);
         }
@@ -386,7 +386,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleConfiguration roles = MissionRoleConfiguration.Default;
 
-            byte? requiredSeat = MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(roles, ThreePlayers);
+            byte? requiredSeat = MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(roles, ThreePlayers);
 
             Assert.That(requiredSeat, Is.Null);
         }
@@ -402,7 +402,7 @@ namespace Server.Domain.Tests.Match
                 HeartNineOwnerSeat = heartNineOwnerSeat
             };
 
-            byte? requiredSeat = MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(roles, playerCount);
+            byte? requiredSeat = MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(roles, playerCount);
 
             Assert.That(requiredSeat, Is.EqualTo(expectedRequiredSeat));
         }
@@ -411,7 +411,7 @@ namespace Server.Domain.Tests.Match
         {
             return new MissionDefinition
             {
-                MissionNumber = MissionProgressionRules.MinimumMissionNumber,
+                MissionNumber = MissionProgressionPolicy.MinimumMissionNumber,
                 ObjectiveCardCount = objectiveCount,
                 SpecialRule = specialRule
             };

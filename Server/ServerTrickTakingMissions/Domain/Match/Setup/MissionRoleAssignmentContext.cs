@@ -8,9 +8,13 @@ namespace Domain
     public sealed record MissionRoleAssignmentContext
     {
         public MissionAttemptState Attempt { get; init; }
+
         public MissionDefinition Definition { get; init; }
+
         public int ActingParticipantSeat { get; init; }
+
         public int SelectedParticipantSeat { get; init; }
+
         public IReadOnlyDictionary<byte, BlindObjectiveCapableResponse> ResponsesBySeat { get; init; }
     }
 }

@@ -61,7 +61,8 @@ namespace Infrastructure.Gameplay
                 }
                 ShuffleCards(shuffledCards, randomGenerator);
             }
-            return DeckDealRules.DealCards(shuffledCards.AsReadOnly(), participantCount, firstSpecialCardReceivingSeat);
+            return DeckDealRuleSet.DealCards(shuffledCards.AsReadOnly(), participantCount,
+                firstSpecialCardReceivingSeat);
         }
 
         private static IReadOnlyList<MissionObjective> CreateMissionObjectivesCore(MissionDefinition definition)
@@ -71,7 +72,7 @@ namespace Infrastructure.Gameplay
             {
                 ShuffleCards(shuffledCards, randomGenerator);
             }
-            return MissionObjectiveDealRules.CreateObjectives(definition,
+            return MissionObjectiveDealRuleSet.CreateObjectives(definition,
                 shuffledCards.FindAll(card => card.Suit != CardSuit.Special).ConvertAll(card => card.IdCard));
         }
 

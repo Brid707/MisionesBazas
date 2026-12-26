@@ -255,11 +255,8 @@ namespace Server.Application.Tests.Account
         {
             ConfigureVerifiedAccount();
             _accountAccessPolicy.CreateAllowedAccountSession(AccountUserId).Returns((string)null);
-            _accountAccessPolicy.GetAccountBanState(AccountUserId).Returns(new ChatAccountInfractionState
-            {
-                IsChatAccountPermanentlyBanned = isPermanentBan,
-                ChatAccountBanEndsAtUtc = banEndsAtUtc
-            });
+            _accountAccessPolicy.GetAccountBanState(AccountUserId).Returns(
+                new ChatAccountInfractionState().RestoreBanState(isPermanentBan, banEndsAtUtc));
         }
     }
 }

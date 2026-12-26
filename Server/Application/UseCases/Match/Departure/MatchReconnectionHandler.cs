@@ -241,7 +241,7 @@ namespace Application.UseCases
                 else if (HasSilentToleranceElapsed(matchState, candidateUserId, nowMilliseconds))
                 {
                     long graceDeadlineMilliseconds = nowMilliseconds +
-                        DisconnectionPolicyRules.ReconnectionGracePeriodSeconds * MillisecondsPerSecond;
+                        DisconnectionPolicy.ReconnectionGracePeriodSeconds * MillisecondsPerSecond;
                     hasStateChanged = StartGracePeriodUnderLock(
                         matchState, candidateUserId, graceDeadlineMilliseconds);
                 }

@@ -1,6 +1,5 @@
 using System;
 
-
 namespace Domain
 {
     /// <summary>Applies per-message weights, expiry resets and account sanctions without infrastructure.</summary>
@@ -16,19 +15,12 @@ namespace Domain
 
         public static bool IsAccountBanned(ChatAccountInfractionState accountInfractionState, DateTime evaluatedAtUtc)
         {
-            return accountInfractionState.IsChatAccountPermanentlyBanned ||
-                accountInfractionState.ChatAccountBanEndsAtUtc > evaluatedAtUtc;
+            return accountInfractionState.IsBannedAt(evaluatedAtUtc);
         }
 
         public static void ResetExpiredCycle(ChatAccountInfractionState accountInfractionState, DateTime evaluatedAtUtc)
         {
-            if (accountInfractionState.ChatAccountBanEndsAtUtc <= evaluatedAtUtc &&
-                !accountInfractionState.IsChatAccountPermanentlyBanned)
-            {
-                accountInfractionState.AccumulatedChatInfractionPoints = 0;
-                accountInfractionState.ThreateningChatMessageCount = 0;
-                accountInfractionState.ChatAccountBanEndsAtUtc = null;
-            }
+            accountInfractionState.ResetExpiredCycle(evaluatedAtUtc);
         }
 
         public static int GetMessageInfractionPoints(ChatInfractionCategory detectedInfractionCategory)
@@ -52,39 +44,7 @@ namespace Domain
         public static void ApplyMessageInfraction(ChatAccountInfractionState accountInfractionState,
             ChatInfractionCategory detectedInfractionCategory, DateTime evaluatedAtUtc)
         {
-            ResetExpiredCycle(accountInfractionState, evaluatedAtUtc);
-            if (!IsAccountBanned(accountInfractionState, evaluatedAtUtc))
-            {
-                accountInfractionState.AccumulatedChatInfractionPoints +=
-                    GetMessageInfractionPoints(detectedInfractionCategory);
-                if (detectedInfractionCategory == ChatInfractionCategory.Threat)
-                {
-                    accountInfractionState.ThreateningChatMessageCount++;
-                }
-
-                if (accountInfractionState.AccumulatedChatInfractionPoints >= ChatInfractionPointThreshold)
-                {
-                    ApplyThresholdSanction(accountInfractionState, evaluatedAtUtc);
-                }
-            }
-        }
-
-        private static void ApplyThresholdSanction(ChatAccountInfractionState accountInfractionState,
-            DateTime evaluatedAtUtc)
-        {
-            bool hasPermanentBanCondition = accountInfractionState.ThreateningChatMessageCount >=
-                ThreateningChatMessageThresholdForPermanentBan ||
-                accountInfractionState.PreviousTemporaryChatBanCount >= TemporaryChatBanLimit;
-            if (hasPermanentBanCondition)
-            {
-                accountInfractionState.IsChatAccountPermanentlyBanned = true;
-                accountInfractionState.ChatAccountBanEndsAtUtc = null;
-            }
-            else
-            {
-                accountInfractionState.PreviousTemporaryChatBanCount++;
-                accountInfractionState.ChatAccountBanEndsAtUtc = evaluatedAtUtc.AddDays(TemporaryChatBanDurationDays);
-            }
+            accountInfractionState.ApplyMessageInfraction(detectedInfractionCategory, evaluatedAtUtc);
         }
     }
 }

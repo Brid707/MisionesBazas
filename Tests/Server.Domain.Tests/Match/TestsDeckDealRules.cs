@@ -20,7 +20,7 @@ namespace Server.Domain.Tests
         public void DealCards_SupportedPlayerCount_ContainsFortyCards(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
-            MissionDeal deal = DeckDealRules.DealCards(deck, playerCount);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
             Card[] allCards = deal.HandsBySeat.SelectMany(hand => hand).ToArray();
 
@@ -32,7 +32,7 @@ namespace Server.Domain.Tests
         public void DealCards_SupportedPlayerCount_ContainsEachOfficialCardOnce(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
-            MissionDeal deal = DeckDealRules.DealCards(deck, playerCount);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
             Card[] allCards = deal.HandsBySeat.SelectMany(hand => hand).ToArray();
 
@@ -45,7 +45,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRules.DealCards(deck, playerCount);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
             Assert.That(deal.TotalTricksInMission, Is.EqualTo(trickCount));
         }
@@ -56,7 +56,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRules.DealCards(deck, playerCount);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
             Assert.That(deal.HandsBySeat.Max(hand => hand.Count) - deal.HandsBySeat.Min(hand => hand.Count),
                 Is.LessThanOrEqualTo(1));
@@ -68,7 +68,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRules.DealCards(deck, playerCount);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
             Assert.That(deal.HandsBySeat[deal.CaptainSeat].Any(card => card.Suit == CardSuit.Special
                 && card.SpecialSymbol == SpecialCardSymbol.Spade), Is.True);
@@ -81,7 +81,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRules.DealCards(deck, 3, selectedSeat);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, 3, selectedSeat);
 
             Assert.That(deal.HandsBySeat[selectedSeat].Count(card => card.Suit == CardSuit.Special), Is.EqualTo(2));
         }
@@ -93,7 +93,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRules.DealCards(deck, 3, selectedSeat);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, 3, selectedSeat);
 
             Assert.That(deal.HandsBySeat.Select(hand => hand.Count(card => card.Suit != CardSuit.Special)),
                 Is.All.EqualTo(12));
@@ -104,7 +104,7 @@ namespace Server.Domain.Tests
         [TestCase(5)]
         public void DealCards_UnsupportedPlayerCount_RejectsBeforeDealing(int playerCount)
         {
-            TestDelegate dealCards = () => DeckDealRules.DealCards(DeckRuleSet.CreateStandardDeck(), playerCount);
+            TestDelegate dealCards = () => DeckDealRuleSet.DealCards(DeckRuleSet.CreateStandardDeck(), playerCount);
 
             Assert.That(dealCards, Throws.TypeOf<ArgumentOutOfRangeException>());
         }
@@ -115,7 +115,7 @@ namespace Server.Domain.Tests
             Card[] malformedDeck = DeckRuleSet.CreateStandardDeck().ToArray();
             malformedDeck[1] = malformedDeck[0];
 
-            TestDelegate dealCards = () => DeckDealRules.DealCards(malformedDeck, 4);
+            TestDelegate dealCards = () => DeckDealRuleSet.DealCards(malformedDeck, 4);
 
             Assert.That(dealCards, Throws.TypeOf<ArgumentException>());
         }
@@ -126,7 +126,7 @@ namespace Server.Domain.Tests
             IReadOnlyList<Card> originalDeck = DeckRuleSet.CreateStandardDeck();
             int[] originalIds = originalDeck.Select(card => card.IdCard).ToArray();
 
-            DeckDealRules.ShuffleDeck(originalDeck, new Random(ReproducibleTestSeed));
+            DeckDealRuleSet.ShuffleDeck(originalDeck, new Random(ReproducibleTestSeed));
 
             Assert.That(originalDeck.Select(card => card.IdCard), Is.EqualTo(originalIds));
         }
@@ -137,7 +137,7 @@ namespace Server.Domain.Tests
             IReadOnlyList<Card> originalDeck = DeckRuleSet.CreateStandardDeck();
             int[] originalIds = originalDeck.Select(card => card.IdCard).ToArray();
 
-            IReadOnlyList<Card> shuffledDeck = DeckDealRules.ShuffleDeck(originalDeck,
+            IReadOnlyList<Card> shuffledDeck = DeckDealRuleSet.ShuffleDeck(originalDeck,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(shuffledDeck.Select(card => card.IdCard), Is.EquivalentTo(originalIds));
@@ -148,7 +148,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyList<Card> originalDeck = DeckRuleSet.CreateStandardDeck();
 
-            IReadOnlyList<Card> shuffledDeck = DeckDealRules.ShuffleDeck(originalDeck,
+            IReadOnlyList<Card> shuffledDeck = DeckDealRuleSet.ShuffleDeck(originalDeck,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(shuffledDeck, Is.Not.SameAs(originalDeck));

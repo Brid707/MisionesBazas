@@ -18,7 +18,7 @@ namespace Application.UseCases
             bool isIdentificationMission = MissionCatalog.GetMission(state.MissionAttempt.MissionNumber).SpecialRule ==
                 SpecialMissionRuleType.M46_SeatLeftOfHeartNineWinsAllHearts;
             if (isIdentificationMission && state.MissionAttempt.RoleConfig?.HeartNineOwnerSeat == actorSeat &&
-                state.PlayerHandCardIdsBySeat[actorSeat].Contains(MissionObjectiveDealRules.HeartNineCardId))
+                state.PlayerHandCardIdsBySeat[actorSeat].Contains(MissionObjectiveDealRuleSet.HeartNineCardId))
             {
                 commit = state.CommitSpecialPreparation(request, participantUserId, new SpecialPreparationChange
                 {
@@ -49,11 +49,11 @@ namespace Application.UseCases
             MissionPreparationRejection rejection = context.ActingParticipantSeat == state.MissionCaptainSeat
                 ? MissionPreparationRejection.InvalidTarget : MissionPreparationRejection.CaptainRequired;
             MissionPreparationCommit commit = MatchSpecialPreparationHandler.RejectPreparation(request, rejection);
-            if (MissionSpecialPreparationRules.CanAssignTrickDistribution(context))
+            if (MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context))
             {
                 commit = state.CommitSpecialPreparation(request, participantUserId, new SpecialPreparationChange
                 {
-                    UpdatedAttempt = MissionSpecialPreparationRules.AssignTrickDistribution(context),
+                    UpdatedAttempt = MissionSpecialPreparationPolicy.AssignTrickDistribution(context),
                     ResponsesBySeat = state.BlindResponsesBySeat,
                     HasStageChanged = true
                 });
@@ -63,7 +63,7 @@ namespace Application.UseCases
 
         internal static int CountCapturedHearts(MatchState state)
         {
-            byte? targetSeat = MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(
+            byte? targetSeat = MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(
                 state.MissionAttempt.RoleConfig, state.ParticipantUserIds.Length);
             return targetSeat.HasValue ? state.WonCardIdsBySeat[targetSeat.Value].Count(cardId =>
                 DeckRuleSet.GetCardById(cardId).Suit == CardSuit.Heart) : 0;

@@ -170,17 +170,17 @@ namespace Domain
             return AllMissions;
         }
 
-        private static IReadOnlyList<MissionDefinition> BuildAllMissionsList(IReadOnlyDictionary<int,
-            MissionDefinition> missions)
+        private static IReadOnlyList<MissionDefinition> BuildAllMissionsList(
+            IReadOnlyDictionary<int, MissionDefinition> missions)
         {
-            var orderedList = new List<MissionDefinition>(missions.Count);
+            var orderedMissions = new List<MissionDefinition>(missions.Count);
 
             for (int missionIndex = MinimumMissionNumber; missionIndex <= MaximumMissionNumber; missionIndex++)
             {
-                orderedList.Add(missions[missionIndex]);
+                orderedMissions.Add(missions[missionIndex]);
             }
 
-            return orderedList.AsReadOnly();
+            return orderedMissions.AsReadOnly();
         }
 
         private static IReadOnlyDictionary<int, MissionDefinition> BuildCatalog()
@@ -189,307 +189,518 @@ namespace Domain
 
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission01Number, ObjectiveCardCount = OneObjectiveCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission01Description });
+                MissionNumber = Mission01Number,
+                ObjectiveCardCount = OneObjectiveCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission01Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission02Number, ObjectiveCardCount = TwoObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission02Description });
+                MissionNumber = Mission02Number,
+                ObjectiveCardCount = TwoObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission02Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission03Number, ObjectiveCardCount = TwoObjectivesCount,
+                MissionNumber = Mission03Number,
+                ObjectiveCardCount = TwoObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission03Description });
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission03Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission04Number, ObjectiveCardCount = ThreeObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission04Description });
+                MissionNumber = Mission04Number,
+                ObjectiveCardCount = ThreeObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission04Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission05Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission05Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M05_OnePlayerWinsNoTricks,
-                Description = Mission05Description });
+                Description = Mission05Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
                 MissionNumber = Mission06Number,
-                ObjectiveCardCount = ThreeObjectivesCount, Tokens = Array.AsReadOnly(new[]
-                { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo }),
-                CommunicationRule = CommunicationRuleType.Interference, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission06Description });
-            RegisterMission(missions, new MissionDefinition
-            {
-                MissionNumber = Mission07Number, ObjectiveCardCount = ThreeObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.Omega }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission07Description });
-            RegisterMission(missions, new MissionDefinition
-            {
-                MissionNumber = Mission08Number, ObjectiveCardCount = ThreeObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo,
-                    ObjectiveTokenType.OrderThree }), CommunicationRule = CommunicationRuleType.Standard,
+                ObjectiveCardCount = ThreeObjectivesCount,
+                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo }),
+                CommunicationRule = CommunicationRuleType.Interference,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission08Description });
+                Description = Mission06Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission09Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission07Number,
+                ObjectiveCardCount = ThreeObjectivesCount,
+                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.Omega }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission07Description
+            });
+            RegisterMission(missions, new MissionDefinition
+            {
+                MissionNumber = Mission08Number,
+                ObjectiveCardCount = ThreeObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.OrderOne,
+                    ObjectiveTokenType.OrderTwo,
+                    ObjectiveTokenType.OrderThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission08Description
+            });
+            RegisterMission(missions, new MissionDefinition
+            {
+                MissionNumber = Mission09Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M09_WinTrickWithNumberOne,
-                Description = Mission09Description });
+                Description = Mission09Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission10Number, ObjectiveCardCount = FourObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission10Description });
+                MissionNumber = Mission10Number,
+                ObjectiveCardCount = FourObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission10Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission11Number, ObjectiveCardCount = FourObjectivesCount,
+                MissionNumber = Mission11Number,
+                ObjectiveCardCount = FourObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne }),
                 CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M11_CaptainSilencesOnePlayer,
-                Description = Mission11Description });
+                Description = Mission11Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission12Number, ObjectiveCardCount = FourObjectivesCount,
+                MissionNumber = Mission12Number,
+                ObjectiveCardCount = FourObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.Omega }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission12Description });
-            RegisterMission(missions, new MissionDefinition
-            {
-                MissionNumber = Mission13Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.M13_WinTrickWithEverySpecialCard,
-                Description = Mission13Description });
-            RegisterMission(missions, new MissionDefinition
-            {
-                MissionNumber = Mission14Number, ObjectiveCardCount = FourObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree }), CommunicationRule = CommunicationRuleType.Interference,
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission14Description });
+                Description = Mission12Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission15Number, ObjectiveCardCount = FourObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo,
-                    ObjectiveTokenType.OrderThree, ObjectiveTokenType.OrderFour }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission15Description });
+                MissionNumber = Mission13Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.M13_WinTrickWithEverySpecialCard,
+                Description = Mission13Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission16Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission14Number,
+                ObjectiveCardCount = FourObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree
+                }),
+                CommunicationRule = CommunicationRuleType.Interference,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission14Description
+            });
+            RegisterMission(missions, new MissionDefinition
+            {
+                MissionNumber = Mission15Number,
+                ObjectiveCardCount = FourObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.OrderOne,
+                    ObjectiveTokenType.OrderTwo,
+                    ObjectiveTokenType.OrderThree,
+                    ObjectiveTokenType.OrderFour
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission15Description
+            });
+            RegisterMission(missions, new MissionDefinition
+            {
+                MissionNumber = Mission16Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M16_NoTrickWonWithNumberNine,
-                Description = Mission16Description });
+                Description = Mission16Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission17Number, ObjectiveCardCount = TwoObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission17Number,
+                ObjectiveCardCount = TwoObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M17_NoTrickWonWithNumberNine,
-                Description = Mission17Description });
+                Description = Mission17Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission18Number, ObjectiveCardCount = FiveObjectivesCount,
+                MissionNumber = Mission18Number,
+                ObjectiveCardCount = FiveObjectivesCount,
                 Tokens = Array.Empty<ObjectiveTokenType>(),
                 CommunicationRule = CommunicationRuleType.DisruptionUntilTrick2,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission18Description });
+                Description = Mission18Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission19Number, ObjectiveCardCount = FiveObjectivesCount,
+                MissionNumber = Mission19Number,
+                ObjectiveCardCount = FiveObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne }),
                 CommunicationRule = CommunicationRuleType.DisruptionUntilTrick3,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission19Description });
+                Description = Mission19Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission20Number, ObjectiveCardCount = TwoObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission20Number,
+                ObjectiveCardCount = TwoObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
-                Description = Mission20Description });
+                Description = Mission20Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission21Number, ObjectiveCardCount = FiveObjectivesCount,
+                MissionNumber = Mission21Number,
+                ObjectiveCardCount = FiveObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission21Description });
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission21Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission22Number, ObjectiveCardCount = FiveObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree, ObjectiveTokenType.ArrowFour }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission22Description });
+                MissionNumber = Mission22Number,
+                ObjectiveCardCount = FiveObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree,
+                    ObjectiveTokenType.ArrowFour
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission22Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission23Number, ObjectiveCardCount = FiveObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo,
-                    ObjectiveTokenType.OrderThree, ObjectiveTokenType.OrderFour, ObjectiveTokenType.OrderFive }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission23Description });
+                MissionNumber = Mission23Number,
+                ObjectiveCardCount = FiveObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.OrderOne,
+                    ObjectiveTokenType.OrderTwo,
+                    ObjectiveTokenType.OrderThree,
+                    ObjectiveTokenType.OrderFour,
+                    ObjectiveTokenType.OrderFive
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission23Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission24Number, ObjectiveCardCount = SixObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission24Description });
+                MissionNumber = Mission24Number,
+                ObjectiveCardCount = SixObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission24Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission25Number, ObjectiveCardCount = SixObjectivesCount,
+                MissionNumber = Mission25Number,
+                ObjectiveCardCount = SixObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo }),
-                CommunicationRule = CommunicationRuleType.Interference, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission25Description });
+                CommunicationRule = CommunicationRuleType.Interference,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission25Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission26Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission26Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M26_TwoTricksWonWithNumberOne,
-                Description = Mission26Description });
+                Description = Mission26Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission27Number, ObjectiveCardCount = ThreeObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission27Number,
+                ObjectiveCardCount = ThreeObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M27_CaptainAssignsAllObjectivesToOnePlayer,
-                Description = Mission27Description });
+                Description = Mission27Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission28Number, ObjectiveCardCount = SixObjectivesCount,
+                MissionNumber = Mission28Number,
+                ObjectiveCardCount = SixObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.Omega }),
                 CommunicationRule = CommunicationRuleType.DisruptionUntilTrick3,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission28Description });
+                Description = Mission28Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission29Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Interference,
+                MissionNumber = Mission29Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Interference,
                 SpecialRule = SpecialMissionRuleType.M29_MaxTrickDifferenceTwo,
-                Description = Mission29Description });
+                Description = Mission29Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission30Number, ObjectiveCardCount = SixObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree }), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission30Number,
+                ObjectiveCardCount = SixObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission30Description });
+                Description = Mission30Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission31Number, ObjectiveCardCount = SixObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo,
-                    ObjectiveTokenType.OrderThree }), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission31Number,
+                ObjectiveCardCount = SixObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.OrderOne,
+                    ObjectiveTokenType.OrderTwo,
+                    ObjectiveTokenType.OrderThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission31Description });
+                Description = Mission31Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission32Number, ObjectiveCardCount = SevenObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission32Description });
+                MissionNumber = Mission32Number,
+                ObjectiveCardCount = SevenObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission32Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission33Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission33Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M33_SelectedPlayerWinsExactlyOneTrickWithoutSpecialCard,
-                Description = Mission33Description });
+                Description = Mission33Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission34Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission34Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M34_CaptainWinsFirstAndLastTrickAndMaxDifferenceTwo,
-                Description = Mission34Description });
+                Description = Mission34Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission35Number, ObjectiveCardCount = SevenObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree }), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission35Description });
+                MissionNumber = Mission35Number,
+                ObjectiveCardCount = SevenObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission35Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission36Number, ObjectiveCardCount = SevenObjectivesCount,
+                MissionNumber = Mission36Number,
+                ObjectiveCardCount = SevenObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo }),
-                CommunicationRule = CommunicationRuleType.Standard, SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission36Description });
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission36Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission37Number, ObjectiveCardCount = FourObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission37Description });
+                MissionNumber = Mission37Number,
+                ObjectiveCardCount = FourObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission37Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission38Number, ObjectiveCardCount = EightObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission38Description });
+                MissionNumber = Mission38Number,
+                ObjectiveCardCount = EightObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission38Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission39Number, ObjectiveCardCount = EightObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree }), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission39Description });
+                MissionNumber = Mission39Number,
+                ObjectiveCardCount = EightObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission39Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission40Number, ObjectiveCardCount = EightObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.OrderOne, ObjectiveTokenType.OrderTwo,
-                    ObjectiveTokenType.OrderThree }), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission40Description });
+                MissionNumber = Mission40Number,
+                ObjectiveCardCount = EightObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.OrderOne,
+                    ObjectiveTokenType.OrderTwo,
+                    ObjectiveTokenType.OrderThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission40Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission41Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission41Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M41_SelectedPlayerWinsOnlyFirstAndLastTrickWithoutSpecialCard,
-                Description = Mission41Description });
+                Description = Mission41Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission42Number, ObjectiveCardCount = NineObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission42Description });
+                MissionNumber = Mission42Number,
+                ObjectiveCardCount = NineObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission42Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission43Number, ObjectiveCardCount = NineObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission43Description });
+                MissionNumber = Mission43Number,
+                ObjectiveCardCount = NineObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission43Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission44Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission44Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M44_SpecialCardsWinTricksInAscendingOrder,
-                Description = Mission44Description });
+                Description = Mission44Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission45Number, ObjectiveCardCount = NineObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree }), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission45Description });
+                MissionNumber = Mission45Number,
+                ObjectiveCardCount = NineObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission45Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission46Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission46Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M46_SeatLeftOfHeartNineWinsAllHearts,
-                Description = Mission46Description });
+                Description = Mission46Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission47Number, ObjectiveCardCount = TenObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
-                SpecialRule = SpecialMissionRuleType.None, Description = Mission47Description });
+                MissionNumber = Mission47Number,
+                ObjectiveCardCount = TenObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
+                SpecialRule = SpecialMissionRuleType.None,
+                Description = Mission47Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission48Number, ObjectiveCardCount = ThreeObjectivesCount,
+                MissionNumber = Mission48Number,
+                ObjectiveCardCount = ThreeObjectivesCount,
                 Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.Omega }),
                 CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M48_OmegaObjectiveCompletedInLastTrick,
-                Description = Mission48Description });
+                Description = Mission48Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission49Number, ObjectiveCardCount = TenObjectivesCount,
-                Tokens = Array.AsReadOnly(new[] { ObjectiveTokenType.ArrowOne, ObjectiveTokenType.ArrowTwo,
-                    ObjectiveTokenType.ArrowThree }), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission49Number,
+                ObjectiveCardCount = TenObjectivesCount,
+                Tokens = Array.AsReadOnly(new[]
+                {
+                    ObjectiveTokenType.ArrowOne,
+                    ObjectiveTokenType.ArrowTwo,
+                    ObjectiveTokenType.ArrowThree
+                }),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.None,
-                Description = Mission49Description });
+                Description = Mission49Description
+            });
             RegisterMission(missions, new MissionDefinition
             {
-                MissionNumber = Mission50Number, ObjectiveCardCount = ZeroObjectivesCount,
-                Tokens = Array.Empty<ObjectiveTokenType>(), CommunicationRule = CommunicationRuleType.Standard,
+                MissionNumber = Mission50Number,
+                ObjectiveCardCount = ZeroObjectivesCount,
+                Tokens = Array.Empty<ObjectiveTokenType>(),
+                CommunicationRule = CommunicationRuleType.Standard,
                 SpecialRule = SpecialMissionRuleType.M50_SplitTrickWinsDistribution,
-                Description = Mission50Description });
+                Description = Mission50Description
+            });
 
             return missions;
         }

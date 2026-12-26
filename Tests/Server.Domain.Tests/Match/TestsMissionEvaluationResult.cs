@@ -19,8 +19,8 @@ namespace Server.Domain.Tests.Match
         {
             List<MissionObjective> objectives = CreateObjectives();
 
-            MissionEvaluationResult result = MissionEvaluationResult.Success(objectives,
-                MissionFailureReasons.MissionSuccessMessage);
+            MissionEvaluationResult result = MissionEvaluationResult.CreateSuccess(objectives,
+                MissionFailureReasonCatalog.MissionSuccessMessage);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }
@@ -30,8 +30,8 @@ namespace Server.Domain.Tests.Match
         {
             List<MissionObjective> objectives = CreateObjectives();
 
-            MissionEvaluationResult result = MissionEvaluationResult.Success(objectives,
-                MissionFailureReasons.MissionSuccessMessage);
+            MissionEvaluationResult result = MissionEvaluationResult.CreateSuccess(objectives,
+                MissionFailureReasonCatalog.MissionSuccessMessage);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.None));
         }
@@ -41,10 +41,10 @@ namespace Server.Domain.Tests.Match
         {
             List<MissionObjective> objectives = CreateObjectives();
 
-            MissionEvaluationResult result = MissionEvaluationResult.Success(objectives,
-                MissionFailureReasons.MissionSuccessMessage);
+            MissionEvaluationResult result = MissionEvaluationResult.CreateSuccess(objectives,
+                MissionFailureReasonCatalog.MissionSuccessMessage);
 
-            Assert.That(result.Message, Is.EqualTo(MissionFailureReasons.MissionSuccessMessage));
+            Assert.That(result.Message, Is.EqualTo(MissionFailureReasonCatalog.MissionSuccessMessage));
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace Server.Domain.Tests.Match
         {
             List<MissionObjective> objectives = CreateObjectives();
 
-            MissionEvaluationResult result = MissionEvaluationResult.Success(objectives);
+            MissionEvaluationResult result = MissionEvaluationResult.CreateSuccess(objectives);
             objectives.Add(new MissionObjective { CardId = SecondObjectiveCardId });
 
             Assert.That(result.UpdatedObjectives.Count, Is.EqualTo(SingleObjectiveCount));
@@ -63,7 +63,7 @@ namespace Server.Domain.Tests.Match
         {
             List<MissionObjective> objectives = CreateObjectives();
 
-            MissionEvaluationResult result = MissionEvaluationResult.InProgress(objectives, InProgressMessage);
+            MissionEvaluationResult result = MissionEvaluationResult.CreateInProgress(objectives, InProgressMessage);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.InProgress));
         }
@@ -73,7 +73,7 @@ namespace Server.Domain.Tests.Match
         {
             List<MissionObjective> objectives = CreateObjectives();
 
-            MissionEvaluationResult result = MissionEvaluationResult.InProgress(objectives, InProgressMessage);
+            MissionEvaluationResult result = MissionEvaluationResult.CreateInProgress(objectives, InProgressMessage);
 
             Assert.That(result.Message, Is.EqualTo(InProgressMessage));
         }
@@ -84,7 +84,7 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> objectives = CreateObjectives();
 
             MissionEvaluationResult result = MissionEvaluationResult.Fail(objectives,
-                MissionFailureReasons.ObjectiveCapturedByWrongSeat);
+                MissionFailureReasonCatalog.ObjectiveCapturedByWrongSeat);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Failed));
         }
@@ -95,47 +95,48 @@ namespace Server.Domain.Tests.Match
             List<MissionObjective> objectives = CreateObjectives();
 
             MissionEvaluationResult result = MissionEvaluationResult.Fail(objectives,
-                MissionFailureReasons.ObjectiveCapturedByWrongSeat);
+                MissionFailureReasonCatalog.ObjectiveCapturedByWrongSeat);
 
-            Assert.That(result.Message, Is.EqualTo(MissionFailureReasons.ObjectiveCapturedByWrongSeat));
+            Assert.That(result.Message, Is.EqualTo(MissionFailureReasonCatalog.ObjectiveCapturedByWrongSeat));
         }
 
-        [TestCase(MissionFailureReasons.ObjectiveCapturedByWrongSeat,
+        [TestCase(MissionFailureReasonCatalog.ObjectiveCapturedByWrongSeat,
             MissionEvaluationFailureCode.ObjectiveCapturedByWrongSeat)]
-        [TestCase(MissionFailureReasons.PrecedingOrderTokenNotCompleted,
+        [TestCase(MissionFailureReasonCatalog.PrecedingOrderTokenNotCompleted,
             MissionEvaluationFailureCode.PrecedingOrderTokenNotCompleted)]
-        [TestCase(MissionFailureReasons.PrecedingArrowTokenNotCompleted,
+        [TestCase(MissionFailureReasonCatalog.PrecedingArrowTokenNotCompleted,
             MissionEvaluationFailureCode.PrecedingArrowTokenNotCompleted)]
-        [TestCase(MissionFailureReasons.OmegaObjectiveNotCompletedLast,
+        [TestCase(MissionFailureReasonCatalog.OmegaObjectiveNotCompletedLast,
             MissionEvaluationFailureCode.OmegaObjectiveNotCompletedLast)]
-        [TestCase(MissionFailureReasons.ObjectivesIncompleteAtMissionEnd,
+        [TestCase(MissionFailureReasonCatalog.ObjectivesIncompleteAtMissionEnd,
             MissionEvaluationFailureCode.ObjectivesIncompleteAtMissionEnd)]
-        [TestCase(MissionFailureReasons.Mission48OmegaNotInLastTrick,
+        [TestCase(MissionFailureReasonCatalog.Mission48OmegaNotInLastTrick,
             MissionEvaluationFailureCode.Mission48OmegaNotInLastTrick)]
-        [TestCase(MissionFailureReasons.Mission48PendingNonOmegaBeforeLastTrick,
+        [TestCase(MissionFailureReasonCatalog.Mission48PendingNonOmegaBeforeLastTrick,
             MissionEvaluationFailureCode.Mission48PendingNonOmegaBeforeLastTrick)]
-        [TestCase(MissionFailureReasons.Mission05AllPlayersWonTrick,
+        [TestCase(MissionFailureReasonCatalog.Mission05AllPlayersWonTrick,
             MissionEvaluationFailureCode.AllParticipantsWonAtLeastOneTrick)]
-        [TestCase(MissionFailureReasons.Mission09NoTrickWonWithOne,
+        [TestCase(MissionFailureReasonCatalog.Mission09NoTrickWonWithOne,
             MissionEvaluationFailureCode.NormalOneDidNotWinTrick)]
-        [TestCase(MissionFailureReasons.Mission13SpecialCardLostTrick,
+        [TestCase(MissionFailureReasonCatalog.Mission13SpecialCardLostTrick,
             MissionEvaluationFailureCode.SpecialCardLostTrick)]
-        [TestCase(MissionFailureReasons.Mission16TrickWonWithNine, MissionEvaluationFailureCode.NormalNineWonTrick)]
-        [TestCase(MissionFailureReasons.Mission26LessTwoTricksWonWithOne,
+        [TestCase(MissionFailureReasonCatalog.Mission16TrickWonWithNine,
+            MissionEvaluationFailureCode.NormalNineWonTrick)]
+        [TestCase(MissionFailureReasonCatalog.Mission26LessTwoTricksWonWithOne,
             MissionEvaluationFailureCode.InsufficientNormalOneWinningTricks)]
-        [TestCase(MissionFailureReasons.Mission29TrickDifferenceExceeded,
+        [TestCase(MissionFailureReasonCatalog.Mission29TrickDifferenceExceeded,
             MissionEvaluationFailureCode.WonTrickDifferenceExceeded)]
-        [TestCase(MissionFailureReasons.Mission33RoleUnassigned,
+        [TestCase(MissionFailureReasonCatalog.Mission33RoleUnassigned,
             MissionEvaluationFailureCode.SingleTrickWinnerUnassigned)]
-        [TestCase(MissionFailureReasons.Mission34CaptainDidNotWinFirstTrick,
+        [TestCase(MissionFailureReasonCatalog.Mission34CaptainDidNotWinFirstTrick,
             MissionEvaluationFailureCode.CaptainDidNotWinFirstTrick)]
-        [TestCase(MissionFailureReasons.Mission41RoleUnassigned,
+        [TestCase(MissionFailureReasonCatalog.Mission41RoleUnassigned,
             MissionEvaluationFailureCode.FirstAndLastWinnerUnassigned)]
-        [TestCase(MissionFailureReasons.Mission44SpecialOrderViolated,
+        [TestCase(MissionFailureReasonCatalog.Mission44SpecialOrderViolated,
             MissionEvaluationFailureCode.SpecialCardWinningOrderViolated)]
-        [TestCase(MissionFailureReasons.Mission46HeartNineUnidentified,
+        [TestCase(MissionFailureReasonCatalog.Mission46HeartNineUnidentified,
             MissionEvaluationFailureCode.HeartNineOwnerUnidentified)]
-        [TestCase(MissionFailureReasons.Mission50RolesUnassigned,
+        [TestCase(MissionFailureReasonCatalog.Mission50RolesUnassigned,
             MissionEvaluationFailureCode.TrickDistributionUnassigned)]
         public void Fail_KnownFailureReason_MapsExpectedFailureCode(string reason,
             MissionEvaluationFailureCode expectedCode)

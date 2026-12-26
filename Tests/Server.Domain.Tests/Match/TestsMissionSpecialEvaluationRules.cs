@@ -57,7 +57,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission33, FirstTrickNumber, CreatePlay(
                 SeatZero, DiamondFiveCardId, FirstPlayOrder));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.SingleTrickWinnerUnassigned));
         }
@@ -70,7 +70,7 @@ namespace Server.Domain.Tests.Match
                 SeatOne, SpecialSpadeCardId, FirstPlayOrder), roles, CreateThreeSeatTricks(ZeroCount, OneCount,
                 ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode,
                 Is.EqualTo(MissionEvaluationFailureCode.SelectedParticipantWonWithSpecialCard));
@@ -84,7 +84,7 @@ namespace Server.Domain.Tests.Match
                 SeatOne, DiamondFiveCardId, FirstPlayOrder), roles, CreateThreeSeatTricks(OneCount, TwoCount,
                 OneCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode,
                 Is.EqualTo(MissionEvaluationFailureCode.SelectedParticipantWonMultipleTricks));
@@ -98,7 +98,7 @@ namespace Server.Domain.Tests.Match
                 SeatZero, DiamondFiveCardId, FirstPlayOrder), roles, CreateThreeSeatTricks(TwoCount, ZeroCount,
                 TwoCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode,
                 Is.EqualTo(MissionEvaluationFailureCode.SelectedParticipantDidNotWinExactlyOneTrick));
@@ -112,7 +112,7 @@ namespace Server.Domain.Tests.Match
                 SeatZero, DiamondFiveCardId, FirstPlayOrder), roles, CreateThreeSeatTricks(TwoCount, OneCount,
                 TwoCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }
@@ -124,7 +124,7 @@ namespace Server.Domain.Tests.Match
                 SeatOne, DiamondFiveCardId, FirstPlayOrder), null, CreateThreeSeatTricks(ZeroCount, OneCount,
                 ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.CaptainDidNotWinFirstTrick));
         }
@@ -136,7 +136,7 @@ namespace Server.Domain.Tests.Match
                 SeatOne, DiamondFiveCardId, FirstPlayOrder), null, CreateThreeSeatTricks(TwoCount, TwoCount,
                 OneCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.CaptainDidNotWinLastTrick));
         }
@@ -148,7 +148,7 @@ namespace Server.Domain.Tests.Match
                 SeatZero, DiamondFiveCardId, FirstPlayOrder), null, CreateThreeSeatTricks(ThreeCount, OneCount,
                 ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.WonTrickDifferenceExceeded));
         }
@@ -160,7 +160,7 @@ namespace Server.Domain.Tests.Match
                 SeatZero, DiamondFiveCardId, FirstPlayOrder), null, CreateThreeSeatTricks(TwoCount, OneCount,
                 OneCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }
@@ -171,7 +171,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, FirstTrickNumber, CreatePlay(
                 SeatOne, DiamondFiveCardId, FirstPlayOrder));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.FirstAndLastWinnerUnassigned));
         }
@@ -183,7 +183,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, FirstTrickNumber, CreatePlay(
                 SeatZero, DiamondFiveCardId, FirstPlayOrder), roles);
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.FirstTrickWonByWrongParticipant));
         }
@@ -195,7 +195,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, FirstTrickNumber, CreatePlay(
                 SeatOne, SpecialSpadeCardId, FirstPlayOrder), roles);
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.FirstTrickWonWithSpecialCard));
         }
@@ -207,7 +207,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, FifthTrickNumber, CreatePlay(
                 SeatOne, DiamondFiveCardId, FirstPlayOrder), roles);
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode,
                 Is.EqualTo(MissionEvaluationFailureCode.IntermediateTrickWonBySelectedParticipant));
@@ -220,7 +220,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, LastThreePlayerTrick, CreatePlay(
                 SeatZero, DiamondFiveCardId, FirstPlayOrder), roles);
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.LastTrickWonByWrongParticipant));
         }
@@ -232,7 +232,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, LastThreePlayerTrick, CreatePlay(
                 SeatOne, SpecialSpadeCardId, FirstPlayOrder), roles);
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.LastTrickWonWithSpecialCard));
         }
@@ -244,7 +244,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission41, LastThreePlayerTrick, CreatePlay(
                 SeatOne, DiamondFiveCardId, FirstPlayOrder), roles);
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }
@@ -255,7 +255,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission44, FirstTrickNumber, CreatePlay(
                 SeatZero, SpecialClubCardId, FirstPlayOrder)) with { SpecialCardsWonSoFar = Array.Empty<Card>() };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.SpecialCardWinningOrderViolated));
         }
@@ -272,7 +272,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission44, FifthTrickNumber, CreatePlay(
                 SeatZero, SpecialSpadeCardId, FirstPlayOrder)) with { SpecialCardsWonSoFar = priorSpecials };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }
@@ -284,7 +284,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission44, PenultimateThreePlayerTrick,
                 CreatePlay(SeatZero, DiamondFiveCardId, FirstPlayOrder)) with { SpecialCardsWonSoFar = priorSpecials };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode,
                 Is.EqualTo(MissionEvaluationFailureCode.SpecialCardsDidNotWinAllRequiredTricks));
@@ -296,7 +296,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission46, FirstTrickNumber, CreatePlay(
                 SeatZero, DiamondFiveCardId, FirstPlayOrder)) with { HeartNineOwnerSeat = null };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.HeartNineOwnerUnidentified));
         }
@@ -307,7 +307,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission46, FirstTrickNumber, CreatePlay(
                 SeatZero, DiamondFiveCardId, FirstPlayOrder)) with { HeartNineOwnerSeat = OutOfRangeSeat };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.HeartNineOwnerUnidentified));
         }
@@ -320,7 +320,7 @@ namespace Server.Domain.Tests.Match
             MissionEvaluationContext context = CreateThreePlayerContext(Mission46, FirstTrickNumber, winningPlay,
                 completedPlays: new[] { winningPlay, heartPlay }) with { HeartNineOwnerSeat = SeatZero };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.HeartCapturedByWrongParticipant));
         }
@@ -335,7 +335,7 @@ namespace Server.Domain.Tests.Match
                 CapturedHeartCardCount = EightHeartsCount
             };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.HeartCardsNotAllCaptured));
         }
@@ -350,7 +350,7 @@ namespace Server.Domain.Tests.Match
                 CapturedHeartCardCount = AllNineHeartsCount
             };
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }
@@ -362,7 +362,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), MissionRoleConfiguration.Default, CreateFourSeatTricks(OneCount,
                 ZeroCount, ZeroCount, ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.TrickDistributionUnassigned));
         }
@@ -374,7 +374,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), CreateMission50Roles(), CreateFourSeatTricks(ThreeCount, ZeroCount,
                 OneCount, ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode,
                 Is.EqualTo(MissionEvaluationFailureCode.InitialTricksWonByWrongParticipant));
@@ -387,7 +387,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), CreateMission50Roles(), CreateFourSeatTricks(FourCount, ZeroCount,
                 ZeroCount, ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.InitialTrickWinnerWonExtra));
         }
@@ -399,7 +399,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), CreateMission50Roles(), CreateFourSeatTricks(FourCount, OneCount,
                 ZeroCount, ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.FinalTrickWinnerWonEarly));
         }
@@ -411,7 +411,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), CreateMission50Roles(), CreateFourSeatTricks(FourCount, ZeroCount,
                 ThreeCount, ThreeCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.FinalTrickWonByWrongParticipant));
         }
@@ -423,7 +423,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), CreateMission50Roles(), CreateFourSeatTricks(FourCount, ZeroCount,
                 FourCount, ZeroCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.FailureCode, Is.EqualTo(MissionEvaluationFailureCode.RemainingParticipantWonNoTrick));
         }
@@ -435,7 +435,7 @@ namespace Server.Domain.Tests.Match
                 DiamondFiveCardId, FirstPlayOrder), CreateMission50Roles(), CreateFourSeatTricks(FourCount, OneCount,
                 ThreeCount, TwoCount));
 
-            MissionEvaluationResult result = MissionEvaluationRules.EvaluateCompletedTrick(context);
+            MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
             Assert.That(result.OverallStatus, Is.EqualTo(MissionAttemptStatus.Succeeded));
         }

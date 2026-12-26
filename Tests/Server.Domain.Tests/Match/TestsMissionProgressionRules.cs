@@ -9,16 +9,16 @@ namespace Server.Domain.Tests
     public sealed class TestsMissionProgressionRules
     {
         private const int ZeroMission = 0;
-        private const int MissionOne = MissionProgressionRules.MinimumMissionNumber;
+        private const int MissionOne = MissionProgressionPolicy.MinimumMissionNumber;
         private const int MissionTwo = 2;
         private const int MissionFive = 5;
         private const int MissionFortyNine = 49;
-        private const int MissionFifty = MissionProgressionRules.MaximumMissionNumber;
+        private const int MissionFifty = MissionProgressionPolicy.MaximumMissionNumber;
         private const int ExceededTargetMission = 60;
 
         private const int NegativeAttempt = -1;
         private const int ZeroAttempt = 0;
-        private const int InitialAttempt = MissionProgressionRules.InitialAttemptNumber;
+        private const int InitialAttempt = MissionProgressionPolicy.InitialAttemptNumber;
         private const int SecondAttempt = 2;
         private const int FifthAttempt = 5;
         private const int SixthAttempt = 6;
@@ -43,7 +43,7 @@ namespace Server.Domain.Tests
         {
             int mission = currentMissionNumber;
 
-            bool canAdvance = MissionProgressionRules.CanAdvanceToNextMission(mission, targetMissionCount);
+            bool canAdvance = MissionProgressionPolicy.CanAdvanceToNextMission(mission, targetMissionCount);
 
             Assert.That(canAdvance, Is.True);
         }
@@ -57,7 +57,7 @@ namespace Server.Domain.Tests
         {
             int mission = currentMissionNumber;
 
-            bool canAdvance = MissionProgressionRules.CanAdvanceToNextMission(mission, targetMissionCount);
+            bool canAdvance = MissionProgressionPolicy.CanAdvanceToNextMission(mission, targetMissionCount);
 
             Assert.That(canAdvance, Is.False);
         }
@@ -67,7 +67,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyCollection<byte> currentVotes = null;
 
-            IReadOnlyCollection<byte> updatedVotes = MissionProgressionRules.RegisterVote(currentVotes,
+            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes,
                 SeatOne, ThreePlayers);
 
             Assert.That(updatedVotes, Is.EquivalentTo(new[] { SeatOne }));
@@ -78,7 +78,7 @@ namespace Server.Domain.Tests
         {
             byte[] currentVotes = { SeatZero };
 
-            IReadOnlyCollection<byte> updatedVotes = MissionProgressionRules.RegisterVote(currentVotes,
+            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes,
                 SeatOne, ThreePlayers);
 
             Assert.That(updatedVotes, Is.EquivalentTo(new[] { SeatZero, SeatOne }));
@@ -89,7 +89,7 @@ namespace Server.Domain.Tests
         {
             byte[] currentVotes = { SeatZero, SeatOne };
 
-            IReadOnlyCollection<byte> updatedVotes = MissionProgressionRules.RegisterVote(currentVotes,
+            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes,
                 SeatOne, ThreePlayers);
 
             Assert.That(updatedVotes.Count, Is.EqualTo(TwoVotesCount));
@@ -100,7 +100,7 @@ namespace Server.Domain.Tests
         {
             List<byte> currentVotes = new List<byte> { SeatZero };
 
-            MissionProgressionRules.RegisterVote(currentVotes, SeatOne, ThreePlayers);
+            MissionProgressionPolicy.RegisterVote(currentVotes, SeatOne, ThreePlayers);
 
             Assert.That(currentVotes.Count, Is.EqualTo(SingleVoteCount));
         }
@@ -110,7 +110,7 @@ namespace Server.Domain.Tests
         {
             byte[] votes = { SeatZero, SeatOne, SeatTwo };
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, ThreePlayers);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, ThreePlayers);
 
             Assert.That(isUnanimous, Is.True);
         }
@@ -120,7 +120,7 @@ namespace Server.Domain.Tests
         {
             byte[] votes = { SeatZero, SeatOne, SeatTwo, SeatThree };
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, FourPlayers);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, FourPlayers);
 
             Assert.That(isUnanimous, Is.True);
         }
@@ -130,7 +130,7 @@ namespace Server.Domain.Tests
         {
             IReadOnlyCollection<byte> votes = null;
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, ThreePlayers);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, ThreePlayers);
 
             Assert.That(isUnanimous, Is.False);
         }
@@ -141,7 +141,7 @@ namespace Server.Domain.Tests
         {
             byte[] votes = { SeatZero, SeatOne };
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, playerCount);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, playerCount);
 
             Assert.That(isUnanimous, Is.False);
         }
@@ -151,7 +151,7 @@ namespace Server.Domain.Tests
         {
             byte[] votes = { SeatZero, SeatOne };
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, ThreePlayers);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, ThreePlayers);
 
             Assert.That(isUnanimous, Is.False);
         }
@@ -161,7 +161,7 @@ namespace Server.Domain.Tests
         {
             byte[] votes = { SeatZero, SeatZero, SeatOne };
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, ThreePlayers);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, ThreePlayers);
 
             Assert.That(isUnanimous, Is.False);
         }
@@ -171,7 +171,7 @@ namespace Server.Domain.Tests
         {
             byte[] votes = { SeatZero, SeatOne, SeatThree };
 
-            bool isUnanimous = MissionProgressionRules.IsVoteUnanimous(votes, ThreePlayers);
+            bool isUnanimous = MissionProgressionPolicy.IsVoteUnanimous(votes, ThreePlayers);
 
             Assert.That(isUnanimous, Is.False);
         }
@@ -186,7 +186,7 @@ namespace Server.Domain.Tests
         {
             int currentMission = missionNumber;
 
-            int nextMission = MissionProgressionRules.AdvanceToNextMission(currentMission, targetMissionCount);
+            int nextMission = MissionProgressionPolicy.AdvanceToNextMission(currentMission, targetMissionCount);
 
             Assert.That(nextMission, Is.EqualTo(expectedNextMission));
         }
@@ -197,7 +197,7 @@ namespace Server.Domain.Tests
         {
             int attemptNumber = currentAttempt;
 
-            int nextAttempt = MissionProgressionRules.RestartAttempt(attemptNumber);
+            int nextAttempt = MissionProgressionPolicy.RestartAttempt(attemptNumber);
 
             Assert.That(nextAttempt, Is.EqualTo(expectedAttempt));
         }
@@ -209,7 +209,7 @@ namespace Server.Domain.Tests
         {
             int invalidAttempt = attemptNumber;
 
-            TestDelegate restartAttempt = () => MissionProgressionRules.RestartAttempt(invalidAttempt);
+            TestDelegate restartAttempt = () => MissionProgressionPolicy.RestartAttempt(invalidAttempt);
 
             Assert.That(restartAttempt, Throws.TypeOf<ArgumentOutOfRangeException>());
         }

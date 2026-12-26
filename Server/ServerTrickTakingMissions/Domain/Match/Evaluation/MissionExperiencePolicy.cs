@@ -5,7 +5,7 @@ namespace Domain
     /// <summary>
     /// Defines pure domain rules for mission experience rewards and level progression thresholds.
     /// </summary>
-    public static class MissionExperienceRules
+    public static class MissionExperiencePolicy
     {
         public const int BaseMissionXp = 100;
         public const int MissionNumberStepXp = 10;
@@ -23,7 +23,7 @@ namespace Domain
         /// <returns>The base experience points for the specified mission.</returns>
         public static int CalculateBaseMissionXp(int missionNumber)
         {
-            int missionOffset = missionNumber - MissionProgressionRules.MinimumMissionNumber;
+            int missionOffset = missionNumber - MissionProgressionPolicy.MinimumMissionNumber;
             return BaseMissionXp + (missionOffset * MissionNumberStepXp);
         }
 
@@ -32,11 +32,13 @@ namespace Domain
         /// </summary>
         /// <param name="missionNumber">The completed mission number (1 through 50).</param>
         /// <param name="attemptNumber">The total attempts taken, including distress signal penalties.</param>
-        /// <returns>The final experience points awarded per eligible participant, clamped at the minimum floor.</returns>
+        /// <returns>
+        /// The final experience points awarded per eligible participant, clamped at the minimum floor.
+        /// </returns>
         public static int CalculateMissionXp(int missionNumber, int attemptNumber)
         {
             int baseXp = CalculateBaseMissionXp(missionNumber);
-            long extraAttempts = (long)attemptNumber - MissionProgressionRules.InitialAttemptNumber;
+            long extraAttempts = (long)attemptNumber - MissionProgressionPolicy.InitialAttemptNumber;
             long adjustedXp = baseXp - (extraAttempts * AttemptPenaltyXp);
             int finalXp = adjustedXp <= MinimumMissionXp ? MinimumMissionXp : (int)adjustedXp;
 

@@ -17,7 +17,7 @@ namespace Application.UseCases
             if (hasSucceeded)
             {
                 transitionAction = MissionTransitionAction.AdvanceToNextMission;
-                destinationMissionNumber = MissionProgressionRules.AdvanceToNextMission(currentMissionNumber,
+                destinationMissionNumber = MissionProgressionPolicy.AdvanceToNextMission(currentMissionNumber,
                     matchState.TargetMissionCount);
                 if (destinationMissionNumber == currentMissionNumber)
                 {

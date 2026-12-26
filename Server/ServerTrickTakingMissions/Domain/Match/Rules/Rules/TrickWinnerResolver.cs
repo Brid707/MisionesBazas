@@ -6,8 +6,16 @@ using TrickTakingMissions.Rules.Rules;
 
 namespace Domain
 {
-    public static class TrickWinnerRules
+    /// <summary>
+    /// Determines the winning play of a completed trick according to lead suit and special card hierarchy rules.
+    /// </summary>
+    public static class TrickWinnerResolver
     {
+        /// <summary>
+        /// Resolves the winning card play among all plays submitted in the current trick.
+        /// </summary>
+        /// <param name="trickPlays">The ordered plays submitted during the trick.</param>
+        /// <returns>The <see cref="TrickCardPlay"/> that won the trick.</returns>
         public static TrickCardPlay DetermineTrickWinner(IReadOnlyList<TrickCardPlay> trickPlays)
         {
             TrickCardPlay leadPlay = LeadCardResolver.GetLeadPlay(trickPlays);

@@ -21,6 +21,6 @@ namespace Domain
 
         public IReadOnlyList<IReadOnlyList<Card>> HandsBySeat { get; init; }
 
-        public IReadOnlyDictionary<byte, Card> SelectedPassCardBySeat { get; init; }
+        public IReadOnlyDictionary<byte, Card> SelectedPassCardsBySeat { get; init; }
     }
 }

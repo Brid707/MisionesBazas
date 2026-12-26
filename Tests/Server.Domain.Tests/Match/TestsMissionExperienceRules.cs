@@ -6,17 +6,17 @@ namespace Server.Domain.Tests.Match
     [TestFixture]
     public sealed class TestsMissionExperienceRules
     {
-        private const int MissionOne = MissionProgressionRules.MinimumMissionNumber;
+        private const int MissionOne = MissionProgressionPolicy.MinimumMissionNumber;
         private const int MissionTwo = 2;
         private const int MissionTen = 10;
-        private const int MissionFifty = MissionProgressionRules.MaximumMissionNumber;
+        private const int MissionFifty = MissionProgressionPolicy.MaximumMissionNumber;
 
-        private const int ExpectedMissionOneBaseXp = MissionExperienceRules.BaseMissionXp;
+        private const int ExpectedMissionOneBaseXp = MissionExperiencePolicy.BaseMissionXp;
         private const int ExpectedMissionTwoBaseXp = 110;
         private const int ExpectedMissionTenBaseXp = 190;
         private const int ExpectedMissionFiftyBaseXp = 590;
 
-        private const int FirstAttempt = MissionProgressionRules.InitialAttemptNumber;
+        private const int FirstAttempt = MissionProgressionPolicy.InitialAttemptNumber;
         private const int SecondAttempt = 2;
         private const int FourthAttempt = 4;
         private const int FifthAttempt = 5;
@@ -27,7 +27,7 @@ namespace Server.Domain.Tests.Match
 
         private const long ZeroTotalXp = 0;
         private const long OneXpBeforeLevelTwo = 1999;
-        private const long ExactLevelTwoXp = MissionExperienceRules.XpPerLevel;
+        private const long ExactLevelTwoXp = MissionExperiencePolicy.XpPerLevel;
         private const long MidLevelThreeXp = 4500;
 
         private const int LevelOne = 1;
@@ -46,7 +46,7 @@ namespace Server.Domain.Tests.Match
         {
             int evaluatedMission = missionNumber;
 
-            int baseXp = MissionExperienceRules.CalculateBaseMissionXp(evaluatedMission);
+            int baseXp = MissionExperiencePolicy.CalculateBaseMissionXp(evaluatedMission);
 
             Assert.That(baseXp, Is.EqualTo(expectedBaseXp));
         }
@@ -60,7 +60,7 @@ namespace Server.Domain.Tests.Match
         {
             int evaluatedMission = missionNumber;
 
-            int awardedXp = MissionExperienceRules.CalculateMissionXp(evaluatedMission, attemptNumber);
+            int awardedXp = MissionExperiencePolicy.CalculateMissionXp(evaluatedMission, attemptNumber);
 
             Assert.That(awardedXp, Is.EqualTo(expectedXp));
         }
@@ -73,9 +73,9 @@ namespace Server.Domain.Tests.Match
         {
             int evaluatedMission = missionNumber;
 
-            int awardedXp = MissionExperienceRules.CalculateMissionXp(evaluatedMission, attemptNumber);
+            int awardedXp = MissionExperiencePolicy.CalculateMissionXp(evaluatedMission, attemptNumber);
 
-            Assert.That(awardedXp, Is.EqualTo(MissionExperienceRules.MinimumMissionXp));
+            Assert.That(awardedXp, Is.EqualTo(MissionExperiencePolicy.MinimumMissionXp));
         }
 
         [TestCase(ZeroTotalXp, LevelOne)]
@@ -87,7 +87,7 @@ namespace Server.Domain.Tests.Match
         {
             long accumulatedXp = totalXp;
 
-            PlayerLevelProgress progress = MissionExperienceRules.CalculateLevelProgress(accumulatedXp);
+            PlayerLevelProgress progress = MissionExperiencePolicy.CalculateLevelProgress(accumulatedXp);
 
             Assert.That(progress.Level, Is.EqualTo(expectedLevel));
         }
@@ -100,7 +100,7 @@ namespace Server.Domain.Tests.Match
         {
             long accumulatedXp = totalXp;
 
-            PlayerLevelProgress progress = MissionExperienceRules.CalculateLevelProgress(accumulatedXp);
+            PlayerLevelProgress progress = MissionExperiencePolicy.CalculateLevelProgress(accumulatedXp);
 
             Assert.That(progress.XpInLevel, Is.EqualTo(expectedXpInLevel));
         }
@@ -113,7 +113,7 @@ namespace Server.Domain.Tests.Match
         {
             long accumulatedXp = totalXp;
 
-            PlayerLevelProgress progress = MissionExperienceRules.CalculateLevelProgress(accumulatedXp);
+            PlayerLevelProgress progress = MissionExperiencePolicy.CalculateLevelProgress(accumulatedXp);
 
             Assert.That(progress.RemainingXp, Is.EqualTo(expectedRemainingXp));
         }
@@ -123,7 +123,7 @@ namespace Server.Domain.Tests.Match
         {
             long accumulatedXp = MidLevelThreeXp;
 
-            PlayerLevelProgress progress = MissionExperienceRules.CalculateLevelProgress(accumulatedXp);
+            PlayerLevelProgress progress = MissionExperiencePolicy.CalculateLevelProgress(accumulatedXp);
 
             Assert.That(progress.TotalXp, Is.EqualTo(MidLevelThreeXp));
         }

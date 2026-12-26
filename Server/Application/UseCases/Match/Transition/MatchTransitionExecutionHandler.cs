@@ -183,8 +183,8 @@ namespace Application.UseCases
         private static int GetDestinationAttemptNumber(MatchState matchState)
         {
             return matchState.TransitionAction == MissionTransitionAction.AdvanceToNextMission
-                ? MissionProgressionRules.InitialAttemptNumber
-                : MissionProgressionRules.RestartAttempt(matchState.MissionAttempt.AttemptNumber);
+                ? MissionProgressionPolicy.InitialAttemptNumber
+                : MissionProgressionPolicy.RestartAttempt(matchState.MissionAttempt.AttemptNumber);
         }
 
         private static bool IsCurrentTransitionReservation(MatchState matchState, MissionTransitionWork transitionWork)

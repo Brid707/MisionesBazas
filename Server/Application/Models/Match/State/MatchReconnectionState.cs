@@ -99,7 +99,7 @@ namespace Application.Models
                 long earliestDeadline = _graceDeadlineMillisecondsByUserId.Values.Min();
                 long remainingMilliseconds = Math.Max(0L, earliestDeadline - currentTimestampMilliseconds);
                 int computedSeconds = (int)Math.Ceiling(remainingMilliseconds / 1000.0);
-                remainingSeconds = Math.Min(DisconnectionPolicyRules.ReconnectionGracePeriodSeconds, computedSeconds);
+                remainingSeconds = Math.Min(DisconnectionPolicy.ReconnectionGracePeriodSeconds, computedSeconds);
             }
 
             return remainingSeconds;

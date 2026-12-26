@@ -44,11 +44,11 @@ namespace Server.Application.Tests.Match
         private const long SilentToleranceMilliseconds =
             MissionTransitionPolicy.PresenceLeaseSeconds * MillisecondsPerSecond;
         private const long GracePeriodMilliseconds =
-            DisconnectionPolicyRules.ReconnectionGracePeriodSeconds * MillisecondsPerSecond;
+            DisconnectionPolicy.ReconnectionGracePeriodSeconds * MillisecondsPerSecond;
         private const int HalfDivisor = 2;
         private const long HalfGracePeriodMilliseconds = GracePeriodMilliseconds / HalfDivisor;
         private const int ExpectedHalfGraceRemainingSeconds =
-            DisconnectionPolicyRules.ReconnectionGracePeriodSeconds / HalfDivisor;
+            DisconnectionPolicy.ReconnectionGracePeriodSeconds / HalfDivisor;
         private const long InitialConnectionVersion = 1L;
 
         private const int DiamondOneCardId = 1;

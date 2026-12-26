@@ -214,17 +214,17 @@ namespace Application.UseCases
             {
                 rejection = MissionPreparationRejection.CaptainRequired;
             }
-            else if (MissionSetupRules.IsBlindObjectiveAssignmentRule(context.Definition.SpecialRule) &&
-                !MissionSetupRules.AreAllBlindResponsesRecorded(matchState.BlindResponsesBySeat,
+            else if (MissionSetupRuleSet.IsBlindObjectiveAssignmentRule(context.Definition.SpecialRule) &&
+                !MissionSetupRuleSet.AreAllBlindResponsesRecorded(matchState.BlindResponsesBySeat,
                     matchState.ParticipantUserIds.Length, (byte)matchState.MissionCaptainSeat))
             {
                 rejection = MissionPreparationRejection.ResponsesPending;
             }
-            else if (MissionSpecialPreparationRules.CanAssignRole(context))
+            else if (MissionSpecialPreparationPolicy.CanAssignRole(context))
             {
                 commit = matchState.CommitSpecialPreparation(request, participantUserId, new SpecialPreparationChange
                 {
-                    UpdatedAttempt = MissionSpecialPreparationRules.AssignRole(context),
+                    UpdatedAttempt = MissionSpecialPreparationPolicy.AssignRole(context),
                     ResponsesBySeat = matchState.BlindResponsesBySeat,
                     HasStageChanged = true
                 });
@@ -250,7 +250,7 @@ namespace Application.UseCases
         {
             byte seat = (byte)Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
             MissionPreparationRejection rejection = MissionPreparationRejection.InvalidSubmission;
-            bool isBlindMission = MissionSetupRules.IsBlindObjectiveAssignmentRule(
+            bool isBlindMission = MissionSetupRuleSet.IsBlindObjectiveAssignmentRule(
                 MissionCatalog.GetMission(matchState.MissionAttempt.MissionNumber).SpecialRule);
             if (isBlindMission && seat != matchState.MissionCaptainSeat)
             {
@@ -263,7 +263,7 @@ namespace Application.UseCases
                 Dictionary<byte, BlindObjectiveCapableResponse> responses = matchState.BlindResponsesBySeat
                     .ToDictionary(entry => entry.Key, entry => entry.Value);
                 responses.Add(seat, request.Response);
-                bool isComplete = MissionSetupRules.AreAllBlindResponsesRecorded(responses,
+                bool isComplete = MissionSetupRuleSet.AreAllBlindResponsesRecorded(responses,
                     matchState.ParticipantUserIds.Length, (byte)matchState.MissionCaptainSeat);
                 commit = matchState.CommitSpecialPreparation(request, participantUserId, new SpecialPreparationChange
                 {

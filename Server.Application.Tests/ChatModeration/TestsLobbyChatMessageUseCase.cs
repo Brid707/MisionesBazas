@@ -275,10 +275,8 @@ namespace Server.Application.Tests.ChatModeration
         [Test]
         public void ProcessChatMessage_ActiveTemporaryBan_ReturnsChatAccountBannedReason()
         {
-            _transactionContext.LoadAccountState(AccountUserId).Returns(new ChatAccountInfractionState
-            {
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(OneHourOffset)
-            });
+            _transactionContext.LoadAccountState(AccountUserId).Returns(
+                ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset)));
 
             LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
 
@@ -289,11 +287,9 @@ namespace Server.Application.Tests.ChatModeration
         [Test]
         public void ProcessChatMessage_ExpiredTemporaryBanWithCleanMessage_ResetsCycleAndAllowsPublication()
         {
-            _transactionContext.LoadAccountState(AccountUserId).Returns(new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = ChatInfractionRules.ChatInfractionPointThreshold,
-                ChatAccountBanEndsAtUtc = ReferenceUtc.AddHours(-OneHourOffset)
-            });
+            _transactionContext.LoadAccountState(AccountUserId).Returns(
+                new ChatAccountInfractionState(ChatInfractionRules.ChatInfractionPointThreshold)
+                    .RestoreBanState(false, ReferenceUtc.AddHours(-OneHourOffset)));
 
             LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
 
@@ -304,11 +300,8 @@ namespace Server.Application.Tests.ChatModeration
         public void ProcessChatMessage_MessageTriggeringPermanentBan_BlocksAccountEmail()
         {
             int blockedUserId = ZeroUserId;
-            _transactionContext.LoadAccountState(AccountUserId).Returns(new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = OnePointBelowThreshold,
-                PreviousTemporaryChatBanCount = ChatInfractionRules.TemporaryChatBanLimit
-            });
+            _transactionContext.LoadAccountState(AccountUserId).Returns(new ChatAccountInfractionState(
+                OnePointBelowThreshold, previousTemporaryChatBanCount: ChatInfractionRules.TemporaryChatBanLimit));
             _transactionContext.When(context => context.BlockAccountEmail(Arg.Any<int>()))
                 .Do(callInfo => blockedUserId = callInfo.Arg<int>());
 
@@ -320,11 +313,8 @@ namespace Server.Application.Tests.ChatModeration
         [Test]
         public void ProcessChatMessage_MessageTriggeringPermanentBan_ReturnsChatAccountBannedReason()
         {
-            _transactionContext.LoadAccountState(AccountUserId).Returns(new ChatAccountInfractionState
-            {
-                AccumulatedChatInfractionPoints = OnePointBelowThreshold,
-                PreviousTemporaryChatBanCount = ChatInfractionRules.TemporaryChatBanLimit
-            });
+            _transactionContext.LoadAccountState(AccountUserId).Returns(new ChatAccountInfractionState(
+                OnePointBelowThreshold, previousTemporaryChatBanCount: ChatInfractionRules.TemporaryChatBanLimit));
 
             LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ThreatMessage));
 

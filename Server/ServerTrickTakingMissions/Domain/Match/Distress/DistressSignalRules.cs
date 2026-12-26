@@ -25,16 +25,15 @@ namespace Domain
             bool canExecute = false;
 
             if (context is not null && AreTimingPrerequisitesMet(context) && context.HandsBySeat is not null &&
-                context.SelectedPassCardBySeat is not null)
+                context.SelectedPassCardsBySeat is not null)
             {
                 int playerCount = context.HandsBySeat.Count;
 
-                if (MatchPlayerCountRules.IsPlayerCountSupported(playerCount) &&
-                    context.SelectedPassCardBySeat.Count == playerCount)
+                if (MatchPlayerCountPolicy.IsPlayerCountSupported(playerCount) &&
+                    context.SelectedPassCardsBySeat.Count == playerCount)
                 {
-                    canExecute = Enumerable.Range(0,
-                        playerCount).All(seat => IsValidPassSelection(context.HandsBySeat[seat],
-                        context.SelectedPassCardBySeat, (byte)seat));
+                    canExecute = Enumerable.Range(0, playerCount).All(seat =>
+                        IsValidPassSelection(context.HandsBySeat[seat], context.SelectedPassCardsBySeat, (byte)seat));
                 }
             }
 
@@ -57,7 +56,7 @@ namespace Domain
 
             for (int seat = 0; seat < playerCount; seat++)
             {
-                Card passedCard = context.SelectedPassCardBySeat[(byte)seat];
+                Card passedCard = context.SelectedPassCardsBySeat[(byte)seat];
                 List<Card> remainingCards =
                     context.HandsBySeat[seat].Where(card => card.IdCard != passedCard.IdCard).ToList();
                 updatedHands.Add(remainingCards);
@@ -66,7 +65,7 @@ namespace Domain
             for (int senderSeat = 0; senderSeat < playerCount; senderSeat++)
             {
                 int receiverSeat = ResolveReceivingSeat(senderSeat, playerCount, context.AgreedDirection);
-                Card passedCard = context.SelectedPassCardBySeat[(byte)senderSeat];
+                Card passedCard = context.SelectedPassCardsBySeat[(byte)senderSeat];
                 updatedHands[receiverSeat].Add(passedCard);
             }
 

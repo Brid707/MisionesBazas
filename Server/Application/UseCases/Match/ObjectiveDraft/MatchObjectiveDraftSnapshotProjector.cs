@@ -87,7 +87,7 @@ namespace Application.UseCases
                 attempt.RoleConfig?.HasIdentifiedHeartNineOwner == true
                 ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
                     matchState,
-                    MissionSpecialPreparationRules.GetRequiredHeartCaptureSeat(
+                    MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(
                         attempt.RoleConfig, attempt.PlayerCount))
                 : null;
             snapshot.CanIdentifyHeartNineOwnership =

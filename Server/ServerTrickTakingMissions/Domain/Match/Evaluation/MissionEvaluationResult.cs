@@ -10,88 +10,89 @@ namespace Domain
     /// </summary>
     public sealed record MissionEvaluationResult
     {
-
         private static readonly IReadOnlyDictionary<string, MissionEvaluationFailureCode> FailureCodes =
             new Dictionary<string, MissionEvaluationFailureCode>
             {
-                { MissionFailureReasons.ObjectiveCapturedByWrongSeat,
+                { MissionFailureReasonCatalog.ObjectiveCapturedByWrongSeat,
                     MissionEvaluationFailureCode.ObjectiveCapturedByWrongSeat },
-                { MissionFailureReasons.MultipleOrderedTokensInSameTrick,
+                { MissionFailureReasonCatalog.MultipleOrderedTokensInSameTrick,
                     MissionEvaluationFailureCode.MultipleOrderedTokensInSameTrick },
-                { MissionFailureReasons.MultipleArrowTokensInSameTrick,
+                { MissionFailureReasonCatalog.MultipleArrowTokensInSameTrick,
                     MissionEvaluationFailureCode.MultipleArrowTokensInSameTrick },
-                { MissionFailureReasons.OmegaSimultaneousCompletion,
+                { MissionFailureReasonCatalog.OmegaSimultaneousCompletion,
                     MissionEvaluationFailureCode.OmegaSimultaneousCompletion },
-                { MissionFailureReasons.PrecedingOrderTokenNotCompleted,
+                { MissionFailureReasonCatalog.PrecedingOrderTokenNotCompleted,
                     MissionEvaluationFailureCode.PrecedingOrderTokenNotCompleted },
-                { MissionFailureReasons.PrecedingArrowTokenNotCompleted,
+                { MissionFailureReasonCatalog.PrecedingArrowTokenNotCompleted,
                     MissionEvaluationFailureCode.PrecedingArrowTokenNotCompleted },
-                { MissionFailureReasons.OmegaObjectiveNotCompletedLast,
+                { MissionFailureReasonCatalog.OmegaObjectiveNotCompletedLast,
                     MissionEvaluationFailureCode.OmegaObjectiveNotCompletedLast },
-                { MissionFailureReasons.ObjectivesIncompleteAtMissionEnd,
+                { MissionFailureReasonCatalog.ObjectivesIncompleteAtMissionEnd,
                     MissionEvaluationFailureCode.ObjectivesIncompleteAtMissionEnd },
-                { MissionFailureReasons.Mission48OmegaNotInLastTrick,
+                { MissionFailureReasonCatalog.Mission48OmegaNotInLastTrick,
                     MissionEvaluationFailureCode.Mission48OmegaNotInLastTrick },
-                { MissionFailureReasons.Mission09NoTrickWonWithOne,
+                { MissionFailureReasonCatalog.Mission09NoTrickWonWithOne,
                     MissionEvaluationFailureCode.NormalOneDidNotWinTrick },
-                { MissionFailureReasons.Mission13SpecialCardLostTrick,
+                { MissionFailureReasonCatalog.Mission13SpecialCardLostTrick,
                     MissionEvaluationFailureCode.SpecialCardLostTrick },
-                { MissionFailureReasons.Mission13NotAllSpecialCardsWon,
+                { MissionFailureReasonCatalog.Mission13NotAllSpecialCardsWon,
                     MissionEvaluationFailureCode.SpecialCardsDidNotWinAllRequiredTricks },
-                { MissionFailureReasons.Mission16TrickWonWithNine, MissionEvaluationFailureCode.NormalNineWonTrick },
-                { MissionFailureReasons.Mission05AllPlayersWonTrick,
+                { MissionFailureReasonCatalog.Mission16TrickWonWithNine,
+                    MissionEvaluationFailureCode.NormalNineWonTrick },
+                { MissionFailureReasonCatalog.Mission05AllPlayersWonTrick,
                     MissionEvaluationFailureCode.AllParticipantsWonAtLeastOneTrick },
-                { MissionFailureReasons.Mission26LessTwoTricksWonWithOne,
+                { MissionFailureReasonCatalog.Mission26LessTwoTricksWonWithOne,
                     MissionEvaluationFailureCode.InsufficientNormalOneWinningTricks },
-                { MissionFailureReasons.Mission29TrickDifferenceExceeded,
+                { MissionFailureReasonCatalog.Mission29TrickDifferenceExceeded,
                     MissionEvaluationFailureCode.WonTrickDifferenceExceeded },
-                { MissionFailureReasons.Mission33RoleUnassigned,
+                { MissionFailureReasonCatalog.Mission33RoleUnassigned,
                     MissionEvaluationFailureCode.SingleTrickWinnerUnassigned },
-                { MissionFailureReasons.Mission33WonWithSpecialCard,
+                { MissionFailureReasonCatalog.Mission33WonWithSpecialCard,
                     MissionEvaluationFailureCode.SelectedParticipantWonWithSpecialCard },
-                { MissionFailureReasons.Mission33WonMultipleTricks,
+                { MissionFailureReasonCatalog.Mission33WonMultipleTricks,
                     MissionEvaluationFailureCode.SelectedParticipantWonMultipleTricks },
-                { MissionFailureReasons.Mission33DidNotWinExactlyOneTrick,
+                { MissionFailureReasonCatalog.Mission33DidNotWinExactlyOneTrick,
                     MissionEvaluationFailureCode.SelectedParticipantDidNotWinExactlyOneTrick },
-                { MissionFailureReasons.Mission34CaptainDidNotWinFirstTrick,
+                { MissionFailureReasonCatalog.Mission34CaptainDidNotWinFirstTrick,
                     MissionEvaluationFailureCode.CaptainDidNotWinFirstTrick },
-                { MissionFailureReasons.Mission34CaptainDidNotWinLastTrick,
+                { MissionFailureReasonCatalog.Mission34CaptainDidNotWinLastTrick,
                     MissionEvaluationFailureCode.CaptainDidNotWinLastTrick },
-                { MissionFailureReasons.Mission41RoleUnassigned,
+                { MissionFailureReasonCatalog.Mission41RoleUnassigned,
                     MissionEvaluationFailureCode.FirstAndLastWinnerUnassigned },
-                { MissionFailureReasons.Mission41FirstTrickNotWonBySelected,
+                { MissionFailureReasonCatalog.Mission41FirstTrickNotWonBySelected,
                     MissionEvaluationFailureCode.FirstTrickWonByWrongParticipant },
-                { MissionFailureReasons.Mission41FirstTrickWonWithSpecial,
+                { MissionFailureReasonCatalog.Mission41FirstTrickWonWithSpecial,
                     MissionEvaluationFailureCode.FirstTrickWonWithSpecialCard },
-                { MissionFailureReasons.Mission41IntermediateTrickWonBySelected,
+                { MissionFailureReasonCatalog.Mission41IntermediateTrickWonBySelected,
                     MissionEvaluationFailureCode.IntermediateTrickWonBySelectedParticipant },
-                { MissionFailureReasons.Mission41LastTrickNotWonBySelected,
+                { MissionFailureReasonCatalog.Mission41LastTrickNotWonBySelected,
                     MissionEvaluationFailureCode.LastTrickWonByWrongParticipant },
-                { MissionFailureReasons.Mission41LastTrickWonWithSpecial,
+                { MissionFailureReasonCatalog.Mission41LastTrickWonWithSpecial,
                     MissionEvaluationFailureCode.LastTrickWonWithSpecialCard },
-                { MissionFailureReasons.Mission44SpecialOrderViolated,
+                { MissionFailureReasonCatalog.Mission44SpecialOrderViolated,
                     MissionEvaluationFailureCode.SpecialCardWinningOrderViolated },
-                { MissionFailureReasons.Mission46HeartNineUnidentified,
+                { MissionFailureReasonCatalog.Mission46HeartNineUnidentified,
                     MissionEvaluationFailureCode.HeartNineOwnerUnidentified },
-                { MissionFailureReasons.Mission46HeartCapturedByWrongSeat,
+                { MissionFailureReasonCatalog.Mission46HeartCapturedByWrongSeat,
                     MissionEvaluationFailureCode.HeartCapturedByWrongParticipant },
-                { MissionFailureReasons.Mission46HeartsIncomplete,
+                { MissionFailureReasonCatalog.Mission46HeartsIncomplete,
                     MissionEvaluationFailureCode.HeartCardsNotAllCaptured },
-                { MissionFailureReasons.Mission50RolesUnassigned,
+                { MissionFailureReasonCatalog.Mission50RolesUnassigned,
                     MissionEvaluationFailureCode.TrickDistributionUnassigned },
-                { MissionFailureReasons.Mission50FirstFourTricksWrongWinner,
+                { MissionFailureReasonCatalog.Mission50FirstFourTricksWrongWinner,
                     MissionEvaluationFailureCode.InitialTricksWonByWrongParticipant },
-                { MissionFailureReasons.Mission50FirstFourWinnerWonExtra,
+                { MissionFailureReasonCatalog.Mission50FirstFourWinnerWonExtra,
                     MissionEvaluationFailureCode.InitialTrickWinnerWonExtra },
-                { MissionFailureReasons.Mission50LastTrickWinnerWonEarly,
+                { MissionFailureReasonCatalog.Mission50LastTrickWinnerWonEarly,
                     MissionEvaluationFailureCode.FinalTrickWinnerWonEarly },
-                { MissionFailureReasons.Mission50LastTrickWrongWinner,
+                { MissionFailureReasonCatalog.Mission50LastTrickWrongWinner,
                     MissionEvaluationFailureCode.FinalTrickWonByWrongParticipant },
-                { MissionFailureReasons.Mission50RemainingPlayerWonNoTrick,
+                { MissionFailureReasonCatalog.Mission50RemainingPlayerWonNoTrick,
                     MissionEvaluationFailureCode.RemainingParticipantWonNoTrick },
-                { MissionFailureReasons.Mission48PendingNonOmegaBeforeLastTrick,
+                { MissionFailureReasonCatalog.Mission48PendingNonOmegaBeforeLastTrick,
                     MissionEvaluationFailureCode.Mission48PendingNonOmegaBeforeLastTrick }
             };
+
         public MissionAttemptStatus OverallStatus { get; init; }
 
         public IReadOnlyList<MissionObjective> UpdatedObjectives { get; init; }
@@ -100,7 +101,8 @@ namespace Domain
 
         public MissionEvaluationFailureCode FailureCode { get; init; }
 
-        public static MissionEvaluationResult Success(IReadOnlyList<MissionObjective> objectives, string message = null)
+        public static MissionEvaluationResult CreateSuccess(IReadOnlyList<MissionObjective> objectives,
+            string message = null)
         {
             return new MissionEvaluationResult
             {
@@ -110,7 +112,7 @@ namespace Domain
             };
         }
 
-        public static MissionEvaluationResult InProgress(IReadOnlyList<MissionObjective> objectives,
+        public static MissionEvaluationResult CreateInProgress(IReadOnlyList<MissionObjective> objectives,
             string message = null)
         {
             return new MissionEvaluationResult
@@ -131,10 +133,12 @@ namespace Domain
                 Message = reason
             };
         }
+
         private static MissionEvaluationFailureCode GetFailureCode(string failureReason)
         {
             MissionEvaluationFailureCode failureCode = MissionEvaluationFailureCode.SpecialMissionConstraint;
-            if (failureReason != null && FailureCodes.TryGetValue(failureReason, out var knownFailureCode))
+            if (failureReason != null &&
+                FailureCodes.TryGetValue(failureReason, out MissionEvaluationFailureCode knownFailureCode))
             {
                 failureCode = knownFailureCode;
             }

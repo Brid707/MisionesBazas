@@ -21,7 +21,7 @@ namespace Server.Domain.Tests
         {
             MissionDefinition definition = MissionCatalog.GetMission(missionNumber);
 
-            MissionObjectiveDealRules.DrawObjectives(definition, new Random(ReproducibleTestSeed));
+            MissionObjectiveDealRuleSet.DrawObjectives(definition, new Random(ReproducibleTestSeed));
 
             Assert.That(definition.MissionNumber, Is.EqualTo(missionNumber));
         }
@@ -31,7 +31,7 @@ namespace Server.Domain.Tests
         {
             MissionDefinition definition = MissionCatalog.GetMission(missionNumber);
 
-            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRules.DrawObjectives(definition,
+            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRuleSet.DrawObjectives(definition,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(objectives.Count, Is.EqualTo(definition.ObjectiveCardCount));
@@ -42,7 +42,7 @@ namespace Server.Domain.Tests
         {
             MissionDefinition definition = MissionCatalog.GetMission(missionNumber);
 
-            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRules.DrawObjectives(definition,
+            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRuleSet.DrawObjectives(definition,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(objectives.Select(objective => objective.CardId).Distinct().Count(),
@@ -54,7 +54,7 @@ namespace Server.Domain.Tests
         {
             MissionDefinition definition = MissionCatalog.GetMission(missionNumber);
 
-            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRules.DrawObjectives(definition,
+            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRuleSet.DrawObjectives(definition,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(objectives.All(objective => objective.CardId >= 1 && objective.CardId <= NormalCardCount),
@@ -66,7 +66,7 @@ namespace Server.Domain.Tests
         {
             MissionDefinition definition = MissionCatalog.GetMission(missionNumber);
 
-            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRules.DrawObjectives(definition,
+            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRuleSet.DrawObjectives(definition,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(objectives.All(objective => objective.AssignedSeat == null
@@ -78,7 +78,7 @@ namespace Server.Domain.Tests
         {
             MissionDefinition definition = MissionCatalog.GetMission(missionNumber);
 
-            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRules.DrawObjectives(definition,
+            IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRuleSet.DrawObjectives(definition,
                 new Random(ReproducibleTestSeed));
 
             Assert.That(objectives.Take(definition.Tokens.Count).Select(objective => objective.Token),
@@ -90,7 +90,7 @@ namespace Server.Domain.Tests
         {
             int[] duplicatedIds = Enumerable.Repeat(1, NormalCardCount).ToArray();
 
-            TestDelegate createObjectives = () => MissionObjectiveDealRules.CreateObjectives(
+            TestDelegate createObjectives = () => MissionObjectiveDealRuleSet.CreateObjectives(
                 MissionCatalog.GetMission(1), duplicatedIds);
 
             Assert.That(createObjectives, Throws.TypeOf<ArgumentException>());
