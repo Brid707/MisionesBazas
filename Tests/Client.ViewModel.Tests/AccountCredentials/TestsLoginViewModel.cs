@@ -18,7 +18,7 @@ namespace Client.ViewModel.Tests
         [TestCase(AuthenticationErrorType.Timeout, "ConnectionTimeout")]
         [TestCase(AuthenticationErrorType.ClientConfigurationInvalid, "ClientConfigurationInvalid")]
         [Apartment(ApartmentState.STA)]
-        public void ConnectionErrorOccurred_ConnectionFailure_UpdatesFeedbackLoadingAndRetry(
+        public void ConnectionErrorOccurred_ConnectionFailure_UpdatesFeedback(
             AuthenticationErrorType errorType, string expectedStatus)
         {
             IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
@@ -29,13 +29,40 @@ namespace Client.ViewModel.Tests
                 authenticationClient.ConnectionErrorOccurred += Raise.EventWith(
                     new ConnectionErrorEventArgs(errorType));
 
-                Assert.Multiple(() =>
-                {
-                    Assert.That(model.EmailVerificationFeedbackKey,
-                        Is.EqualTo(CredentialFeedbackPrefix + expectedStatus));
-                    Assert.That(model.IsLoading, Is.False);
-                    Assert.That(model.LoginCommand.CanExecute(null), Is.True);
-                });
+                Assert.That(model.EmailVerificationFeedbackKey,
+                    Is.EqualTo(CredentialFeedbackPrefix + expectedStatus));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void ConnectionErrorOccurred_RequestFails_ResetsLoading()
+        {
+            IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
+            using (LoginViewModel model = CreateLoginViewModel(authenticationClient))
+            {
+                model.IsLoading = true;
+
+                authenticationClient.ConnectionErrorOccurred += Raise.EventWith(
+                    new ConnectionErrorEventArgs(AuthenticationErrorType.Timeout));
+
+                Assert.That(model.IsLoading, Is.False);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void ConnectionErrorOccurred_RequestFails_AllowsManualRetry()
+        {
+            IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
+            using (LoginViewModel model = CreateLoginViewModel(authenticationClient))
+            {
+                model.IsLoading = true;
+
+                authenticationClient.ConnectionErrorOccurred += Raise.EventWith(
+                    new ConnectionErrorEventArgs(AuthenticationErrorType.Timeout));
+
+                Assert.That(model.LoginCommand.CanExecute(null), Is.True);
             }
         }
 

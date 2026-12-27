@@ -124,10 +124,10 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Apartment(ApartmentState.STA)]
         public void LoginCommand_ValidPaddedEmail_SubmitsTrimmedCredentials()
         {
-            _authenticationClient.SubmitLogin(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
+            _authenticationClient.SubmitLoginAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
             {
                 _submittedEmail = callInfo.ArgAt<string>(ZeroValue);
-                return true;
+                return Task.FromResult(true);
             });
 
             using (LoginViewModel viewModel = CreateViewModel())
@@ -145,7 +145,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Apartment(ApartmentState.STA)]
         public void LoginCommand_SubmitLoginReturnsFalse_ResetsLoadingState()
         {
-            _authenticationClient.SubmitLogin(ValidEmail, ValidPassword).Returns(false);
+            _authenticationClient.SubmitLoginAsync(ValidEmail, ValidPassword).Returns(Task.FromResult(false));
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
@@ -167,12 +167,12 @@ namespace Client.ViewModel.Tests.AccountCredentials
             using (LoginViewModel viewModel = CreateViewModel())
             {
                 viewModel.LoginResult(true, string.Empty, authenticatedUser);
-                bool matchesUser = _storedSession != null &&
+                bool hasMatchingUser = _storedSession != null &&
                     _storedSession.IdUser == AuthenticatedUserId &&
                     _storedSession.Username == Username &&
                     _storedSession.AccountSessionToken == SessionToken;
 
-                Assert.That(matchesUser, Is.True);
+                Assert.That(hasMatchingUser, Is.True);
             }
         }
 
@@ -263,7 +263,10 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void LoginResult_EmailVerificationRequiredAndVerified_SetsEmailVerifiedFeedbackKey()
         {
-            AccountCredentialNotice notice = new AccountCredentialNotice { Status = ChallengeIssuedStatus };
+            var notice = new AccountCredentialNotice
+            {
+                Status = ChallengeIssuedStatus
+            };
             _credentialClient.ExecuteAsync(
                 AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>())
@@ -283,7 +286,10 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void LoginResult_EmailVerificationRequiredAndCancelled_SetsRegistrationPendingFeedbackKey()
         {
-            AccountCredentialNotice notice = new AccountCredentialNotice { Status = ChallengeIssuedStatus };
+            var notice = new AccountCredentialNotice
+            {
+                Status = ChallengeIssuedStatus
+            };
             _credentialClient.ExecuteAsync(
                 AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>())
@@ -303,7 +309,10 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void LoginResult_EmailVerificationNonChallengeStatus_SetsPrefixedStatusFeedbackKey()
         {
-            AccountCredentialNotice notice = new AccountCredentialNotice { Status = VerificationRateLimitedStatus };
+            var notice = new AccountCredentialNotice
+            {
+                Status = VerificationRateLimitedStatus
+            };
             _credentialClient.ExecuteAsync(
                 AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>())
@@ -368,6 +377,65 @@ namespace Client.ViewModel.Tests.AccountCredentials
                 viewModel.ForgotPasswordCommand.Execute(null);
 
                 Assert.That(_errorLogCalls, Is.EqualTo(SingleCount));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_SuccessWithoutUser_DoesNotOpenMenu()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(true, string.Empty, null);
+
+                Assert.That(_navigatedViewId, Is.EqualTo(ZeroValue));
+            }
+        }
+
+        [TestCase(0, SessionToken)]
+        [TestCase(AuthenticatedUserId, null)]
+        [TestCase(AuthenticatedUserId, " ")]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_IncompleteSession_DoesNotStoreUser(int userId, string sessionToken)
+        {
+            User incompleteUser = CreateAuthenticatedUser();
+            incompleteUser.IdUser = userId;
+            incompleteUser.AccountSessionToken = sessionToken;
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(true, string.Empty, incompleteUser);
+
+                Assert.That(_storedSession, Is.Null);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginResult_IncompleteSession_ShowsResponseWarning()
+        {
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.LoginResult(true, string.Empty, null);
+
+                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo("Credential_LoginResponseInvalid"));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void LoginCommand_RequestIsPending_DisablesLogin()
+        {
+            var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _authenticationClient.SubmitLoginAsync(ValidEmail, ValidPassword).Returns(completion.Task);
+            using (LoginViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Email = ValidEmail;
+                viewModel.Password = ValidPassword;
+
+                viewModel.LoginCommand.Execute(null);
+
+                Assert.That(viewModel.LoginCommand.CanExecute(null), Is.False);
+                completion.TrySetResult(false);
             }
         }
 

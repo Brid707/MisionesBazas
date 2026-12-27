@@ -26,6 +26,8 @@ namespace ViewModel.ViewModels
         private const string StatusConnectionFailed = "ConnectionFailed";
         private const string StatusConnectionTimeout = "ConnectionTimeout";
         private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
+        private const string InvalidLoginResponseKey = "Credential_LoginResponseInvalid";
+        private const string LogInvalidLoginResponse = "Login response did not contain a complete authenticated user.";
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";
         private const string LogLoginRejected = "Login rejected with WarningCode={WarningCode}.";
@@ -70,7 +72,7 @@ namespace ViewModel.ViewModels
             _authenticationClient.ConnectionErrorOccurred += OnConnectionErrorOccurred;
             _loginSynchronizationContext = SynchronizationContext.Current;
 
-            LoginCommand = new RelayCommand(ExecuteLogin, CanExecuteLogin);
+            LoginCommand = new AsyncRelayCommand(ExecuteLoginAsync, CanExecuteLogin);
             BackCommand = new RelayCommand(ExecuteBack);
             ForgotPasswordCommand = new RelayCommand(ExecuteForgotPassword);
         }
@@ -146,21 +148,22 @@ namespace ViewModel.ViewModels
         {
             IsLoading = false;
 
-            if (isSuccessful)
+            if (isSuccessful && IsAuthenticatedUserValid(user))
             {
-                if (user != null)
+                _userSession.SetUser(new UserSessionData
                 {
-                    _userSession.SetUser(new UserSessionData
-                    {
-                        IdUser = user.IdUser,
-                        Username = user.Username,
-                        Email = user.Email,
-                        AccountSessionToken = user.AccountSessionToken
-                    });
-                    _logger.Information(LogLoginSucceeded, user.IdUser);
-                }
-
+                    IdUser = user.IdUser,
+                    Username = user.Username,
+                    Email = user.Email,
+                    AccountSessionToken = user.AccountSessionToken
+                });
+                _logger.Information(LogLoginSucceeded, user.IdUser);
                 _navigationService.NavigateTo(ViewId.GameMenu);
+            }
+            else if (isSuccessful)
+            {
+                _logger.Warning(LogInvalidLoginResponse);
+                EmailVerificationFeedbackKey = InvalidLoginResponseKey;
             }
             else
             {
@@ -175,6 +178,12 @@ namespace ViewModel.ViewModels
             _authenticationClient.LoginCompleted -= OnLoginCompleted;
             _authenticationClient.ConnectionErrorOccurred -= OnConnectionErrorOccurred;
             _authenticationClient.Dispose();
+        }
+
+        private static bool IsAuthenticatedUserValid(User user)
+        {
+            return user != null && user.IdUser > 0 && !string.IsNullOrWhiteSpace(user.Username) &&
+                !string.IsNullOrWhiteSpace(user.AccountSessionToken);
         }
 
         private void ProcessLoginRejection(string rejectionReason, ChatAccountBanNotice accountBanNotice)
@@ -298,24 +307,31 @@ namespace ViewModel.ViewModels
 
         private bool CanExecuteLogin()
         {
-            return !IsLoading;
+            return !_isLoginDisposed && !IsLoading;
         }
 
-        private void ExecuteLogin()
+        private async Task ExecuteLoginAsync()
         {
             string email = Email?.Trim() ?? string.Empty;
             string password = Password ?? string.Empty;
 
-            if (IsLoginInputValid(email, password))
+            if (CanExecuteLogin() && IsLoginInputValid(email, password))
             {
                 IsLoading = true;
                 _submittedLoginEmail = email;
                 EmailVerificationFeedbackKey = string.Empty;
                 _accountBanCountdownTimer?.Dispose();
                 AccountBanFeedbackText = string.Empty;
-                if (!_authenticationClient.SubmitLogin(email, password))
+                try
                 {
-                    IsLoading = false;
+                    await _authenticationClient.SubmitLoginAsync(email, password);
+                }
+                finally
+                {
+                    if (!_isLoginDisposed)
+                    {
+                        IsLoading = false;
+                    }
                 }
             }
         }

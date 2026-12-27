@@ -81,6 +81,7 @@
     <Compile Include="Models\Account\LoginAuthenticationStatus.cs" />
     <Compile Include="Models\Account\LoginAuthenticationOutcome.cs" />
     <Compile Include="Models\Account\UserLoginDependencyContext.cs" />
+    <Compile Include="Models\Account\UserAccountStorageException.cs" />
     <Compile Include="Models\Lobby\LobbyActionOutcome.cs" />
     <Compile Include="Models\Lobby\LobbyMatchStartOutcome.cs" />
     <Compile Include="Models\Lobby\LobbyParticipantData.cs" />
