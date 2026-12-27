@@ -42,8 +42,7 @@ namespace Application.UseCases
                 if (accountUserId > 0)
                 {
                     AccountAnonymizationOutcome receipt = _dependencies.Challenges.ExecuteUnderAccountLock(
-                        accountUserId,
-                        () => DeleteUnderAccountLock(request, accountUserId));
+                        accountUserId, () => DeleteUnderAccountLock(request, accountUserId));
                     status = receipt.Status;
                     if (status == AccountDeletionStatus.Deleted)
                     {
@@ -84,8 +83,7 @@ namespace Application.UseCases
                 receipt = AccountAnonymizationOutcome.CreateRejected(AccountDeletionStatus.ActiveParticipation);
                 if (!_dependencies.Participation.HasActiveParticipation(accountUserId))
                 {
-                    receipt = _dependencies.Repository.AnonymizeAccount(accountUserId,
-                        request.CurrentPasswordHash);
+                    receipt = _dependencies.Repository.AnonymizeAccount(accountUserId, request.CurrentPasswordHash);
                     if (receipt.Status == AccountDeletionStatus.Deleted)
                     {
                         RevokeCredentials(accountUserId);

@@ -375,10 +375,10 @@ namespace Server.Infrastructure.Email.Tests
             int writes = 0;
             Func<AccountPasswordReplacement, bool> persist = _ => Interlocked.Increment(ref writes) > 0;
 
-            Parallel.Invoke(() => store.ReplacePassword(new AccountPasswordReplacement
+            Parallel.Invoke(() => store.HasReplacedPassword(new AccountPasswordReplacement
             {
                 PasswordResetAuthorizationDigest = Digest("reset-permission")
-            }, persist), () => store.ReplacePassword(new AccountPasswordReplacement
+            }, persist), () => store.HasReplacedPassword(new AccountPasswordReplacement
             {
                 PasswordResetAuthorizationDigest = Digest("reset-permission")
             }, persist));
@@ -397,7 +397,7 @@ namespace Server.Infrastructure.Email.Tests
             store.ConfirmChallenge(Confirmation(issue, now), _ => true);
             try
             {
-                store.ReplacePassword(new AccountPasswordReplacement
+                store.HasReplacedPassword(new AccountPasswordReplacement
                 {
                     PasswordResetAuthorizationDigest = Digest("reset-permission")
                 }, _ => throw new AccountCredentialStorageException());
@@ -406,7 +406,7 @@ namespace Server.Infrastructure.Email.Tests
             {
             }
 
-            bool hasReusedPermission = store.ReplacePassword(new AccountPasswordReplacement
+            bool hasReusedPermission = store.HasReplacedPassword(new AccountPasswordReplacement
             {
                 PasswordResetAuthorizationDigest = Digest("reset-permission")
             }, _ => true);
@@ -425,7 +425,7 @@ namespace Server.Infrastructure.Email.Tests
             originalStore.ConfirmChallenge(Confirmation(issue, now), _ => true);
             var restartedStore = CreatePolicy();
 
-            bool hasReplacedPassword = restartedStore.ReplacePassword(new AccountPasswordReplacement
+            bool hasReplacedPassword = restartedStore.HasReplacedPassword(new AccountPasswordReplacement
             {
                 PasswordResetAuthorizationDigest = Digest("reset-permission")
             }, _ => true);

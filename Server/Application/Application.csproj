@@ -323,7 +323,7 @@
     <Compile Include="Ports\Account\IAccountCredentialCryptography.cs" />
     <Compile Include="Ports\Account\IAccountCredentialRepository.cs" />
     <Compile Include="Ports\Email\ITransactionalEmailSender.cs" />
-    <Compile Include="UseCases\Account\AccountCredentialCoordinator.cs" />
+    <Compile Include="UseCases\Account\AccountCredentialUseCase.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Ports\Account\IAccountCredentialChallengeStore.cs" />

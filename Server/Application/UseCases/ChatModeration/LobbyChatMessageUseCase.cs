@@ -71,16 +71,16 @@ namespace Application
                     chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
                         ChatMessageRejectionReason.ChatModerationUnavailable);
                 }
-                catch (ChatModerationPersistenceException)
+                catch (ChatModerationPersistenceException ex)
                 {
-                    _moderationLogger.Warning(ChatInfractionPersistenceFailureTemplate,
+                    _moderationLogger.Error(ex, ChatInfractionPersistenceFailureTemplate,
                         chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
                     chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
                         ChatMessageRejectionReason.ChatModerationUnavailable);
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException ex)
                 {
-                    _moderationLogger.Warning(ChatInfractionPersistenceFailureTemplate,
+                    _moderationLogger.Error(ex, ChatInfractionPersistenceFailureTemplate,
                         chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
                     chatMessageProcessing = LobbyChatMessageProcessing.CreateRejected(
                         ChatMessageRejectionReason.ChatModerationUnavailable);
@@ -120,10 +120,8 @@ namespace Application
             ChatInfractionRecord recordedChatInfraction = RecordChatMessageInfraction(infractionSubmission);
             if (moderationDecision.DetectedInfractionCategory != ChatInfractionCategory.None)
             {
-                _moderationLogger.Warning(ChatInfractionDetectedTemplate,
-                    moderationDecision.DetectedInfractionCategory,
-                    chatMessageSubmission.AccountUserId,
-                    chatMessageSubmission.LobbyCode);
+                _moderationLogger.Warning(ChatInfractionDetectedTemplate, moderationDecision.DetectedInfractionCategory,
+                    chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
             }
 
             ChatMessageRejectionReason chatMessageRejectionReason = ChatMessageRejectionReason.None;
@@ -134,8 +132,7 @@ namespace Application
             else if (recordedChatInfraction.IsAccountBanned)
             {
                 _moderationLogger.Warning(ChatMessageRejectedBannedAccountTemplate,
-                    chatMessageSubmission.AccountUserId,
-                    chatMessageSubmission.LobbyCode);
+                    chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
                 chatMessageRejectionReason = ChatMessageRejectionReason.ChatAccountBanned;
             }
 

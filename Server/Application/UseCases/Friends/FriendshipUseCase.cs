@@ -8,6 +8,9 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Application.UseCases
 {
+    /// <summary>
+    /// Coordinates player friendships, friend requests, blocks, and game invitation eligibility checks.
+    /// </summary>
     public sealed class FriendshipUseCase : IFriendshipUseCase
     {
         private const byte PendingFriendshipStatus = 1;
@@ -115,110 +118,35 @@ namespace Application.UseCases
                             senderFriends.Exists(friend => friend.IdUser == receiverUserId);
                     }
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException ex)
                 {
-                    _logger.Warning(FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, senderUserId);
+                    _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, senderUserId);
                 }
             }
 
             return canSendInvitation;
         }
 
-        public async Task<FriendshipActionOutcome> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<FriendshipActionOutcome> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome;
-
-            if (IsValidUserId(receiverUserId) && IsValidUserId(senderUserId)
-                && AreDistinctUserIds(receiverUserId, senderUserId))
-            {
-                try
-                {
-                    friendshipActionOutcome = await
-                        ProcessAcceptRequestAsync(receiverUserId, senderUserId);
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionAccept, senderUserId,
-                        receiverUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodePersistenceFailure,
-                        ErrorMessagePersistenceFailure);
-                }
-            }
-            else
-            {
-                _logger.Warning(FriendshipValidationFailedTemplate, receiverUserId, senderUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                    ErrorCodeValidationFailed, ErrorMessageInvalidParameters);
-            }
-
-            return friendshipActionOutcome;
+            UserPairActionContext context = UserPairActionContext.CreateReceiverOperation(receiverUserId,
+                senderUserId, ActionAccept);
+            return ExecuteUserPairActionAsync(context, () => ProcessAcceptRequestAsync(receiverUserId, senderUserId));
         }
 
         public FriendshipActionOutcome BlockPlayer(int blockerUserId, int targetUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome;
-
-            if (IsValidUserId(blockerUserId) && IsValidUserId(targetUserId)
-                && AreDistinctUserIds(blockerUserId, targetUserId))
-            {
-                try
-                {
-                    _friendshipRepository.BlockPlayer(blockerUserId, targetUserId);
-                    _logger.Information(PlayerBlockedSuccessfullyTemplate, targetUserId, blockerUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(true, ErrorCodeSuccess,
-                        MessagePlayerBlocked);
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionBlock, blockerUserId,
-                        targetUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                        ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
-                }
-            }
-            else
-            {
-                _logger.Warning(FriendshipValidationFailedTemplate, blockerUserId, targetUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodeValidationFailed,
-                    ErrorMessageInvalidParameters);
-            }
-
-            return friendshipActionOutcome;
+            UserPairActionContext context = UserPairActionContext.CreateDirect(blockerUserId, targetUserId,
+                ActionBlock);
+            return ExecuteUserPairAction(context, () => ProcessBlockPlayer(blockerUserId, targetUserId));
         }
 
-        public async Task<FriendshipActionOutcome> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
+        public Task<FriendshipActionOutcome> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome;
-
-            if (IsValidUserId(senderUserId) && IsValidUserId(receiverUserId)
-                && AreDistinctUserIds(senderUserId, receiverUserId))
-            {
-                try
-                {
-                    friendshipActionOutcome = await ProcessRemovePendingRequestAsync(receiverUserId, senderUserId,
-                        MessageFriendRequestCancelled);
-
-                    if (friendshipActionOutcome.IsSuccess)
-                    {
-                        _logger.Information(FriendRequestCancelledTemplate, senderUserId, receiverUserId);
-                    }
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionCancel, senderUserId,
-                        receiverUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodePersistenceFailure,
-                        ErrorMessagePersistenceFailure);
-                }
-            }
-            else
-            {
-                _logger.Warning(FriendshipValidationFailedTemplate, senderUserId, receiverUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                    ErrorCodeValidationFailed, ErrorMessageInvalidParameters);
-            }
-
-            return friendshipActionOutcome;
+            UserPairActionContext context = UserPairActionContext.CreateDirect(senderUserId, receiverUserId,
+                ActionCancel);
+            return ExecuteUserPairActionAsync(context,
+                () => ProcessCancelPendingRequestAsync(senderUserId, receiverUserId));
         }
 
         public List<FriendSummaryData> GetFriendsListByUserId(int userId)
@@ -231,120 +159,39 @@ namespace Application.UseCases
                 {
                     friends = _friendshipRepository.GetFriendsListByUserId(userId);
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException ex)
                 {
-                    _logger.Warning(FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, userId);
+                    _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, userId);
                 }
             }
 
             return friends;
         }
 
-        public async Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId)
+        public Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId)
         {
-            List<FriendRequestData> pendingFriendRequests = new List<FriendRequestData>();
-
-            if (IsValidUserId(userId))
-            {
-                try
-                {
-                    pendingFriendRequests = await
-                        _friendshipRepository.GetPendingFriendRequestsByUserIdAsync(userId);
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipQueryPersistenceFailureTemplate, QueryPendingRequests, userId);
-                }
-            }
-
-            return pendingFriendRequests;
+            return ExecuteFriendRequestsQueryAsync(userId, QueryPendingRequests,
+                _friendshipRepository.GetPendingFriendRequestsByUserIdAsync);
         }
 
-        public async Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId)
+        public Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId)
         {
-            List<FriendRequestData> sentFriendRequests = new List<FriendRequestData>();
-
-            if (IsValidUserId(userId))
-            {
-                try
-                {
-                    sentFriendRequests = await
-                        _friendshipRepository.GetSentFriendRequestsByUserIdAsync(userId);
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipQueryPersistenceFailureTemplate, QuerySentRequests, userId);
-                }
-            }
-
-            return sentFriendRequests;
+            return ExecuteFriendRequestsQueryAsync(userId, QuerySentRequests,
+                _friendshipRepository.GetSentFriendRequestsByUserIdAsync);
         }
 
-        public async Task<FriendshipActionOutcome> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<FriendshipActionOutcome> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome;
-
-            if (IsValidUserId(receiverUserId) && IsValidUserId(senderUserId)
-                && AreDistinctUserIds(receiverUserId, senderUserId))
-            {
-                try
-                {
-                    friendshipActionOutcome = await ProcessRemovePendingRequestAsync(
-                        receiverUserId,
-                        senderUserId,
-                        MessageFriendRequestRejected);
-                    if (friendshipActionOutcome.IsSuccess)
-                    {
-                        _logger.Information(FriendRequestRejectedTemplate, receiverUserId, senderUserId);
-                    }
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionReject, senderUserId,
-                        receiverUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                        ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
-                }
-            }
-            else
-            {
-                _logger.Warning(FriendshipValidationFailedTemplate, receiverUserId, senderUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                    ErrorCodeValidationFailed, ErrorMessageInvalidParameters);
-            }
-
-            return friendshipActionOutcome;
+            UserPairActionContext context = UserPairActionContext.CreateReceiverOperation(receiverUserId,
+                senderUserId, ActionReject);
+            return ExecuteUserPairActionAsync(context,
+                () => ProcessRejectPendingRequestAsync(receiverUserId, senderUserId));
         }
 
         public FriendshipActionOutcome RemoveFriend(int userId, int friendUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome;
-
-            if (IsValidUserId(userId) && IsValidUserId(friendUserId)
-                && AreDistinctUserIds(userId, friendUserId))
-            {
-                try
-                {
-                    _friendshipRepository.RemoveFriendship(userId, friendUserId);
-                    _logger.Information(FriendRemovedSuccessfullyTemplate, userId, friendUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(true,
-                        ErrorCodeSuccess, MessageFriendRemoved);
-                }
-                catch (InvalidOperationException)
-                {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionRemove, userId, friendUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                        ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
-                }
-            }
-            else
-            {
-                _logger.Warning(FriendshipValidationFailedTemplate, userId, friendUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                    ErrorCodeValidationFailed, ErrorMessageInvalidParameters);
-            }
-
-            return friendshipActionOutcome;
+            UserPairActionContext context = UserPairActionContext.CreateDirect(userId, friendUserId, ActionRemove);
+            return ExecuteUserPairAction(context, () => ProcessRemoveFriend(userId, friendUserId));
         }
 
         public async Task<FriendshipActionOutcome> SendFriendRequestAsync(int senderUserId, string targetUsername)
@@ -353,14 +200,14 @@ namespace Application.UseCases
 
             if (IsValidUserId(senderUserId) && !string.IsNullOrWhiteSpace(targetUsername))
             {
+                string trimmedUsername = targetUsername.Trim();
                 try
                 {
-                    friendshipActionOutcome = await ProcessSendFriendRequestAsync(senderUserId,
-                        targetUsername.Trim());
+                    friendshipActionOutcome = await ProcessSendFriendRequestAsync(senderUserId, trimmedUsername);
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException ex)
                 {
-                    _logger.Warning(SendFriendRequestPersistenceFailureTemplate, senderUserId, targetUsername.Trim());
+                    _logger.Error(ex, SendFriendRequestPersistenceFailureTemplate, senderUserId, trimmedUsername);
                     friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodePersistenceFailure,
                         ErrorMessagePersistenceFailure);
                 }
@@ -377,31 +224,131 @@ namespace Application.UseCases
 
         public FriendshipActionOutcome UnblockPlayer(int blockerUserId, int targetUserId)
         {
+            UserPairActionContext context = UserPairActionContext.CreateDirect(blockerUserId, targetUserId,
+                ActionUnblock);
+            return ExecuteUserPairAction(context, () => ProcessUnblockPlayer(blockerUserId, targetUserId));
+        }
+
+        private FriendshipActionOutcome ExecuteUserPairAction(UserPairActionContext context,
+            Func<FriendshipActionOutcome> executeAction)
+        {
             FriendshipActionOutcome friendshipActionOutcome;
 
-            if (IsValidUserId(blockerUserId) && IsValidUserId(targetUserId)
-                && AreDistinctUserIds(blockerUserId, targetUserId))
+            if (IsValidUserPair(context.FirstUserId, context.SecondUserId))
             {
                 try
                 {
-                    _friendshipRepository.UnblockPlayer(blockerUserId, targetUserId);
-                    _logger.Information(PlayerUnblockedSuccessfullyTemplate, targetUserId, blockerUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(true,
-                        ErrorCodeSuccess, MessagePlayerUnblocked);
+                    friendshipActionOutcome = executeAction();
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException ex)
                 {
-                    _logger.Warning(FriendshipActionPersistenceFailureTemplate, ActionUnblock, blockerUserId,
-                        targetUserId);
-                    friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                        ErrorCodePersistenceFailure, ErrorMessagePersistenceFailure);
+                    _logger.Error(ex, FriendshipActionPersistenceFailureTemplate, context.ActionName,
+                        context.SourceUserId, context.TargetUserId);
+                    friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodePersistenceFailure,
+                        ErrorMessagePersistenceFailure);
                 }
             }
             else
             {
-                _logger.Warning(FriendshipValidationFailedTemplate, blockerUserId, targetUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(false,
-                    ErrorCodeValidationFailed, ErrorMessageInvalidParameters);
+                _logger.Warning(FriendshipValidationFailedTemplate, context.FirstUserId, context.SecondUserId);
+                friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodeValidationFailed,
+                    ErrorMessageInvalidParameters);
+            }
+
+            return friendshipActionOutcome;
+        }
+
+        private async Task<FriendshipActionOutcome> ExecuteUserPairActionAsync(UserPairActionContext context,
+            Func<Task<FriendshipActionOutcome>> executeActionAsync)
+        {
+            FriendshipActionOutcome friendshipActionOutcome;
+
+            if (IsValidUserPair(context.FirstUserId, context.SecondUserId))
+            {
+                try
+                {
+                    friendshipActionOutcome = await executeActionAsync();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    _logger.Error(ex, FriendshipActionPersistenceFailureTemplate, context.ActionName,
+                        context.SourceUserId, context.TargetUserId);
+                    friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodePersistenceFailure,
+                        ErrorMessagePersistenceFailure);
+                }
+            }
+            else
+            {
+                _logger.Warning(FriendshipValidationFailedTemplate, context.FirstUserId, context.SecondUserId);
+                friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodeValidationFailed,
+                    ErrorMessageInvalidParameters);
+            }
+
+            return friendshipActionOutcome;
+        }
+
+        private async Task<List<FriendRequestData>> ExecuteFriendRequestsQueryAsync(int userId, string queryType,
+            Func<int, Task<List<FriendRequestData>>> queryAsync)
+        {
+            List<FriendRequestData> friendRequests = new List<FriendRequestData>();
+
+            if (IsValidUserId(userId))
+            {
+                try
+                {
+                    friendRequests = await queryAsync(userId);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, queryType, userId);
+                }
+            }
+
+            return friendRequests;
+        }
+
+        private FriendshipActionOutcome ProcessBlockPlayer(int blockerUserId, int targetUserId)
+        {
+            _friendshipRepository.BlockPlayer(blockerUserId, targetUserId);
+            _logger.Information(PlayerBlockedSuccessfullyTemplate, targetUserId, blockerUserId);
+            return CreateFriendshipActionOutcome(true, ErrorCodeSuccess, MessagePlayerBlocked);
+        }
+
+        private FriendshipActionOutcome ProcessRemoveFriend(int userId, int friendUserId)
+        {
+            _friendshipRepository.RemoveFriendship(userId, friendUserId);
+            _logger.Information(FriendRemovedSuccessfullyTemplate, userId, friendUserId);
+            return CreateFriendshipActionOutcome(true, ErrorCodeSuccess, MessageFriendRemoved);
+        }
+
+        private FriendshipActionOutcome ProcessUnblockPlayer(int blockerUserId, int targetUserId)
+        {
+            _friendshipRepository.UnblockPlayer(blockerUserId, targetUserId);
+            _logger.Information(PlayerUnblockedSuccessfullyTemplate, targetUserId, blockerUserId);
+            return CreateFriendshipActionOutcome(true, ErrorCodeSuccess, MessagePlayerUnblocked);
+        }
+
+        private async Task<FriendshipActionOutcome> ProcessCancelPendingRequestAsync(int senderUserId,
+            int receiverUserId)
+        {
+            FriendshipActionOutcome friendshipActionOutcome = await ProcessRemovePendingRequestAsync(receiverUserId,
+                senderUserId, MessageFriendRequestCancelled);
+            if (friendshipActionOutcome.IsSuccess)
+            {
+                _logger.Information(FriendRequestCancelledTemplate, senderUserId, receiverUserId);
+            }
+
+            return friendshipActionOutcome;
+        }
+
+        private async Task<FriendshipActionOutcome> ProcessRejectPendingRequestAsync(int receiverUserId,
+            int senderUserId)
+        {
+            FriendshipActionOutcome friendshipActionOutcome = await ProcessRemovePendingRequestAsync(receiverUserId,
+                senderUserId, MessageFriendRequestRejected);
+            if (friendshipActionOutcome.IsSuccess)
+            {
+                _logger.Information(FriendRequestRejectedTemplate, receiverUserId, senderUserId);
             }
 
             return friendshipActionOutcome;
@@ -451,14 +398,13 @@ namespace Application.UseCases
             int senderUserId, string successMessage)
         {
             FriendshipActionOutcome friendshipActionOutcome;
-            FriendshipRecordData friendshipRecordData = await
-                _friendshipRepository.GetFriendshipAsync(receiverUserId, senderUserId);
+            FriendshipRecordData friendshipRecordData =
+                await _friendshipRepository.GetFriendshipAsync(receiverUserId, senderUserId);
 
             if (IsPendingForReceiver(friendshipRecordData, receiverUserId))
             {
                 await _friendshipRepository.DeleteFriendshipAsync(receiverUserId, senderUserId);
-                friendshipActionOutcome = CreateFriendshipActionOutcome(true, ErrorCodeSuccess,
-                    successMessage);
+                friendshipActionOutcome = CreateFriendshipActionOutcome(true, ErrorCodeSuccess, successMessage);
             }
             else
             {
@@ -488,8 +434,8 @@ namespace Application.UseCases
                 friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodeValidationFailed,
                     ErrorMessageInvalidParameters);
             }
-            else if (_friendshipRepository.IsPlayerBlockedByPlayerA(senderUserId, targetUser.IdUser)
-                || _friendshipRepository.IsPlayerBlockedByPlayerA(targetUser.IdUser, senderUserId))
+            else if (_friendshipRepository.IsPlayerBlockedByPlayerA(senderUserId, targetUser.IdUser) ||
+                _friendshipRepository.IsPlayerBlockedByPlayerA(targetUser.IdUser, senderUserId))
             {
                 _logger.Warning(FriendRequestBlockedPlayerTemplate, senderUserId, targetUser.IdUser);
                 friendshipActionOutcome = CreateFriendshipActionOutcome(false, ErrorCodePlayerBlocked,
@@ -497,8 +443,8 @@ namespace Application.UseCases
             }
             else
             {
-                FriendshipRecordData existingFriendship = await _friendshipRepository.GetFriendshipAsync(
-                    senderUserId, targetUser.IdUser);
+                FriendshipRecordData existingFriendship = await _friendshipRepository.GetFriendshipAsync(senderUserId,
+                    targetUser.IdUser);
 
                 if (existingFriendship != null)
                 {
@@ -518,6 +464,12 @@ namespace Application.UseCases
             return friendshipActionOutcome;
         }
 
+        private static bool IsValidUserPair(int firstUserId, int secondUserId)
+        {
+            return IsValidUserId(firstUserId) && IsValidUserId(secondUserId) &&
+                AreDistinctUserIds(firstUserId, secondUserId);
+        }
+
         private static bool IsValidUserId(int userId)
         {
             return userId > 0;
@@ -534,6 +486,48 @@ namespace Application.UseCases
             return isSuccess
                 ? FriendshipActionOutcome.CreateSucceeded(message)
                 : FriendshipActionOutcome.CreateFailed(errorCode, message);
+        }
+
+        private sealed class UserPairActionContext
+        {
+            private UserPairActionContext()
+            {
+            }
+
+            public int FirstUserId { get; private set; }
+
+            public int SecondUserId { get; private set; }
+
+            public int SourceUserId { get; private set; }
+
+            public int TargetUserId { get; private set; }
+
+            public string ActionName { get; private set; }
+
+            public static UserPairActionContext CreateDirect(int sourceUserId, int targetUserId, string actionName)
+            {
+                return new UserPairActionContext
+                {
+                    FirstUserId = sourceUserId,
+                    SecondUserId = targetUserId,
+                    SourceUserId = sourceUserId,
+                    TargetUserId = targetUserId,
+                    ActionName = actionName
+                };
+            }
+
+            public static UserPairActionContext CreateReceiverOperation(int receiverUserId, int senderUserId,
+                string actionName)
+            {
+                return new UserPairActionContext
+                {
+                    FirstUserId = receiverUserId,
+                    SecondUserId = senderUserId,
+                    SourceUserId = senderUserId,
+                    TargetUserId = receiverUserId,
+                    ActionName = actionName
+                };
+            }
         }
     }
 }

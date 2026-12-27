@@ -106,7 +106,7 @@ namespace Host
                     SystemClock = new SystemClock(),
                     IdentifierGenerator = new GuidIdentifierGenerator()
                 };
-                var coordinator = new AccountCredentialCoordinator(dependencies, sender);
+                var coordinator = new AccountCredentialUseCase(dependencies, sender);
                 var implementation = new AccountCredentialService(coordinator,
                     loggerFactory.CreateLogger<AccountCredentialService>());
                 host = new ServiceHost(implementation, new Uri("net.tcp://localhost:8090/AccountCredentialService"));

@@ -18,8 +18,8 @@ namespace Application.UseCases
         private readonly IExperienceRepository _experienceRepository;
 
         public PlayerProfileUseCase(IPlayerProfileRepository playerProfileRepository)
-            : this(playerProfileRepository, null)
         {
+            _playerProfileRepository = playerProfileRepository;
         }
 
         public PlayerProfileUseCase(IPlayerProfileRepository playerProfileRepository,
@@ -35,6 +35,7 @@ namespace Application.UseCases
             {
                 throw new ArgumentException(InvalidProfileSelectorMessage, nameof(profileOwnerUserId));
             }
+
             return _playerProfileRepository.GetPublicProfile(profileOwnerUserId, profileOwnerUsername);
         }
 

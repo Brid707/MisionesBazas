@@ -40,7 +40,7 @@ namespace Server.Application.Tests
         public void RequestCode_QueueAdmission_ReturnsExpectedStatusDeliveryAndChallenge(bool isAccepted,
             bool hasAccount, bool isRegistration)
         {
-            AccountCredentialCoordinator coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
+            AccountCredentialUseCase coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
                 isRegistration);
             var request = new AccountCredentialRequest { Email = "player@example.com", EmailCultureName = "en-US" };
 
@@ -68,7 +68,7 @@ namespace Server.Application.Tests
             EmailChallengeConfirmationResult result, string expectedStatus)
         {
             Guid challengeId = Guid.NewGuid();
-            AccountCredentialCoordinator coordinator = CreateCoordinatorForRejection(challengeId, result);
+            AccountCredentialUseCase coordinator = CreateCoordinatorForRejection(challengeId, result);
 
             AccountCredentialOutcome outcome = coordinator.ConfirmCode(new AccountCredentialRequest
             {
@@ -83,7 +83,7 @@ namespace Server.Application.Tests
             });
         }
 
-        private AccountCredentialCoordinator CreateCoordinatorForRequest(bool isAccepted, bool hasAccount,
+        private AccountCredentialUseCase CreateCoordinatorForRequest(bool isAccepted, bool hasAccount,
             bool isRegistration)
         {
             IAccountCredentialRepository repository = Substitute.For<IAccountCredentialRepository>();
@@ -99,7 +99,7 @@ namespace Server.Application.Tests
             systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
             identifierGenerator.GenerateGuid().Returns(_ => Guid.NewGuid());
-            return new AccountCredentialCoordinator(new AccountCredentialDependencyContext
+            return new AccountCredentialUseCase(new AccountCredentialDependencyContext
             {
                 Repository = repository,
                 Cryptography = cryptography,
@@ -109,7 +109,7 @@ namespace Server.Application.Tests
             }, _sender);
         }
 
-        private static AccountCredentialCoordinator CreateCoordinatorForRejection(Guid challengeId,
+        private static AccountCredentialUseCase CreateCoordinatorForRejection(Guid challengeId,
             EmailChallengeConfirmationResult result)
         {
             IAccountCredentialChallengeStore challenges = Substitute.For<IAccountCredentialChallengeStore>();
@@ -128,7 +128,7 @@ namespace Server.Application.Tests
             systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
             identifierGenerator.GenerateGuid().Returns(_ => Guid.NewGuid());
-            return new AccountCredentialCoordinator(new AccountCredentialDependencyContext
+            return new AccountCredentialUseCase(new AccountCredentialDependencyContext
             {
                 Challenges = challenges,
                 Cryptography = cryptography,

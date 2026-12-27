@@ -50,7 +50,7 @@ namespace Application.UseCases
             return result;
         }
 
-        public bool ReplacePassword(AccountPasswordReplacement replacement,
+        public bool HasReplacedPassword(AccountPasswordReplacement replacement,
             Func<AccountPasswordReplacement, bool> persistReplacement)
         {
             bool isReplaced = false;
@@ -58,7 +58,7 @@ namespace Application.UseCases
             if (accountUserId > UnassignedAccountUserId)
             {
                 isReplaced = _store.ExecuteUnderAccountLock(accountUserId,
-                    () => ReplaceForAccount(replacement, persistReplacement, accountUserId));
+                    () => HasReplacedForAccount(replacement, persistReplacement, accountUserId));
             }
 
             return isReplaced;
@@ -158,7 +158,7 @@ namespace Application.UseCases
             EmailChallengeConfirmationResult result = EmailChallengeConfirmationResult.AttemptsExceeded;
             if (challenge.RemainingVerificationAttempts > ZeroRemainingAttempts)
             {
-                bool isMatch = DigestsMatch(challenge.VerificationCodeDigest, confirmation.VerificationCodeDigest);
+                bool isMatch = AreDigestsEqual(challenge.VerificationCodeDigest, confirmation.VerificationCodeDigest);
                 if (!isMatch || !challenge.AccountUserId.HasValue)
                 {
                     challenge.RemainingVerificationAttempts--;
@@ -235,7 +235,7 @@ namespace Application.UseCases
             return accountUserId;
         }
 
-        private bool ReplaceForAccount(AccountPasswordReplacement replacement,
+        private bool HasReplacedForAccount(AccountPasswordReplacement replacement,
             Func<AccountPasswordReplacement, bool> persistReplacement, int accountUserId)
         {
             bool isReplaced = false;
@@ -277,7 +277,7 @@ namespace Application.UseCases
         private static bool IsRequestedRecipient(AccountEmailChallengeState challenge,
             AccountEmailChallengeIssue issue)
         {
-            return DigestsMatch(challenge.RecipientEmailDigest, issue.RecipientEmailDigest);
+            return AreDigestsEqual(challenge.RecipientEmailDigest, issue.RecipientEmailDigest);
         }
 
         private static bool IsRequestedOriginWithinWindow(AccountEmailChallengeState challenge,
@@ -285,7 +285,7 @@ namespace Application.UseCases
         {
             return challenge.CreatedAtUtc >
                 issue.RequestedAtUtc.AddMinutes(-AccountCredentialRules.OriginRequestWindowMinutes) &&
-                DigestsMatch(challenge.RequesterDigest, issue.RequesterDigest);
+                AreDigestsEqual(challenge.RequesterDigest, issue.RequesterDigest);
         }
 
         private static bool IsRequestedRecipientAndPurpose(AccountEmailChallengeState challenge,
@@ -329,7 +329,7 @@ namespace Application.UseCases
             };
         }
 
-        private static bool DigestsMatch(byte[] expected, byte[] supplied)
+        private static bool AreDigestsEqual(byte[] expected, byte[] supplied)
         {
             int difference = expected.Length ^ supplied.Length;
             for (int index = ZeroDigestDifference; index < Math.Min(expected.Length, supplied.Length); index++)
