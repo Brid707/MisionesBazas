@@ -51,7 +51,7 @@ namespace Persistence.Repository
             return accountUserId == null ? (int? )null : (int)accountUserId;
         }
 
-        public bool MarkEmailVerified(int accountUserId)
+        public bool HasMarkedEmailVerified(int accountUserId)
         {
             return _database.Execute(session => PersistEmailVerification(session, accountUserId));
         }
@@ -74,7 +74,7 @@ namespace Persistence.Repository
                 new { AccountUserId = accountUserId }) == 1;
         }
 
-        public bool ReplacePassword(AccountPasswordReplacement replacement)
+        public bool HasReplacedPassword(AccountPasswordReplacement replacement)
         {
             return _database.Execute(session => PersistPasswordReplacement(session, replacement));
         }

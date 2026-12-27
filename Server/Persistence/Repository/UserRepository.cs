@@ -286,7 +286,7 @@ namespace Persistence.Repository
             }
         }
 
-        public bool DeactivateAccount(int userId)
+        public bool HasDeactivatedAccount(int userId)
         {
             UserAccount account = GetUserById(userId);
             bool isDeactivated = false;

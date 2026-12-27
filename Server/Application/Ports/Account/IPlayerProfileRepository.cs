@@ -15,6 +15,7 @@ namespace Application.Ports
         string UpdateBiography(int authenticatedAccountUserId, string biography);
 
         PlayerProfileImageData[] GetProfileImages(int[] profileOwnerUserIds);
+
         Guid ReplaceProfileImage(int authenticatedAccountUserId, Guid profileImageId);
     }
 }

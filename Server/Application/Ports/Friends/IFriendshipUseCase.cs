@@ -1,12 +1,12 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Application.Models.Friendship;
 
 namespace Application.Ports
 {
+    /// <summary>
+    /// Defines the primary driving port for managing friendships, friend requests, and player blocks.
+    /// </summary>
     public interface IFriendshipUseCase
     {
         List<FriendSummaryData> GetFriendsListByUserId(int userId);

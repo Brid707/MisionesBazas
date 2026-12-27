@@ -7,7 +7,6 @@ namespace Application.Ports
     /// </summary>
     public interface ILobbyUseCase
     {
-        /// <summary>Provides the match coordinator associated with this lobby lifetime.</summary>
         IMatchUseCase Match { get; }
 
         /// <summary>

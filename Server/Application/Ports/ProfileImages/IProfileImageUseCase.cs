@@ -7,7 +7,9 @@ namespace Application.Ports
     public interface IProfileImageUseCase
     {
         PlayerProfileImageData ChangeOwnProfileImage(int authenticatedAccountUserId, byte[] imageBytes);
+
         PlayerProfileImageData[] GetPlayerProfileImages(int[] profileOwnerUserIds);
+
         byte[] GetProfileImage(Guid profileImageId);
     }
 }

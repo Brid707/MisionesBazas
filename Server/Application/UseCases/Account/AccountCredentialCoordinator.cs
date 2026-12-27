@@ -94,7 +94,7 @@ namespace Application.UseCases
             AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected("Unavailable");
             if (_emailSender.IsConfigured)
             {
-                Guid challengeId = _dependencies.IdentifierGenerator.NewGuid();
+                Guid challengeId = _dependencies.IdentifierGenerator.GenerateGuid();
                 string code = _dependencies.Cryptography.GenerateVerificationCode();
                 int? eligibleAccountUserId = _dependencies.Repository.FindEligibleAccountUserId(request.Email,
                     purpose == RegistrationPurpose);
@@ -116,7 +116,7 @@ namespace Application.UseCases
             AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected("RetryLater");
             if (state != null)
             {
-                bool isAccepted = _emailSender.TryEnqueue(
+                bool isAccepted = _emailSender.HasEnqueued(
                     new TransactionalEmailMessage { ShouldSuppressDelivery = !state.AccountUserId.HasValue,
                     RecipientAddress = request.Email,
                     EmailCultureName = request.EmailCultureName, Purpose = state.Purpose,
@@ -149,7 +149,8 @@ namespace Application.UseCases
                     VerificationCodeDigest = _dependencies.Cryptography.ComputeDigest(request.ChallengeId + ":"
                     + request.VerificationCode),
                     ResetAuthorizationDigest = _dependencies.Cryptography.ComputeDigest(resetToken),
-                    EvaluatedAtUtc = _dependencies.SystemClock.UtcNow }, _dependencies.Repository.MarkEmailVerified);
+                    EvaluatedAtUtc = _dependencies.SystemClock.UtcNow },
+                    _dependencies.Repository.HasMarkedEmailVerified);
                 outcome = MapConfirmation(confirmation);
                 if (confirmation == EmailChallengeConfirmationResult.Confirmed)
                 {
@@ -231,7 +232,7 @@ namespace Application.UseCases
         private AccountCredentialOutcome ReplacePassword(AccountPasswordReplacement replacement)
         {
             AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected("NotAllowed");
-            if (_challengePolicy.ReplacePassword(replacement, _dependencies.Repository.ReplacePassword))
+            if (_challengePolicy.ReplacePassword(replacement, _dependencies.Repository.HasReplacedPassword))
             {
                 _dependencies.AccountAccess.RevokeAccountSessions(replacement.AccountUserId);
                 outcome = AccountCredentialOutcome.CreateCompleted("PasswordUpdated");

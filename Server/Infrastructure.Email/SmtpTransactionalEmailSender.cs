@@ -40,7 +40,7 @@ namespace Infrastructure.Email
 
         public bool IsConfigured => _options.IsConfigured;
 
-        public bool TryEnqueue(TransactionalEmailMessage message)
+        public bool HasEnqueued(TransactionalEmailMessage message)
         {
             bool isAccepted = false;
             lock (_lifecycleLock)

@@ -5,8 +5,11 @@ namespace Application.Ports
     public interface IAccountCredentialCryptography
     {
         string GenerateVerificationCode();
+
         string GenerateAuthorizationToken();
+
         byte[] ComputeDigest(string value);
+
         string ComputePasswordHash(string password);
     }
 }

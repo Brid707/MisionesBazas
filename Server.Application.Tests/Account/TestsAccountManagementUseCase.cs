@@ -206,7 +206,7 @@ namespace Server.Application.Tests.Account
         public void DeactivateAccount_NonPositiveUserId_DoesNotCallUserRepository()
         {
             bool hasCalledRepository = false;
-            _userRepository.When(repository => repository.DeactivateAccount(Arg.Any<int>()))
+            _userRepository.When(repository => repository.HasDeactivatedAccount(Arg.Any<int>()))
                 .Do(_ => hasCalledRepository = true);
 
             _useCase.DeactivateAccount(ZeroUserId);
@@ -217,7 +217,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void DeactivateAccount_AccountNotFound_ReturnsValidationErrorCode()
         {
-            _userRepository.DeactivateAccount(CreatedUserId).Returns(false);
+            _userRepository.HasDeactivatedAccount(CreatedUserId).Returns(false);
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);
 
@@ -227,7 +227,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void DeactivateAccount_ActiveAccountFound_ReturnsSuccessOutcome()
         {
-            _userRepository.DeactivateAccount(CreatedUserId).Returns(true);
+            _userRepository.HasDeactivatedAccount(CreatedUserId).Returns(true);
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);
 
@@ -237,7 +237,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void DeactivateAccount_ActiveAccountFound_ReturnsSuccessErrorCode()
         {
-            _userRepository.DeactivateAccount(CreatedUserId).Returns(true);
+            _userRepository.HasDeactivatedAccount(CreatedUserId).Returns(true);
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);
 
@@ -247,7 +247,7 @@ namespace Server.Application.Tests.Account
         [Test]
         public void DeactivateAccount_RepositoryThrowsInvalidOperationException_ReturnsPersistenceFailureErrorCode()
         {
-            _userRepository.When(repository => repository.DeactivateAccount(CreatedUserId))
+            _userRepository.When(repository => repository.HasDeactivatedAccount(CreatedUserId))
                 .Throw<InvalidOperationException>();
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);

@@ -132,9 +132,9 @@ namespace Server.Host.Tests.Infrastructure
         public void NewGuid_ConsecutiveCalls_ReturnsNonEmptyDistinctIdentifiers()
         {
             GuidIdentifierGenerator generator = new GuidIdentifierGenerator();
-            Guid firstIdentifier = generator.NewGuid();
+            Guid firstIdentifier = generator.GenerateGuid();
 
-            Guid secondIdentifier = generator.NewGuid();
+            Guid secondIdentifier = generator.GenerateGuid();
 
             Assert.That(firstIdentifier != Guid.Empty && secondIdentifier != Guid.Empty &&
                 firstIdentifier != secondIdentifier, Is.True);

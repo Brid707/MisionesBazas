@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Domain;
 
 namespace Application.Ports
@@ -6,7 +7,7 @@ namespace Application.Ports
     public interface IMissionDeckDealer
     {
         MissionDeal CreateMissionDeal(int participantCount);
-        System.Collections.Generic.IReadOnlyList<Domain.MissionObjective>
-            CreateMissionObjectives(Domain.MissionDefinition definition);
+
+        IReadOnlyList<MissionObjective> CreateMissionObjectives(MissionDefinition definition);
     }
 }

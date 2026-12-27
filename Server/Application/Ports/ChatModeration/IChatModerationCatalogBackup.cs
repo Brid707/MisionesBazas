@@ -6,7 +6,9 @@ namespace Application.Ports
     public interface IChatModerationCatalogBackup
     {
         ChatModerationPreparation LoadEditableCatalog();
+
         ChatModerationPreparation LoadValidatedBackup();
+
         void SaveValidatedBackup(ChatModerationPreparation moderationPreparation);
     }
 }

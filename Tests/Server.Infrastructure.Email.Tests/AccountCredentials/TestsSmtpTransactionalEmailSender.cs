@@ -104,10 +104,10 @@ namespace Server.Infrastructure.Email.Tests
 
         private static async Task ProcessQueuedMessagesAsync(DeliveryScenario scenario)
         {
-            scenario.IsFirstMessageQueued = scenario.Sender.TryEnqueue(CreateMessage(scenario.ShouldSuppressDelivery));
+            scenario.IsFirstMessageQueued = scenario.Sender.HasEnqueued(CreateMessage(scenario.ShouldSuppressDelivery));
             if (!scenario.ShouldSuppressDelivery)
             {
-                scenario.IsSecondMessageQueued = scenario.Sender.TryEnqueue(CreateMessage(false));
+                scenario.IsSecondMessageQueued = scenario.Sender.HasEnqueued(CreateMessage(false));
             }
 
             scenario.Sender.Dispose();

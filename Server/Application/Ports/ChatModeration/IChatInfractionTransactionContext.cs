@@ -8,13 +8,19 @@ namespace Application.Ports
     public interface IChatInfractionTransactionContext
     {
         DateTime GetCurrentUtcTime();
+
         ChatAccountInfractionState LoadAccountState(int accountUserId);
+
         ChatInfractionRecord FindPreviousSubmission(ChatInfractionSubmission chatInfractionSubmission);
+
         void SaveSubmission(ChatInfractionSubmission chatInfractionSubmission,
             ChatInfractionRecord recordedChatInfraction);
+
         void SaveSanctionAudit(ChatInfractionSubmission chatInfractionSubmission,
             ChatInfractionRecord recordedChatInfraction);
+
         void SaveAccountState(int accountUserId, ChatAccountInfractionState accountInfractionState);
+
         void BlockAccountEmail(int accountUserId);
     }
 }

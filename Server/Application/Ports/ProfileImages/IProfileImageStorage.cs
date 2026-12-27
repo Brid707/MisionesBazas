@@ -8,7 +8,9 @@ namespace Application.Ports
     public interface IProfileImageStorage
     {
         void SaveProfileImage(Guid profileImageId, byte[] normalizedProfileImageBytes);
+
         byte[] ReadProfileImage(Guid profileImageId);
+
         void DeleteProfileImage(Guid profileImageId);
     }
 }

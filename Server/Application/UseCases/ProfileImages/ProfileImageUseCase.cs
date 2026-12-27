@@ -75,7 +75,7 @@ namespace Application.UseCases
 
         private PlayerProfileImageData PersistProfileImage(int accountUserId, byte[] normalizedImageBytes)
         {
-            Guid profileImageId = _identifierGenerator.NewGuid();
+            Guid profileImageId = _identifierGenerator.GenerateGuid();
             _profileImageStorage.SaveProfileImage(profileImageId, normalizedImageBytes);
             Guid previousProfileImageId;
             try

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Application.Models;
 
 namespace Application.Ports
@@ -7,9 +8,11 @@ namespace Application.Ports
     public interface IMatchStateStore
     {
         MatchState GetOrCreateMatch(string lobbyCode, Func<MatchState> createMatch);
+
         MatchState FindMatch(string lobbyCode);
+
         bool HasRemovedMatch(string lobbyCode);
-        System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string, MatchState>>
-            GetMatches();
+
+        IReadOnlyList<KeyValuePair<string, MatchState>> GetMatches();
     }
 }

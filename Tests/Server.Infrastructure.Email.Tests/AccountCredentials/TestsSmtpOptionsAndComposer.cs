@@ -174,7 +174,7 @@ namespace Server.Infrastructure.Email.Tests.AccountCredentials
                 new object[] { options, logger, submit },
                 null))
             {
-                sender.TryEnqueue(new TransactionalEmailMessage
+                sender.HasEnqueued(new TransactionalEmailMessage
                 {
                     RecipientAddress = RecipientEmail,
                     EmailCultureName = EnglishCulture,

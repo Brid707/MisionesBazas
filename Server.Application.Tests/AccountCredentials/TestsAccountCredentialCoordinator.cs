@@ -52,7 +52,7 @@ namespace Server.Application.Tests
             {
                 Assert.That(outcome.Status, Is.EqualTo(isAccepted ? "ChallengeIssued" : "Unavailable"));
                 Assert.That(_sender.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                    == nameof(ITransactionalEmailSender.TryEnqueue)
+                    == nameof(ITransactionalEmailSender.HasEnqueued)
                     && ((TransactionalEmailMessage)call.GetArguments()[0]).ShouldSuppressDelivery == !hasAccount),
                     Is.EqualTo(1));
                 Assert.That(outcome.ChallengeId == Guid.Empty, Is.EqualTo(!isAccepted));
@@ -94,11 +94,11 @@ namespace Server.Application.Tests
             cryptography.ComputeDigest(Arg.Any<string>()).Returns(new[] { MatchingDigestByte });
             var store = new MemoryAccountCredentialChallengeStore();
             _sender.IsConfigured.Returns(true);
-            _sender.TryEnqueue(Arg.Any<TransactionalEmailMessage>()).Returns(isAccepted);
+            _sender.HasEnqueued(Arg.Any<TransactionalEmailMessage>()).Returns(isAccepted);
             ISystemClock systemClock = Substitute.For<ISystemClock>();
             systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
-            identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
+            identifierGenerator.GenerateGuid().Returns(_ => Guid.NewGuid());
             return new AccountCredentialCoordinator(new AccountCredentialDependencyContext
             {
                 Repository = repository,
@@ -123,11 +123,11 @@ namespace Server.Application.Tests
             IAccountCredentialCryptography cryptography = Substitute.For<IAccountCredentialCryptography>();
             cryptography.ComputeDigest(Arg.Any<string>()).Returns(new[] { MatchingDigestByte });
             IAccountCredentialRepository repository = Substitute.For<IAccountCredentialRepository>();
-            repository.MarkEmailVerified(Arg.Any<int>()).Returns(false);
+            repository.HasMarkedEmailVerified(Arg.Any<int>()).Returns(false);
             ISystemClock systemClock = Substitute.For<ISystemClock>();
             systemClock.UtcNow.Returns(_ => DateTime.UtcNow);
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
-            identifierGenerator.NewGuid().Returns(_ => Guid.NewGuid());
+            identifierGenerator.GenerateGuid().Returns(_ => Guid.NewGuid());
             return new AccountCredentialCoordinator(new AccountCredentialDependencyContext
             {
                 Challenges = challenges,

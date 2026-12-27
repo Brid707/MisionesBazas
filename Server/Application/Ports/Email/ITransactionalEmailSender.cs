@@ -7,6 +7,6 @@ namespace Application.Ports
     {
         bool IsConfigured { get; }
 
-        bool TryEnqueue(TransactionalEmailMessage message);
+        bool HasEnqueued(TransactionalEmailMessage message);
     }
 }

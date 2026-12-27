@@ -4,6 +4,9 @@ using Application.Models.Friendship;
 
 namespace Application.Ports
 {
+    /// <summary>
+    /// Defines the persistence port for querying and mutating player friendships, friend requests, and blocks.
+    /// </summary>
     public interface IFriendshipRepository
     {
         List<FriendSummaryData> GetFriendsListByUserId(int userId);
