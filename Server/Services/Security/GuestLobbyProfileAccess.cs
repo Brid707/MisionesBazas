@@ -9,23 +9,18 @@ using Services.Services;
 namespace Services.Security
 {
     /// <summary>Requires the issued guest credential and both active callbacks in the same room.</summary>
-    public sealed class GuestLobbyProfileAccessPolicy : IGuestLobbyProfileAccess
+    public sealed class GuestLobbyProfileAccess : IGuestLobbyProfileAccess
     {
-        private readonly LobbyCallbackRegistry _callbackRegistry;
+        private readonly ILobbyCallbackRegistry _callbackRegistry;
 
-        public GuestLobbyProfileAccessPolicy()
-            : this(LobbyCallbackRegistry.Shared)
-        {
-        }
-
-        public GuestLobbyProfileAccessPolicy(LobbyCallbackRegistry callbackRegistry)
+        public GuestLobbyProfileAccess(ILobbyCallbackRegistry callbackRegistry)
         {
             _callbackRegistry = callbackRegistry;
         }
 
         public bool CanViewProfile(GuestLobbyProfileAccessRequest accessRequest)
         {
-            bool isAllowed = GuestParticipantCredentials.IsGuestCredentialValid(accessRequest.GuestViewerUserId,
+            bool isAllowed = GuestParticipantCredentialRegistry.IsGuestCredentialValid(accessRequest.GuestViewerUserId,
                 accessRequest.GuestSessionToken);
             if (isAllowed)
             {

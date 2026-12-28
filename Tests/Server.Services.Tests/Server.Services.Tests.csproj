@@ -33,7 +33,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\TestsUserLoginService.cs" />
+    <Compile Include="Friends\TestsFriendshipNotificationDispatcher.cs" />
+    <Compile Include="Friends\TestsFriendshipService.cs" />
+    <Compile Include="Friends\TestsFriendsRequestService.cs" />
     <Compile Include="Security\TestsAuthenticatedAccountSessionRegistry.cs" />
+    <Compile Include="Security\TestsFriendshipRequestAuthorizer.cs" />
     <Compile Include="Security\TestsGuestSecurityAndAdmissionGate.cs" />
   </ItemGroup>
   <ItemGroup>

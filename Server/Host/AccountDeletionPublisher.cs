@@ -1,22 +1,21 @@
 using Application.Ports;
 using Services.Services;
-using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Host
 {
     /// <summary>Connects the application deletion event to the existing social callback transport.</summary>
     internal sealed class AccountDeletionPublisher : IAccountDeletionPublisher
     {
-        private readonly ILoggerService _logger;
+        private readonly IFriendshipNotificationDispatcher _notificationDispatcher;
 
-        public AccountDeletionPublisher(ILoggerService logger)
+        public AccountDeletionPublisher(IFriendshipNotificationDispatcher notificationDispatcher)
         {
-            _logger = logger;
+            _notificationDispatcher = notificationDispatcher;
         }
 
         public void PublishAccountDeleted(int accountUserId, int[] affectedAccountUserIds)
         {
-            FriendshipService.NotifyAccountDeleted(accountUserId, _logger);
+            _notificationDispatcher.NotifyAccountDeleted(accountUserId);
         }
     }
 }

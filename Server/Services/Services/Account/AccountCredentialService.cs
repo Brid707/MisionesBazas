@@ -15,6 +15,12 @@ namespace Services.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountCredentialService : IAccountCredentialService
     {
+        private const string StatusInvalidInput = "InvalidInput";
+        private const string StatusRetryLater = "RetryLater";
+        private const string StatusPasswordUpdateUnconfirmed = "PasswordUpdateUnconfirmed";
+        private const string StatusUnavailable = "Unavailable";
+        private const string DefaultLocalTestOrigin = "local-test";
+
         private readonly IAccountCredentialUseCase _coordinator;
         private readonly ILoggerService _logger;
         private readonly AccountCredentialAdmissionGate _admission = new AccountCredentialAdmissionGate();
@@ -73,10 +79,10 @@ namespace Services.Services
         private AccountCredentialNotice Execute(AccountCredentialSubmission submission,
             Func<AccountCredentialRequest, AccountCredentialOutcome> operation, bool isPasswordUpdate = false)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected("InvalidInput");
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(StatusInvalidInput);
             try
             {
-                if (_admission.TryEnter())
+                if (_admission.HasAdmittedRequest())
                 {
                     if (IsPayloadBounded(submission))
                     {
@@ -85,25 +91,22 @@ namespace Services.Services
                 }
                 else
                 {
-                    outcome = AccountCredentialOutcome.CreateRejected("RetryLater");
+                    outcome = AccountCredentialOutcome.CreateRejected(StatusRetryLater);
                 }
             }
             catch (AccountCredentialStorageException)
             {
-                outcome = AccountCredentialOutcome.CreateRejected(isPasswordUpdate
-                    ? "PasswordUpdateUnconfirmed" : "Unavailable");
+                outcome = CreateFailureOutcome(isPasswordUpdate);
             }
             catch (InvalidOperationException)
             {
                 _logger.Warning("Account credential dependency is unavailable.");
-                outcome = AccountCredentialOutcome.CreateRejected(isPasswordUpdate
-                    ? "PasswordUpdateUnconfirmed" : "Unavailable");
+                outcome = CreateFailureOutcome(isPasswordUpdate);
             }
             catch (TimeoutException)
             {
                 _logger.Warning("Account credential operation timed out; result may be unconfirmed.");
-                outcome = AccountCredentialOutcome.CreateRejected(isPasswordUpdate
-                    ? "PasswordUpdateUnconfirmed" : "Unavailable");
+                outcome = CreateFailureOutcome(isPasswordUpdate);
             }
 
             return new AccountCredentialNotice
@@ -114,6 +117,13 @@ namespace Services.Services
                 PasswordResetAuthorizationToken = outcome.PasswordResetAuthorizationToken,
                 NextResendAllowedAtUtc = outcome.NextResendAllowedAtUtc
             };
+        }
+
+        private static AccountCredentialOutcome CreateFailureOutcome(bool isPasswordUpdate)
+        {
+            return AccountCredentialOutcome.CreateRejected(isPasswordUpdate
+                ? StatusPasswordUpdateUnconfirmed
+                : StatusUnavailable);
         }
 
         private static bool IsPayloadBounded(AccountCredentialSubmission submission)
@@ -158,7 +168,7 @@ namespace Services.Services
 
         private static string ReadOrigin()
         {
-            string origin = "local-test";
+            string origin = DefaultLocalTestOrigin;
             MessageProperties properties = OperationContext.Current?.IncomingMessageProperties;
             if (properties != null && properties.ContainsKey(RemoteEndpointMessageProperty.Name))
             {

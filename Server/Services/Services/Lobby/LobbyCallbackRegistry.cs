@@ -7,7 +7,7 @@ using Services.Contracts;
 namespace Services.Services
 {
     /// <summary>Maintains thread-safe room callback registrations shared by lobby adapters.</summary>
-    public sealed class LobbyCallbackRegistry
+    public sealed class LobbyCallbackRegistry : ILobbyCallbackRegistry
     {
         public static LobbyCallbackRegistry Shared { get; } = new LobbyCallbackRegistry();
 

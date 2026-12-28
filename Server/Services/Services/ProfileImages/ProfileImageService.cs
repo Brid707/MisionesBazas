@@ -32,15 +32,14 @@ namespace Services.Services
         private readonly IProfileImageUseCase _profileImageUseCase;
         private readonly IAccountAccessPolicy _accountAccessPolicy;
         private readonly ILoggerService _logger;
-        private readonly ProfileImageSubscriptions _subscriptions;
+        private readonly IProfileImageSubscriptionHub _subscriptionHub;
 
-        public ProfileImageService(IProfileImageUseCase profileImageUseCase,
-            IAccountAccessPolicy accountAccessPolicy, ILoggerService logger)
+        public ProfileImageService(ProfileImageServiceDependencyContext dependencies, ILoggerService logger)
         {
-            _profileImageUseCase = profileImageUseCase;
-            _accountAccessPolicy = accountAccessPolicy;
+            _profileImageUseCase = dependencies.ProfileImageUseCase;
+            _accountAccessPolicy = dependencies.AccountAccessPolicy;
+            _subscriptionHub = dependencies.SubscriptionHub;
             _logger = logger;
-            _subscriptions = new ProfileImageSubscriptions(logger);
         }
 
         public PlayerProfileImageReference ChangeOwnProfileImage(ProfileImageUpload profileImageUpload)
@@ -55,7 +54,7 @@ namespace Services.Services
             PlayerProfileImageData changedImage = _profileImageUseCase.ChangeOwnProfileImage(
                 accountUserId, upload?.SelectedProfileImageBytes);
             _logger.Information(ProfileImageUpdatedTemplate, accountUserId);
-            _subscriptions.Publish(accountUserId);
+            _subscriptionHub.Publish(accountUserId);
             return MapProfileImage(changedImage);
         }
 
@@ -81,7 +80,7 @@ namespace Services.Services
 
         private bool IsImageSubscriptionRegistered(int[] profileOwnerUserIds)
         {
-            _subscriptions.Subscribe(profileOwnerUserIds);
+            _subscriptionHub.Subscribe(profileOwnerUserIds);
             return true;
         }
 

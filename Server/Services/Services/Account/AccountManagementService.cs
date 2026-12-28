@@ -17,10 +17,12 @@ namespace Services.Services
     {
         private const int ErrorCodeValidationFailed = 101;
         private const int ErrorCodeInternalFault = 201;
+        private const int ErrorCodeAccountCredentialClientRequired = 1024;
 
         private const string MessageNullPayload = "User registration payload cannot be null.";
         private const string MessageUnexpectedFault = "An unexpected server fault occurred while processing" +
             " registration.";
+        private const string MessageAccountCredentialClientRequired = "AccountCredentialClientRequired";
 
         private const string RegisterUserNullPayloadTemplate =
             "User registration request rejected: payload is null.";
@@ -49,7 +51,9 @@ namespace Services.Services
         {
             return new OperationResult
             {
-                IsSuccess = false, ErrorCode = 1024, Message = "AccountCredentialClientRequired"
+                IsSuccess = false,
+                ErrorCode = ErrorCodeAccountCredentialClientRequired,
+                Message = MessageAccountCredentialClientRequired
             };
         }
 

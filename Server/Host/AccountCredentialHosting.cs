@@ -23,6 +23,14 @@ namespace Host
         private const int MaximumCredentialStringCharacters = 1024;
         private const int MaximumConcurrentCredentialCalls = 8;
         private const int MaximumConcurrentCredentialSessions = 32;
+        private const int MaximumCredentialServiceInstances = 1;
+        private const string DefaultAppFolderName = "MisionesBazas";
+        private const string DefaultServerFolderName = "Server";
+        private const string DefaultConfigurationFolderName = "Configuration";
+        private const string CredentialEndpointAddress = "net.tcp://localhost:8090/AccountCredentialService";
+        private const string CredentialBindingName = "PlayerProfileBinding";
+        private const string MetadataEndpointAddress = "mex";
+
         private static SmtpDeliveryOptions LoadMailOptions(string directory, ILoggerFactory loggerFactory)
         {
             SmtpDeliveryOptions options;
@@ -63,9 +71,7 @@ namespace Host
 
         internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory)
         {
-            string directory = Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "MisionesBazas", "Server", "Configuration");
-            return Create(accessPolicy, loggerFactory, directory);
+            return Create(accessPolicy, loggerFactory, GetDefaultConfigurationDirectory());
         }
 
         internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory,
@@ -80,9 +86,13 @@ namespace Host
 
         internal static ServiceHost Create(AccountCredentialHostingContext context, ILoggerFactory loggerFactory)
         {
-            string directory = Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "MisionesBazas", "Server", "Configuration");
-            return Create(context, loggerFactory, directory);
+            return Create(context, loggerFactory, GetDefaultConfigurationDirectory());
+        }
+
+        private static string GetDefaultConfigurationDirectory()
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                DefaultAppFolderName, DefaultServerFolderName, DefaultConfigurationFolderName);
         }
 
         private static ServiceHost Create(AccountCredentialHostingContext context, ILoggerFactory loggerFactory,
@@ -109,18 +119,21 @@ namespace Host
                 var coordinator = new AccountCredentialUseCase(dependencies, sender);
                 var implementation = new AccountCredentialService(coordinator,
                     loggerFactory.CreateLogger<AccountCredentialService>());
-                host = new ServiceHost(implementation, new Uri("net.tcp://localhost:8090/AccountCredentialService"));
-                var binding = new NetTcpBinding("PlayerProfileBinding");
+                host = new ServiceHost(implementation, new Uri(CredentialEndpointAddress));
+                var binding = new NetTcpBinding(CredentialBindingName);
                 binding.MaxReceivedMessageSize = MaximumCredentialMessageBytes;
                 binding.ReaderQuotas.MaxStringContentLength = MaximumCredentialStringCharacters;
                 host.AddServiceEndpoint(typeof(IAccountCredentialService), binding, string.Empty);
                 HostTlsCertificateConfigurator.Configure(host);
                 host.Description.Behaviors.Add(new ServiceMetadataBehavior());
                 host.AddServiceEndpoint(ServiceMetadataBehavior.MexContractName,
-                    MetadataExchangeBindings.CreateMexTcpBinding(), "mex");
-                host.Description.Behaviors.Add(
-                    new ServiceThrottlingBehavior { MaxConcurrentCalls = MaximumConcurrentCredentialCalls,
-                    MaxConcurrentSessions = MaximumConcurrentCredentialSessions, MaxConcurrentInstances = 1 });
+                    MetadataExchangeBindings.CreateMexTcpBinding(), MetadataEndpointAddress);
+                host.Description.Behaviors.Add(new ServiceThrottlingBehavior
+                {
+                    MaxConcurrentCalls = MaximumConcurrentCredentialCalls,
+                    MaxConcurrentSessions = MaximumConcurrentCredentialSessions,
+                    MaxConcurrentInstances = MaximumCredentialServiceInstances
+                });
                 host.Closed += (_, _) => sender.Dispose();
                 host.Faulted += (_, _) => sender.Dispose();
                 isCreated = true;

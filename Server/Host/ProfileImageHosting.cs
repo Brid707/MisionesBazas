@@ -59,10 +59,13 @@ namespace Host
                     IdentifierGenerator = new GuidIdentifierGenerator()
                 },
                 loggerFactory.CreateLogger<ProfileImageUseCase>());
-            var service = new ProfileImageService(
-                useCase,
-                accountAccessPolicy,
-                loggerFactory.CreateLogger<ProfileImageService>());
+            var service = new ProfileImageService(new ProfileImageServiceDependencyContext
+            {
+                ProfileImageUseCase = useCase,
+                AccountAccessPolicy = accountAccessPolicy,
+                SubscriptionHub = new ProfileImageSubscriptionHub(
+                    loggerFactory.CreateLogger<ProfileImageSubscriptionHub>())
+            }, loggerFactory.CreateLogger<ProfileImageService>());
             string endpointAddress = ConfigurationManager.AppSettings[ProfileImageEndpointAddressSettingKey] ??
                 DefaultEndpointAddress;
             var host = new ServiceHost(service, new Uri(endpointAddress));

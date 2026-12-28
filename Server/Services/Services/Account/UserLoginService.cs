@@ -78,15 +78,15 @@ namespace Services.Services
             string responseMessage = ResolveLoginResponseMessage(outcome.Status);
             User userDto = MapOutcomeUser(outcome);
 
-            SafeNotifyLoginResult(isLoginSuccessful, responseMessage, userDto);
+            NotifyLoginResultSafely(isLoginSuccessful, responseMessage, userDto);
         }
 
         private void NotifyLoginStorageFailure()
         {
-            SafeNotifyLoginResult(false, MessageStorageUnavailable, null);
+            NotifyLoginResultSafely(false, MessageStorageUnavailable, null);
         }
 
-        private void SafeNotifyLoginResult(bool isLoginSuccessful, string responseMessage, User user)
+        private void NotifyLoginResultSafely(bool isLoginSuccessful, string responseMessage, User user)
         {
             try
             {

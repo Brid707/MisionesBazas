@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.IFriendShipService;
+using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
@@ -259,6 +260,7 @@ namespace Model.Services
                 ServerEndpointConfig.FriendshipServicePath);
             _subscribedUserId = 0;
             _client = new FriendshipServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
+            _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
             _client.InnerChannel.Faulted += OnFriendshipChannelDisconnected;
             _client.InnerChannel.Closed += OnFriendshipChannelDisconnected;
         }

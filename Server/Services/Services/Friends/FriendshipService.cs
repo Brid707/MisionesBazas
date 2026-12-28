@@ -1,77 +1,38 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ServiceModel;
 using Application.Models.Friendship;
 using Application.Ports;
+using Domain;
 using Services.Contracts.Friendship;
 using Services.DataContracts;
 using Services.DataContracts.Friendship;
-using TrickTakingMissions.Logging.Abstractions.Ports;
+using Services.Mapping;
+using Services.Security;
 
 namespace Services.Services
 {
+    /// <summary>Exposes friends, blocks, invitations and presence to the account that owns the session.</summary>
     [ServiceBehavior(ConcurrencyMode = ConcurrencyMode.Reentrant)]
     public sealed class FriendshipService : IFriendshipService
     {
-        private const string CallbackChannelClosedTemplate =
-            "Callback channel closed for subscriber {UserId} during {Operation}.";
-        private const string CallbackTimeoutTemplate =
-            "Callback timed out for subscriber {UserId} during {Operation}.";
-        private const string CallbackCommunicationFaultedTemplate =
-            "Callback communication faulted for subscriber {UserId} during {Operation}.";
+        private const int MaximumInvitationLobbyCodeLength = 16;
 
-        private const string OperationFriendRequest = "FriendRequest";
-        private const string OperationFriendStatus = "FriendStatus";
-        private const string OperationFriendRemoved = "FriendRemoved";
-        private const string OperationGameInvitation = "GameInvitation";
-
-        private static readonly ConcurrentDictionary<int, IFriendshipServiceCallback> OnlineSubscribers
-            = new ConcurrentDictionary<int, IFriendshipServiceCallback>();
         private readonly IFriendshipUseCase _friendshipUseCase;
-        private readonly ILoggerService _logger;
+        private readonly IFriendshipNotificationDispatcher _notificationDispatcher;
+        private readonly IFriendshipRequestAuthorizer _requestAuthorizer;
 
-        public FriendshipService(IFriendshipUseCase friendshipUseCase, ILoggerService logger)
+        public FriendshipService(IFriendshipUseCase friendshipUseCase,
+            IFriendshipNotificationDispatcher notificationDispatcher, IFriendshipRequestAuthorizer requestAuthorizer)
         {
             _friendshipUseCase = friendshipUseCase;
-            _logger = logger;
-        }
-
-        public static void NotifyAccountDeleted(int accountUserId, ILoggerService logger)
-        {
-            OnlineSubscribers.TryRemove(accountUserId, out IFriendshipServiceCallback _);
-            foreach (KeyValuePair<int, IFriendshipServiceCallback> subscriber in OnlineSubscribers)
-            {
-                NotifyDeletionSubscriber(subscriber, accountUserId, logger);
-            }
-        }
-
-        private static void NotifyDeletionSubscriber(KeyValuePair<int, IFriendshipServiceCallback> subscriber,
-            int accountUserId, ILoggerService logger)
-        {
-            try
-            {
-                subscriber.Value.OnAccountDeleted(accountUserId);
-            }
-            catch (TimeoutException)
-            {
-                OnlineSubscribers.TryRemove(subscriber.Key, out IFriendshipServiceCallback _);
-                logger.Warning(CallbackTimeoutTemplate, subscriber.Key, nameof(NotifyAccountDeleted));
-            }
-            catch (CommunicationException)
-            {
-                OnlineSubscribers.TryRemove(subscriber.Key, out IFriendshipServiceCallback _);
-                logger.Warning(CallbackCommunicationFaultedTemplate, subscriber.Key, nameof(NotifyAccountDeleted));
-            }
-            catch (ObjectDisposedException)
-            {
-                OnlineSubscribers.TryRemove(subscriber.Key, out IFriendshipServiceCallback _);
-            }
+            _notificationDispatcher = notificationDispatcher;
+            _requestAuthorizer = requestAuthorizer;
         }
 
         public void SubscribeSocialEvents(int userId)
         {
-            if (IsValidUserId(userId))
+            if (_requestAuthorizer.IsRequestAllowed(userId))
             {
                 OperationContext operationContext = OperationContext.Current;
                 IFriendshipServiceCallback callback = operationContext != null
@@ -80,7 +41,7 @@ namespace Services.Services
 
                 if (callback != null)
                 {
-                    OnlineSubscribers[userId] = callback;
+                    _notificationDispatcher.RegisterSubscriber(userId, callback);
                     AttachChannelDisconnectHandlers(userId, callback, operationContext.Channel);
                     NotifyFriendsAboutStatusChange(userId, true);
                 }
@@ -89,17 +50,19 @@ namespace Services.Services
 
         public void UnsubscribeSocialEvents(int userId)
         {
-            if (IsValidUserId(userId))
+            if (_requestAuthorizer.IsRequestAllowed(userId) && _notificationDispatcher.HasRemovedSubscriber(userId))
             {
-                if (OnlineSubscribers.TryRemove(userId, out IFriendshipServiceCallback _))
-                {
-                    NotifyFriendsAboutStatusChange(userId, false);
-                }
+                NotifyFriendsAboutStatusChange(userId, false);
             }
         }
 
         public List<Friend> GetFriendsListByUserId(int userId)
         {
+            if (!_requestAuthorizer.IsRequestAllowed(userId))
+            {
+                throw FriendshipOperationResultMapper.CreateSessionRequiredFault();
+            }
+
             List<Friend> friends = new List<Friend>();
             List<FriendSummaryData> domainFriends = _friendshipUseCase.GetFriendsListByUserId(userId);
 
@@ -113,97 +76,73 @@ namespace Services.Services
 
         public OperationResult BlockPlayer(int blockerUserId, int targetUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome = _friendshipUseCase.BlockPlayer(blockerUserId,
-                targetUserId);
+            OperationResult result = ExecuteAuthorizedAction(blockerUserId, targetUserId,
+                _friendshipUseCase.BlockPlayer);
 
-            if (friendshipActionOutcome.IsSuccess)
+            if (result.IsSuccess)
             {
-                NotifyFriendRemoved(targetUserId, blockerUserId);
+                _notificationDispatcher.NotifyFriendRemoved(targetUserId, blockerUserId);
             }
 
-            return MapToOperationResult(friendshipActionOutcome);
+            return result;
         }
 
         public OperationResult UnblockPlayer(int blockerUserId, int targetUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome = _friendshipUseCase.UnblockPlayer(blockerUserId,
-                targetUserId);
-
-            return MapToOperationResult(friendshipActionOutcome);
+            return ExecuteAuthorizedAction(blockerUserId, targetUserId, _friendshipUseCase.UnblockPlayer);
         }
 
         public OperationResult RemoveFriend(int userId, int friendUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome = _friendshipUseCase.RemoveFriend(userId, friendUserId);
+            OperationResult result = ExecuteAuthorizedAction(userId, friendUserId, _friendshipUseCase.RemoveFriend);
 
-            if (friendshipActionOutcome.IsSuccess)
+            if (result.IsSuccess)
             {
-                NotifyFriendRemoved(friendUserId, userId);
+                _notificationDispatcher.NotifyFriendRemoved(friendUserId, userId);
             }
 
-            return MapToOperationResult(friendshipActionOutcome);
+            return result;
         }
 
         public void SendGameInvitation(GameInvitation gameInvitation)
         {
-            bool isAllowedInvitation = gameInvitation != null &&
-                IsValidUserId(gameInvitation.SenderUserId) &&
-                IsValidUserId(gameInvitation.ReceiverUserId) &&
-                _friendshipUseCase.CanSendGameInvitation(
-                    gameInvitation.SenderUserId, gameInvitation.ReceiverUserId);
+            bool isAllowedInvitation = IsInvitationWellFormed(gameInvitation) &&
+                _requestAuthorizer.IsRequestAllowed(gameInvitation.SenderUserId) &&
+                _friendshipUseCase.CanSendGameInvitation(gameInvitation.SenderUserId, gameInvitation.ReceiverUserId);
 
-            if (isAllowedInvitation &&
-                OnlineSubscribers.TryGetValue(gameInvitation.ReceiverUserId,
-                    out IFriendshipServiceCallback receiverCallback))
+            if (isAllowedInvitation)
             {
-                TrySendGameInvitationCallback(gameInvitation, receiverCallback);
-            }
-        }
-
-        internal static bool IsUserOnline(int userId)
-        {
-            return OnlineSubscribers.ContainsKey(userId);
-        }
-
-        internal static void NotifyFriendRequestReceived(FriendRequest friendRequest, ILoggerService logger = null)
-        {
-            if (friendRequest != null && OnlineSubscribers.TryGetValue(
-                friendRequest.ReceiverUserId,
-                out IFriendshipServiceCallback receiverCallback))
-            {
-                TrySendFriendRequestCallback(friendRequest, receiverCallback, logger);
-            }
-        }
-
-        internal static void NotifySingleFriendStatus(FriendStatusNotification notification,
-            ILoggerService logger = null)
-        {
-            if (notification != null &&
-                OnlineSubscribers.TryGetValue(notification.TargetSubscriberUserId,
-                    out IFriendshipServiceCallback callback))
-            {
-                TrySendStatusChangedCallback(notification, callback, logger);
-            }
-        }
-
-        internal void NotifyFriendRemoved(int targetSubscriberUserId, int removedByUserId)
-        {
-            if (OnlineSubscribers.TryGetValue(targetSubscriberUserId, out IFriendshipServiceCallback callback))
-            {
-                TrySendFriendRemovedCallback(targetSubscriberUserId, callback, removedByUserId);
+                _notificationDispatcher.NotifyGameInvitationReceived(gameInvitation);
             }
         }
 
         internal void HandleSubscriberChannelClosed(int userId, IFriendshipServiceCallback closedCallback)
         {
-            if (OnlineSubscribers.TryGetValue(userId, out IFriendshipServiceCallback activeCallback) &&
-                ReferenceEquals(activeCallback, closedCallback))
+            if (_notificationDispatcher.HasRemovedSubscriberChannel(userId, closedCallback))
             {
-                if (OnlineSubscribers.TryRemove(userId, out IFriendshipServiceCallback _))
-                {
-                    NotifyFriendsAboutStatusChange(userId, false);
-                }
+                NotifyFriendsAboutStatusChange(userId, false);
             }
+        }
+
+        private OperationResult ExecuteAuthorizedAction(int requesterUserId, int targetUserId,
+            Func<int, int, FriendshipActionOutcome> friendshipAction)
+        {
+            OperationResult result;
+            if (!_requestAuthorizer.IsRequestAllowed(requesterUserId))
+            {
+                result = FriendshipOperationResultMapper.CreateSessionRequiredResult();
+            }
+            else if (!IsValidUserId(targetUserId))
+            {
+                result = FriendshipOperationResultMapper.CreateInvalidParametersResult();
+            }
+            else
+            {
+                result = FriendshipOperationResultMapper.MapToOperationResult(
+                    friendshipAction(requesterUserId, targetUserId));
+            }
+
+            return result;
         }
 
         private void AttachChannelDisconnectHandlers(int userId, IFriendshipServiceCallback callback,
@@ -223,160 +162,40 @@ namespace Services.Services
 
             foreach (FriendSummaryData friend in friends)
             {
-                var statusNotification = new FriendStatusNotification
+                _notificationDispatcher.NotifyFriendStatusChanged(new FriendStatusNotification
                 {
                     TargetSubscriberUserId = friend.IdUser,
                     FriendUserId = userId,
                     IsOnline = isOnline
-                };
-                NotifySingleFriendStatus(statusNotification, _logger);
+                });
             }
         }
 
-        private static void TrySendFriendRequestCallback(FriendRequest friendRequest,
-            IFriendshipServiceCallback receiverCallback, ILoggerService logger)
+        private Friend MapToFriend(FriendSummaryData friendSummaryData)
         {
-            int subscriberUserId = friendRequest.ReceiverUserId;
+            return new Friend
+            {
+                UserId = friendSummaryData.IdUser,
+                Username = friendSummaryData.Username,
+                IsOnline = _notificationDispatcher.IsUserOnline(friendSummaryData.IdUser)
+            };
+        }
 
-            try
-            {
-                if (IsCallbackChannelOpen(receiverCallback))
-                {
-                    receiverCallback.OnReceiveFriendRequest(friendRequest);
-                }
-                else
-                {
-                    OnlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
-                    logger?.Warning(CallbackChannelClosedTemplate, subscriberUserId, OperationFriendRequest);
-                }
-            }
-            catch (TimeoutException)
-            {
-                OnlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
-                logger?.Warning(CallbackTimeoutTemplate, subscriberUserId, OperationFriendRequest);
-            }
-            catch (CommunicationException)
-            {
-                OnlineSubscribers.TryRemove(subscriberUserId, out IFriendshipServiceCallback _);
-                logger?.Warning(CallbackCommunicationFaultedTemplate, subscriberUserId, OperationFriendRequest);
-            }
+        private static bool IsInvitationWellFormed(GameInvitation gameInvitation)
+        {
+            return gameInvitation != null && IsValidUserId(gameInvitation.ReceiverUserId) &&
+                IsTextBounded(gameInvitation.LobbyCode, MaximumInvitationLobbyCodeLength) &&
+                IsTextBounded(gameInvitation.SenderUsername, UserAccountRules.MaximumUsernameLength);
+        }
+
+        private static bool IsTextBounded(string text, int maximumLength)
+        {
+            return !string.IsNullOrWhiteSpace(text) && text.Length <= maximumLength;
         }
 
         private static bool IsValidUserId(int userId)
         {
             return userId > 0;
-        }
-
-        private static void TrySendStatusChangedCallback(FriendStatusNotification notification,
-            IFriendshipServiceCallback callback, ILoggerService logger)
-        {
-            int targetSubscriberUserId = notification.TargetSubscriberUserId;
-
-            try
-            {
-                if (IsCallbackChannelOpen(callback))
-                {
-                    callback.OnFriendStatusChanged(notification.FriendUserId, notification.IsOnline);
-                }
-                else
-                {
-                    OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
-                    logger?.Warning(CallbackChannelClosedTemplate, targetSubscriberUserId, OperationFriendStatus);
-                }
-            }
-            catch (TimeoutException)
-            {
-                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
-                logger?.Warning(CallbackTimeoutTemplate, targetSubscriberUserId, OperationFriendStatus);
-            }
-            catch (CommunicationException)
-            {
-                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
-                logger?.Warning(CallbackCommunicationFaultedTemplate, targetSubscriberUserId, OperationFriendStatus);
-            }
-        }
-
-        private void TrySendFriendRemovedCallback(int targetSubscriberUserId, IFriendshipServiceCallback callback,
-            int removedByUserId)
-        {
-            try
-            {
-                if (IsCallbackChannelOpen(callback))
-                {
-                    callback.OnFriendRemoved(removedByUserId);
-                }
-                else
-                {
-                    OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
-                    _logger.Warning(CallbackChannelClosedTemplate, targetSubscriberUserId, OperationFriendRemoved);
-                }
-            }
-            catch (TimeoutException)
-            {
-                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
-                _logger.Warning(CallbackTimeoutTemplate, targetSubscriberUserId, OperationFriendRemoved);
-            }
-            catch (CommunicationException)
-            {
-                OnlineSubscribers.TryRemove(targetSubscriberUserId, out IFriendshipServiceCallback _);
-                _logger.Warning(CallbackCommunicationFaultedTemplate, targetSubscriberUserId, OperationFriendRemoved);
-            }
-        }
-
-        private void TrySendGameInvitationCallback(GameInvitation gameInvitation,
-            IFriendshipServiceCallback receiverCallback)
-        {
-            try
-            {
-                if (IsCallbackChannelOpen(receiverCallback))
-                {
-                    receiverCallback.OnReceiveGameInvitation(gameInvitation);
-                }
-                else
-                {
-                    OnlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
-                    _logger.Warning(CallbackChannelClosedTemplate, gameInvitation.ReceiverUserId,
-                        OperationGameInvitation);
-                }
-            }
-            catch (TimeoutException)
-            {
-                OnlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
-                _logger.Warning(CallbackTimeoutTemplate, gameInvitation.ReceiverUserId, OperationGameInvitation);
-            }
-            catch (CommunicationException)
-            {
-                OnlineSubscribers.TryRemove(gameInvitation.ReceiverUserId, out IFriendshipServiceCallback _);
-                _logger.Warning(CallbackCommunicationFaultedTemplate, gameInvitation.ReceiverUserId,
-                    OperationGameInvitation);
-            }
-        }
-
-        private static bool IsCallbackChannelOpen(IFriendshipServiceCallback callback)
-        {
-            ICommunicationObject communicationChannel = callback as ICommunicationObject;
-            return communicationChannel == null || communicationChannel.State == CommunicationState.Opened;
-        }
-
-        private static Friend MapToFriend(FriendSummaryData friendSummaryData)
-        {
-            bool isCurrentlyConnected = IsUserOnline(friendSummaryData.IdUser);
-            return new Friend
-            {
-                UserId = friendSummaryData.IdUser,
-                Username = friendSummaryData.Username,
-                IsOnline = isCurrentlyConnected
-            };
-        }
-
-        private static OperationResult MapToOperationResult(FriendshipActionOutcome friendshipActionOutcome)
-        {
-            return new OperationResult
-            {
-                IsSuccess = friendshipActionOutcome.IsSuccess,
-                ErrorCode = friendshipActionOutcome.ErrorCode,
-                Message = friendshipActionOutcome.Message
-            };
         }
     }
 }

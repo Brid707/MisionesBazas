@@ -63,8 +63,11 @@
     <Compile Include="Security\AuthenticatedAccountSessionRegistry.cs" />
     <Compile Include="Security\AuthenticatedAccountSession.cs" />
     <Compile Include="Security\AccountSessionHeader.cs" />
+    <Compile Include="Security\FriendshipRequestAuthorizer.cs" />
+    <Compile Include="Security\IFriendshipRequestAuthorizer.cs" />
     <Compile Include="Contracts\Lobby\ILobbyCallback.cs" />
     <Compile Include="Contracts\Lobby\ILobbyService.cs" />
+    <Compile Include="Services\Lobby\ILobbyCallbackRegistry.cs" />
     <Compile Include="Services\Lobby\LobbyCallbackRegistry.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionConfirmation.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionFailureReason.cs" />
@@ -148,7 +151,10 @@
     <Compile Include="DataContracts\Account\UserRegister.cs" />
     <Compile Include="Services\ChannelDisconnectObserver.cs" />
     <Compile Include="Services\Friends\FriendStatusNotification.cs" />
+    <Compile Include="Mapping\FriendshipOperationResultMapper.cs" />
+    <Compile Include="Services\Friends\FriendshipNotificationDispatcher.cs" />
     <Compile Include="Services\Friends\FriendshipService.cs" />
+    <Compile Include="Services\Friends\IFriendshipNotificationDispatcher.cs" />
     <Compile Include="Services\Friends\FriendsRequestService.cs" />
     <Compile Include="Services\Lobby\LobbyService.cs" />
     <Compile Include="Services\Account\AccountManagementService.cs" />
@@ -172,7 +178,9 @@
     <Compile Include="DataContracts\ProfileImages\ProfileImageUpload.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Services\ProfileImages\ProfileImageSubscriptions.cs" />
+    <Compile Include="Services\ProfileImages\IProfileImageSubscriptionHub.cs" />
+    <Compile Include="Services\ProfileImages\ProfileImageServiceDependencyContext.cs" />
+    <Compile Include="Services\ProfileImages\ProfileImageSubscriptionHub.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DataContracts\ProfileImages\PlayerProfileImageReference.cs" />
@@ -200,7 +208,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Services\Match\LobbyMatchGameplayService.cs" />
-    <Compile Include="Security\GuestParticipantCredentials.cs" />
+    <Compile Include="Security\GuestParticipantCredential.cs" />
+    <Compile Include="Security\GuestParticipantCredentialRegistry.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Mapping\MissionRetryMapper.cs" />
@@ -243,7 +252,7 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
-    <Compile Include="Security\GuestLobbyProfileAccessPolicy.cs" />
+    <Compile Include="Security\GuestLobbyProfileAccess.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DataContracts\PlayerProfiles\PublicPlayerProfileLookup.cs" />

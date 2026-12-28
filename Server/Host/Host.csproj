@@ -69,6 +69,8 @@
     <Compile Include="DependencyInjection\DependencyInjectionServiceBehavior.cs" />
     <Compile Include="DependencyInjection\FuncInstanceProvider.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="ServiceHostGroup.cs" />
+    <Compile Include="SocialHostingContext.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

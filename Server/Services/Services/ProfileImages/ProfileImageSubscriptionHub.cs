@@ -10,7 +10,8 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Services.Services
 {
-    internal sealed class ProfileImageSubscriptions
+    /// <summary>Delivers profile image changes to subscribed sessions from a single background worker.</summary>
+    public sealed class ProfileImageSubscriptionHub : IProfileImageSubscriptionHub
     {
         private const int MaximumSubscriptions = 128;
 
@@ -29,12 +30,12 @@ namespace Services.Services
         private readonly HashSet<int> _pendingOwnerIds = new HashSet<int>();
         private bool _isDeliveryRunning;
 
-        internal ProfileImageSubscriptions(ILoggerService logger)
+        public ProfileImageSubscriptionHub(ILoggerService logger)
         {
             _logger = logger;
         }
 
-        internal void Subscribe(int[] profileOwnerUserIds)
+        public void Subscribe(int[] profileOwnerUserIds)
         {
             if (profileOwnerUserIds == null ||
                 profileOwnerUserIds.Length > ProfileImageLimitPolicy.MaximumRequestedPlayers)
@@ -54,13 +55,13 @@ namespace Services.Services
                 _subscriptions[sessionId] = new Subscription(callback, profileOwnerUserIds);
                 if (isNewSubscription)
                 {
-                    context.Channel.Closed += (_, __) => RemoveSubscription(sessionId);
-                    context.Channel.Faulted += (_, __) => RemoveSubscription(sessionId);
+                    context.Channel.Closed += (_, _) => RemoveSubscription(sessionId);
+                    context.Channel.Faulted += (_, _) => RemoveSubscription(sessionId);
                 }
             }
         }
 
-        internal void Publish(int profileOwnerUserId)
+        public void Publish(int profileOwnerUserId)
         {
             bool shouldStartDelivery = false;
             lock (_subscriptionLock)
@@ -85,34 +86,35 @@ namespace Services.Services
             }
         }
 
-        private void DeliverPendingNotifications(object _)
+        private void DeliverPendingNotifications(object state)
         {
-            (bool hasPendingOwner, int profileOwnerUserId) = DequeuePendingProfileImageOwner();
-            while (hasPendingOwner)
+            int? profileOwnerUserId = DequeuePendingProfileImageOwner();
+            while (profileOwnerUserId.HasValue)
             {
-                NotifyAllSubscribers(profileOwnerUserId);
-                (hasPendingOwner, profileOwnerUserId) = DequeuePendingProfileImageOwner();
+                NotifyAllSubscribers(profileOwnerUserId.Value);
+                profileOwnerUserId = DequeuePendingProfileImageOwner();
             }
         }
 
-        private (bool HasPendingOwner, int ProfileOwnerUserId) DequeuePendingProfileImageOwner()
+        /// <summary>Returns the next pending owner, or null after marking the delivery as finished.</summary>
+        private int? DequeuePendingProfileImageOwner()
         {
-            int profileOwnerUserId = 0;
-            bool hasPendingOwner;
+            int? profileOwnerUserId = null;
             lock (_subscriptionLock)
             {
-                hasPendingOwner = _pendingOwnerIds.Count > 0;
-                if (hasPendingOwner)
+                if (_pendingOwnerIds.Count > 0)
                 {
-                    profileOwnerUserId = _pendingOwnerIds.First();
-                    _pendingOwnerIds.Remove(profileOwnerUserId);
+                    int pendingOwnerUserId = _pendingOwnerIds.First();
+                    _pendingOwnerIds.Remove(pendingOwnerUserId);
+                    profileOwnerUserId = pendingOwnerUserId;
                 }
                 else
                 {
                     _isDeliveryRunning = false;
                 }
             }
-            return (hasPendingOwner, profileOwnerUserId);
+
+            return profileOwnerUserId;
         }
 
         private void NotifyAllSubscribers(int profileOwnerUserId)
@@ -168,6 +170,7 @@ namespace Services.Services
             }
 
             internal IProfileImageCallback Callback { get; }
+
             internal HashSet<int> OwnerIds { get; }
         }
     }

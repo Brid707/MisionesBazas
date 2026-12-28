@@ -16,12 +16,12 @@ namespace Server.Services.Tests.Security
     public sealed class TestsGuestSecurityAndAdmissionGate
     {
         private const string ServicesAssemblyName = "Services";
-        private const string GuestCredentialsTypeName = "Services.Security.GuestParticipantCredentials";
+        private const string GuestCredentialsTypeName = "Services.Security.GuestParticipantCredentialRegistry";
         private const string AdmissionGateTypeName = "Services.Services.AccountCredentialAdmissionGate";
         private const string EnsureGuestAllowedMethodName = "EnsureGuestAllowed";
         private const string IsGuestCredentialValidMethodName = "IsGuestCredentialValid";
         private const string GetCredentialMethodName = "GetCredential";
-        private const string TryEnterMethodName = "TryEnter";
+        private const string HasAdmittedRequestMethodName = "HasAdmittedRequest";
         private const string CredentialsFieldName = "CredentialsByGuestId";
         private const string RoomCallbacksFieldName = "_roomCallbacks";
         private const string WindowStartedFieldName = "_windowStartedAtUtc";
@@ -39,6 +39,7 @@ namespace Server.Services.Tests.Security
         private const int MaximumRequestsPerMinute = 120;
         private const int ZeroIndex = 0;
         private const int ExpiredWindowMinutesOffset = -2;
+        private const int ExpiredGuestHoursOffset = -13;
 
         private readonly List<int> _registeredGuestIds = new List<int>();
         private static int _guestIdCounter = BaseGuestUserId;
@@ -46,7 +47,7 @@ namespace Server.Services.Tests.Security
         [TearDown]
         public void TearDown()
         {
-            Dictionary<int, string> credentials = GetGuestCredentialsDictionary();
+            Dictionary<int, GuestParticipantCredential> credentials = GetGuestCredentialsDictionary();
             lock (credentials)
             {
                 foreach (int guestUserId in _registeredGuestIds)
@@ -80,6 +81,43 @@ namespace Server.Services.Tests.Security
             Assert.That(reclaimWithoutCredential,
                 Throws.TypeOf<TargetInvocationException>().With.InnerException.TypeOf<FaultException>()
                 .And.InnerException.Message.EqualTo(ParticipantNotAllowedFault));
+        }
+
+        [Test]
+        public void EnsureGuestAllowed_ExpiredGuestIdentity_IssuesNewCredential()
+        {
+            int guestUserId = AllocateGuestUserId();
+            string expiredCredential = IssueGuestCredential(guestUserId);
+            ExpireGuestCredential(guestUserId);
+
+            string renewedCredential = IssueGuestCredential(guestUserId);
+
+            Assert.That(renewedCredential, Is.Not.EqualTo(expiredCredential));
+        }
+
+        [Test]
+        public void EnsureGuestAllowed_NewGuestAfterAnotherExpired_ReleasesExpiredIdentity()
+        {
+            int expiredGuestUserId = AllocateGuestUserId();
+            IssueGuestCredential(expiredGuestUserId);
+            ExpireGuestCredential(expiredGuestUserId);
+
+            IssueGuestCredential(AllocateGuestUserId());
+
+            Assert.That(GetGuestCredentialsDictionary().ContainsKey(expiredGuestUserId), Is.False);
+        }
+
+        [Test]
+        public void IsGuestCredentialValid_ExpiredCredential_ReturnsFalse()
+        {
+            int guestUserId = AllocateGuestUserId();
+            string issuedCredential = IssueGuestCredential(guestUserId);
+            ExpireGuestCredential(guestUserId);
+
+            bool isValid = (bool)InvokeGuestCredentialsStatic(IsGuestCredentialValidMethodName, guestUserId,
+                issuedCredential);
+
+            Assert.That(isValid, Is.False);
         }
 
         [Test]
@@ -150,7 +188,7 @@ namespace Server.Services.Tests.Security
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
             RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
             RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Opened);
-            GuestLobbyProfileAccessPolicy policy = new GuestLobbyProfileAccessPolicy(registry);
+            GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
 
@@ -165,7 +203,7 @@ namespace Server.Services.Tests.Security
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
             RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
             RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Opened);
-            GuestLobbyProfileAccessPolicy policy = new GuestLobbyProfileAccessPolicy(registry);
+            GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, WrongCredential));
 
@@ -179,7 +217,7 @@ namespace Server.Services.Tests.Security
             string issuedCredential = IssueGuestCredential(guestUserId);
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
             RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
-            GuestLobbyProfileAccessPolicy policy = new GuestLobbyProfileAccessPolicy(registry);
+            GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
 
@@ -194,7 +232,7 @@ namespace Server.Services.Tests.Security
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
             RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Faulted);
             RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Opened);
-            GuestLobbyProfileAccessPolicy policy = new GuestLobbyProfileAccessPolicy(registry);
+            GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
 
@@ -209,7 +247,7 @@ namespace Server.Services.Tests.Security
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
             RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
             RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Closed);
-            GuestLobbyProfileAccessPolicy policy = new GuestLobbyProfileAccessPolicy(registry);
+            GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
 
@@ -217,46 +255,46 @@ namespace Server.Services.Tests.Security
         }
 
         [Test]
-        public void TryEnter_RequestsWithinMinuteBudget_AcceptsAllUpToLimit()
+        public void HasAdmittedRequest_RequestsWithinMinuteBudget_AcceptsAllUpToLimit()
         {
             object admissionGate = CreateAdmissionGate();
             bool hasAcceptedAll = true;
 
             for (int requestIndex = ZeroIndex; requestIndex < MaximumRequestsPerMinute; requestIndex++)
             {
-                hasAcceptedAll = hasAcceptedAll && InvokeTryEnter(admissionGate);
+                hasAcceptedAll = hasAcceptedAll && InvokeHasAdmittedRequest(admissionGate);
             }
 
             Assert.That(hasAcceptedAll, Is.True);
         }
 
         [Test]
-        public void TryEnter_ExceedingMinuteBudget_RejectsExcessRequest()
+        public void HasAdmittedRequest_ExceedingMinuteBudget_RejectsExcessRequest()
         {
             object admissionGate = CreateAdmissionGate();
             for (int requestIndex = ZeroIndex; requestIndex < MaximumRequestsPerMinute; requestIndex++)
             {
-                InvokeTryEnter(admissionGate);
+                InvokeHasAdmittedRequest(admissionGate);
             }
 
-            bool isExcessAccepted = InvokeTryEnter(admissionGate);
+            bool isExcessAccepted = InvokeHasAdmittedRequest(admissionGate);
 
             Assert.That(isExcessAccepted, Is.False);
         }
 
         [Test]
-        public void TryEnter_AfterMinuteWindowExpires_ResetsBudgetAndAcceptsRequest()
+        public void HasAdmittedRequest_AfterMinuteWindowExpires_ResetsBudgetAndAcceptsRequest()
         {
             object admissionGate = CreateAdmissionGate();
             for (int requestIndex = ZeroIndex; requestIndex < MaximumRequestsPerMinute; requestIndex++)
             {
-                InvokeTryEnter(admissionGate);
+                InvokeHasAdmittedRequest(admissionGate);
             }
             FieldInfo windowField = admissionGate.GetType().GetField(WindowStartedFieldName,
                 BindingFlags.Instance | BindingFlags.NonPublic);
             windowField.SetValue(admissionGate, DateTime.UtcNow.AddMinutes(ExpiredWindowMinutesOffset));
 
-            bool isAcceptedAfterReset = InvokeTryEnter(admissionGate);
+            bool isAcceptedAfterReset = InvokeHasAdmittedRequest(admissionGate);
 
             Assert.That(isAcceptedAfterReset, Is.True);
         }
@@ -272,6 +310,12 @@ namespace Server.Services.Tests.Security
         {
             InvokeGuestCredentialsStatic(EnsureGuestAllowedMethodName, guestUserId);
             return (string)InvokeGuestCredentialsStatic(GetCredentialMethodName, guestUserId);
+        }
+
+        private static void ExpireGuestCredential(int guestUserId)
+        {
+            GetGuestCredentialsDictionary()[guestUserId].LastUsedAtUtc =
+                DateTime.UtcNow.AddHours(ExpiredGuestHoursOffset);
         }
 
         private static GuestLobbyProfileAccessRequest CreateProfileAccessRequest(int guestUserId, string sessionToken)
@@ -299,12 +343,12 @@ namespace Server.Services.Tests.Security
             participants[participantUserId] = callback;
         }
 
-        private static Dictionary<int, string> GetGuestCredentialsDictionary()
+        private static Dictionary<int, GuestParticipantCredential> GetGuestCredentialsDictionary()
         {
             Type credentialsType = Assembly.Load(ServicesAssemblyName).GetType(GuestCredentialsTypeName, true);
             FieldInfo field = credentialsType.GetField(CredentialsFieldName,
                 BindingFlags.Static | BindingFlags.NonPublic);
-            return (Dictionary<int, string>)field.GetValue(null);
+            return (Dictionary<int, GuestParticipantCredential>)field.GetValue(null);
         }
 
         private static object InvokeGuestCredentialsStatic(string methodName, params object[] arguments)
@@ -320,9 +364,9 @@ namespace Server.Services.Tests.Security
             return Activator.CreateInstance(gateType, true);
         }
 
-        private static bool InvokeTryEnter(object admissionGate)
+        private static bool InvokeHasAdmittedRequest(object admissionGate)
         {
-            MethodInfo method = admissionGate.GetType().GetMethod(TryEnterMethodName,
+            MethodInfo method = admissionGate.GetType().GetMethod(HasAdmittedRequestMethodName,
                 BindingFlags.Instance | BindingFlags.NonPublic);
             return (bool)method.Invoke(admissionGate, null);
         }

@@ -243,7 +243,7 @@ namespace Services.Services
 
             if (hostUserId < 0)
             {
-                entryDecision.GuestSessionToken = GuestParticipantCredentials.GetCredential(hostUserId);
+                entryDecision.GuestSessionToken = GuestParticipantCredentialRegistry.GetCredential(hostUserId);
             }
 
             return entryDecision;
@@ -264,7 +264,7 @@ namespace Services.Services
 
             if (userId < 0)
             {
-                entryDecision.GuestSessionToken = GuestParticipantCredentials.GetCredential(userId);
+                entryDecision.GuestSessionToken = GuestParticipantCredentialRegistry.GetCredential(userId);
             }
 
             return entryDecision;
@@ -536,7 +536,7 @@ namespace Services.Services
         {
             if (participantUserId < 0)
             {
-                GuestParticipantCredentials.EnsureGuestAllowed(participantUserId);
+                GuestParticipantCredentialRegistry.EnsureGuestAllowed(participantUserId);
             }
 
             bool isRegisteredAccountAllowed = _accountAccessPolicy.IsAccountOperationAllowed(

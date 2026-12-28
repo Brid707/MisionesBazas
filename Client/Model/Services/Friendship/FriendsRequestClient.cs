@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.IFriendsRequestService;
+using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
@@ -204,6 +205,7 @@ namespace Model.Services
             EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
                 ServerEndpointConfig.FriendsRequestServicePath);
             _client = new FriendsRequestServiceClient(EndpointConfigurationName, endpointAddress);
+            _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
         }
 
         private void EnsureClientIsOpen()

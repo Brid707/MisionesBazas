@@ -2,8 +2,6 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.ServiceModel;
-using System.ServiceModel.Description;
-using System.ServiceModel.Dispatcher;
 using Application;
 using Application.Models;
 using Application.Ports;
@@ -34,7 +32,6 @@ namespace Host
         private const string ModerationCatalogBackupsDirectoryName = "ModerationCatalogBackups";
         private const string ValidatedCatalogFileName = "ValidatedCatalog.xml";
         private const string ModerationCatalogsDirectoryName = "ModerationCatalogs";
-        private const string ServerRunningBanner = "TrickTakingMissions Server is running.";
         private const string UserLoginEndpointBanner = "TCP Endpoint: net.tcp://localhost:8090/UserLoginService";
         private const string LobbyEndpointBanner = "TCP Endpoint: net.tcp://localhost:8090/LobbyService";
         private const string AccountManagementEndpointBanner =
@@ -53,6 +50,8 @@ namespace Host
             "WCF communication failure occurred on TCP port {Port}.";
         private const string InvalidOperationFatalTemplate =
             "Invalid service configuration prevented server startup on TCP port {Port}.";
+        private const string InfrastructureFatalTemplate =
+            "Server startup infrastructure failed with {ExceptionType}.";
 
         /// <summary>
         /// Defines the entry point of the server application, assembling dependencies and hosting WCF services.
@@ -63,119 +62,20 @@ namespace Host
             CultureInfo.DefaultThreadCurrentCulture = serverCulture;
             CultureInfo.DefaultThreadCurrentUICulture = serverCulture;
 
-            ServiceHost credentialHost = null;
-            ServiceHost playerProfileHost = null;
-            ServiceHost profileImageHost = null;
-            ServiceHost loginHost = null;
-            ServiceHost lobbyHost = null;
-            ServiceHost accountManagementHost = null;
-            ServiceHost friendshipHost = null;
-            ServiceHost friendsRequestHost = null;
-
             string logsDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LogsDirectoryName);
             Log4NetConfigurator.Configure(logsDirectory, ServerLogFileName);
             ILoggerFactory loggerFactory = new LoggerFactory();
             ILoggerService hostLogger = loggerFactory.CreateLogger(typeof(Program));
 
+            var serviceHosts = new ServiceHostGroup();
             try
             {
-                IAccountDeletionRepository accountDeletionRepository = new AccountDeletionRepository();
-                IUserRepository userRepository = new UserRepository(
-                    loggerFactory.CreateLogger<UserRepository>(), accountDeletionRepository);
-                IExperienceRepository experienceRepository = new ExperienceRepository(
-                    loggerFactory.CreateLogger<ExperienceRepository>());
-                IFriendshipRepository friendshipRepository = new FriendshipRepository(
-                    loggerFactory.CreateLogger<FriendshipRepository>());
-                IFriendshipUseCase friendshipUseCase = new FriendshipUseCase(
-                    friendshipRepository,
-                    userRepository,
-                    loggerFactory.CreateLogger<FriendshipUseCase>());
-
-                var chatInfractionRepository = new ChatInfractionRepository(
-                    loggerFactory.CreateLogger<ChatInfractionRepository>());
-                var credentialChallenges = new MemoryAccountCredentialChallengeStore();
-                var accountAccessPolicy = new AccountAccessPolicy(
-                    new AccountAccessDependencyContext
-                    {
-                        AccountSessionRegistry = new AuthenticatedAccountSessionRegistry(),
-                        UserRepository = userRepository,
-                        AccountOperations = credentialChallenges,
-                        ChatInfractionRepository = chatInfractionRepository,
-                        SystemClock = new SystemClock()
-                    },
-                    loggerFactory.CreateLogger<AccountAccessPolicy>());
-                var catalogBackup = new ChatModerationCatalogBackup(
-                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ModerationCatalogsDirectoryName),
-                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-                        ModerationCatalogBackupsDirectoryName, ValidatedCatalogFileName));
-                ChatModerationStartup moderationStartup = new ChatModerationStartup(
-                    catalogBackup,
-                    loggerFactory.CreateLogger<ChatModerationStartup>());
-                ChatModerationPreparation moderationPreparation = moderationStartup.PrepareChatModeration();
-                var lobbyChatMessageUseCase = new LobbyChatMessageUseCase(
-                    moderationPreparation,
-                    chatInfractionRepository,
-                    loggerFactory.CreateLogger<LobbyChatMessageUseCase>());
-                credentialHost = AccountCredentialHosting.Create(new AccountCredentialHostingContext
-                {
-                    AccountAccess = accountAccessPolicy,
-                    Challenges = credentialChallenges
-                }, loggerFactory);
-                playerProfileHost = PlayerProfileHosting.Create(accountAccessPolicy, experienceRepository,
-                    loggerFactory);
-                profileImageHost = ProfileImageHosting.Create(accountAccessPolicy, loggerFactory);
-                loginHost = CreateUserLoginServiceHost(userRepository, accountAccessPolicy, loggerFactory);
-                var lobbyContext = new LobbyHostingContext
-                {
-                    UserRepository = userRepository,
-                    ExperienceRepository = experienceRepository,
-                    ChatMessageUseCase = lobbyChatMessageUseCase,
-                    AccountAccessPolicy = accountAccessPolicy,
-                    LoggerFactory = loggerFactory,
-                    AccountOperations = credentialChallenges
-                };
-                lobbyHost = CreateLobbyServiceHost(lobbyContext);
-                accountManagementHost = CreateAccountManagementServiceHost(new AccountDeletionDependencyContext
-                {
-                    AccountAccess = accountAccessPolicy,
-                    Challenges = credentialChallenges,
-                    Repository = accountDeletionRepository,
-                    Participation = lobbyContext.Participation,
-                    Publisher = new AccountDeletionPublisher(loggerFactory.CreateLogger<AccountDeletionPublisher>()),
-                    ProfileImages = ProfileImageHosting.CreateStorage(loggerFactory)
-                }, userRepository, loggerFactory);
-                friendshipHost = CreateFriendshipServiceHost(friendshipUseCase, loggerFactory);
-                friendsRequestHost = CreateFriendsRequestServiceHost(friendshipUseCase, loggerFactory);
-
-                credentialHost.Open();
-                playerProfileHost.Open();
-                profileImageHost.Open();
-                loginHost.Open();
-                lobbyHost.Open();
-                accountManagementHost.Open();
-                friendshipHost.Open();
-                friendsRequestHost.Open();
-
-                hostLogger.Information(ServerStartedTemplate, Port);
-
-                Console.WriteLine(ServerRunningBanner);
-                Console.WriteLine(UserLoginEndpointBanner);
-                Console.WriteLine(LobbyEndpointBanner);
-                Console.WriteLine(AccountManagementEndpointBanner);
-                Console.WriteLine(FriendshipEndpointBanner);
-                Console.WriteLine(FriendsRequestEndpointBanner);
-                Console.WriteLine(ExitPromptMessage);
+                AddServiceHosts(serviceHosts, loggerFactory);
+                serviceHosts.OpenAll();
+                LogServerStarted(hostLogger);
                 Console.ReadLine();
 
-                credentialHost.Close();
-                playerProfileHost.Close();
-                profileImageHost.Close();
-                friendsRequestHost.Close();
-                friendshipHost.Close();
-                accountManagementHost.Close();
-                lobbyHost.Close();
-                loginHost.Close();
-
+                serviceHosts.CloseAll();
                 hostLogger.Information(ServerStoppedTemplate, Port);
             }
             catch (TimeoutException ex)
@@ -195,40 +95,141 @@ namespace Host
             }
             catch (System.Configuration.ConfigurationErrorsException ex)
             {
-                Environment.ExitCode = StartupFailureExitCode;
-                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+                RecordStartupInfrastructureFailure(hostLogger, ex);
             }
             catch (IOException ex)
             {
-                Environment.ExitCode = StartupFailureExitCode;
-                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+                RecordStartupInfrastructureFailure(hostLogger, ex);
             }
             catch (UnauthorizedAccessException ex)
             {
-                Environment.ExitCode = StartupFailureExitCode;
-                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+                RecordStartupInfrastructureFailure(hostLogger, ex);
             }
             catch (System.Security.Cryptography.CryptographicException ex)
             {
-                Environment.ExitCode = StartupFailureExitCode;
-                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+                RecordStartupInfrastructureFailure(hostLogger, ex);
             }
             catch (System.Security.SecurityException ex)
             {
-                Environment.ExitCode = StartupFailureExitCode;
-                hostLogger.Fatal("Server startup infrastructure failed with {ExceptionType}.", ex.GetType().Name);
+                RecordStartupInfrastructureFailure(hostLogger, ex);
             }
             finally
             {
-                credentialHost?.Abort();
-                playerProfileHost?.Abort();
-                profileImageHost?.Abort();
-                friendsRequestHost?.Abort();
-                friendshipHost?.Abort();
-                accountManagementHost?.Abort();
-                lobbyHost?.Abort();
-                loginHost?.Abort();
+                serviceHosts.AbortAll();
             }
+        }
+
+        private static void LogServerStarted(ILoggerService hostLogger)
+        {
+            hostLogger.Information(ServerStartedTemplate, Port);
+            hostLogger.Information(UserLoginEndpointBanner);
+            hostLogger.Information(LobbyEndpointBanner);
+            hostLogger.Information(AccountManagementEndpointBanner);
+            hostLogger.Information(FriendshipEndpointBanner);
+            hostLogger.Information(FriendsRequestEndpointBanner);
+            hostLogger.Information(ExitPromptMessage);
+        }
+
+        private static void RecordStartupInfrastructureFailure(ILoggerService hostLogger, Exception failure)
+        {
+            Environment.ExitCode = StartupFailureExitCode;
+            hostLogger.Fatal(InfrastructureFatalTemplate, failure.GetType().Name);
+        }
+
+        private static void AddServiceHosts(ServiceHostGroup serviceHosts, ILoggerFactory loggerFactory)
+        {
+            IAccountDeletionRepository accountDeletionRepository = new AccountDeletionRepository();
+            IUserRepository userRepository = new UserRepository(loggerFactory.CreateLogger<UserRepository>(),
+                accountDeletionRepository);
+            IExperienceRepository experienceRepository = new ExperienceRepository(
+                loggerFactory.CreateLogger<ExperienceRepository>());
+            var chatInfractionRepository = new ChatInfractionRepository(
+                loggerFactory.CreateLogger<ChatInfractionRepository>());
+            var credentialChallenges = new MemoryAccountCredentialChallengeStore();
+            var accountAccessPolicy = new AccountAccessPolicy(new AccountAccessDependencyContext
+            {
+                AccountSessionRegistry = new AuthenticatedAccountSessionRegistry(),
+                UserRepository = userRepository,
+                AccountOperations = credentialChallenges,
+                ChatInfractionRepository = chatInfractionRepository,
+                SystemClock = new SystemClock()
+            }, loggerFactory.CreateLogger<AccountAccessPolicy>());
+            ILobbyChatMessageUseCase lobbyChatMessageUseCase = CreateLobbyChatMessageUseCase(chatInfractionRepository,
+                loggerFactory);
+
+            serviceHosts.Add(AccountCredentialHosting.Create(new AccountCredentialHostingContext
+            {
+                AccountAccess = accountAccessPolicy,
+                Challenges = credentialChallenges
+            }, loggerFactory));
+            serviceHosts.Add(PlayerProfileHosting.Create(accountAccessPolicy, experienceRepository, loggerFactory));
+            serviceHosts.Add(ProfileImageHosting.Create(accountAccessPolicy, loggerFactory));
+            serviceHosts.Add(CreateUserLoginServiceHost(userRepository, accountAccessPolicy, loggerFactory));
+            var lobbyContext = new LobbyHostingContext
+            {
+                UserRepository = userRepository,
+                ExperienceRepository = experienceRepository,
+                ChatMessageUseCase = lobbyChatMessageUseCase,
+                AccountAccessPolicy = accountAccessPolicy,
+                LoggerFactory = loggerFactory,
+                AccountOperations = credentialChallenges
+            };
+            serviceHosts.Add(CreateLobbyServiceHost(lobbyContext));
+            var notificationDispatcher = new FriendshipNotificationDispatcher(
+                loggerFactory.CreateLogger<FriendshipNotificationDispatcher>());
+            serviceHosts.Add(CreateAccountManagementServiceHost(new AccountDeletionDependencyContext
+            {
+                AccountAccess = accountAccessPolicy,
+                Challenges = credentialChallenges,
+                Repository = accountDeletionRepository,
+                Participation = lobbyContext.Participation,
+                Publisher = new AccountDeletionPublisher(notificationDispatcher),
+                ProfileImages = ProfileImageHosting.CreateStorage(loggerFactory)
+            }, userRepository, loggerFactory));
+            AddSocialServiceHosts(serviceHosts, new SocialHostingContext
+            {
+                UserRepository = userRepository,
+                AccountAccessPolicy = accountAccessPolicy,
+                NotificationDispatcher = notificationDispatcher
+            }, loggerFactory);
+        }
+
+        private static void AddSocialServiceHosts(ServiceHostGroup serviceHosts, SocialHostingContext context,
+            ILoggerFactory loggerFactory)
+        {
+            IFriendshipRepository friendshipRepository = new FriendshipRepository(
+                loggerFactory.CreateLogger<FriendshipRepository>());
+            IFriendshipUseCase friendshipUseCase = new FriendshipUseCase(friendshipRepository, context.UserRepository,
+                loggerFactory.CreateLogger<FriendshipUseCase>());
+            IFriendshipRequestAuthorizer requestAuthorizer = new FriendshipRequestAuthorizer(
+                context.AccountAccessPolicy, loggerFactory.CreateLogger<FriendshipRequestAuthorizer>());
+            serviceHosts.Add(CreateInjectedServiceHost(() => new FriendshipService(friendshipUseCase,
+                context.NotificationDispatcher, requestAuthorizer)));
+            serviceHosts.Add(CreateInjectedServiceHost(() => new FriendsRequestService(friendshipUseCase,
+                context.NotificationDispatcher, requestAuthorizer)));
+        }
+
+        private static ILobbyChatMessageUseCase CreateLobbyChatMessageUseCase(
+            IChatInfractionRepository chatInfractionRepository, ILoggerFactory loggerFactory)
+        {
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            var catalogBackup = new ChatModerationCatalogBackup(
+                Path.Combine(baseDirectory, ModerationCatalogsDirectoryName),
+                Path.Combine(baseDirectory, ModerationCatalogBackupsDirectoryName, ValidatedCatalogFileName));
+            var moderationStartup = new ChatModerationStartup(catalogBackup,
+                loggerFactory.CreateLogger<ChatModerationStartup>());
+            ChatModerationPreparation moderationPreparation = moderationStartup.PrepareChatModeration();
+            return new LobbyChatMessageUseCase(moderationPreparation, chatInfractionRepository,
+                loggerFactory.CreateLogger<LobbyChatMessageUseCase>());
+        }
+
+        private static ServiceHost CreateInjectedServiceHost<TService>(Func<TService> serviceFactory)
+            where TService : class
+        {
+            var serviceHost = new ServiceHost(typeof(TService));
+            serviceHost.Description.Behaviors.Add(new DependencyInjectionServiceBehavior(
+                new FuncInstanceProvider<TService>(serviceFactory)));
+            return serviceHost;
         }
 
         private static ServiceHost CreateUserLoginServiceHost(IUserRepository userRepository,
@@ -242,17 +243,10 @@ namespace Host
                 AccountAccessPolicy = accountAccessPolicy,
                 SystemClock = new SystemClock()
             };
-            IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(
-                loginDependencies,
+            IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(loginDependencies,
                 loggerFactory.CreateLogger<UserLoginUseCase>());
             ILoggerService userLoginServiceLogger = loggerFactory.CreateLogger<UserLoginService>();
-            var instanceProvider = new FuncInstanceProvider<UserLoginService>(
-                () => new UserLoginService(userLoginUseCase, userLoginServiceLogger));
-            IServiceBehavior injectionBehavior = new DependencyInjectionServiceBehavior(instanceProvider);
-
-            ServiceHost serviceHost = new ServiceHost(typeof(UserLoginService));
-            serviceHost.Description.Behaviors.Add(injectionBehavior);
-            return serviceHost;
+            return CreateInjectedServiceHost(() => new UserLoginService(userLoginUseCase, userLoginServiceLogger));
         }
 
         private static ServiceHost CreateLobbyServiceHost(LobbyHostingContext context)
@@ -281,19 +275,13 @@ namespace Host
                 loggerFactory.CreateLogger<LobbyUseCase>());
             context.Participation = lobbyUseCase;
             ILoggerService lobbyServiceLogger = loggerFactory.CreateLogger<LobbyService>();
-            var instanceProvider = new FuncInstanceProvider<LobbyService>(
-                () => new LobbyService(lobbyUseCase, lobbyChatMessageUseCase, accountAccessPolicy, lobbyServiceLogger));
-            IServiceBehavior injectionBehavior = new DependencyInjectionServiceBehavior(instanceProvider);
-
-            ServiceHost serviceHost = new ServiceHost(typeof(LobbyService));
-            serviceHost.Description.Behaviors.Add(injectionBehavior);
-            var schedulerLobbyService = new LobbyService(lobbyUseCase, lobbyChatMessageUseCase, accountAccessPolicy,
-                lobbyServiceLogger);
-            var scheduler = new MissionTransitionScheduler(matchUseCase,
-                schedulerLobbyService,
+            Func<LobbyService> createLobbyService = () => new LobbyService(lobbyUseCase, lobbyChatMessageUseCase,
+                accountAccessPolicy, lobbyServiceLogger);
+            ServiceHost serviceHost = CreateInjectedServiceHost(createLobbyService);
+            LobbyService schedulerLobbyService = createLobbyService();
+            var scheduler = new MissionTransitionScheduler(matchUseCase, schedulerLobbyService,
                 loggerFactory.CreateLogger<MissionTransitionScheduler>());
-            var presenceMonitor = new MatchPresenceMonitorScheduler(matchUseCase,
-                schedulerLobbyService,
+            var presenceMonitor = new MatchPresenceMonitorScheduler(matchUseCase, schedulerLobbyService,
                 loggerFactory.CreateLogger<MatchPresenceMonitorScheduler>());
             serviceHost.Opened += scheduler.OnHostOpened;
             serviceHost.Closing += scheduler.OnHostStopped;
@@ -319,40 +307,9 @@ namespace Host
                 },
                 loggerFactory.CreateLogger<AccountManagementUseCase>());
             ILoggerService accountManagementServiceLogger = loggerFactory.CreateLogger<AccountManagementService>();
-            var instanceProvider = new FuncInstanceProvider<AccountManagementService>(
-                () => new AccountManagementService(accountManagementUseCase, accountManagementServiceLogger,
-                    new AccountDeletionUseCase(deletionDependencies, accountManagementServiceLogger)));
-            IServiceBehavior injectionBehavior = new DependencyInjectionServiceBehavior(instanceProvider);
-
-            ServiceHost serviceHost = new ServiceHost(typeof(AccountManagementService));
-            serviceHost.Description.Behaviors.Add(injectionBehavior);
-            return serviceHost;
-        }
-
-        private static ServiceHost CreateFriendshipServiceHost(IFriendshipUseCase friendshipUseCase,
-            ILoggerFactory loggerFactory)
-        {
-            ILoggerService friendshipServiceLogger = loggerFactory.CreateLogger<FriendshipService>();
-            var instanceProvider = new FuncInstanceProvider<FriendshipService>(
-                () => new FriendshipService(friendshipUseCase, friendshipServiceLogger));
-            IServiceBehavior injectionBehavior = new DependencyInjectionServiceBehavior(instanceProvider);
-
-            ServiceHost serviceHost = new ServiceHost(typeof(FriendshipService));
-            serviceHost.Description.Behaviors.Add(injectionBehavior);
-            return serviceHost;
-        }
-
-        private static ServiceHost CreateFriendsRequestServiceHost(IFriendshipUseCase friendshipUseCase,
-            ILoggerFactory loggerFactory)
-        {
-            ILoggerService friendsRequestServiceLogger = loggerFactory.CreateLogger<FriendsRequestService>();
-            var instanceProvider = new FuncInstanceProvider<FriendsRequestService>(
-                () => new FriendsRequestService(friendshipUseCase, friendsRequestServiceLogger));
-            IServiceBehavior injectionBehavior = new DependencyInjectionServiceBehavior(instanceProvider);
-
-            ServiceHost serviceHost = new ServiceHost(typeof(FriendsRequestService));
-            serviceHost.Description.Behaviors.Add(injectionBehavior);
-            return serviceHost;
+            return CreateInjectedServiceHost(() => new AccountManagementService(accountManagementUseCase,
+                accountManagementServiceLogger,
+                new AccountDeletionUseCase(deletionDependencies, accountManagementServiceLogger)));
         }
     }
 }

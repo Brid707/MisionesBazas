@@ -1,119 +1,151 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Application.Models.Friendship;
 using Application.Ports;
+using Domain;
 using Services.Contracts.Friendship;
 using Services.DataContracts;
 using Services.DataContracts.Friendship;
-using TrickTakingMissions.Logging.Abstractions.Ports;
+using Services.Mapping;
+using Services.Security;
 
 namespace Services.Services
 {
+    /// <summary>Exposes friend request operations to the account that owns the session.</summary>
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class FriendsRequestService : IFriendsRequestService
     {
         private readonly IFriendshipUseCase _friendshipUseCase;
-        private readonly ILoggerService _logger;
+        private readonly IFriendshipNotificationDispatcher _notificationDispatcher;
+        private readonly IFriendshipRequestAuthorizer _requestAuthorizer;
 
-        public FriendsRequestService(IFriendshipUseCase friendshipUseCase, ILoggerService logger)
+        public FriendsRequestService(IFriendshipUseCase friendshipUseCase,
+            IFriendshipNotificationDispatcher notificationDispatcher, IFriendshipRequestAuthorizer requestAuthorizer)
         {
             _friendshipUseCase = friendshipUseCase;
-            _logger = logger;
+            _notificationDispatcher = notificationDispatcher;
+            _requestAuthorizer = requestAuthorizer;
         }
 
         public async Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUsername)
         {
-            FriendshipActionOutcome friendshipActionOutcome = await
-                _friendshipUseCase.SendFriendRequestAsync(senderUserId, targetUsername);
-
-            if (friendshipActionOutcome.IsSuccess)
+            OperationResult result;
+            if (!_requestAuthorizer.IsRequestAllowed(senderUserId))
             {
-                await NotifyReceiverOfNewRequestAsync(senderUserId, targetUsername);
+                result = FriendshipOperationResultMapper.CreateSessionRequiredResult();
+            }
+            else if (!IsTargetUsernameBounded(targetUsername))
+            {
+                result = FriendshipOperationResultMapper.CreateInvalidParametersResult();
+            }
+            else
+            {
+                result = FriendshipOperationResultMapper.MapToOperationResult(
+                    await _friendshipUseCase.SendFriendRequestAsync(senderUserId, targetUsername));
+                if (result.IsSuccess)
+                {
+                    await NotifyReceiverOfNewRequestAsync(senderUserId, targetUsername);
+                }
             }
 
-            return MapToOperationResult(friendshipActionOutcome);
+            return result;
         }
 
         public async Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            FriendshipActionOutcome friendshipActionOutcome = await
-                _friendshipUseCase.AcceptFriendRequestAsync(receiverUserId, senderUserId);
+            OperationResult result = await ExecuteAuthorizedActionAsync(receiverUserId, senderUserId,
+                _friendshipUseCase.AcceptFriendRequestAsync);
 
-            if (friendshipActionOutcome.IsSuccess)
+            if (result.IsSuccess)
             {
-                bool isReceiverOnline = FriendshipService.IsUserOnline(receiverUserId);
-                var statusNotification = new FriendStatusNotification
+                _notificationDispatcher.NotifyFriendStatusChanged(new FriendStatusNotification
                 {
                     TargetSubscriberUserId = senderUserId,
                     FriendUserId = receiverUserId,
-                    IsOnline = isReceiverOnline
-                };
-                FriendshipService.NotifySingleFriendStatus(statusNotification, _logger);
+                    IsOnline = _notificationDispatcher.IsUserOnline(receiverUserId)
+                });
             }
 
-            return MapToOperationResult(friendshipActionOutcome);
+            return result;
         }
 
-        public async Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            FriendshipActionOutcome outcome = await
-                _friendshipUseCase.RejectFriendRequestAsync(receiverUserId, senderUserId);
-
-            return MapToOperationResult(outcome);
+            return ExecuteAuthorizedActionAsync(receiverUserId, senderUserId,
+                _friendshipUseCase.RejectFriendRequestAsync);
         }
 
-        public async Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
+        public Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
-            FriendshipActionOutcome outcome = await
-                _friendshipUseCase.CancelFriendRequestAsync(senderUserId, receiverUserId);
-
-            return MapToOperationResult(outcome);
+            return ExecuteAuthorizedActionAsync(senderUserId, receiverUserId,
+                _friendshipUseCase.CancelFriendRequestAsync);
         }
 
-        public async Task<List<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId)
+        public Task<List<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId)
         {
-            List<FriendRequest> pendingRequests = new List<FriendRequest>();
-            List<FriendRequestData> domainRequests = await
-                _friendshipUseCase.GetPendingFriendRequestsByUserIdAsync(userId);
+            return QueryAuthorizedRequestsAsync(userId, _friendshipUseCase.GetPendingFriendRequestsByUserIdAsync);
+        }
 
-            foreach (FriendRequestData friendRequestData in domainRequests)
+        public Task<List<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId)
+        {
+            return QueryAuthorizedRequestsAsync(userId, _friendshipUseCase.GetSentFriendRequestsByUserIdAsync);
+        }
+
+        private async Task<OperationResult> ExecuteAuthorizedActionAsync(int requesterUserId, int counterpartUserId,
+            Func<int, int, Task<FriendshipActionOutcome>> friendshipAction)
+        {
+            OperationResult result;
+            if (!_requestAuthorizer.IsRequestAllowed(requesterUserId))
             {
-                pendingRequests.Add(MapToFriendRequest(friendRequestData));
+                result = FriendshipOperationResultMapper.CreateSessionRequiredResult();
+            }
+            else if (counterpartUserId <= 0)
+            {
+                result = FriendshipOperationResultMapper.CreateInvalidParametersResult();
+            }
+            else
+            {
+                result = FriendshipOperationResultMapper.MapToOperationResult(
+                    await friendshipAction(requesterUserId, counterpartUserId));
             }
 
-            return pendingRequests;
+            return result;
         }
 
-        public async Task<List<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId)
+        private async Task<List<FriendRequest>> QueryAuthorizedRequestsAsync(int userId,
+            Func<int, Task<List<FriendRequestData>>> requestQuery)
         {
-            List<FriendRequest> sentRequests = new List<FriendRequest>();
-            List<FriendRequestData> domainRequests = await
-                _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(userId);
-
-            foreach (FriendRequestData friendRequestData in domainRequests)
+            if (!_requestAuthorizer.IsRequestAllowed(userId))
             {
-                sentRequests.Add(MapToFriendRequest(friendRequestData));
+                throw FriendshipOperationResultMapper.CreateSessionRequiredFault();
             }
 
-            return sentRequests;
+            List<FriendRequestData> domainRequests = await requestQuery(userId);
+            return domainRequests.Select(MapToFriendRequest).ToList();
         }
 
         private async Task NotifyReceiverOfNewRequestAsync(int senderUserId, string targetUsername)
         {
-            List<FriendRequestData> sentRequests = await
-                _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(senderUserId);
+            List<FriendRequestData> sentRequests =
+                await _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(senderUserId);
 
             foreach (FriendRequestData requestData in sentRequests)
             {
-                if (string.Equals(requestData.ReceiverUsername, targetUsername?.Trim(),
+                if (string.Equals(requestData.ReceiverUsername, targetUsername.Trim(),
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    FriendRequest friendRequest = MapToFriendRequest(requestData);
-                    FriendshipService.NotifyFriendRequestReceived(friendRequest, _logger);
+                    _notificationDispatcher.NotifyFriendRequestReceived(MapToFriendRequest(requestData));
                 }
             }
+        }
+
+        private static bool IsTargetUsernameBounded(string targetUsername)
+        {
+            return !string.IsNullOrWhiteSpace(targetUsername) &&
+                targetUsername.Trim().Length <= UserAccountRules.MaximumUsernameLength;
         }
 
         private static FriendRequest MapToFriendRequest(FriendRequestData requestData)
@@ -126,16 +158,6 @@ namespace Services.Services
                 ReceiverUsername = requestData.ReceiverUsername,
                 Status = requestData.Status,
                 RequestedAt = requestData.RequestDate
-            };
-        }
-
-        private static OperationResult MapToOperationResult(FriendshipActionOutcome friendshipActionOutcome)
-        {
-            return new OperationResult
-            {
-                IsSuccess = friendshipActionOutcome.IsSuccess,
-                ErrorCode = friendshipActionOutcome.ErrorCode,
-                Message = friendshipActionOutcome.Message
             };
         }
     }
