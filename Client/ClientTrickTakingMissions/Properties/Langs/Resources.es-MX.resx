@@ -270,7 +270,7 @@
     <value>te invitó a una partida</value>
   </data>
   <data name="FriendsBar_Label_GameInformation" xml:space="preserve">
-    <value>Misiones: x Jugadores y/z</value>
+    <value>Misiones: {0} Jugadores {1}/{2}</value>
   </data>
   <data name="Profile_Label_AccountCreation" xml:space="preserve">
     <value>Creado desde:</value>
@@ -378,10 +378,10 @@
     <value>Confirmar</value>
   </data>
   <data name="Lobby_BannerFirst_Title" xml:space="preserve">
-    <value>Misiones </value>
+    <value>Misiones</value>
   </data>
   <data name="Lobby_Label_Missions" xml:space="preserve">
-    <value>Número de misiones: </value>
+    <value>Número de misiones:</value>
   </data>
   <data name="Lobby_Label_Code" xml:space="preserve">
     <value>Código:</value>
@@ -507,8 +507,8 @@
   <data name="Lobby_Error_ConfigurationInvalid" xml:space="preserve"><value>La configuración no es válida. La capacidad debe admitir a los jugadores presentes.</value></data>
   <data name="Lobby_Error_MatchInProgress" xml:space="preserve"><value>La partida ya comenzó; no puedes cambiar la configuración.</value></data>
   <data name="Lobby_Error_ConnectionLost" xml:space="preserve"><value>Se perdió la comunicación con el servidor. Revisa tu conexión e intenta volver a entrar.</value></data>
-  <data name="Lobby_Message_HostChanged" xml:space="preserve"><value>Nuevo anfitrión: </value></data>
-  <data name="Lobby_Label_PlayerLimit" xml:space="preserve"><value>Máximo de jugadores: </value></data>
+  <data name="Lobby_Message_HostChanged" xml:space="preserve"><value>Nuevo anfitrión:</value></data>
+  <data name="Lobby_Label_PlayerLimit" xml:space="preserve"><value>Máximo de jugadores:</value></data>
   <data name="Register_Error_EmailPermanentlyBlocked" xml:space="preserve"><value>Este correo está bloqueado permanentemente y no puede usarse para registrar otra cuenta.</value></data>
   <data name="Chat_Label_RemainingBanDuration" xml:space="preserve"><value>Tiempo restante: {0} d, {1} h, {2} min, {3} s.</value></data>
   <data name="Chat_Message_TemporaryBanExpired" xml:space="preserve"><value>El bloqueo temporal terminó. Puedes intentar iniciar sesión nuevamente.</value></data>
@@ -931,7 +931,7 @@
   <data name="Credential_VerificationCodeLabel" xml:space="preserve"><value>Código de verificación</value></data>
   <data name="Credential_ConfirmCode" xml:space="preserve"><value>Confirmar código</value></data>
   <data name="Credential_ResendCode" xml:space="preserve"><value>Reenviar código</value></data>
-  <data name="Credential_ResendWaitLabel" xml:space="preserve"><value>Espera para reenviar (segundos): </value></data>
+  <data name="Credential_ResendWaitLabel" xml:space="preserve"><value>Espera para reenviar (segundos):</value></data>
   <data name="Credential_SendEmail" xml:space="preserve"><value>Solicitar código</value></data>
   <data name="Credential_CurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
   <data name="Credential_NewPassword" xml:space="preserve"><value>Nueva contraseña</value></data>
@@ -967,7 +967,7 @@
   <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>El servidor tardó demasiado en cargar el perfil. Inténtalo nuevamente.</value></data>
   <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>No se pudo iniciar la conexión del perfil por un problema de configuración del cliente.</value></data>
   <data name="Match_Message_DisconnectedTimeout" xml:space="preserve"><value>Tu tiempo de reconexión expiró o la partida ya continuó sin ti. Regresarás al menú principal.</value></data>
-  <data name="Lobby_Error_ConnectionLost" xml:space="preserve"><value>Se perdió la conexión con el servidor mientras estabas en la sala. Regresarás al menú principal.</value></data>
+  <data name="Lobby_Error_ConnectionLostReturnedToMenu" xml:space="preserve"><value>Se perdió la conexión con el servidor mientras estabas en la sala. Regresarás al menú principal.</value></data>
   <data name="Match_Reconnection_WaitingFeedback" xml:space="preserve"><value>Partida en pausa esperando reconexión de jugador.</value></data>
   <data name="Match_Reconnection_PeerTitle" xml:space="preserve"><value>Esperando reconexión</value></data>
   <data name="Match_Reconnection_PeerPrompt" xml:space="preserve"><value>perdió la conexión. La partida se reanudará automáticamente si vuelve a conectarse.</value></data>

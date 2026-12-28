@@ -22,7 +22,7 @@ namespace View.Services
         {
             { MessageCode.LobbyKickedParticipantReentryDenied, "Lobby_Error_KickedParticipantReentryDenied" },
             { MessageCode.LobbyKickedNotice, nameof(View.Properties.Langs.Resources.Lobby_Message_KickedNotice) },
-            { MessageCode.LobbyConnectionLost, "Lobby_Error_ConnectionLost" },
+            { MessageCode.LobbyConnectionLost, "Lobby_Error_ConnectionLostReturnedToMenu" },
             { MessageCode.LobbyHostRequired, "Lobby_Error_HostRequired" },
             { MessageCode.LobbyConfigurationInvalid, "Lobby_Error_ConfigurationInvalid" },
             { MessageCode.LobbyMatchInProgress, "Lobby_Error_MatchInProgress" },
