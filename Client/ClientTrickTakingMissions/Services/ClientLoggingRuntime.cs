@@ -62,7 +62,7 @@ namespace View.Services
             return new AccountCredentialUiContext
             {
                 Client = new AccountCredentialClient(CreateLogger<AccountCredentialClient>()),
-                Dialogs = new WpfAccountCredentialDialogs(),
+                Dialogs = new WpfAccountCredentialDialogService(),
                 UserSession = UserSession.Current,
                 GetCultureName = () => Properties.Settings.Default.LanguageCode
             };
@@ -89,10 +89,8 @@ namespace View.Services
 
         public static ViewModelUiContext CreateUiServices<TCaller>(bool canGuestsAccessLobby = false)
         {
-            return new ViewModelUiContext(
-                new WpfNavigationService(),
-                new WpfDialogService(),
-                CreateLogger<TCaller>())
+            return new ViewModelUiContext(new WpfNavigationService(),
+                new WpfDialogService(CreateLogger<WpfDialogService>()), CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
                 NetworkMonitor = NetworkConnectivityMonitor.Current,
@@ -102,9 +100,7 @@ namespace View.Services
 
         public static ViewModelNavigationLogging CreateNavigationLogging<TCaller>()
         {
-            return new ViewModelNavigationLogging(
-                new WpfNavigationService(),
-                CreateLogger<TCaller>())
+            return new ViewModelNavigationLogging(new WpfNavigationService(), CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
                 PlayerProfiles = CreatePlayerProfileCommands(true)

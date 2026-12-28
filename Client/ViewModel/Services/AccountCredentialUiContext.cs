@@ -9,7 +9,7 @@ namespace ViewModel.Services
     {
         public IAccountCredentialClient Client { get; set; }
 
-        public IAccountCredentialDialogs Dialogs { get; set; }
+        public IAccountCredentialDialogService Dialogs { get; set; }
 
         public IUserSession UserSession { get; set; }
 

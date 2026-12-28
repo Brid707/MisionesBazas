@@ -138,7 +138,6 @@
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                             BorderThickness="0"
-                            IsEnabled="{Binding CanStartCurrentLobby, Mode=OneWay}"
                             Command="{Binding StartGameCommand, Mode=OneWay}" />
 
                     <Button x:Name="SettingsButton"
@@ -149,7 +148,6 @@
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                             BorderThickness="0"
-                            IsEnabled="{Binding CanEditCurrentLobby, Mode=OneWay}"
                             Command="{Binding SettingsCommand, Mode=OneWay}" />
                 </StackPanel>
             </Grid>
@@ -350,7 +348,7 @@
             </ToggleButton.Template>
         </ToggleButton>
 
-        <Border x:Name="LobbyChatPanel" Grid.Column="0" Panel.ZIndex="1"
+        <Border x:Name="LobbyChatBorder" Grid.Column="0" Panel.ZIndex="1"
                 Width="485" Height="380" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="0,0,0,72" Padding="34,10,34,12"
                 Background="{StaticResource BrushLobbyMatchSurface}"

@@ -6,7 +6,7 @@ namespace ViewModel.ViewModels
     /// <summary>Exchanges a recovery code for a limited reset permission before opening password entry.</summary>
     public sealed class RecoverPasswordViewModel : EmailChallengeViewModel
     {
-        private readonly IAccountCredentialDialogs _dialogs;
+        private readonly IAccountCredentialDialogService _dialogs;
 
         public RecoverPasswordViewModel(AccountCredentialUiContext services, AccountEmailChallengeContext context)
             : base(services, context)

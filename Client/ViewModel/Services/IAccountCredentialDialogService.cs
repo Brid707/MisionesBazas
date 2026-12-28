@@ -3,7 +3,7 @@ using ViewModel.Models;
 namespace ViewModel.Services
 {
     /// <summary>Opens credential dialogs without exposing WPF window types to ViewModels.</summary>
-    public interface IAccountCredentialDialogs
+    public interface IAccountCredentialDialogService
     {
         /// <summary>Opens the code entry dialog and returns whether the email was verified.</summary>
         bool IsRegistrationVerified(AccountEmailChallengeContext context);

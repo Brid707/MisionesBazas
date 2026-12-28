@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using ViewModel.ViewModels;
 
@@ -9,14 +10,6 @@ namespace View.Views
     public partial class HowToPlayWindow : Window
     {
         private readonly HowToPlayViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="HowToPlayWindow"/> class with default ViewModel.
-        /// </summary>
-        public HowToPlayWindow()
-            : this(new HowToPlayViewModel())
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="HowToPlayWindow"/> class with an injected ViewModel.
@@ -31,8 +24,13 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.CloseRequested += (sender, e) => Close();
+                _viewModel.CloseRequested += OnCloseRequested;
             }
+        }
+
+        private void OnCloseRequested(object sender, EventArgs e)
+        {
+            Close();
         }
     }
 }

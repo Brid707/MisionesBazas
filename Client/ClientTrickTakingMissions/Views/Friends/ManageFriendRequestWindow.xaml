@@ -83,7 +83,7 @@
             </Border>
 
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="RequestsContainer">
+                <StackPanel x:Name="RequestsStackPanel">
                     <ItemsControl x:Name="PendingRequestsItemsControl"
                                   ItemsSource="{Binding PendingRequests, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>

@@ -1,8 +1,5 @@
-using System.Linq;
-using System.Windows;
 using Model.PlayerProfileService;
 using View.Composition;
-using View.Views;
 using ViewModel.Services;
 
 namespace View.Services
@@ -14,7 +11,8 @@ namespace View.Services
         {
             if (ClientCompositionRoot.Current != null)
             {
-                ShowProfileDialog(ClientCompositionRoot.Current.CreatePublicProfileWindowByUserId(profileOwnerUserId));
+                ModalDialogPresenter.ShowWithActiveOwner(
+                    ClientCompositionRoot.Current.CreatePublicProfileWindowByUserId(profileOwnerUserId));
             }
         }
 
@@ -22,16 +20,9 @@ namespace View.Services
         {
             if (ClientCompositionRoot.Current != null)
             {
-                ShowProfileDialog(
+                ModalDialogPresenter.ShowWithActiveOwner(
                     ClientCompositionRoot.Current.CreateLoadedPublicProfileWindow(profile));
             }
-        }
-
-        private static void ShowProfileDialog(PlayerProfileWindow profileWindow)
-        {
-            profileWindow.Owner = Application.Current.Windows.OfType<Window>()
-                .FirstOrDefault(window => window.IsActive) ?? Application.Current.MainWindow;
-            profileWindow.ShowDialog();
         }
     }
 }

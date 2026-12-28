@@ -1,5 +1,5 @@
+using System;
 using System.Windows;
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -10,14 +10,6 @@ namespace View.Views
     public partial class SelectLanguageWindow : Window
     {
         private readonly SelectLanguageViewModel _viewModel;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SelectLanguageWindow"/> class with default UI services.
-        /// </summary>
-        public SelectLanguageWindow()
-            : this(new SelectLanguageViewModel(new WpfLanguageService()))
-        {
-        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SelectLanguageWindow"/> class with an injected ViewModel.
@@ -32,8 +24,13 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.CloseRequested += (sender, e) => Close();
+                _viewModel.CloseRequested += OnCloseRequested;
             }
+        }
+
+        private void OnCloseRequested(object sender, EventArgs e)
+        {
+            Close();
         }
     }
 }

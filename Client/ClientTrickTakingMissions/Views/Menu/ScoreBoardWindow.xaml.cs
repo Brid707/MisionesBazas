@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using ViewModel.ViewModels;
 
@@ -23,13 +24,18 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.CloseRequested += (sender, e) => Close();
+                _viewModel.CloseRequested += OnCloseRequested;
                 Loaded += (_, __) => _viewModel.LoadLeaderboardCommand.Execute(null);
                 Closed += OnScoreBoardClosed;
             }
         }
 
-        private void OnScoreBoardClosed(object sender, System.EventArgs e)
+        private void OnCloseRequested(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void OnScoreBoardClosed(object sender, EventArgs e)
         {
             _viewModel.Dispose();
         }

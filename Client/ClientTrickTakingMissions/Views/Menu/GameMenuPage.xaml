@@ -79,7 +79,7 @@
                     </Button>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="180,0,0,0">
                         <Border
-                            x:Name="OfflineStatusBanner"
+                            x:Name="OfflineStatusBorder"
                             Background="{StaticResource BrushDanger}"
                             CornerRadius="4"
                             Padding="12,8"

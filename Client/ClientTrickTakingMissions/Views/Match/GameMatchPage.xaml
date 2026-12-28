@@ -435,7 +435,7 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
                                 <!-- Phase 1: Confirm initiate vote (Initiator only) -->
-                                <StackPanel Visibility="{Binding IsDistressInitiatorConfirmVisible,
+                                <StackPanel Visibility="{Binding IsDistressInitiatorConfirmVisible, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
@@ -446,12 +446,14 @@
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                                Text="{x:Static language:Resources.Distress_Label_ConfirmInitiate}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Command="{Binding ProposeDistressSignalUsageCommand}" Margin="6,0"
+                                        <Button Command="{Binding ProposeDistressSignalUsageCommand, Mode=OneWay}"
+                                                Margin="6,0"
                                                 Padding="12,6" Background="{StaticResource BrushSuccessButtonBackground}">
                                             <TextBlock Text="{x:Static language:Resources.Distress_Button_Initiate}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
-                                        <Button Command="{Binding CloseDistressSignalDialogCommand}" Margin="6,0"
+                                        <Button Command="{Binding CloseDistressSignalDialogCommand, Mode=OneWay}"
+                                                Margin="6,0"
                                                 Padding="12,6"
                                                 Background="{StaticResource BrushSecondaryButtonBackground}">
                                             <TextBlock Text="{x:Static language:CommonResources.Common_Button_Cancel}"
@@ -461,14 +463,14 @@
                                 </StackPanel>
 
                                 <!-- Phase 2: Usage Vote (All players vote Yes / No) -->
-                                <StackPanel Visibility="{Binding IsDistressUsageVoteVisible,
+                                <StackPanel Visibility="{Binding IsDistressUsageVoteVisible, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                                FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
                                                Text="{x:Static language:Resources.Distress_Title_Signal}" />
                                     <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,4">
-                                        <TextBlock Text="{Binding DistressInitiatorName}" FontWeight="Bold"
+                                        <TextBlock Text="{Binding DistressInitiatorName, Mode=OneWay}" FontWeight="Bold"
                                                    Foreground="{StaticResource BrushGoldAccent}"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                         <TextBlock Text=" " />
@@ -481,12 +483,13 @@
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                                Text="{x:Static language:Resources.Distress_Label_UsageQuestion}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Command="{Binding VoteDistressUsageYesCommand}" Margin="6,0"
+                                        <Button Command="{Binding VoteDistressUsageYesCommand, Mode=OneWay}"
+                                                Margin="6,0"
                                                 Padding="14,6" Background="{StaticResource BrushSuccessButtonBackground}">
                                             <TextBlock Text="{x:Static language:Resources.Distress_Button_VoteAccept}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
-                                        <Button Command="{Binding VoteDistressUsageNoCommand}" Margin="6,0"
+                                        <Button Command="{Binding VoteDistressUsageNoCommand, Mode=OneWay}" Margin="6,0"
                                                 Padding="14,6"
                                                 Background="{StaticResource BrushSecondaryButtonBackground}">
                                             <TextBlock Text="{x:Static language:Resources.Distress_Button_VoteReject}"
@@ -496,7 +499,7 @@
                                 </StackPanel>
 
                                 <!-- Phase 3: Direction Vote (All players vote Left vs Right) -->
-                                <StackPanel Visibility="{Binding IsDistressDirectionVoteVisible,
+                                <StackPanel Visibility="{Binding IsDistressDirectionVoteVisible, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
@@ -507,12 +510,14 @@
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                                Text="{x:Static language:Resources.Distress_Label_DirectionQuestion}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Command="{Binding VoteDistressDirectionLeftCommand}" Margin="8,0"
+                                        <Button Command="{Binding VoteDistressDirectionLeftCommand, Mode=OneWay}"
+                                                Margin="8,0"
                                                 Padding="12,6" Background="{StaticResource BrushSubmitButtonBackground}">
                                             <TextBlock Text="{x:Static language:Resources.Distress_Button_DirectionLeft}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
                                         </Button>
-                                        <Button Command="{Binding VoteDistressDirectionRightCommand}" Margin="8,0"
+                                        <Button Command="{Binding VoteDistressDirectionRightCommand, Mode=OneWay}"
+                                                Margin="8,0"
                                                 Padding="12,6" Background="{StaticResource BrushSubmitButtonBackground}">
                                             <TextBlock Text="{x:Static language:Resources.Distress_Button_DirectionRight}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
@@ -521,7 +526,7 @@
                                 </StackPanel>
 
                                 <!-- Phase 4: Card Selection (Each player picks 1 card) -->
-                                <StackPanel Visibility="{Binding IsDistressCardSelectionVisible,
+                                <StackPanel Visibility="{Binding IsDistressCardSelectionVisible, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
@@ -530,13 +535,13 @@
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontWeight="Bold" Margin="0,4,0,2"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                               Text="{Binding DistressAgreedDirectionResourceKey,
+                                               Text="{Binding DistressAgreedDirectionResourceKey, Mode=OneWay,
                                                    Converter={StaticResource MatchTextConverter}}" />
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,2,0,6"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
                                                Text="{x:Static language:Resources.Distress_Label_CardSelectPrompt}" />
-                                    <ItemsControl ItemsSource="{Binding EligibleDistressCardIds}">
+                                    <ItemsControl ItemsSource="{Binding EligibleDistressCardIds, Mode=OneWay}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <WrapPanel HorizontalAlignment="Center" />
@@ -547,28 +552,30 @@
                                                 <Button Background="{StaticResource BrushTransparent}"
                                                         Padding="0" Margin="2"
                                                         Command="{Binding DataContext.SelectDistressCardCommand,
+                                                            Mode=OneWay,
                                                             RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}">
+                                                        CommandParameter="{Binding Mode=OneWay}">
                                                     <Image Width="60" Height="84" Stretch="Uniform"
-                                                           Source="{Binding Converter={StaticResource
+                                                           Source="{Binding Mode=OneWay, Converter={StaticResource
                                                                CardImageConverter}}" />
                                                 </Button>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0"
-                                                Visibility="{Binding CanConfirmDistressCard,
+                                                Visibility="{Binding CanConfirmDistressCard, Mode=OneWay,
                                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <TextBlock Text="{x:Static language:Resources.Distress_Label_SelectedCard}"
                                                    Foreground="{StaticResource BrushTextLight}"
                                                    VerticalAlignment="Center"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                         <Image Width="48" Height="66" Stretch="Uniform" Margin="6,0,0,0"
-                                               Source="{Binding SelectedDistressCardId,
+                                               Source="{Binding SelectedDistressCardId, Mode=OneWay,
                                                    Converter={StaticResource CardImageConverter}}" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-                                        <Button Command="{Binding ConfirmDistressCardSelectionCommand}" Margin="4,0"
+                                        <Button Command="{Binding ConfirmDistressCardSelectionCommand, Mode=OneWay}"
+                                                Margin="4,0"
                                                 Padding="14,6" Background="{StaticResource BrushSuccessButtonBackground}">
                                             <TextBlock Text="{x:Static language:Resources.Distress_Button_ConfirmPass}"
                                                        Foreground="{StaticResource BrushTextLight}" FontWeight="Bold" />
@@ -577,7 +584,7 @@
                                 </StackPanel>
 
                                 <!-- Phase 5: Waiting for crew members -->
-                                <StackPanel Visibility="{Binding IsDistressWaitingVisible,
+                                <StackPanel Visibility="{Binding IsDistressWaitingVisible, Mode=OneWay,
                                     Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Foreground="{StaticResource BrushGoldAccent}" TextAlignment="Center"
                                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
@@ -586,19 +593,20 @@
                                     <TextBlock Foreground="{StaticResource BrushTextLight}" TextAlignment="Center"
                                                TextWrapping="Wrap" Margin="0,10,0,6"
                                                FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                               Text="{Binding DistressStepWaitingResourceKey,
+                                               Text="{Binding DistressStepWaitingResourceKey, Mode=OneWay,
                                                    Converter={StaticResource MatchTextConverter}}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,10">
                                         <TextBlock Text="{x:Static language:Resources.Distress_Label_WaitingProgress}"
                                                    Foreground="{StaticResource BrushTextLight}"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                         <TextBlock Text=" " />
-                                        <TextBlock Text="{Binding DistressWaitingProgressText}"
+                                        <TextBlock Text="{Binding DistressWaitingProgressText, Mode=OneWay}"
                                                    Foreground="{StaticResource BrushGoldAccent}"
                                                    FontWeight="Bold"
                                                    FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
                                     </StackPanel>
-                                    <Button Command="{Binding CancelDistressProposalCommand}" Margin="0,4,0,0"
+                                    <Button Command="{Binding CancelDistressProposalCommand, Mode=OneWay}"
+                                            Margin="0,4,0,0"
                                             Padding="12,6" HorizontalAlignment="Center"
                                             Background="{StaticResource BrushSecondaryButtonBackground}">
                                         <TextBlock Text="{x:Static language:Resources.Distress_Button_CancelProposal}"

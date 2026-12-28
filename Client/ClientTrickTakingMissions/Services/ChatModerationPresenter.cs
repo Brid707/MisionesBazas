@@ -14,11 +14,6 @@ namespace View.Services
 
         private readonly ILoggerService _logger;
 
-        public ChatModerationPresenter()
-            : this(ClientLoggingRuntime.CreateLogger<ChatModerationPresenter>())
-        {
-        }
-
         public ChatModerationPresenter(ILoggerService logger)
         {
             _logger = logger;

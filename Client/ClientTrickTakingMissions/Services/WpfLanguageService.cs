@@ -13,11 +13,6 @@ namespace View.Services
 
         private readonly ILoggerService _logger;
 
-        public WpfLanguageService()
-            : this(ClientLoggingRuntime.CreateLogger<WpfLanguageService>())
-        {
-        }
-
         public WpfLanguageService(ILoggerService logger)
         {
             _logger = logger;

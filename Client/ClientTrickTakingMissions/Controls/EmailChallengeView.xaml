@@ -11,7 +11,7 @@
         <Grid.Resources>
             <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
                 <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                    <DataTrigger Binding="{Binding IsBusy, Mode=OneWay}" Value="True">
                         <Setter Property="IsEnabled" Value="False" />
                     </DataTrigger>
                 </Style.Triggers>

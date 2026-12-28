@@ -1,15 +1,15 @@
 using System;
 using System.Windows;
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
 {
     /// <summary>Hosts credential presentation; business decisions remain in ViewModels and the server.</summary>
-    public partial class EmailVerification : Window
+    public partial class EmailVerificationWindow : Window
     {
         private readonly EmailVerificationViewModel _viewModel;
-        public EmailVerification(EmailVerificationViewModel viewModel)
+
+        public EmailVerificationWindow(EmailVerificationViewModel viewModel)
         {
             InitializeComponent();
             _viewModel = viewModel;

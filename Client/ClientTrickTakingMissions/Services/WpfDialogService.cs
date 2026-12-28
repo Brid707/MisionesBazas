@@ -93,11 +93,6 @@ namespace View.Services
 
         private readonly ILoggerService _logger;
 
-        public WpfDialogService()
-            : this(ClientLoggingRuntime.CreateLogger<WpfDialogService>())
-        {
-        }
-
         public WpfDialogService(ILoggerService logger)
         {
             _logger = logger;
@@ -109,13 +104,7 @@ namespace View.Services
         /// <param name="messageCode">The integer identifier from <see cref="MessageCode"/>.</param>
         public void ShowInformation(int messageCode)
         {
-            string message = ResolveMessage(messageCode);
-            Application.Current?.Dispatcher?.Invoke(() =>
-            {
-                MessageBox.Show(message,
-                    View.Properties.Langs.Resources.Common_Title_Application,
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            });
+            ShowAlert(messageCode, MessageBoxImage.Information);
         }
 
         /// <summary>
@@ -124,13 +113,7 @@ namespace View.Services
         /// <param name="messageCode">The integer identifier from <see cref="MessageCode"/>.</param>
         public void ShowWarning(int messageCode)
         {
-            string message = ResolveMessage(messageCode);
-            Application.Current?.Dispatcher?.Invoke(() =>
-            {
-                MessageBox.Show(message,
-                    View.Properties.Langs.Resources.Common_Title_Application,
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-            });
+            ShowAlert(messageCode, MessageBoxImage.Warning);
         }
 
         /// <summary>
@@ -139,13 +122,7 @@ namespace View.Services
         /// <param name="messageCode">The integer identifier from <see cref="MessageCode"/>.</param>
         public void ShowError(int messageCode)
         {
-            string message = ResolveMessage(messageCode);
-            Application.Current?.Dispatcher?.Invoke(() =>
-            {
-                MessageBox.Show(message,
-                    View.Properties.Langs.Resources.Common_Title_Application,
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-            });
+            ShowAlert(messageCode, MessageBoxImage.Error);
         }
 
         /// <summary>
@@ -163,12 +140,18 @@ namespace View.Services
             if (Application.Current?.Dispatcher != null)
             {
                 isConfirmed = Application.Current.Dispatcher.Invoke(() =>
-                    MessageBox.Show(message,
-                        View.Properties.Langs.Resources.Common_Title_Application,
+                    MessageBox.Show(message, View.Properties.Langs.Resources.Common_Title_Application,
                         MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
             }
 
             return isConfirmed;
+        }
+
+        private void ShowAlert(int messageCode, MessageBoxImage icon)
+        {
+            string message = ResolveMessage(messageCode);
+            Application.Current?.Dispatcher?.Invoke(() => MessageBox.Show(message,
+                View.Properties.Langs.Resources.Common_Title_Application, MessageBoxButton.OK, icon));
         }
 
         private string ResolveMessage(int messageCode)

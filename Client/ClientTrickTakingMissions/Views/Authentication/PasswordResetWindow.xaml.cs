@@ -1,15 +1,15 @@
 using System;
 using System.Windows;
-using View.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
 {
     /// <summary>Hosts credential presentation; business decisions remain in ViewModels and the server.</summary>
-    public partial class PasswordReset : Window
+    public partial class PasswordResetWindow : Window
     {
         private readonly PasswordResetViewModel _viewModel;
-        public PasswordReset(PasswordResetViewModel viewModel)
+
+        public PasswordResetWindow(PasswordResetViewModel viewModel)
         {
             InitializeComponent();
             _viewModel = viewModel;

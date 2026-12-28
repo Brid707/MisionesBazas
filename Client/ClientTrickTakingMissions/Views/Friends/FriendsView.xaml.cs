@@ -15,10 +15,7 @@ namespace View.Views
         /// Identifies the <see cref="IsInLobby"/> dependency property.
         /// </summary>
         public static readonly DependencyProperty IsInLobbyProperty =
-            DependencyProperty.Register(
-                nameof(IsInLobby),
-                typeof(bool),
-                typeof(FriendsView),
+            DependencyProperty.Register(nameof(IsInLobby), typeof(bool), typeof(FriendsView),
                 new PropertyMetadata(false, OnIsInLobbyChanged));
 
         private FriendsViewModel _viewModel;
@@ -60,9 +57,10 @@ namespace View.Views
             DataContext = null;
         }
 
-        private static void OnIsInLobbyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnIsInLobbyChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
         {
-            if (d is FriendsView friendsView && e.NewValue is bool isInLobby && friendsView._viewModel != null)
+            if (dependencyObject is FriendsView friendsView && e.NewValue is bool isInLobby &&
+                friendsView._viewModel != null)
             {
                 friendsView._viewModel.IsInLobby = isInLobby;
             }

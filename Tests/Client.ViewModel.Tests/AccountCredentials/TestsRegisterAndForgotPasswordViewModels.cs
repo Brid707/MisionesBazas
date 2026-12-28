@@ -28,14 +28,14 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
         private INavigationService _navigationService;
         private IAccountCredentialClient _credentialClient;
-        private IAccountCredentialDialogs _credentialDialogs;
+        private IAccountCredentialDialogService _credentialDialogs;
 
         [SetUp]
         public void SetUp()
         {
             _navigationService = Substitute.For<INavigationService>();
             _credentialClient = Substitute.For<IAccountCredentialClient>();
-            _credentialDialogs = Substitute.For<IAccountCredentialDialogs>();
+            _credentialDialogs = Substitute.For<IAccountCredentialDialogService>();
         }
 
         [Test]

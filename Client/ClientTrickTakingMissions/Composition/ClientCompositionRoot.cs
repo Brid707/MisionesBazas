@@ -36,10 +36,8 @@ namespace View.Composition
             {
                 sharedImageCache.ObserveAccountAvailability(FriendshipSession.Current);
             }
-            _dialogService = new WpfDialogService();
-            _navigationService = new WpfNavigationService(
-                CreatePageFactories(),
-                CreateDialogFactories(),
+            _dialogService = new WpfDialogService(_loggerFactory.CreateLogger<WpfDialogService>());
+            _navigationService = new WpfNavigationService(CreatePageFactories(), CreateDialogFactories(),
                 _loggerFactory.CreateLogger<WpfNavigationService>());
             Current = this;
         }
@@ -50,18 +48,14 @@ namespace View.Composition
 
         public MainWindow CreateMainWindow()
         {
-            MainWindowViewModel viewModel = new MainWindowViewModel(
-                _loggerFactory.CreateLogger<MainWindowViewModel>(),
-                LobbySession.Current,
-                UserSession.Current);
+            MainWindowViewModel viewModel = new MainWindowViewModel(_loggerFactory.CreateLogger<MainWindowViewModel>(),
+                LobbySession.Current, UserSession.Current);
             return new MainWindow(viewModel, CreateHomeScreenPage(), _loggerFactory.CreateLogger<MainWindow>());
         }
 
         private Page CreateHomeScreenPage()
         {
-            HomeScreenViewModel viewModel = new HomeScreenViewModel(
-                _navigationService,
-                UserSession.Current,
+            HomeScreenViewModel viewModel = new HomeScreenViewModel(_navigationService, UserSession.Current,
                 _loggerFactory.CreateLogger<HomeScreenViewModel>());
             return new HomeScreenPage(viewModel);
         }
@@ -102,8 +96,8 @@ namespace View.Composition
             profileLookup.GuestSessionToken = viewer?.GuestSessionToken;
             profileLookup.LobbyCode = LobbySession.Current.CurrentLobby?.LobbyCode;
             IPlayerProfileClient profileClient = ClientLoggingRuntime.CreatePlayerProfileClient();
-            PlayerProfileViewModel viewModel = new PlayerProfileViewModel(
-                profileClient, _profileImageCache, profileLookup);
+            PlayerProfileViewModel viewModel = new PlayerProfileViewModel(profileClient, _profileImageCache,
+                profileLookup);
             viewModel.ObserveAccountAvailability(FriendshipSession.Current,
                 _loggerFactory.CreateLogger<AccountAvailabilitySubscription>());
             return new PlayerProfileWindow(viewModel);
@@ -111,9 +105,7 @@ namespace View.Composition
 
         public FriendsViewModel CreateFriendsViewModel()
         {
-            return new FriendsViewModel(
-                CreateUiServices<FriendsViewModel>(false),
-                FriendshipSession.Current,
+            return new FriendsViewModel(CreateUiServices<FriendsViewModel>(false), FriendshipSession.Current,
                 LobbySession.Current);
         }
 
@@ -142,10 +134,10 @@ namespace View.Composition
                 { ViewId.DeleteAccountDialog, CreateAccountDeletionWindow },
                 { ViewId.EnterGameCodeDialog, CreateEnterGameCodeWindow },
                 { ViewId.GameSettingsDialog, CreateGameSettingsWindow },
-                { ViewId.HowToPlayDialog, () => new HowToPlayWindow() },
+                { ViewId.HowToPlayDialog, () => new HowToPlayWindow(new HowToPlayViewModel()) },
                 { ViewId.ManageFriendRequestDialog, CreateManageFriendRequestWindow },
                 { ViewId.ScoreBoardDialog, CreateScoreBoardWindow },
-                { ViewId.SelectLanguageDialog, () => new SelectLanguageWindow() }
+                { ViewId.SelectLanguageDialog, CreateSelectLanguageWindow }
             };
         }
 
@@ -154,38 +146,32 @@ namespace View.Composition
             LoginViewModelDependencyContext dependencies = new LoginViewModelDependencyContext
             {
                 UiServices = CreateUiServices<LoginViewModel>(false),
-                ChatModerationPresenter = new ChatModerationPresenter(),
+                ChatModerationPresenter = CreateChatModerationPresenter(),
                 AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
-                AuthenticationClient = new AuthenticationClient(
-                    _loggerFactory.CreateLogger<AuthenticationClient>())
+                AuthenticationClient = new AuthenticationClient(_loggerFactory.CreateLogger<AuthenticationClient>())
             };
             return new LoginPage(new LoginViewModel(dependencies));
         }
 
         private Page CreateRegisterPage()
         {
-            RegisterViewModel viewModel = new RegisterViewModel(
-                CreateUiServices<RegisterViewModel>(false),
+            RegisterViewModel viewModel = new RegisterViewModel(CreateUiServices<RegisterViewModel>(false),
                 ClientLoggingRuntime.CreateAccountCredentialServices());
             return new RegisterPage(viewModel);
         }
 
         private Page CreateGameMenuPage()
         {
-            GameMenuViewModel viewModel = new GameMenuViewModel(
-                CreateUiServices<GameMenuViewModel>(false),
-                LobbySession.Current,
-                FriendshipSession.Current);
+            GameMenuViewModel viewModel = new GameMenuViewModel(CreateUiServices<GameMenuViewModel>(false),
+                LobbySession.Current, FriendshipSession.Current);
             viewModel.ConfigureProfileImages(_profileImageCache);
             return new GameMenuPage(viewModel);
         }
 
         private Page CreateLobbyPage()
         {
-            LobbyViewModel viewModel = new LobbyViewModel(
-                CreateUiServices<LobbyViewModel>(true),
-                LobbySession.Current,
-                new ChatModerationPresenter());
+            LobbyViewModel viewModel = new LobbyViewModel(CreateUiServices<LobbyViewModel>(true), LobbySession.Current,
+                CreateChatModerationPresenter());
             viewModel.ConfigureProfileImages(_profileImageCache);
             return new LobbyPage(viewModel);
         }
@@ -198,17 +184,15 @@ namespace View.Composition
                 ProfileImages = _profileImageCache,
                 PlayerProfileClient = ClientLoggingRuntime.CreatePlayerProfileClient()
             };
-            ProfileViewModel viewModel = new ProfileViewModel(
-                CreateNavigationLogging<ProfileViewModel>(),
-                new WpfProfileImagePicker(new LocalProfileImageReader()),
-                dependencies);
+            ProfileViewModel viewModel = new ProfileViewModel(CreateNavigationLogging<ProfileViewModel>(),
+                new WpfProfileImagePicker(new LocalProfileImageReader()), dependencies);
             return new ProfilePage(viewModel);
         }
 
         private Page CreateRecoverPasswordPage()
         {
-            AccountEmailChallengeContext context = new AccountEmailChallengeContext(
-                new AccountCredentialNotice(), string.Empty, false);
+            AccountEmailChallengeContext context = new AccountEmailChallengeContext(new AccountCredentialNotice(),
+                string.Empty, false);
             return CreateRecoverPasswordPage(context);
         }
 
@@ -241,15 +225,13 @@ namespace View.Composition
         private Page CreateSendFriendRequestPage()
         {
             SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(
-                CreateUiServices<SendFriendRequestViewModel>(false),
-                FriendshipSession.Current);
+                CreateUiServices<SendFriendRequestViewModel>(false), FriendshipSession.Current);
             return new SendFriendRequestPage(viewModel);
         }
 
         private Page CreateGameMatchPage()
         {
-            GameMatchViewModel viewModel = new GameMatchViewModel(
-                CreateUiServices<GameMatchViewModel>(false),
+            GameMatchViewModel viewModel = new GameMatchViewModel(CreateUiServices<GameMatchViewModel>(false),
                 LobbySession.Current);
             viewModel.ConfigureProfileImages(_profileImageCache);
             viewModel.ConfigureMatch(LobbySession.Current.Client);
@@ -259,40 +241,45 @@ namespace View.Composition
         private Window CreateEnterGameCodeWindow()
         {
             EnterGameCodeViewModel viewModel = new EnterGameCodeViewModel(
-                CreateUiServices<EnterGameCodeViewModel>(false),
-                LobbySession.Current);
+                CreateUiServices<EnterGameCodeViewModel>(false), LobbySession.Current);
             return new EnterGameCodeWindow(viewModel);
         }
 
         private Window CreateGameSettingsWindow()
         {
-            GameSettingsViewModel viewModel = new GameSettingsViewModel(
-                CreateUiServices<GameSettingsViewModel>(false),
+            GameSettingsViewModel viewModel = new GameSettingsViewModel(CreateUiServices<GameSettingsViewModel>(false),
                 LobbySession.Current);
             return new GameSettingsWindow(viewModel);
         }
 
         private Window CreateManageFriendRequestWindow()
         {
-            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(
-                FriendshipSession.Current,
+            ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(FriendshipSession.Current,
                 CreateUiServices<ManageFriendRequestViewModel>(false));
             return new ManageFriendRequestWindow(viewModel);
         }
 
         private Window CreateScoreBoardWindow()
         {
-            ScoreBoardViewModel viewModel = new ScoreBoardViewModel(
-                ClientLoggingRuntime.CreatePlayerProfileClient(), _profileImageCache);
+            ScoreBoardViewModel viewModel = new ScoreBoardViewModel(ClientLoggingRuntime.CreatePlayerProfileClient(),
+                _profileImageCache);
             return new ScoreBoardWindow(viewModel);
+        }
+
+        private Window CreateSelectLanguageWindow()
+        {
+            var languageService = new WpfLanguageService(_loggerFactory.CreateLogger<WpfLanguageService>());
+            return new SelectLanguageWindow(new SelectLanguageViewModel(languageService));
+        }
+
+        private IChatModerationPresenter CreateChatModerationPresenter()
+        {
+            return new ChatModerationPresenter(_loggerFactory.CreateLogger<ChatModerationPresenter>());
         }
 
         private ViewModelUiContext CreateUiServices<TCaller>(bool canGuestsAccessLobby)
         {
-            return new ViewModelUiContext(
-                _navigationService,
-                _dialogService,
-                _loggerFactory.CreateLogger<TCaller>())
+            return new ViewModelUiContext(_navigationService, _dialogService, _loggerFactory.CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
                 NetworkMonitor = NetworkConnectivityMonitor.Current,
@@ -302,9 +289,7 @@ namespace View.Composition
 
         private ViewModelNavigationLogging CreateNavigationLogging<TCaller>()
         {
-            return new ViewModelNavigationLogging(
-                _navigationService,
-                _loggerFactory.CreateLogger<TCaller>())
+            return new ViewModelNavigationLogging(_navigationService, _loggerFactory.CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
                 PlayerProfiles = ClientLoggingRuntime.CreatePlayerProfileCommands(true)

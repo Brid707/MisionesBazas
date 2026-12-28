@@ -79,7 +79,7 @@ namespace Client.ViewModel.Tests
                     Status = "CodeConfirmed",
                     PasswordResetAuthorizationToken = AuthorizationToken
                 }));
-            IAccountCredentialDialogs dialogs = Substitute.For<IAccountCredentialDialogs>();
+            IAccountCredentialDialogService dialogs = Substitute.For<IAccountCredentialDialogService>();
             dialogs.IsSignInRequiredAfterReset(AuthorizationToken).Returns(isSignInRequired);
             bool hasRequestedClose = false;
             using (RecoverPasswordViewModel viewModel = new RecoverPasswordViewModel(

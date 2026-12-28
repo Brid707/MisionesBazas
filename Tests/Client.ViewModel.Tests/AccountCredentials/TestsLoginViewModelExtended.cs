@@ -47,7 +47,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         private IChatModerationPresenter _chatModerationPresenter;
         private IAuthenticationClient _authenticationClient;
         private IAccountCredentialClient _credentialClient;
-        private IAccountCredentialDialogs _credentialDialogs;
+        private IAccountCredentialDialogService _credentialDialogs;
         private int _shownWarningCode;
         private int _navigatedViewId;
         private int _shownDialogViewId;
@@ -66,7 +66,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             _chatModerationPresenter = Substitute.For<IChatModerationPresenter>();
             _authenticationClient = Substitute.For<IAuthenticationClient>();
             _credentialClient = Substitute.For<IAccountCredentialClient>();
-            _credentialDialogs = Substitute.For<IAccountCredentialDialogs>();
+            _credentialDialogs = Substitute.For<IAccountCredentialDialogService>();
 
             _shownWarningCode = ZeroValue;
             _navigatedViewId = ZeroValue;

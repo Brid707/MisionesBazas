@@ -40,7 +40,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         private IProfileImagePicker _profileImagePicker;
         private INavigationService _navigationService;
         private IUserSession _userSession;
-        private IAccountCredentialDialogs _credentialDialogs;
+        private IAccountCredentialDialogService _credentialDialogs;
 
         [SetUp]
         public void SetUp()
@@ -49,7 +49,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             _profileImageCache = Substitute.For<IProfileImageCache>();
             _profileImagePicker = Substitute.For<IProfileImagePicker>();
             _navigationService = Substitute.For<INavigationService>();
-            _credentialDialogs = Substitute.For<IAccountCredentialDialogs>();
+            _credentialDialogs = Substitute.For<IAccountCredentialDialogService>();
             _userSession = Substitute.For<IUserSession>();
             _userSession.CurrentUser.Returns(new UserSessionData
             {

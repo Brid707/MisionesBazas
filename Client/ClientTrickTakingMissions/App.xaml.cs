@@ -79,10 +79,6 @@ namespace View
             }
         }
 
-        /// <summary>
-        /// Handles application startup and sets up user localization settings.
-        /// </summary>
-        /// <param name="e">A StartupEventArgs that contains the event data.</param>
         protected override void OnStartup(StartupEventArgs e)
         {
             var startup = new ClientStartupCoordinator(() => InitializeClient(e), ReportStartupFailure,
@@ -223,8 +219,7 @@ namespace View
                 ? ServerEndpointConfig.BuildServiceAddress(ServerEndpointConfig.ProfileImageServicePath)
                 : configuredEndpoint;
             Uri profileImageEndpoint = ValidateProfileImageEndpoint(endpointAddress);
-            ProfileImageClient profileImageClient = new ProfileImageClient(
-                profileImageEndpoint.AbsoluteUri,
+            ProfileImageClient profileImageClient = new ProfileImageClient(profileImageEndpoint.AbsoluteUri,
                 loggerFactory.CreateLogger<ProfileImageClient>());
             ProfileImages = new ProfileImageCache(profileImageClient,
                 loggerFactory.CreateLogger<ProfileImageCache>());

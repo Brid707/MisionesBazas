@@ -448,11 +448,12 @@
     <Page Include="Controls\EmailChallengeView.xaml" />
     <Compile Include="Controls\EmailChallengeView.xaml.cs" />
     <Compile Include="Properties\Langs\CredentialResources.cs" />
-    <Compile Include="Services\WpfAccountCredentialDialogs.cs" />
+    <Compile Include="Services\WpfAccountCredentialDialogService.cs" />
+    <Compile Include="Services\ModalDialogPresenter.cs" />
     <Page Include="Themes\AccountCredentialStyles.xaml" />
-    <Page Include="Views\Authentication\EmailVerification.xaml" />
-    <Compile Include="Views\Authentication\EmailVerification.xaml.cs" />
-    <Page Include="Views\Authentication\PasswordReset.xaml" />
-    <Compile Include="Views\Authentication\PasswordReset.xaml.cs" />
+    <Page Include="Views\Authentication\EmailVerificationWindow.xaml" />
+    <Compile Include="Views\Authentication\EmailVerificationWindow.xaml.cs" />
+    <Page Include="Views\Authentication\PasswordResetWindow.xaml" />
+    <Compile Include="Views\Authentication\PasswordResetWindow.xaml.cs" />
   </ItemGroup>
 </Project>
