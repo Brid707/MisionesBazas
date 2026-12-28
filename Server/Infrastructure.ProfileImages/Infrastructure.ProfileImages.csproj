@@ -17,6 +17,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
     <Compile Include="FileProfileImageStorage.cs" />
+    <Compile Include="ImageDimensions.cs" />
     <Compile Include="ProfileImageProcessor.cs" />
     <Compile Include="ProfileImageHeader.cs" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj">

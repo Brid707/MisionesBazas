@@ -57,8 +57,8 @@ namespace Application.UseCases
 
             if (rejection == DistressSignalRejection.None)
             {
-                var participantAction = new DistressParticipantAction(
-                    request, (byte)participantSeat, participantUserId);
+                var participantAction = new DistressParticipantAction(request, (byte)participantSeat,
+                    participantUserId);
                 result = DispatchDistressAction(matchState, participantAction);
             }
 
@@ -189,16 +189,16 @@ namespace Application.UseCases
             }
             else
             {
-                matchState.BeginDistressUsageVote(
-                    participantAction.ParticipantUserId, participantAction.ParticipantSeat);
+                matchState.BeginDistressUsageVote(participantAction.ParticipantUserId,
+                    participantAction.ParticipantSeat);
                 result = CreateAcceptedCommit(matchState, false);
             }
 
             return result;
         }
 
-        private static DistressSignalCommit HandleVoteUsage(
-            MatchState matchState, DistressParticipantAction participantAction)
+        private static DistressSignalCommit HandleVoteUsage(MatchState matchState,
+            DistressParticipantAction participantAction)
         {
             DistressSignalCommit result;
             if (matchState.DistressStep != DistressSignalStep.VotingToUse)
@@ -263,8 +263,7 @@ namespace Application.UseCases
 
                 if (isUnanimousLeft || isUnanimousRight)
                 {
-                    matchState.BeginDistressCardSelection(
-                        isUnanimousLeft ? PassDirection.Left : PassDirection.Right);
+                    matchState.BeginDistressCardSelection(isUnanimousLeft ? PassDirection.Left : PassDirection.Right);
                     result = CreateAcceptedCommit(matchState, false);
                 }
                 else
@@ -291,8 +290,8 @@ namespace Application.UseCases
             }
             else
             {
-                DistressSignalRejection cardRejection = ValidateDistressCard(
-                    matchState, participantAction.Request.CardIdToPass, participantAction.ParticipantSeat);
+                DistressSignalRejection cardRejection = ValidateDistressCard(matchState,
+                    participantAction.Request.CardIdToPass, participantAction.ParticipantSeat);
 
                 if (cardRejection != DistressSignalRejection.None)
                 {
@@ -350,10 +349,10 @@ namespace Application.UseCases
             int participantSeat)
         {
             DistressSignalRejection rejection = DistressSignalRejection.None;
-            List<int> playerHand = matchState.PlayerHandCardIdsBySeat[participantSeat];
+            List<int> playerHandCardIds = matchState.PlayerHandCardIdsBySeat[participantSeat];
 
             if (cardIdToPass < DeckRuleSet.MinimumCardId || cardIdToPass > DeckRuleSet.TotalDeckSize ||
-                !playerHand.Contains(cardIdToPass))
+                !playerHandCardIds.Contains(cardIdToPass))
             {
                 rejection = DistressSignalRejection.CardNotInHand;
             }
@@ -391,9 +390,9 @@ namespace Application.UseCases
 
             for (int seatIndex = 0; seatIndex < requiredPlayers; seatIndex++)
             {
-                List<Card> seatHand = matchState.PlayerHandCardIdsBySeat[seatIndex].Select(DeckRuleSet.GetCardById)
+                List<Card> seatHandCards = matchState.PlayerHandCardIdsBySeat[seatIndex].Select(DeckRuleSet.GetCardById)
                     .ToList();
-                hands.Add(seatHand.AsReadOnly());
+                hands.Add(seatHandCards.AsReadOnly());
             }
 
             var selectedCards = new Dictionary<byte, Card>();

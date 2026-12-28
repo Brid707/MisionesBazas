@@ -14,7 +14,9 @@ namespace Application.UseCases
     /// <summary>Serializes match mutations and retains decisions within their attempt scope.</summary>
     public sealed class MatchUseCase : IMatchUseCase
     {
-        private const int MaximumProcessedSubmissions = 4096;
+        // The registry is cleared on every mission attempt, which accepts at most 40 card plays (one per deck card).
+        // The remaining margin absorbs rejected submissions; once exhausted, new ones are rejected without eviction.
+        private const int MaximumProcessedSubmissionsPerMissionAttempt = 4096;
         private const string MatchIdentityConflictMessage = "MatchIdentityConflict";
 
         private const string MatchStartedTemplate =
@@ -58,13 +60,18 @@ namespace Application.UseCases
             _radioCommunicationHandler = new MatchRadioCommunicationHandler(_matchStateStore);
             _specialPreparationHandler = new MatchSpecialPreparationHandler(_matchStateStore);
             _missionRetryHandler = new MatchMissionRetryHandler(_matchStateStore);
-            _transitionSchedulingHandler = new MatchTransitionSchedulingHandler(
-                _matchStateStore, _matchClock, _participantPresence);
+            _transitionSchedulingHandler = new MatchTransitionSchedulingHandler(_matchStateStore, _matchClock,
+                _participantPresence);
             _transitionExecutionHandler = new MatchTransitionExecutionHandler(
-                _matchStateStore, _missionDeckDealer, _matchClock, _participantPresence, _logger);
+                new MatchTransitionExecutionDependencyContext
+                {
+                    MatchStateStore = _matchStateStore,
+                    MissionDeckDealer = _missionDeckDealer,
+                    MatchClock = _matchClock,
+                    ParticipantPresence = _participantPresence
+                }, _logger);
             _departureHandler = new MatchDepartureHandler(_matchStateStore, _missionDeckDealer, _logger);
-            _reconnectionHandler = new MatchReconnectionHandler(
-                _matchStateStore, _matchClock, _participantPresence);
+            _reconnectionHandler = new MatchReconnectionHandler(_matchStateStore, _matchClock, _participantPresence);
         }
 
         public Guid StartMatch(MatchStartContext startContext)
@@ -97,8 +104,8 @@ namespace Application.UseCases
                     int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
                     if (participantSeat >= 0 && !matchState.DepartureState.HasDeparted(participantUserId))
                     {
-                        MatchReconnectionHandler.ApplyParticipantReconnectedUnderLock(
-                            matchState, participantUserId, nowMilliseconds);
+                        MatchReconnectionHandler.ApplyParticipantReconnectedUnderLock(matchState, participantUserId,
+                            nowMilliseconds);
                         playerSnapshot = MatchSnapshotProjection.CreateSnapshot(matchState, participantSeat,
                             nowMilliseconds);
                     }
@@ -169,12 +176,12 @@ namespace Application.UseCases
         public MissionTransitionExecutionResult ReleaseMissionTransitionReservation(
             MissionTransitionWork transitionWork, bool hasPreparationFailed)
         {
-            return _transitionExecutionHandler.ReleaseMissionTransitionReservation(
-                transitionWork, hasPreparationFailed);
+            return _transitionExecutionHandler.ReleaseMissionTransitionReservation(transitionWork,
+                hasPreparationFailed);
         }
 
-        public MissionTransitionExecutionResult ExecuteScheduledMissionTransition(
-            MissionTransitionWork transitionWork, CancellationToken cancellationToken)
+        public MissionTransitionExecutionResult ExecuteScheduledMissionTransition(MissionTransitionWork transitionWork,
+            CancellationToken cancellationToken)
         {
             return _transitionExecutionHandler.ExecuteScheduledMissionTransition(transitionWork, cancellationToken);
         }
@@ -226,8 +233,8 @@ namespace Application.UseCases
             return matchState;
         }
 
-        private PlayProcessingOutcome ProcessPlayUnderLock(MatchState matchState,
-            CardPlaySubmission cardPlaySubmission, int participantUserId)
+        private PlayProcessingOutcome ProcessPlayUnderLock(MatchState matchState, CardPlaySubmission cardPlaySubmission,
+            int participantUserId)
         {
             int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
             var playDecision = new CardPlayDecision
@@ -293,16 +300,17 @@ namespace Application.UseCases
         {
             var playDecision = new CardPlayDecision { CardPlaySubmissionId = cardPlaySubmission.CardPlaySubmissionId };
             MissionExperienceGrantRequest pendingExperienceGrant = null;
-            if (matchState.ProcessedCardPlayDecisionsBySubmissionId.Count >= MaximumProcessedSubmissions)
+            if (matchState.ProcessedCardPlayDecisionsBySubmissionId.Count >=
+                MaximumProcessedSubmissionsPerMissionAttempt)
             {
                 _logger.Warning(MatchSubmissionCapacityReachedTemplate, matchState.MatchId,
-                    MaximumProcessedSubmissions);
+                    MaximumProcessedSubmissionsPerMissionAttempt);
                 playDecision.RejectionReason = MatchRejectionReason.SubmissionCapacityReached;
             }
             else
             {
-                playDecision.RejectionReason = MatchPlayValidation.GetRejection(
-                    matchState, cardPlaySubmission, participantSeat);
+                playDecision.RejectionReason = MatchPlayValidation.GetRejection(matchState, cardPlaySubmission,
+                    participantSeat);
                 if (playDecision.RejectionReason == MatchRejectionReason.None)
                 {
                     pendingExperienceGrant = ApplyAcceptedPlay(matchState, cardPlaySubmission.CardId, participantSeat);
@@ -395,8 +403,8 @@ namespace Application.UseCases
                 }
                 catch (InvalidOperationException ex)
                 {
-                    _logger.Error(ex, MissionExperiencePersistenceFailedTemplate,
-                        grantRequest.MatchId, grantRequest.MissionNumber);
+                    _logger.Error(ex, MissionExperiencePersistenceFailedTemplate, grantRequest.MatchId,
+                        grantRequest.MissionNumber);
                 }
             }
         }

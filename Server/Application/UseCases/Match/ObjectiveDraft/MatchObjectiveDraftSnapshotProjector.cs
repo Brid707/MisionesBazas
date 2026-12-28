@@ -26,36 +26,29 @@ namespace Application.UseCases
                 { ObjectiveTokenType.Omega, MissionObjectiveToken.Omega }
             };
 
-        internal static PlayerMissionPreparationSnapshot CreateMissionPreparation(
-            MatchState matchState, int participantSeat)
+        internal static PlayerMissionPreparationSnapshot CreateMissionPreparation(MatchState matchState,
+            int participantSeat)
         {
             MissionAttemptState attempt = matchState.MissionAttempt;
+            MissionPreparationStage stage = MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState);
             var snapshot = new PlayerMissionPreparationSnapshot
             {
-                AvailableObjectiveDraftSubmissionId = participantSeat == attempt.CurrentObjectiveDraftSeat &&
-                    attempt.Phase == MissionAttemptPhase.ObjectiveDrafting
-                    ? (Guid?)matchState.CurrentObjectiveDraftSubmissionId : null,
+                AvailableObjectiveDraftSubmissionId = GetAvailableDraftSubmissionId(matchState, participantSeat),
                 MissionAttemptId = attempt.MissionAttemptId,
                 MissionNumber = attempt.MissionNumber,
-                Stage = MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState),
+                Stage = stage,
                 MissionPreparationStageId = matchState.MissionPreparationStageId,
                 EligibleRoleParticipantUserIds =
                     MatchSpecialPreparationSnapshotProjector.GetEligibleRoleParticipants(matchState, participantSeat),
-                CanRespondToBlindObjectives =
-                    MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState) ==
-                    MissionPreparationStage.BlindResponses &&
-                    participantSeat != matchState.MissionCaptainSeat &&
-                    !matchState.BlindResponsesBySeat.ContainsKey((byte)participantSeat),
-                BlindObjectiveResponses = matchState.BlindResponsesBySeat.Select(entry =>
-                    new BlindObjectiveParticipantSnapshot { ParticipantUserId =
-                        matchState.ParticipantUserIds[entry.Key],
-                        Response = MatchSpecialPreparationSnapshotProjector.MapBlindResponse(entry.Value) }).ToArray(),
-                SilencedParticipantUserId = attempt.RoleConfig?.SilencedPlayerSeat.HasValue == true
-                    ? (int?)matchState.ParticipantUserIds[attempt.RoleConfig.SilencedPlayerSeat.Value] : null,
-                SoleObjectiveAssigneeUserId = attempt.RoleConfig?.SoleObjectiveAssigneeSeat.HasValue == true
-                    ? (int?)matchState.ParticipantUserIds[attempt.RoleConfig.SoleObjectiveAssigneeSeat.Value] : null,
-                SingleTrickWinnerParticipantUserId = attempt.RoleConfig?.SingleTrickWinnerSeat.HasValue == true
-                    ? (int?)matchState.ParticipantUserIds[attempt.RoleConfig.SingleTrickWinnerSeat.Value] : null,
+                CanRespondToBlindObjectives = stage == MissionPreparationStage.BlindResponses &&
+                    HasPendingBlindResponse(matchState, participantSeat),
+                BlindObjectiveResponses = CreateBlindObjectiveResponses(matchState),
+                SilencedParticipantUserId = MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    attempt.RoleConfig?.SilencedPlayerSeat),
+                SoleObjectiveAssigneeUserId = MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    attempt.RoleConfig?.SoleObjectiveAssigneeSeat),
+                SingleTrickWinnerParticipantUserId = MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
+                    matchState, attempt.RoleConfig?.SingleTrickWinnerSeat),
                 IsPreparationComplete = attempt.Phase == MissionAttemptPhase.PlayingTricks ||
                     attempt.Phase == MissionAttemptPhase.Finished,
                 CurrentObjectiveDraftPlayerUserId = matchState.ParticipantUserIds[attempt.CurrentObjectiveDraftSeat],
@@ -66,29 +59,51 @@ namespace Application.UseCases
             return snapshot;
         }
 
+        private static Guid? GetAvailableDraftSubmissionId(MatchState matchState, int participantSeat)
+        {
+            MissionAttemptState attempt = matchState.MissionAttempt;
+            bool canDraft = participantSeat == attempt.CurrentObjectiveDraftSeat &&
+                attempt.Phase == MissionAttemptPhase.ObjectiveDrafting;
+            return canDraft ? (Guid?)matchState.CurrentObjectiveDraftSubmissionId : null;
+        }
+
+        private static bool HasPendingBlindResponse(MatchState matchState, int participantSeat)
+        {
+            return participantSeat != matchState.MissionCaptainSeat &&
+                !matchState.BlindResponsesBySeat.ContainsKey((byte)participantSeat);
+        }
+
+        private static BlindObjectiveParticipantSnapshot[] CreateBlindObjectiveResponses(MatchState matchState)
+        {
+            return matchState.BlindResponsesBySeat.Select(entry => new BlindObjectiveParticipantSnapshot
+            {
+                ParticipantUserId = matchState.ParticipantUserIds[entry.Key],
+                Response = MatchSpecialPreparationSnapshotProjector.MapBlindResponse(entry.Value)
+            }).ToArray();
+        }
+
         private static void ApplyFinalPreparationSnapshot(PlayerMissionPreparationSnapshot snapshot,
             MatchState matchState, int participantSeat)
         {
             MissionAttemptState attempt = matchState.MissionAttempt;
             snapshot.FirstAndLastTrickWinnerParticipantUserId =
-                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
-                    matchState, attempt.RoleConfig?.FirstAndLastTrickWinnerSeat);
+                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    attempt.RoleConfig?.FirstAndLastTrickWinnerSeat);
             snapshot.FirstFourTricksWinnerParticipantUserId =
-                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
-                    matchState, attempt.RoleConfig?.FirstFourTricksWinnerSeat);
+                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    attempt.RoleConfig?.FirstFourTricksWinnerSeat);
             snapshot.LastTrickWinnerParticipantUserId =
-                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
-                    matchState, attempt.RoleConfig?.LastTrickWinnerSeat);
+                MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    attempt.RoleConfig?.LastTrickWinnerSeat);
             snapshot.HeartNineOwnerParticipantUserId = attempt.RoleConfig?.HasIdentifiedHeartNineOwner == true
-                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
-                    matchState, attempt.RoleConfig.HeartNineOwnerSeat)
+                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    attempt.RoleConfig.HeartNineOwnerSeat)
                 : null;
             snapshot.RequiredHeartCaptureParticipantUserId =
                 attempt.RoleConfig?.HasIdentifiedHeartNineOwner == true
-                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(
-                    matchState,
-                    MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(
-                        attempt.RoleConfig, attempt.PlayerCount))
+                ? MatchSpecialPreparationSnapshotProjector.GetParticipantForRole(matchState,
+                    MissionSpecialPreparationPolicy.GetRequiredHeartCaptureSeat(attempt.RoleConfig,
+                        attempt.PlayerCount))
                 : null;
             snapshot.CanIdentifyHeartNineOwnership =
                 MatchSpecialPreparationSnapshotProjector.GetPreparationStage(matchState) ==
@@ -96,8 +111,8 @@ namespace Application.UseCases
                     participantSeat;
         }
 
-        internal static MissionObjectiveSnapshot CreateObjectiveSnapshot(
-            MatchState matchState, MissionObjective objective)
+        internal static MissionObjectiveSnapshot CreateObjectiveSnapshot(MatchState matchState,
+            MissionObjective objective)
         {
             return new MissionObjectiveSnapshot
             {

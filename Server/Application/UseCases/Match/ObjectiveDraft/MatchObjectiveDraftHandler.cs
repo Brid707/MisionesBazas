@@ -20,8 +20,8 @@ namespace Application.UseCases
             _matchStateStore = matchStateStore;
         }
 
-        public ObjectiveDraftDecision ProcessObjectiveDraftAction(
-            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        public ObjectiveDraftDecision ProcessObjectiveDraftAction(ObjectiveDraftSubmission objectiveDraftSubmission,
+            int participantUserId)
         {
             var objectiveDraftDecision = new ObjectiveDraftDecision
             {
@@ -35,8 +35,8 @@ namespace Application.UseCases
                 {
                     lock (matchState)
                     {
-                        objectiveDraftDecision = ProcessObjectiveDraftUnderLock(
-                            matchState, objectiveDraftSubmission, participantUserId);
+                        objectiveDraftDecision = ProcessObjectiveDraftUnderLock(matchState, objectiveDraftSubmission,
+                            participantUserId);
                     }
                 }
                 else
@@ -50,8 +50,8 @@ namespace Application.UseCases
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftDecision ProcessObjectiveDraftUnderLock(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftDecision ProcessObjectiveDraftUnderLock(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             var objectiveDraftDecision = new ObjectiveDraftDecision
             {
@@ -62,14 +62,14 @@ namespace Application.UseCases
             int participantSeat = Array.IndexOf(matchState.ParticipantUserIds, participantUserId);
             if (participantSeat >= 0)
             {
-                objectiveDraftDecision = ResolveObjectiveDraftSubmission(
-                    matchState, objectiveDraftSubmission, participantUserId);
+                objectiveDraftDecision = ResolveObjectiveDraftSubmission(matchState, objectiveDraftSubmission,
+                    participantUserId);
             }
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftDecision ResolveObjectiveDraftSubmission(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftDecision ResolveObjectiveDraftSubmission(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             ObjectiveDraftDecision objectiveDraftDecision;
             if (matchState.ProcessedObjectiveDrafts.TryGetValue(objectiveDraftSubmission.ObjectiveDraftSubmissionId,
@@ -89,14 +89,14 @@ namespace Application.UseCases
             }
             else
             {
-                objectiveDraftDecision = ProcessNewObjectiveDraft(
-                    matchState, objectiveDraftSubmission, participantUserId);
+                objectiveDraftDecision = ProcessNewObjectiveDraft(matchState, objectiveDraftSubmission,
+                    participantUserId);
             }
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftDecision ProcessNewObjectiveDraft(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftDecision ProcessNewObjectiveDraft(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             ObjectiveDraftRejectionReason draftRejection =
                 GetObjectiveDraftIdentityRejection(matchState, objectiveDraftSubmission);
@@ -112,8 +112,8 @@ namespace Application.UseCases
             bool canRecord = draftRejection == ObjectiveDraftRejectionReason.None;
             if (canRecord)
             {
-                draftRejection = GetObjectiveDraftRuleRejection(
-                    matchState, objectiveDraftSubmission, participantUserId);
+                draftRejection = GetObjectiveDraftRuleRejection(matchState, objectiveDraftSubmission,
+                    participantUserId);
             }
             var objectiveDraftDecision = new ObjectiveDraftDecision
             {
@@ -123,8 +123,8 @@ namespace Application.UseCases
             };
             if (draftRejection == ObjectiveDraftRejectionReason.None)
             {
-                objectiveDraftDecision = ApplyObjectiveDraftAction(
-                    matchState, objectiveDraftSubmission, participantUserId);
+                objectiveDraftDecision = ApplyObjectiveDraftAction(matchState, objectiveDraftSubmission,
+                    participantUserId);
             }
             if (objectiveDraftDecision.IsAccepted)
             {
@@ -138,8 +138,8 @@ namespace Application.UseCases
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftRejectionReason GetObjectiveDraftIdentityRejection(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission)
+        private static ObjectiveDraftRejectionReason GetObjectiveDraftIdentityRejection(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission)
         {
             bool isActionValid = objectiveDraftSubmission.ObjectiveDraftAction == ObjectiveDraftAction.Pass ||
                 objectiveDraftSubmission.ObjectiveDraftAction == ObjectiveDraftAction.SelectObjective;
@@ -155,8 +155,8 @@ namespace Application.UseCases
                 ObjectiveDraftRejectionReason.InvalidSubmission;
         }
 
-        private static ObjectiveDraftRejectionReason ConsumeObjectiveDraftBudget(
-            MatchState matchState, int participantUserId)
+        private static ObjectiveDraftRejectionReason ConsumeObjectiveDraftBudget(MatchState matchState,
+            int participantUserId)
         {
             MatchActionRequestBudget requestBudget = MatchActionRequestLimitPolicy.ConsumeParticipantWindow(
                 matchState.ObjectiveDraftBudgetsByParticipant, participantUserId,
@@ -165,26 +165,26 @@ namespace Application.UseCases
                 ObjectiveDraftRejectionReason.None;
         }
 
-        private static void RetainObjectiveDraftDecision(
-            MatchState matchState, int participantUserId, ProcessedObjectiveDraft processedDraft)
+        private static void RetainObjectiveDraftDecision(MatchState matchState, int participantUserId,
+            ProcessedObjectiveDraft processedDraft)
         {
             if (!matchState.ObjectiveDraftHistoriesByParticipant.TryGetValue(participantUserId,
-                out Queue<Guid> participantHistory))
+                out Queue<Guid> participantSubmissionIds))
             {
-                participantHistory = new Queue<Guid>();
-                matchState.ObjectiveDraftHistoriesByParticipant.Add(participantUserId, participantHistory);
+                participantSubmissionIds = new Queue<Guid>();
+                matchState.ObjectiveDraftHistoriesByParticipant.Add(participantUserId, participantSubmissionIds);
             }
-            if (participantHistory.Count >= MaximumRetainedObjectiveDraftDecisionsPerParticipant)
+            if (participantSubmissionIds.Count >= MaximumRetainedObjectiveDraftDecisionsPerParticipant)
             {
-                matchState.ProcessedObjectiveDrafts.Remove(participantHistory.Dequeue());
+                matchState.ProcessedObjectiveDrafts.Remove(participantSubmissionIds.Dequeue());
             }
             Guid submissionId = processedDraft.ObjectiveDraftSubmission.ObjectiveDraftSubmissionId;
             matchState.ProcessedObjectiveDrafts.Add(submissionId, processedDraft);
-            participantHistory.Enqueue(submissionId);
+            participantSubmissionIds.Enqueue(submissionId);
         }
 
-        private static ObjectiveDraftRejectionReason GetObjectiveDraftRuleRejection(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftRejectionReason GetObjectiveDraftRuleRejection(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             ObjectiveDraftRejectionReason draftRejection = ObjectiveDraftRejectionReason.None;
             MissionAttemptState missionAttempt = matchState.MissionAttempt;
@@ -194,14 +194,14 @@ namespace Application.UseCases
             }
             else
             {
-                draftRejection = GetActiveObjectiveDraftRejection(
-                    matchState, objectiveDraftSubmission, participantUserId);
+                draftRejection = GetActiveObjectiveDraftRejection(matchState, objectiveDraftSubmission,
+                    participantUserId);
             }
             return draftRejection;
         }
 
-        private static ObjectiveDraftRejectionReason GetActiveObjectiveDraftRejection(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftRejectionReason GetActiveObjectiveDraftRejection(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             MissionAttemptState missionAttempt = matchState.MissionAttempt;
             ObjectiveDraftRejectionReason draftRejection = ObjectiveDraftRejectionReason.None;
@@ -224,8 +224,8 @@ namespace Application.UseCases
             return draftRejection;
         }
 
-        private static ObjectiveDraftRejectionReason ValidateObjectiveDraftChoice(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftRejectionReason ValidateObjectiveDraftChoice(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             MissionAttemptState missionAttempt = matchState.MissionAttempt;
             int selectedCardId = 0;
@@ -249,8 +249,8 @@ namespace Application.UseCases
             return isAllowed ? ObjectiveDraftRejectionReason.None : ObjectiveDraftRejectionReason.ObjectiveUnavailable;
         }
 
-        private static ObjectiveDraftDecision ApplyObjectiveDraftAction(
-            MatchState matchState, ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
+        private static ObjectiveDraftDecision ApplyObjectiveDraftAction(MatchState matchState,
+            ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             MissionAttemptState missionAttempt = matchState.MissionAttempt;
             bool hasSelectedObjective =

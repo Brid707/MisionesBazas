@@ -7,10 +7,13 @@ using Domain;
 
 namespace Application.UseCases
 {
-    /// <summary>Monitors match connectivity, applies silent micro-outage tolerance, and manages 60-second grace pauses.</summary>
+    /// <summary>
+    /// Monitors match connectivity, applies silent micro-outage tolerance, and manages 60-second grace pauses.
+    /// </summary>
     internal sealed class MatchReconnectionHandler
     {
         private const long MillisecondsPerSecond = 1000L;
+        private const int AllParticipantsScopeUserId = 0;
 
         private readonly IMatchStateStore _matchStateStore;
         private readonly IMatchClock _matchClock;
@@ -54,8 +57,8 @@ namespace Application.UseCases
                     long nowMilliseconds = _matchClock.GetTimestampMilliseconds();
                     lock (matchState)
                     {
-                        reconnectionCommit = ApplyParticipantReconnectedUnderLock(
-                            matchState, participantUserId, nowMilliseconds);
+                        reconnectionCommit = ApplyParticipantReconnectedUnderLock(matchState, participantUserId,
+                            nowMilliseconds);
                     }
                 }
             }
@@ -105,15 +108,17 @@ namespace Application.UseCases
             MatchPresenceEvaluationResult matchPresenceEvaluation = null;
             long nowMilliseconds = _matchClock.GetTimestampMilliseconds();
             MatchParticipantPresence participantPresence = _participantPresence.ReadPresence(fullPresenceQuery);
-            MatchPresenceScanSummary scanSummary = ScanMatchPresenceUnderLock(
-                matchState, participantPresence, nowMilliseconds);
+            MatchPresenceScanSummary scanSummary = ScanMatchPresenceUnderLock(matchState, participantPresence,
+                nowMilliseconds);
 
             if (scanSummary.IsMonitorable)
             {
-                if (ProbeMissingCandidates(lobbyCode, matchState, scanSummary.ProbeCandidateUserIds))
+                MatchReconnectionCommit probeCommit = ProbeMissingCandidates(lobbyCode, matchState,
+                    scanSummary.ProbeCandidateUserIds);
+                if (probeCommit.HasStateChanged)
                 {
                     scanSummary.HasStateChanged = true;
-                    scanSummary.CommittedMatchStateVersion = ReadMatchStateVersionUnderLock(matchState);
+                    scanSummary.CommittedMatchStateVersion = probeCommit.CommittedMatchStateVersion;
                 }
 
                 matchPresenceEvaluation = new MatchPresenceEvaluationResult
@@ -136,7 +141,7 @@ namespace Application.UseCases
             {
                 if (CanMonitorMatch(matchState))
                 {
-                    presenceQuery = CreatePresenceQuery(lobbyCode, matchState, 0);
+                    presenceQuery = CreatePresenceQuery(lobbyCode, matchState, AllParticipantsScopeUserId);
                 }
             }
 
@@ -171,39 +176,39 @@ namespace Application.UseCases
             }
         }
 
-        private bool ProbeMissingCandidates(string lobbyCode, MatchState matchState,
+        private MatchReconnectionCommit ProbeMissingCandidates(string lobbyCode, MatchState matchState,
             List<int> probeCandidateUserIds)
         {
             bool hasStateChanged = false;
 
             foreach (int candidateUserId in probeCandidateUserIds)
             {
-                if (ProbeSingleCandidate(lobbyCode, matchState, candidateUserId))
+                if (ProbeSingleCandidate(lobbyCode, matchState, candidateUserId).HasStateChanged)
                 {
                     hasStateChanged = true;
                 }
             }
 
-            return hasStateChanged;
+            return CreateReconnectionCommit(hasStateChanged, ReadMatchStateVersionUnderLock(matchState));
         }
 
-        private bool ProbeSingleCandidate(string lobbyCode, MatchState matchState, int candidateUserId)
+        private MatchReconnectionCommit ProbeSingleCandidate(string lobbyCode, MatchState matchState,
+            int candidateUserId)
         {
-            bool hasStateChanged = false;
-            MatchPresenceQuery singleParticipantQuery = BuildProbeQueryIfEligible(
-                lobbyCode, matchState, candidateUserId);
+            var probeCommit = new MatchReconnectionCommit();
+            MatchPresenceQuery singleParticipantQuery = BuildProbeQueryIfEligible(lobbyCode, matchState,
+                candidateUserId);
 
             if (singleParticipantQuery != null)
             {
                 bool isParticipantResponsive = _participantPresence.IsParticipantResponsive(singleParticipantQuery);
                 lock (matchState)
                 {
-                    hasStateChanged = ApplyProbeOutcomeUnderLock(
-                        matchState, candidateUserId, isParticipantResponsive);
+                    probeCommit = ApplyProbeOutcomeUnderLock(matchState, candidateUserId, isParticipantResponsive);
                 }
             }
 
-            return hasStateChanged;
+            return probeCommit;
         }
 
         private static MatchPresenceQuery BuildProbeQueryIfEligible(string lobbyCode, MatchState matchState,
@@ -225,36 +230,34 @@ namespace Application.UseCases
             return probeQuery;
         }
 
-        private bool ApplyProbeOutcomeUnderLock(MatchState matchState, int candidateUserId,
+        private MatchReconnectionCommit ApplyProbeOutcomeUnderLock(MatchState matchState, int candidateUserId,
             bool isParticipantResponsive)
         {
-            bool hasStateChanged = false;
+            MatchReconnectionCommit probeCommit = CreateReconnectionCommit(false, matchState.MatchStateVersion);
 
             if (CanMonitorMatch(matchState) && !matchState.DepartureState.HasDeparted(candidateUserId))
             {
                 long nowMilliseconds = _matchClock.GetTimestampMilliseconds();
                 if (isParticipantResponsive)
                 {
-                    hasStateChanged = ApplyParticipantReconnectedUnderLock(
-                        matchState, candidateUserId, nowMilliseconds).HasStateChanged;
+                    probeCommit = ApplyParticipantReconnectedUnderLock(matchState, candidateUserId, nowMilliseconds);
                 }
                 else if (HasSilentToleranceElapsed(matchState, candidateUserId, nowMilliseconds))
                 {
                     long graceDeadlineMilliseconds = nowMilliseconds +
                         DisconnectionPolicy.ReconnectionGracePeriodSeconds * MillisecondsPerSecond;
-                    hasStateChanged = StartGracePeriodUnderLock(
-                        matchState, candidateUserId, graceDeadlineMilliseconds);
+                    probeCommit = StartGracePeriodUnderLock(matchState, candidateUserId, graceDeadlineMilliseconds);
                 }
             }
 
-            return hasStateChanged;
+            return probeCommit;
         }
 
         private static MatchPresenceScanSummary UpdatePresenceUnderLock(MatchState matchState,
             MatchParticipantPresence participantPresence, long nowMilliseconds)
         {
             var scanSummary = new MatchPresenceScanSummary();
-            var missingParticipantSet = new HashSet<int>(
+            var missingParticipantUserIds = new HashSet<int>(
                 participantPresence.MissingParticipantUserIds ?? Array.Empty<int>());
             var checkContext = new ParticipantPresenceCheckContext
             {
@@ -266,7 +269,7 @@ namespace Application.UseCases
             {
                 if (!matchState.DepartureState.HasDeparted(participantUserId))
                 {
-                    checkContext.IsMissing = missingParticipantSet.Contains(participantUserId);
+                    checkContext.IsMissing = missingParticipantUserIds.Contains(participantUserId);
                     ProcessActiveParticipantPresenceUnderLock(matchState, participantUserId, checkContext);
                 }
             }
@@ -279,8 +282,8 @@ namespace Application.UseCases
         {
             if (!checkContext.IsMissing)
             {
-                MatchReconnectionCommit participantReconnectionCommit = ApplyParticipantReconnectedUnderLock(
-                    matchState, participantUserId, checkContext.NowMilliseconds);
+                MatchReconnectionCommit participantReconnectionCommit = ApplyParticipantReconnectedUnderLock(matchState,
+                    participantUserId, checkContext.NowMilliseconds);
                 if (participantReconnectionCommit.HasStateChanged)
                 {
                     checkContext.ScanSummary.HasStateChanged = true;
@@ -341,21 +344,21 @@ namespace Application.UseCases
             }
         }
 
-        private static bool StartGracePeriodUnderLock(MatchState matchState, int participantUserId,
+        private static MatchReconnectionCommit StartGracePeriodUnderLock(MatchState matchState, int participantUserId,
             long graceDeadlineMilliseconds)
         {
-            bool hasGracePeriodStarted = false;
+            MatchReconnectionCommit gracePeriodCommit = CreateReconnectionCommit(false, matchState.MatchStateVersion);
 
             if (matchState.MissionAttempt != null &&
                 !matchState.ReconnectionState.HasGracePeriod(participantUserId))
             {
-                matchState.ReconnectionState.BeginGracePeriod(
-                    participantUserId, graceDeadlineMilliseconds, matchState.MissionAttempt.Phase);
+                matchState.ReconnectionState.BeginGracePeriod(participantUserId, graceDeadlineMilliseconds,
+                    matchState.MissionAttempt.Phase);
                 ApplyGracePeriodPhaseUpdateUnderLock(matchState);
-                hasGracePeriodStarted = true;
+                gracePeriodCommit = CreateReconnectionCommit(true, matchState.MatchStateVersion);
             }
 
-            return hasGracePeriodStarted;
+            return gracePeriodCommit;
         }
 
         private static void ApplyGracePeriodPhaseUpdateUnderLock(MatchState matchState)
@@ -398,7 +401,7 @@ namespace Application.UseCases
             int singleParticipantUserId)
         {
             int[] participantUserIds;
-            if (singleParticipantUserId != 0)
+            if (singleParticipantUserId != AllParticipantsScopeUserId)
             {
                 participantUserIds = new[] { singleParticipantUserId };
             }

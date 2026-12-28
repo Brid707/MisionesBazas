@@ -1,7 +1,8 @@
 using System;
+using System.Configuration;
+using System.Data.Entity.Core;
 using System.Data.SqlClient;
 using Application.Models;
-using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Persistence.Repository
@@ -9,9 +10,11 @@ namespace Persistence.Repository
     /// <summary>Bounds SQL access and logs only a sanitized failure category, never query parameters.</summary>
     internal sealed class AccountCredentialDatabase
     {
-        private const int CredentialConnectionTimeoutSeconds = 4;
-        private const int CredentialConnectionRetryCount = 0;
+        private const string StorageFailureTemplate = "Account credential storage failed with {ExceptionType}.";
+        private const string StorageUnavailableMessage = "Account credential storage is unavailable.";
+
         private readonly ILoggerService _logger;
+
         internal AccountCredentialDatabase(ILoggerService logger)
         {
             _logger = logger;
@@ -24,11 +27,11 @@ namespace Persistence.Repository
             {
                 result = ExecuteTransaction(operation);
             }
-            catch (System.Data.Entity.Core.EntityException ex)
+            catch (EntityException ex)
             {
                 throw TranslateFailure(ex);
             }
-            catch (System.Configuration.ConfigurationErrorsException ex)
+            catch (ConfigurationErrorsException ex)
             {
                 throw TranslateFailure(ex);
             }
@@ -44,33 +47,14 @@ namespace Persistence.Repository
             return result;
         }
 
-        private static string ReadConnectionString()
-        {
-            string connectionString;
-            using (var context = new TrickTakingMissionsBDEntities())
-            {
-                var settings = new SqlConnectionStringBuilder(context.Database.Connection.ConnectionString)
-                {
-                    ConnectTimeout = CredentialConnectionTimeoutSeconds,
-                    ConnectRetryCount = CredentialConnectionRetryCount
-                };
-                connectionString = settings.ConnectionString;
-            }
-
-            return connectionString;
-        }
-
         private static T ExecuteTransaction<T>(Func<AccountCredentialSqlSession, T> operation)
         {
             T result;
-            using (var connection = new SqlConnection(ReadConnectionString()))
+            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded())
+            using (var session = new AccountCredentialSqlSession(connection))
             {
-                connection.Open();
-                using (var session = new AccountCredentialSqlSession(connection))
-                {
-                    result = operation(session);
-                    session.Commit();
-                }
+                result = operation(session);
+                session.Commit();
             }
 
             return result;
@@ -78,8 +62,8 @@ namespace Persistence.Repository
 
         private AccountCredentialStorageException TranslateFailure(Exception failure)
         {
-            _logger.Warning("Account credential storage failed with {ExceptionType}.", failure.GetType().Name);
-            return new AccountCredentialStorageException("Account credential storage is unavailable.", failure);
+            _logger.Error(failure, StorageFailureTemplate, failure.GetType().Name);
+            return new AccountCredentialStorageException(StorageUnavailableMessage, failure);
         }
     }
 }

@@ -22,8 +22,9 @@ namespace Persistence.Repository
 
         private readonly Func<TrickTakingMissionsBDEntities> _createContext;
 
-        public AccountDeletionRepository() : this(() => new TrickTakingMissionsBDEntities())
+        public AccountDeletionRepository()
         {
+            _createContext = () => new TrickTakingMissionsBDEntities();
         }
 
         public AccountDeletionRepository(Func<TrickTakingMissionsBDEntities> createContext)

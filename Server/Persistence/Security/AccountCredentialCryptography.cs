@@ -14,11 +14,15 @@ namespace Persistence.Security
         private const int SecretByteCount = 32;
         private const int DecimalDigitCount = 10;
         private const int AcceptedRandomByteLimit = (byte.MaxValue + 1) / DecimalDigitCount * DecimalDigitCount;
+        private const string ChallengeSecretFileName = "account-challenge-secret.bin";
+        private const string HexByteFormat = "x2";
+
         private readonly byte[] _challengeSecret;
+
         public AccountCredentialCryptography(string secretDirectory)
         {
             Directory.CreateDirectory(secretDirectory);
-            string secretPath = Path.Combine(secretDirectory, "account-challenge-secret.bin");
+            string secretPath = Path.Combine(secretDirectory, ChallengeSecretFileName);
             if (!File.Exists(secretPath))
             {
                 byte[] secret = new byte[SecretByteCount];
@@ -88,7 +92,7 @@ namespace Persistence.Security
             {
                 foreach (byte value in algorithm.ComputeHash(Encoding.UTF8.GetBytes(password)))
                 {
-                    text.Append(value.ToString("x2", System.Globalization.CultureInfo.InvariantCulture));
+                    text.Append(value.ToString(HexByteFormat, System.Globalization.CultureInfo.InvariantCulture));
                 }
             }
 

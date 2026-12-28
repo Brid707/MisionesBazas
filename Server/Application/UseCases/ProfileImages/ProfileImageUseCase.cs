@@ -82,14 +82,24 @@ namespace Application.UseCases
             {
                 previousProfileImageId = _playerProfileRepository.ReplaceProfileImage(accountUserId, profileImageId);
             }
+            catch (PlayerProfileUnavailableException)
+            {
+                DiscardUnpersistedProfileImage(accountUserId, profileImageId);
+                throw;
+            }
             catch (InvalidOperationException)
             {
-                _logger.Warning(ProfileImageReplacementPersistenceFailureTemplate, accountUserId, profileImageId);
-                _profileImageStorage.DeleteProfileImage(profileImageId);
+                DiscardUnpersistedProfileImage(accountUserId, profileImageId);
                 throw;
             }
             _profileImageStorage.DeleteProfileImage(previousProfileImageId);
             return new PlayerProfileImageData { ProfileOwnerUserId = accountUserId, ProfileImageId = profileImageId };
+        }
+
+        private void DiscardUnpersistedProfileImage(int accountUserId, Guid profileImageId)
+        {
+            _logger.Warning(ProfileImageReplacementPersistenceFailureTemplate, accountUserId, profileImageId);
+            _profileImageStorage.DeleteProfileImage(profileImageId);
         }
 
         public PlayerProfileImageData[] GetPlayerProfileImages(int[] profileOwnerUserIds)

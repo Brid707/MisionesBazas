@@ -19,8 +19,8 @@ namespace Application.UseCases
             _matchStateStore = matchStateStore;
         }
 
-        public RadioCommunicationCommit SubmitRadioCommunication(
-            RadioCommunicationRequest request, int participantUserId)
+        public RadioCommunicationCommit SubmitRadioCommunication(RadioCommunicationRequest request,
+            int participantUserId)
         {
             RadioCommunicationCommit result = RejectRadio(request, RadioCommunicationRejection.InvalidSubmission);
             if (request != null && !string.IsNullOrWhiteSpace(request.LobbyCode) &&

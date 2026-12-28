@@ -6,7 +6,6 @@ using System.Data.SqlClient;
 using System.Linq;
 using Application.Models;
 using Application.Ports;
-using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Persistence.Repository
@@ -16,10 +15,7 @@ namespace Persistence.Repository
     /// </summary>
     public sealed class ExperienceRepository : IExperienceRepository
     {
-        private const int ConnectionTimeoutSeconds = 4;
         private const int CommandTimeoutSeconds = 5;
-        private const int MinimumMissionNumber = 1;
-        private const int MaximumMissionNumber = 50;
         private const int MinimumUserId = 1;
         private const int DefaultLevel = 1;
         private const int IdUserOrdinal = 0;
@@ -62,15 +58,7 @@ namespace Persistence.Repository
             {
                 try
                 {
-                    using (SqlConnection connection = OpenConnection())
-                    using (SqlTransaction transaction = connection.BeginTransaction())
-                    {
-                        foreach (int userId in orderedRegisteredUserIds)
-                        {
-                            ExecuteGrantForUser(transaction, request, userId);
-                        }
-                        transaction.Commit();
-                    }
+                    ExecuteGrantBatch(request, orderedRegisteredUserIds);
                 }
                 catch (EntityException ex)
                 {
@@ -87,23 +75,10 @@ namespace Persistence.Repository
 
         public IReadOnlyList<PlayerLevelRankingEntry> GetPlayerLeaderboard(int maxEntries)
         {
-            var rankings = new List<PlayerLevelRankingEntry>();
+            IReadOnlyList<PlayerLevelRankingEntry> rankings;
             try
             {
-                using (SqlConnection connection = OpenConnection())
-                using (SqlCommand command = new SqlCommand(GetLeaderboardProcedureName, connection))
-                {
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.CommandTimeout = CommandTimeoutSeconds;
-
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (rankings.Count < maxEntries && reader.Read())
-                        {
-                            rankings.Add(MapRankingEntry(reader));
-                        }
-                    }
-                }
+                rankings = ReadLeaderboardEntries(maxEntries);
             }
             catch (EntityException ex)
             {
@@ -116,7 +91,21 @@ namespace Persistence.Repository
                 throw new InvalidOperationException(ExperiencePersistenceUnavailableMessage, ex);
             }
 
-            return rankings.AsReadOnly();
+            return rankings;
+        }
+
+        private static void ExecuteGrantBatch(MissionExperienceGrantRequest request, int[] orderedRegisteredUserIds)
+        {
+            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded())
+            using (SqlTransaction transaction = connection.BeginTransaction())
+            {
+                foreach (int userId in orderedRegisteredUserIds)
+                {
+                    ExecuteGrantForUser(transaction, request, userId);
+                }
+
+                transaction.Commit();
+            }
         }
 
         private static void ExecuteGrantForUser(SqlTransaction transaction, MissionExperienceGrantRequest request,
@@ -136,6 +125,34 @@ namespace Persistence.Repository
             }
         }
 
+        private static IReadOnlyList<PlayerLevelRankingEntry> ReadLeaderboardEntries(int maxEntries)
+        {
+            List<PlayerLevelRankingEntry> rankings;
+            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded())
+            using (SqlCommand command = new SqlCommand(GetLeaderboardProcedureName, connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandTimeout = CommandTimeoutSeconds;
+                rankings = ReadRankingRows(command, maxEntries);
+            }
+
+            return rankings.AsReadOnly();
+        }
+
+        private static List<PlayerLevelRankingEntry> ReadRankingRows(SqlCommand command, int maxEntries)
+        {
+            var rankings = new List<PlayerLevelRankingEntry>();
+            using (SqlDataReader reader = command.ExecuteReader())
+            {
+                while (rankings.Count < maxEntries && reader.Read())
+                {
+                    rankings.Add(MapRankingEntry(reader));
+                }
+            }
+
+            return rankings;
+        }
+
         private static PlayerLevelRankingEntry MapRankingEntry(SqlDataReader reader)
         {
             long rawLevel = reader.IsDBNull(LevelOrdinal) ? DefaultLevel : reader.GetInt64(LevelOrdinal);
@@ -150,32 +167,6 @@ namespace Persistence.Repository
                 XpInLevel = reader.IsDBNull(XpInLevelOrdinal) ? 0L : reader.GetInt64(XpInLevelOrdinal),
                 RemainingXp = reader.IsDBNull(RemainingXpOrdinal) ? 0L : reader.GetInt64(RemainingXpOrdinal)
             };
-        }
-
-        private static SqlConnection OpenConnection()
-        {
-            string connectionString;
-            using (var dbContext = new TrickTakingMissionsBDEntities())
-            {
-                var builder = new SqlConnectionStringBuilder(dbContext.Database.Connection.ConnectionString)
-                {
-                    ConnectTimeout = ConnectionTimeoutSeconds,
-                    ConnectRetryCount = 0
-                };
-                connectionString = builder.ConnectionString;
-            }
-
-            var connection = new SqlConnection(connectionString);
-            try
-            {
-                connection.Open();
-            }
-            catch (SqlException)
-            {
-                connection.Dispose();
-                throw;
-            }
-            return connection;
         }
     }
 }

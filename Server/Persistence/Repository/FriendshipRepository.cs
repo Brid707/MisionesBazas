@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Application.Models.Friendship;
 using Application.Ports;
@@ -14,6 +14,9 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Persistence.Repository
 {
+    /// <summary>
+    /// Persists social relationships, friend requests, and player blocks through Entity Framework.
+    /// </summary>
     public sealed class FriendshipRepository : IFriendshipRepository
     {
         private const int ActiveAccountPairCount = 2;
@@ -128,8 +131,7 @@ namespace Persistence.Repository
         private readonly Func<TrickTakingMissionsBDEntities> _createContext;
         private readonly ILoggerService _logger;
 
-        public FriendshipRepository(ILoggerService logger,
-            Func<TrickTakingMissionsBDEntities> createContext = null)
+        public FriendshipRepository(ILoggerService logger, Func<TrickTakingMissionsBDEntities> createContext = null)
         {
             _logger = logger;
             _createContext = createContext ?? (() => new TrickTakingMissionsBDEntities());
@@ -137,397 +139,399 @@ namespace Persistence.Repository
 
         public void BlockPlayer(int blockerId, int blockedId)
         {
-            try
+            ExecuteInContext(context => ApplyPlayerBlock(context, blockerId, blockedId), new DatabaseFailureMetadata
             {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    using (DbContextTransaction transaction = context.Database.BeginTransaction(
-                        System.Data.IsolationLevel.Serializable))
-                    {
-                        EnsureActiveAccountPair(GetActiveAccountPair(context, blockerId, blockedId).Count());
-                        PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
-                        if (existingBlock == null)
-                        {
-                            PlayerBlock newBlock = new PlayerBlock
-                            {
-                                IdBlockerUser = blockerId,
-                                IdBlockedUser = blockedId,
-                                CreatedAt = DateTime.UtcNow
-                            };
-                            context.PlayerBlock.Add(newBlock);
-                        }
-                        RemoveExistingFriendshipInContext(context, blockerId, blockedId);
-                        context.SaveChanges();
-                        transaction.Commit();
-                    }
-                }
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.Error(ex, BlockPlayerDbUpdateFailureTemplate, blockedId, blockerId);
-                throw new InvalidOperationException(SavePlayerBlockFailureMessage, ex);
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, BlockPlayerEntityFailureTemplate, blockedId, blockerId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, BlockPlayerSqlFailureTemplate, blockedId, blockerId);
-                throw new InvalidOperationException(ExecuteBlockOperationFailureMessage, ex);
-            }
+                DbUpdateTemplate = BlockPlayerDbUpdateFailureTemplate,
+                DbUpdateFailureMessage = SavePlayerBlockFailureMessage,
+                EntityTemplate = BlockPlayerEntityFailureTemplate,
+                SqlTemplate = BlockPlayerSqlFailureTemplate,
+                SqlFailureMessage = ExecuteBlockOperationFailureMessage,
+                LogArguments = new object[] { blockedId, blockerId }
+            });
         }
 
         public async Task CreateFriendRequestAsync(int senderUserId, int receiverUserId)
         {
-            int idUserLow = Math.Min(senderUserId, receiverUserId);
-            int idUserHigh = Math.Max(senderUserId, receiverUserId);
-            bool isRequestedByLow = senderUserId == idUserLow;
-
-            try
-            {
-                using (TrickTakingMissionsBDEntities context = _createContext())
+            await ExecuteInContextAsync(context => InsertFriendRequestAsync(context, senderUserId, receiverUserId),
+                new DatabaseFailureMetadata
                 {
-                    using (System.Data.Entity.DbContextTransaction transaction = context.Database.BeginTransaction(
-                        System.Data.IsolationLevel.Serializable))
-                    {
-                        int activeAccounts = await GetActiveAccountPair(context, idUserLow, idUserHigh).CountAsync();
-                        EnsureActiveAccountPair(activeAccounts);
-                        Friendship newFriendship = new Friendship
-                        {
-                            IdUserLow = idUserLow,
-                            IdUserHigh = idUserHigh,
-                            RequestedByLow = isRequestedByLow,
-                            Status = PendingFriendshipStatus,
-                            RequestedAt = DateTime.UtcNow,
-                            RespondedAt = null
-                        };
-
-                        context.Friendship.Add(newFriendship);
-                        await context.SaveChangesAsync();
-                        transaction.Commit();
-                    }
-                }
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.Error(ex, CreateFriendRequestDbUpdateFailureTemplate, senderUserId, receiverUserId);
-                throw new InvalidOperationException(CreateFriendRequestFailureMessage, ex);
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, CreateFriendRequestEntityFailureTemplate, senderUserId, receiverUserId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, CreateFriendRequestSqlFailureTemplate, senderUserId, receiverUserId);
-                throw new InvalidOperationException(InsertFriendRequestFailureMessage, ex);
-            }
+                    DbUpdateTemplate = CreateFriendRequestDbUpdateFailureTemplate,
+                    DbUpdateFailureMessage = CreateFriendRequestFailureMessage,
+                    EntityTemplate = CreateFriendRequestEntityFailureTemplate,
+                    SqlTemplate = CreateFriendRequestSqlFailureTemplate,
+                    SqlFailureMessage = InsertFriendRequestFailureMessage,
+                    LogArguments = new object[] { senderUserId, receiverUserId }
+                });
         }
 
         public async Task DeleteFriendshipAsync(int firstUserId, int secondUserId)
         {
-            int idUserLow = Math.Min(firstUserId, secondUserId);
-            int idUserHigh = Math.Max(firstUserId, secondUserId);
-            try
-            {
-                using (TrickTakingMissionsBDEntities context = _createContext())
+            FriendshipPairKey pairKey = FriendshipPairKey.Create(firstUserId, secondUserId);
+            await ExecuteInContextAsync(context => DeleteExistingFriendshipAsync(context, pairKey),
+                new DatabaseFailureMetadata
                 {
-                    Friendship entity = await context.Friendship.FindAsync(idUserLow, idUserHigh);
-                    if (entity != null)
-                    {
-                        context.Friendship.Remove(entity);
-                        await context.SaveChangesAsync();
-                    }
-                }
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.Error(ex, DeleteFriendshipDbUpdateFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(DeleteFriendshipFailureMessage, ex);
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, DeleteFriendshipEntityFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, DeleteFriendshipSqlFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(ExecuteFriendshipDeletionFailureMessage, ex);
-            }
+                    DbUpdateTemplate = DeleteFriendshipDbUpdateFailureTemplate,
+                    DbUpdateFailureMessage = DeleteFriendshipFailureMessage,
+                    EntityTemplate = DeleteFriendshipEntityFailureTemplate,
+                    SqlTemplate = DeleteFriendshipSqlFailureTemplate,
+                    SqlFailureMessage = ExecuteFriendshipDeletionFailureMessage,
+                    LogArguments = new object[] { firstUserId, secondUserId }
+                });
         }
 
-        public async Task<FriendshipRecordData> GetFriendshipAsync(int firstUserId, int secondUserId)
+        public Task<FriendshipRecordData> GetFriendshipAsync(int firstUserId, int secondUserId)
         {
-            FriendshipRecordData recordData = null;
-            int idUserLow = Math.Min(firstUserId, secondUserId);
-            int idUserHigh = Math.Max(firstUserId, secondUserId);
-            try
-            {
-                using (TrickTakingMissionsBDEntities context = _createContext())
+            FriendshipPairKey pairKey = FriendshipPairKey.Create(firstUserId, secondUserId);
+            return ExecuteInContextAsync(context => QueryFriendshipRecordAsync(context, pairKey),
+                new DatabaseFailureMetadata
                 {
-                    Friendship entity = await context.Friendship.FindAsync(idUserLow, idUserHigh);
-                    if (entity != null)
-                    {
-                        recordData = MapToFriendshipRecordData(entity);
-                    }
-                }
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, GetFriendshipEntityFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, GetFriendshipSqlFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(QueryFriendshipRecordFailureMessage, ex);
-            }
-
-            return recordData;
+                    EntityTemplate = GetFriendshipEntityFailureTemplate,
+                    SqlTemplate = GetFriendshipSqlFailureTemplate,
+                    SqlFailureMessage = QueryFriendshipRecordFailureMessage,
+                    LogArguments = new object[] { firstUserId, secondUserId }
+                });
         }
 
         public List<FriendSummaryData> GetFriendsListByUserId(int userId)
         {
-            List<FriendSummaryData> friends = new List<FriendSummaryData>();
+            return ExecuteInContext(context => QueryFriendsList(context, userId), new DatabaseFailureMetadata
+            {
+                EntityTemplate = GetFriendsListEntityFailureTemplate,
+                SqlTemplate = GetFriendsListSqlFailureTemplate,
+                SqlFailureMessage = QueryFriendsListFailureMessage,
+                LogArguments = new object[] { userId }
+            });
+        }
 
+        public Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId)
+        {
+            return GetFriendRequestsByDirectionAsync(userId, false);
+        }
+
+        public Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId)
+        {
+            return GetFriendRequestsByDirectionAsync(userId, true);
+        }
+
+        public bool IsPlayerBlockedByPlayerA(int playerAId, int playerBId)
+        {
+            return ExecuteInContext(context => HasPlayerBlockBetween(context, playerAId, playerBId),
+                new DatabaseFailureMetadata
+                {
+                    EntityTemplate = IsPlayerBlockedEntityFailureTemplate,
+                    SqlTemplate = IsPlayerBlockedSqlFailureTemplate,
+                    SqlFailureMessage = QueryPlayerBlockStatusFailureMessage,
+                    LogArguments = new object[] { playerAId, playerBId }
+                });
+        }
+
+        public void RemoveFriendship(int firstUserId, int secondUserId)
+        {
+            ExecuteInContext(context => RemoveFriendshipAndSave(context, firstUserId, secondUserId),
+                new DatabaseFailureMetadata
+                {
+                    DbUpdateTemplate = RemoveFriendshipDbUpdateFailureTemplate,
+                    DbUpdateFailureMessage = RemoveFriendshipFailureMessage,
+                    EntityTemplate = RemoveFriendshipEntityFailureTemplate,
+                    SqlTemplate = RemoveFriendshipSqlFailureTemplate,
+                    SqlFailureMessage = ExecuteFriendshipRemovalFailureMessage,
+                    LogArguments = new object[] { firstUserId, secondUserId }
+                });
+        }
+
+        public void UnblockPlayer(int blockerId, int blockedId)
+        {
+            ExecuteInContext(context => RemovePlayerBlockAndSave(context, blockerId, blockedId),
+                new DatabaseFailureMetadata
+                {
+                    DbUpdateTemplate = UnblockPlayerDbUpdateFailureTemplate,
+                    DbUpdateFailureMessage = RemovePlayerBlockFailureMessage,
+                    EntityTemplate = UnblockPlayerEntityFailureTemplate,
+                    SqlTemplate = UnblockPlayerSqlFailureTemplate,
+                    SqlFailureMessage = ExecuteUnblockOperationFailureMessage,
+                    LogArguments = new object[] { blockedId, blockerId }
+                });
+        }
+
+        public async Task UpdateFriendshipStatusAsync(int firstUserId, int secondUserId, byte status)
+        {
+            FriendshipPairKey pairKey = FriendshipPairKey.Create(firstUserId, secondUserId);
+            await ExecuteInContextAsync(context => ApplyFriendshipStatusUpdateAsync(context, pairKey, status),
+                new DatabaseFailureMetadata
+                {
+                    DbUpdateTemplate = UpdateFriendshipStatusDbUpdateFailureTemplate,
+                    DbUpdateFailureMessage = UpdateFriendshipStatusFailureMessage,
+                    EntityTemplate = UpdateFriendshipStatusEntityFailureTemplate,
+                    SqlTemplate = UpdateFriendshipStatusSqlFailureTemplate,
+                    SqlFailureMessage = ExecuteStatusUpdateFailureMessage,
+                    LogArguments = new object[] { status, firstUserId, secondUserId }
+                });
+        }
+
+        private Task<List<FriendRequestData>> GetFriendRequestsByDirectionAsync(int userId, bool isSentByUser)
+        {
+            DatabaseFailureMetadata metadata = new DatabaseFailureMetadata
+            {
+                EntityTemplate = isSentByUser
+                    ? GetSentRequestsEntityFailureTemplate
+                    : GetPendingRequestsEntityFailureTemplate,
+                SqlTemplate = isSentByUser
+                    ? GetSentRequestsSqlFailureTemplate
+                    : GetPendingRequestsSqlFailureTemplate,
+                SqlFailureMessage = isSentByUser
+                    ? QuerySentRequestsFailureMessage
+                    : QueryPendingRequestsFailureMessage,
+                LogArguments = new object[] { userId }
+            };
+            return ExecuteInContextAsync(context => QueryFriendRequestsByDirectionAsync(context, userId, isSentByUser),
+                metadata);
+        }
+
+        private T ExecuteInContext<T>(Func<TrickTakingMissionsBDEntities, T> operation,
+            DatabaseFailureMetadata metadata)
+        {
+            T result;
             try
             {
                 using (TrickTakingMissionsBDEntities context = _createContext())
                 {
-                    IQueryable<Friendship> query =
-                        from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
-                            .Include(SecondaryUserNavigationProperty)
-                        where friendship.Status == AcceptedFriendshipStatus
-                            && (friendship.IdUserLow == userId || friendship.IdUserHigh == userId)
-                            && friendship.User.Status == ActiveFriendUserStatus
-                            && friendship.User1.Status == ActiveFriendUserStatus
-                        select friendship;
-
-                    List<Friendship> entities = query.ToList();
-                    foreach (Friendship entity in entities)
-                    {
-                        friends.Add(MapToFriendSummary(entity, userId));
-                    }
+                    result = operation(context);
                 }
+            }
+            catch (DbUpdateException ex)
+            {
+                if (string.IsNullOrEmpty(metadata.DbUpdateTemplate))
+                {
+                    throw;
+                }
+
+                throw TranslateDbUpdateFailure(ex, metadata);
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, GetFriendsListEntityFailureTemplate, userId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
+                throw TranslateEntityFailure(ex, metadata);
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, GetFriendsListSqlFailureTemplate, userId);
-                throw new InvalidOperationException(QueryFriendsListFailureMessage, ex);
+                throw TranslateSqlFailure(ex, metadata);
+            }
+
+            return result;
+        }
+
+        private async Task<T> ExecuteInContextAsync<T>(Func<TrickTakingMissionsBDEntities, Task<T>> operation,
+            DatabaseFailureMetadata metadata)
+        {
+            T result;
+            try
+            {
+                using (TrickTakingMissionsBDEntities context = _createContext())
+                {
+                    result = await operation(context);
+                }
+            }
+            catch (DbUpdateException ex)
+            {
+                if (string.IsNullOrEmpty(metadata.DbUpdateTemplate))
+                {
+                    throw;
+                }
+
+                throw TranslateDbUpdateFailure(ex, metadata);
+            }
+            catch (EntityException ex)
+            {
+                throw TranslateEntityFailure(ex, metadata);
+            }
+            catch (SqlException ex)
+            {
+                throw TranslateSqlFailure(ex, metadata);
+            }
+
+            return result;
+        }
+
+        private InvalidOperationException TranslateDbUpdateFailure(DbUpdateException exception,
+            DatabaseFailureMetadata metadata)
+        {
+            _logger.Error(exception, metadata.DbUpdateTemplate, metadata.LogArguments);
+            return new InvalidOperationException(metadata.DbUpdateFailureMessage, exception);
+        }
+
+        private InvalidOperationException TranslateEntityFailure(EntityException exception,
+            DatabaseFailureMetadata metadata)
+        {
+            _logger.Error(exception, metadata.EntityTemplate, metadata.LogArguments);
+            return new InvalidOperationException(DatabaseConnectionFailureMessage, exception);
+        }
+
+        private InvalidOperationException TranslateSqlFailure(SqlException exception,
+            DatabaseFailureMetadata metadata)
+        {
+            _logger.Error(exception, metadata.SqlTemplate, metadata.LogArguments);
+            return new InvalidOperationException(metadata.SqlFailureMessage, exception);
+        }
+
+        private static int ApplyPlayerBlock(TrickTakingMissionsBDEntities context, int blockerId, int blockedId)
+        {
+            int affectedRows;
+            using (DbContextTransaction transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                EnsureActiveAccountPair(GetActiveAccountPair(context, blockerId, blockedId).Count());
+                PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
+                if (existingBlock == null)
+                {
+                    PlayerBlock newBlock = new PlayerBlock
+                    {
+                        IdBlockerUser = blockerId,
+                        IdBlockedUser = blockedId,
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    context.PlayerBlock.Add(newBlock);
+                }
+
+                RemoveExistingFriendshipInContext(context, blockerId, blockedId);
+                affectedRows = context.SaveChanges();
+                transaction.Commit();
+            }
+
+            return affectedRows;
+        }
+
+        private static async Task<int> InsertFriendRequestAsync(TrickTakingMissionsBDEntities context,
+            int senderUserId, int receiverUserId)
+        {
+            FriendshipPairKey pairKey = FriendshipPairKey.Create(senderUserId, receiverUserId);
+            bool isRequestedByLow = senderUserId == pairKey.IdUserLow;
+            int affectedRows;
+            using (DbContextTransaction transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                int activeAccounts = await GetActiveAccountPair(context, pairKey.IdUserLow, pairKey.IdUserHigh)
+                    .CountAsync();
+                EnsureActiveAccountPair(activeAccounts);
+                Friendship newFriendship = new Friendship
+                {
+                    IdUserLow = pairKey.IdUserLow,
+                    IdUserHigh = pairKey.IdUserHigh,
+                    RequestedByLow = isRequestedByLow,
+                    Status = PendingFriendshipStatus,
+                    RequestedAt = DateTime.UtcNow,
+                    RespondedAt = null
+                };
+                context.Friendship.Add(newFriendship);
+                affectedRows = await context.SaveChangesAsync();
+                transaction.Commit();
+            }
+
+            return affectedRows;
+        }
+
+        private static async Task<int> DeleteExistingFriendshipAsync(TrickTakingMissionsBDEntities context,
+            FriendshipPairKey pairKey)
+        {
+            int affectedRows = 0;
+            Friendship entity = await context.Friendship.FindAsync(pairKey.IdUserLow, pairKey.IdUserHigh);
+            if (entity != null)
+            {
+                context.Friendship.Remove(entity);
+                affectedRows = await context.SaveChangesAsync();
+            }
+
+            return affectedRows;
+        }
+
+        private static async Task<FriendshipRecordData> QueryFriendshipRecordAsync(
+            TrickTakingMissionsBDEntities context, FriendshipPairKey pairKey)
+        {
+            Friendship entity = await context.Friendship.FindAsync(pairKey.IdUserLow, pairKey.IdUserHigh);
+            return entity == null ? null : MapToFriendshipRecordData(entity);
+        }
+
+        private static List<FriendSummaryData> QueryFriendsList(TrickTakingMissionsBDEntities context, int userId)
+        {
+            List<FriendSummaryData> friends = new List<FriendSummaryData>();
+            IQueryable<Friendship> query =
+                from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
+                    .Include(SecondaryUserNavigationProperty)
+                where friendship.Status == AcceptedFriendshipStatus
+                    && (friendship.IdUserLow == userId || friendship.IdUserHigh == userId)
+                    && friendship.User.Status == ActiveFriendUserStatus
+                    && friendship.User1.Status == ActiveFriendUserStatus
+                select friendship;
+            List<Friendship> entities = query.ToList();
+            foreach (Friendship entity in entities)
+            {
+                friends.Add(MapToFriendSummary(entity, userId));
             }
 
             return friends;
         }
 
-        public async Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId)
+        private static async Task<List<FriendRequestData>> QueryFriendRequestsByDirectionAsync(
+            TrickTakingMissionsBDEntities context, int userId, bool isSentByUser)
         {
-            List<FriendRequestData> pendingRequests = new List<FriendRequestData>();
-            try
+            List<FriendRequestData> requests = new List<FriendRequestData>();
+            IQueryable<Friendship> query =
+                from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
+                    .Include(SecondaryUserNavigationProperty)
+                where friendship.Status == PendingFriendshipStatus
+                    && ((friendship.IdUserLow == userId && friendship.RequestedByLow == isSentByUser)
+                        || (friendship.IdUserHigh == userId && friendship.RequestedByLow != isSentByUser))
+                    && friendship.User.Status == ActiveFriendUserStatus
+                    && friendship.User1.Status == ActiveFriendUserStatus
+                select friendship;
+            List<Friendship> entities = await query.ToListAsync();
+            foreach (Friendship entity in entities)
             {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    IQueryable<Friendship> query =
-                        from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
-                            .Include(SecondaryUserNavigationProperty)
-                        where friendship.Status == PendingFriendshipStatus
-                            && ((friendship.IdUserLow == userId && !friendship.RequestedByLow)
-                                || (friendship.IdUserHigh == userId && friendship.RequestedByLow))
-                            && friendship.User.Status == ActiveFriendUserStatus
-                            && friendship.User1.Status == ActiveFriendUserStatus
-                        select friendship;
-
-                    List<Friendship> entities = await query.ToListAsync();
-                    foreach (Friendship entity in entities)
-                    {
-                        pendingRequests.Add(MapToFriendRequestData(entity));
-                    }
-                }
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, GetPendingRequestsEntityFailureTemplate, userId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, GetPendingRequestsSqlFailureTemplate, userId);
-                throw new InvalidOperationException(QueryPendingRequestsFailureMessage, ex);
+                requests.Add(MapToFriendRequestData(entity));
             }
 
-            return pendingRequests;
+            return requests;
         }
 
-        public async Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId)
+        private static bool HasPlayerBlockBetween(TrickTakingMissionsBDEntities context, int playerAId, int playerBId)
         {
-            List<FriendRequestData> sentRequests = new List<FriendRequestData>();
-
-            try
-            {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    IQueryable<Friendship> query =
-                        from friendship in context.Friendship.Include(PrimaryUserNavigationProperty)
-                            .Include(SecondaryUserNavigationProperty)
-                        where friendship.Status == PendingFriendshipStatus
-                            && ((friendship.IdUserLow == userId && friendship.RequestedByLow)
-                                || (friendship.IdUserHigh == userId && !friendship.RequestedByLow))
-                            && friendship.User.Status == ActiveFriendUserStatus
-                            && friendship.User1.Status == ActiveFriendUserStatus
-                        select friendship;
-
-                    List<Friendship> entities = await query.ToListAsync();
-                    foreach (Friendship entity in entities)
-                    {
-                        sentRequests.Add(MapToFriendRequestData(entity));
-                    }
-                }
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, GetSentRequestsEntityFailureTemplate, userId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, GetSentRequestsSqlFailureTemplate, userId);
-                throw new InvalidOperationException(QuerySentRequestsFailureMessage, ex);
-            }
-
-            return sentRequests;
+            IQueryable<PlayerBlock> query =
+                from block in context.PlayerBlock
+                where (block.IdBlockerUser == playerAId && block.IdBlockedUser == playerBId)
+                    || (block.IdBlockerUser == playerBId && block.IdBlockedUser == playerAId)
+                select block;
+            return query.FirstOrDefault() != null;
         }
 
-        public bool IsPlayerBlockedByPlayerA(int playerAId, int playerBId)
+        private static int RemoveFriendshipAndSave(TrickTakingMissionsBDEntities context, int firstUserId,
+            int secondUserId)
         {
-            bool isBlocked = false;
-
-            try
-            {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    IQueryable<PlayerBlock> query =
-                        from block in context.PlayerBlock
-                        where (block.IdBlockerUser == playerAId && block.IdBlockedUser == playerBId)
-                            || (block.IdBlockerUser == playerBId && block.IdBlockedUser == playerAId)
-                        select block;
-
-                    PlayerBlock foundBlock = query.FirstOrDefault();
-                    isBlocked = foundBlock != null;
-                }
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, IsPlayerBlockedEntityFailureTemplate, playerAId, playerBId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, IsPlayerBlockedSqlFailureTemplate, playerAId, playerBId);
-                throw new InvalidOperationException(QueryPlayerBlockStatusFailureMessage, ex);
-            }
-
-            return isBlocked;
+            RemoveExistingFriendshipInContext(context, firstUserId, secondUserId);
+            return context.SaveChanges();
         }
 
-        public void RemoveFriendship(int firstUserId, int secondUserId)
+        private static int RemovePlayerBlockAndSave(TrickTakingMissionsBDEntities context, int blockerId, int blockedId)
         {
-            try
+            int affectedRows = 0;
+            PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
+            if (existingBlock != null)
             {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    RemoveExistingFriendshipInContext(context, firstUserId, secondUserId);
-                    context.SaveChanges();
-                }
+                context.PlayerBlock.Remove(existingBlock);
+                affectedRows = context.SaveChanges();
             }
-            catch (DbUpdateException ex)
-            {
-                _logger.Error(ex, RemoveFriendshipDbUpdateFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(RemoveFriendshipFailureMessage, ex);
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, RemoveFriendshipEntityFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, RemoveFriendshipSqlFailureTemplate, firstUserId, secondUserId);
-                throw new InvalidOperationException(ExecuteFriendshipRemovalFailureMessage, ex);
-            }
+
+            return affectedRows;
         }
 
-        public void UnblockPlayer(int blockerId, int blockedId)
+        private static async Task<int> ApplyFriendshipStatusUpdateAsync(TrickTakingMissionsBDEntities context,
+            FriendshipPairKey pairKey, byte status)
         {
-            try
+            int affectedRows = 0;
+            Friendship entity = await context.Friendship.FindAsync(pairKey.IdUserLow, pairKey.IdUserHigh);
+            if (entity != null)
             {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    PlayerBlock existingBlock = context.PlayerBlock.Find(blockerId, blockedId);
-                    if (existingBlock != null)
-                    {
-                        context.PlayerBlock.Remove(existingBlock);
-                        context.SaveChanges();
-                    }
-                }
+                entity.Status = status;
+                entity.RespondedAt = DateTime.UtcNow;
+                affectedRows = await context.SaveChangesAsync();
             }
-            catch (DbUpdateException ex)
-            {
-                _logger.Error(ex, UnblockPlayerDbUpdateFailureTemplate, blockedId, blockerId);
-                throw new InvalidOperationException(RemovePlayerBlockFailureMessage, ex);
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, UnblockPlayerEntityFailureTemplate, blockedId, blockerId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, UnblockPlayerSqlFailureTemplate, blockedId, blockerId);
-                throw new InvalidOperationException(ExecuteUnblockOperationFailureMessage, ex);
-            }
-        }
 
-        public async Task UpdateFriendshipStatusAsync(int firstUserId, int secondUserId, byte status)
-        {
-            int idUserLow = Math.Min(firstUserId, secondUserId);
-            int idUserHigh = Math.Max(firstUserId, secondUserId);
-
-            try
-            {
-                using (TrickTakingMissionsBDEntities context = _createContext())
-                {
-                    Friendship entity = await context.Friendship.FindAsync(idUserLow, idUserHigh);
-                    if (entity != null)
-                    {
-                        entity.Status = status;
-                        entity.RespondedAt = DateTime.UtcNow;
-                        await context.SaveChangesAsync();
-                    }
-                }
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.Error(ex, UpdateFriendshipStatusDbUpdateFailureTemplate, status, firstUserId, secondUserId);
-                throw new InvalidOperationException(UpdateFriendshipStatusFailureMessage, ex);
-            }
-            catch (EntityException ex)
-            {
-                _logger.Error(ex, UpdateFriendshipStatusEntityFailureTemplate, status, firstUserId, secondUserId);
-                throw new InvalidOperationException(DatabaseConnectionFailureMessage, ex);
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, UpdateFriendshipStatusSqlFailureTemplate, status, firstUserId, secondUserId);
-                throw new InvalidOperationException(ExecuteStatusUpdateFailureMessage, ex);
-            }
+            return affectedRows;
         }
 
         private static FriendSummaryData MapToFriendSummary(Friendship entity, int currentUserId)
@@ -595,14 +599,46 @@ namespace Persistence.Repository
         private static void RemoveExistingFriendshipInContext(TrickTakingMissionsBDEntities context,
             int firstUserId, int secondUserId)
         {
-            int idUserLow = Math.Min(firstUserId, secondUserId);
-            int idUserHigh = Math.Max(firstUserId, secondUserId);
-            Friendship existingFriendship = context.Friendship.Find(idUserLow, idUserHigh);
-
+            FriendshipPairKey pairKey = FriendshipPairKey.Create(firstUserId, secondUserId);
+            Friendship existingFriendship = context.Friendship.Find(pairKey.IdUserLow, pairKey.IdUserHigh);
             if (existingFriendship != null)
             {
                 context.Friendship.Remove(existingFriendship);
             }
+        }
+
+        private readonly struct FriendshipPairKey
+        {
+            private FriendshipPairKey(int idUserLow, int idUserHigh)
+            {
+                IdUserLow = idUserLow;
+                IdUserHigh = idUserHigh;
+            }
+
+            public int IdUserLow { get; }
+
+            public int IdUserHigh { get; }
+
+            public static FriendshipPairKey Create(int firstUserId, int secondUserId)
+            {
+                return new FriendshipPairKey(Math.Min(firstUserId, secondUserId),
+                    Math.Max(firstUserId, secondUserId));
+            }
+        }
+
+        private sealed class DatabaseFailureMetadata
+        {
+            public string DbUpdateTemplate { get; set; }
+
+            public string DbUpdateFailureMessage { get; set; }
+
+            public string EntityTemplate { get; set; }
+
+            public string SqlTemplate { get; set; }
+
+            public string SqlFailureMessage { get; set; }
+
+            public object[] LogArguments { get; set; }
         }
     }
 }

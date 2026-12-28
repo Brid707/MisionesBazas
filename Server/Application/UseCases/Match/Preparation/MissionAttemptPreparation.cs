@@ -70,14 +70,17 @@ namespace Application.UseCases
                 ObjectiveDraftSubmissionId = Guid.NewGuid()
             };
         }
+
         private static MissionRoleConfiguration CreateInitialMissionRoles(int missionNumber, MissionDeal missionDeal)
         {
             MissionRoleConfiguration roles = MissionRoleConfiguration.Default;
             if (MissionCatalog.GetMission(missionNumber).SpecialRule ==
                 SpecialMissionRuleType.M46_SeatLeftOfHeartNineWinsAllHearts)
             {
-                roles = roles with { HeartNineOwnerSeat =
-                    MissionObjectiveDealRuleSet.GetHeartNineOwnerSeat(missionDeal.HandsBySeat) };
+                roles = roles with
+                {
+                    HeartNineOwnerSeat = MissionObjectiveDealRuleSet.GetHeartNineOwnerSeat(missionDeal.HandsBySeat)
+                };
             }
             return roles;
         }

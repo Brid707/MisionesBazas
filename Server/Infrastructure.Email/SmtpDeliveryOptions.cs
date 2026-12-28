@@ -10,17 +10,28 @@ namespace Infrastructure.Email
     {
         private const int MaximumLocalSettingsCharacters = 4096;
         private const int MaximumProtectedCredentialBytes = 4096;
+        private const string SettingsFileName = "smtp.config";
+        private const string SecretFileName = "smtp-secret.bin";
+        private const string SmtpRootElementName = "smtp";
+        private const string UsernameAttributeName = "username";
+        private const string SenderAddressAttributeName = "senderAddress";
+        private const string MissingSmtpElementMessage = "Local SMTP configuration has no smtp element.";
+        private const string InvalidCredentialSizeMessage = "Local SMTP credential size is invalid.";
+
         public string Username { get; private set; }
+
         public string SenderAddress { get; private set; }
+
         public string ApplicationPassword { get; private set; }
+
         public bool IsConfigured => !string.IsNullOrEmpty(ApplicationPassword) && !string.IsNullOrEmpty(
             Username) && !string.IsNullOrEmpty(SenderAddress);
 
         public static SmtpDeliveryOptions Load(string directory)
         {
             var options = new SmtpDeliveryOptions();
-            string settingsPath = Path.Combine(directory, "smtp.config");
-            string secretPath = Path.Combine(directory, "smtp-secret.bin");
+            string settingsPath = Path.Combine(directory, SettingsFileName);
+            string secretPath = Path.Combine(directory, SecretFileName);
             if (File.Exists(settingsPath) && File.Exists(secretPath))
             {
                 var settings = new XmlReaderSettings
@@ -38,18 +49,18 @@ namespace Infrastructure.Email
                     document.Load(reader);
                 }
 
-                if (document.DocumentElement == null || document.DocumentElement.Name != "smtp")
+                if (document.DocumentElement == null || document.DocumentElement.Name != SmtpRootElementName)
                 {
-                    throw new FormatException("Local SMTP configuration has no smtp element.");
+                    throw new FormatException(MissingSmtpElementMessage);
                 }
 
                 options.Username = new System.Net.Mail.MailAddress(document.DocumentElement.GetAttribute(
-                    "username")).Address;
+                    UsernameAttributeName)).Address;
                 options.SenderAddress = new System.Net.Mail.MailAddress(document.DocumentElement.GetAttribute(
-                    "senderAddress")).Address;
+                    SenderAddressAttributeName)).Address;
                 if (new FileInfo(secretPath).Length > MaximumProtectedCredentialBytes)
                 {
-                    throw new FormatException("Local SMTP credential size is invalid.");
+                    throw new FormatException(InvalidCredentialSizeMessage);
                 }
 
                 byte[] secret = ProtectedData.Unprotect(File.ReadAllBytes(secretPath), null,

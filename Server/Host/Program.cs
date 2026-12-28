@@ -79,7 +79,9 @@ namespace Host
 
             try
             {
-                IUserRepository userRepository = new UserRepository(loggerFactory.CreateLogger<UserRepository>());
+                IAccountDeletionRepository accountDeletionRepository = new AccountDeletionRepository();
+                IUserRepository userRepository = new UserRepository(
+                    loggerFactory.CreateLogger<UserRepository>(), accountDeletionRepository);
                 IExperienceRepository experienceRepository = new ExperienceRepository(
                     loggerFactory.CreateLogger<ExperienceRepository>());
                 IFriendshipRepository friendshipRepository = new FriendshipRepository(
@@ -137,7 +139,7 @@ namespace Host
                 {
                     AccountAccess = accountAccessPolicy,
                     Challenges = credentialChallenges,
-                    Repository = new AccountDeletionRepository(),
+                    Repository = accountDeletionRepository,
                     Participation = lobbyContext.Participation,
                     Publisher = new AccountDeletionPublisher(loggerFactory.CreateLogger<AccountDeletionPublisher>()),
                     ProfileImages = ProfileImageHosting.CreateStorage(loggerFactory)

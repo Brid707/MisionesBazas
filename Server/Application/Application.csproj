@@ -87,6 +87,7 @@
     <Compile Include="Models\Lobby\LobbyParticipantData.cs" />
     <Compile Include="Models\Lobby\LobbyRoomData.cs" />
     <Compile Include="Models\Account\UserAccount.cs" />
+    <Compile Include="Models\Account\UserAccountLookupResult.cs" />
     <Compile Include="Models\Account\UserRegistrationOutcome.cs" />
     <Compile Include="Models\Account\UserDeactivationOutcome.cs" />
     <Compile Include="Models\Friends\FriendRequestData.cs" />
@@ -228,6 +229,7 @@
     <Compile Include="Models\Match\State\MatchParticipantPresence.cs" />
     <Compile Include="Models\Match\Transition\MissionTransitionWork.cs" />
     <Compile Include="Models\Match\Transition\MissionTransitionExecutionResult.cs" />
+    <Compile Include="Models\Match\Transition\MatchTransitionExecutionDependencyContext.cs" />
     <Compile Include="UseCases\Match\Transition\MatchTransitionSchedulingHandler.cs" />
     <Compile Include="UseCases\Match\Transition\MatchTransitionExecutionHandler.cs" />
   </ItemGroup>

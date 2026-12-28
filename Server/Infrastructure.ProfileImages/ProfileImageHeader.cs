@@ -42,18 +42,19 @@ namespace Infrastructure.ProfileImages
 
         internal static void ValidateDimensions(byte[] imageBytes)
         {
-            int imageWidth = 0;
-            int imageHeight = 0;
+            ImageDimensions dimensions;
             if (HasPngHeader(imageBytes))
             {
-                imageWidth = ReadBigEndianInteger(imageBytes, PngWidthOffset);
-                imageHeight = ReadBigEndianInteger(imageBytes, PngHeightOffset);
+                int pngWidth = ReadBigEndianInteger(imageBytes, PngWidthOffset);
+                int pngHeight = ReadBigEndianInteger(imageBytes, PngHeightOffset);
+                dimensions = new ImageDimensions(pngWidth, pngHeight);
             }
             else
             {
-                (imageWidth, imageHeight) = ReadJpegDimensions(imageBytes);
+                dimensions = ReadJpegDimensions(imageBytes);
             }
-            ValidatePixelBudget(imageWidth, imageHeight);
+
+            ValidatePixelBudget(dimensions.Width, dimensions.Height);
         }
 
         private static bool HasPngHeader(byte[] imageBytes)
@@ -75,7 +76,7 @@ namespace Infrastructure.ProfileImages
             }
         }
 
-        private static (int Width, int Height) ReadJpegDimensions(byte[] imageBytes)
+        private static ImageDimensions ReadJpegDimensions(byte[] imageBytes)
         {
             int imageWidth = 0;
             int imageHeight = 0;
@@ -101,7 +102,7 @@ namespace Infrastructure.ProfileImages
                 segmentPosition += segmentLength;
             }
 
-            return (imageWidth, imageHeight);
+            return new ImageDimensions(imageWidth, imageHeight);
         }
 
         private static int ReadJpegMarker(byte[] imageBytes, ref int segmentPosition)

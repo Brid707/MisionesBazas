@@ -68,7 +68,7 @@ namespace Persistence.Repository
         private static PlayerProfileUnavailableException TranslateDatabaseFailure(Exception failure,
             ILoggerService logger)
         {
-            logger.Error(DatabaseFailureTemplate, failure.GetType().Name);
+            logger.Error(failure, DatabaseFailureTemplate, failure.GetType().Name);
             return new PlayerProfileUnavailableException(DatabaseUnavailableMessage, failure);
         }
     }

@@ -13,13 +13,14 @@ namespace Application.UseCases
         private readonly Ports.IMatchClock _matchClock;
         private readonly Ports.IMatchParticipantPresence _participantPresence;
 
-        public MatchTransitionSchedulingHandler(Ports.IMatchStateStore matchStateStore,
-            Ports.IMatchClock matchClock, Ports.IMatchParticipantPresence participantPresence)
+        public MatchTransitionSchedulingHandler(Ports.IMatchStateStore matchStateStore, Ports.IMatchClock matchClock,
+            Ports.IMatchParticipantPresence participantPresence)
         {
             _matchStateStore = matchStateStore;
             _matchClock = matchClock;
             _participantPresence = participantPresence;
         }
+
         public IReadOnlyList<MissionTransitionWork> TakeDueMissionTransitions(int maximumPreparations)
         {
             var dueTransitions = new List<MissionTransitionWork>();

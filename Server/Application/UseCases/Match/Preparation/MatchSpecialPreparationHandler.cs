@@ -19,8 +19,8 @@ namespace Application.UseCases
             _matchStateStore = matchStateStore;
         }
 
-        public MissionPreparationCommit ProcessMissionPreparation(MissionPreparationRequest request, int
-            participantUserId)
+        public MissionPreparationCommit ProcessMissionPreparation(MissionPreparationRequest request,
+            int participantUserId)
         {
             MissionPreparationCommit commit = RejectPreparation(request, MissionPreparationRejection.InvalidSubmission);
             if (request != null && !string.IsNullOrWhiteSpace(request.LobbyCode) &&
@@ -88,14 +88,14 @@ namespace Application.UseCases
             switch (request.Action)
             {
                 case MissionPreparationAction.AssignRole:
-                    isValid = HasNoDistributionTargets(request) && request.SelectedParticipantUserId != 0 &&
+                    isValid = AreDistributionTargetsUnset(request) && request.SelectedParticipantUserId != 0 &&
                         request.Response == BlindObjectiveCapableResponse.Pending;
                     break;
                 case MissionPreparationAction.RecordBlindResponse:
                     isValid = HasValidBlindResponsePayload(request);
                     break;
                 case MissionPreparationAction.IdentifyHeartNineOwner:
-                    isValid = HasNoDistributionTargets(request) && HasNoSingleRolePayload(request);
+                    isValid = AreDistributionTargetsUnset(request) && IsSingleRolePayloadUnset(request);
                     break;
                 case MissionPreparationAction.AssignTrickDistribution:
                     isValid = HasValidDistributionPayload(request);
@@ -107,26 +107,26 @@ namespace Application.UseCases
             return isValid;
         }
 
-        private static bool HasNoDistributionTargets(MissionPreparationRequest request)
+        private static bool AreDistributionTargetsUnset(MissionPreparationRequest request)
         {
             return request.FirstFourTricksWinnerParticipantUserId == 0 && request.LastTrickWinnerParticipantUserId == 0;
         }
 
-        private static bool HasNoSingleRolePayload(MissionPreparationRequest request)
+        private static bool IsSingleRolePayloadUnset(MissionPreparationRequest request)
         {
             return request.SelectedParticipantUserId == 0 && request.Response == BlindObjectiveCapableResponse.Pending;
         }
 
         private static bool HasValidBlindResponsePayload(MissionPreparationRequest request)
         {
-            return HasNoDistributionTargets(request) && request.SelectedParticipantUserId == 0 &&
+            return AreDistributionTargetsUnset(request) && request.SelectedParticipantUserId == 0 &&
                 (request.Response == BlindObjectiveCapableResponse.Yes || request.Response ==
                     BlindObjectiveCapableResponse.No);
         }
 
         private static bool HasValidDistributionPayload(MissionPreparationRequest request)
         {
-            return HasNoSingleRolePayload(request) && request.FirstFourTricksWinnerParticipantUserId != 0 &&
+            return IsSingleRolePayloadUnset(request) && request.FirstFourTricksWinnerParticipantUserId != 0 &&
                 request.LastTrickWinnerParticipantUserId != 0;
         }
 
@@ -155,12 +155,12 @@ namespace Application.UseCases
                     commit = RecordBlindResponse(matchState, request, participantUserId);
                     break;
                 case MissionPreparationAction.IdentifyHeartNineOwner:
-                    commit = MatchFinalMissionPreparationHandler.IdentifyRequestedHeartNineOwner(
-                        matchState, request, participantUserId);
+                    commit = MatchFinalMissionPreparationHandler.IdentifyRequestedHeartNineOwner(matchState, request,
+                        participantUserId);
                     break;
                 case MissionPreparationAction.AssignTrickDistribution:
-                    commit = MatchFinalMissionPreparationHandler.AssignRequestedTrickDistribution(
-                        matchState, request, participantUserId);
+                    commit = MatchFinalMissionPreparationHandler.AssignRequestedTrickDistribution(matchState, request,
+                        participantUserId);
                     break;
                 default:
                     commit = RejectPreparation(request, MissionPreparationRejection.InvalidSubmission);
@@ -232,8 +232,8 @@ namespace Application.UseCases
             return commit ?? RejectPreparation(request, rejection);
         }
 
-        internal static MissionRoleAssignmentContext CreateRoleContext(MatchState matchState, int actorSeat, int
-            targetSeat)
+        internal static MissionRoleAssignmentContext CreateRoleContext(MatchState matchState, int actorSeat,
+            int targetSeat)
         {
             return new MissionRoleAssignmentContext
             {

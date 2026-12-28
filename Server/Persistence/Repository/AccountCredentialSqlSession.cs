@@ -9,15 +9,18 @@ namespace Persistence.Repository
     internal sealed class AccountCredentialSqlSession : IDisposable
     {
         private const int CredentialCommandTimeoutSeconds = 5;
+        private const string SqlParameterPrefix = "@";
+
         private readonly SqlConnection _connection;
         private readonly SqlTransaction _transaction;
+
         public AccountCredentialSqlSession(SqlConnection connection)
         {
             _connection = connection;
             _transaction = connection.BeginTransaction(IsolationLevel.Serializable);
         }
 
-        internal SqlCommand Command(string sql, object parameters)
+        internal SqlCommand CreateCommand(string sql, object parameters)
         {
             var command = new SqlCommand(sql, _connection, _transaction)
             {
@@ -25,7 +28,8 @@ namespace Persistence.Repository
             };
             foreach (PropertyInfo property in parameters.GetType().GetProperties())
             {
-                command.Parameters.AddWithValue("@" + property.Name, property.GetValue(parameters) ?? DBNull.Value);
+                command.Parameters.AddWithValue(SqlParameterPrefix + property.Name,
+                    property.GetValue(parameters) ?? DBNull.Value);
             }
 
             return command;
@@ -34,7 +38,7 @@ namespace Persistence.Repository
         internal int Execute(string sql, object parameters)
         {
             int affected;
-            using (SqlCommand command = Command(sql, parameters))
+            using (SqlCommand command = CreateCommand(sql, parameters))
             {
                 affected = command.ExecuteNonQuery();
             }
@@ -42,10 +46,10 @@ namespace Persistence.Repository
             return affected;
         }
 
-        internal object Scalar(string sql, object parameters)
+        internal object ExecuteScalar(string sql, object parameters)
         {
             object value;
-            using (SqlCommand command = Command(sql, parameters))
+            using (SqlCommand command = CreateCommand(sql, parameters))
             {
                 value = command.ExecuteScalar();
             }

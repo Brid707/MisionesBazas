@@ -90,7 +90,7 @@ namespace Infrastructure.Moderation
             if (catalogReader.Name != CatalogElementName ||
                 catalogReader.GetAttribute(CultureAttributeName) != expectedCulture)
             {
-                throw CatalogError(catalogReader, InvalidCatalogRootMessage);
+                throw CreateCatalogError(catalogReader, InvalidCatalogRootMessage);
             }
 
             int catalogDepth = catalogReader.Depth;
@@ -122,7 +122,7 @@ namespace Infrastructure.Moderation
             {
                 if (catalogReader.Name != ExpressionElementName)
                 {
-                    throw CatalogError(catalogReader, InvalidCatalogElementMessage);
+                    throw CreateCatalogError(catalogReader, InvalidCatalogElementMessage);
                 }
 
                 catalogState.AddExpression(ReadExpression(catalogReader, cultureName));
@@ -130,7 +130,7 @@ namespace Infrastructure.Moderation
             else if (catalogReader.NodeType != XmlNodeType.EndElement &&
                 catalogReader.NodeType != XmlNodeType.Whitespace)
             {
-                throw CatalogError(catalogReader, UnexpectedCatalogContentMessage);
+                throw CreateCatalogError(catalogReader, UnexpectedCatalogContentMessage);
             }
         }
 
@@ -149,7 +149,7 @@ namespace Infrastructure.Moderation
             if (expressionText.Length == 0 ||
                 expressionText.Length > ChatCatalogReadState.MaximumCatalogExpressionLength)
             {
-                throw CatalogError(catalogReader, EmptyOrLongExpressionMessage);
+                throw CreateCatalogError(catalogReader, EmptyOrLongExpressionMessage);
             }
 
             return new ProhibitedChatExpression
@@ -174,7 +174,7 @@ namespace Infrastructure.Moderation
                 }
                 else if (expressionReader.NodeType == XmlNodeType.Element)
                 {
-                    throw CatalogError(expressionReader, NestedExpressionElementMessage);
+                    throw CreateCatalogError(expressionReader, NestedExpressionElementMessage);
                 }
             }
 
@@ -190,7 +190,7 @@ namespace Infrastructure.Moderation
             {
                 if (expressionText.Length + readCharacterCount > ChatCatalogReadState.MaximumCatalogExpressionLength)
                 {
-                    throw CatalogError(expressionReader, ExpressionLengthExceededMessage);
+                    throw CreateCatalogError(expressionReader, ExpressionLengthExceededMessage);
                 }
 
                 expressionText.Append(expressionTextBuffer, 0, readCharacterCount);
@@ -206,17 +206,16 @@ namespace Infrastructure.Moderation
             {
                 case ProfanityCategoryName: infractionCategory = ChatInfractionCategory.Profanity; break;
                 case ThreatCategoryName: infractionCategory = ChatInfractionCategory.Threat; break;
-                default: throw CatalogError(catalogReader, InvalidExpressionCategoryMessage);
+                default: throw CreateCatalogError(catalogReader, InvalidExpressionCategoryMessage);
             }
 
             return infractionCategory;
         }
 
-        private static InvalidDataException CatalogError(XmlReader catalogReader, string validationFailureReason)
+        private static InvalidDataException CreateCatalogError(XmlReader catalogReader, string validationFailureReason)
         {
             IXmlLineInfo location = catalogReader as IXmlLineInfo;
-            return new InvalidDataException(string.Format(CultureInfo.InvariantCulture,
-                CatalogErrorFormat,
+            return new InvalidDataException(string.Format(CultureInfo.InvariantCulture, CatalogErrorFormat,
                 new object[] { validationFailureReason, catalogReader.BaseURI, location?.LineNumber ?? 0 }));
         }
     }

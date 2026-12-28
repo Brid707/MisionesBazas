@@ -8,6 +8,7 @@ namespace Persistence.Repository
     public sealed class AccountCredentialRepository : IAccountCredentialRepository
     {
         private readonly AccountCredentialDatabase _database;
+
         public AccountCredentialRepository(ILoggerService logger)
         {
             _database = new AccountCredentialDatabase(logger);
@@ -22,11 +23,11 @@ namespace Persistence.Repository
             PendingAccountRegistration registration)
         {
             int createdUserId = 0;
-            object existing = session.Scalar("SELECT TOP(1) IdUser FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) "
+            object existing = session.ExecuteScalar("SELECT TOP(1) IdUser FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) "
                 + "WHERE Email=@Email OR Username=@Username", new { registration.Email, registration.Username });
             if (existing == null)
             {
-                createdUserId = (int)session.Scalar("DECLARE @CreatedUser table(IdUser int); "
+                createdUserId = (int)session.ExecuteScalar("DECLARE @CreatedUser table(IdUser int); "
                     + "INSERT dbo.[User](Username,Email,PasswordHash,Status,CreatedAt,IsEmailVerified) "
                     + "OUTPUT INSERTED.IdUser INTO @CreatedUser "
                     + "VALUES(@Username,@Email,@PasswordHash,1,SYSUTCDATETIME(),0); "
@@ -45,18 +46,18 @@ namespace Persistence.Repository
         private static int? FindEligibleUnderTransaction(AccountCredentialSqlSession session, string email,
             bool isRegistrationVerification)
         {
-            object accountUserId = session.Scalar(
+            object accountUserId = session.ExecuteScalar(
                 "SELECT IdUser FROM dbo.[User] WHERE Status=1 AND Email=@Email AND IsEmailVerified=@IsEmailVerified",
                 new { Email = email, IsEmailVerified = !isRegistrationVerification });
-            return accountUserId == null ? (int? )null : (int)accountUserId;
+            return accountUserId == null ? (int?)null : (int)accountUserId;
         }
 
         public bool HasMarkedEmailVerified(int accountUserId)
         {
-            return _database.Execute(session => PersistEmailVerification(session, accountUserId));
+            return _database.Execute(session => HasPersistedEmailVerification(session, accountUserId));
         }
 
-        private static bool PersistEmailVerification(AccountCredentialSqlSession session, int accountUserId)
+        private static bool HasPersistedEmailVerification(AccountCredentialSqlSession session, int accountUserId)
         {
             return session.Execute("UPDATE dbo.[User] SET IsEmailVerified=1 WHERE Status=1 AND IdUser=@AccountUserId",
                 new { AccountUserId = accountUserId }) == 1;
@@ -64,22 +65,22 @@ namespace Persistence.Repository
 
         public bool IsEmailVerified(int accountUserId)
         {
-            return _database.Execute(session => ReadEmailVerification(session, accountUserId));
+            return _database.Execute(session => IsEmailVerifiedInSession(session, accountUserId));
         }
 
-        private static bool ReadEmailVerification(AccountCredentialSqlSession session, int accountUserId)
+        private static bool IsEmailVerifiedInSession(AccountCredentialSqlSession session, int accountUserId)
         {
-            return (int)session.Scalar(
+            return (int)session.ExecuteScalar(
                 "SELECT COUNT(*) FROM dbo.[User] WHERE Status=1 AND IdUser=@AccountUserId AND IsEmailVerified=1",
                 new { AccountUserId = accountUserId }) == 1;
         }
 
         public bool HasReplacedPassword(AccountPasswordReplacement replacement)
         {
-            return _database.Execute(session => PersistPasswordReplacement(session, replacement));
+            return _database.Execute(session => HasPersistedPasswordReplacement(session, replacement));
         }
 
-        private static bool PersistPasswordReplacement(AccountCredentialSqlSession session,
+        private static bool HasPersistedPasswordReplacement(AccountCredentialSqlSession session,
             AccountPasswordReplacement replacement)
         {
             return session.Execute(

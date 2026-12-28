@@ -17,15 +17,13 @@ namespace Application.UseCases
         private readonly Ports.IMatchParticipantPresence _participantPresence;
         private readonly TrickTakingMissions.Logging.Abstractions.Ports.ILoggerService _logger;
 
-        public MatchTransitionExecutionHandler(Ports.IMatchStateStore matchStateStore,
-            Ports.IMissionDeckDealer missionDeckDealer, Ports.IMatchClock matchClock,
-            Ports.IMatchParticipantPresence participantPresence,
+        public MatchTransitionExecutionHandler(MatchTransitionExecutionDependencyContext dependencies,
             TrickTakingMissions.Logging.Abstractions.Ports.ILoggerService logger)
         {
-            _matchStateStore = matchStateStore;
-            _missionDeckDealer = missionDeckDealer;
-            _matchClock = matchClock;
-            _participantPresence = participantPresence;
+            _matchStateStore = dependencies.MatchStateStore;
+            _missionDeckDealer = dependencies.MissionDeckDealer;
+            _matchClock = dependencies.MatchClock;
+            _participantPresence = dependencies.ParticipantPresence;
             _logger = logger;
         }
 
@@ -53,8 +51,7 @@ namespace Application.UseCases
         }
 
         private MissionTransitionExecutionResult PrepareAndCommitScheduledTransition(
-            MissionTransitionWork transitionWork,
-            CancellationToken cancellationToken)
+            MissionTransitionWork transitionWork, CancellationToken cancellationToken)
         {
             MatchState matchState = _matchStateStore.FindMatch(transitionWork.LobbyCode);
             MatchPresenceQuery query = null;
@@ -67,8 +64,8 @@ namespace Application.UseCases
                         transitionWork) && !matchState.HasStartedTransitionExecution)
                     {
                         matchState.MarkTransitionExecutionStarted();
-                        query = MatchTransitionSchedulingHandler.CreatePresenceQuery(
-                            transitionWork.LobbyCode, matchState);
+                        query = MatchTransitionSchedulingHandler.CreatePresenceQuery(transitionWork.LobbyCode,
+                            matchState);
                         preparationContext = new MissionAttemptPreparationContext
                         {
                             MissionNumber = transitionWork.DestinationMissionNumber,
@@ -98,7 +95,7 @@ namespace Application.UseCases
             PreparedMissionAttempt preparedAttempt, CancellationToken cancellationToken)
         {
             MatchState matchState = _matchStateStore.FindMatch(transitionWork.LobbyCode);
-            bool hasCommitted = false;
+            MissionTransitionExecutionResult result = null;
             lock (matchState)
             {
                 MatchParticipantPresence presence = _participantPresence.ReadPresence(
@@ -109,19 +106,20 @@ namespace Application.UseCases
                     !cancellationToken.IsCancellationRequested)
                 {
                     matchState.CommitScheduledMissionTransition(preparedAttempt);
-                    hasCommitted = true;
+                    result = new MissionTransitionExecutionResult
+                    {
+                        LobbyCode = transitionWork.LobbyCode,
+                        HasStateChanged = true,
+                        HasAppliedMissionTransition = true,
+                        CommittedMatchStateVersion = matchState.MatchStateVersion
+                    };
                 }
             }
-            MissionTransitionExecutionResult result = hasCommitted
-                ? new MissionTransitionExecutionResult
-                {
-                    LobbyCode = transitionWork.LobbyCode,
-                    HasStateChanged = true,
-                    HasAppliedMissionTransition = true,
-                    CommittedMatchStateVersion = matchState.MatchStateVersion
-                }
-                : ReleaseMissionTransitionReservation(transitionWork, false);
-            if (hasCommitted)
+            if (result == null)
+            {
+                result = ReleaseMissionTransitionReservation(transitionWork, false);
+            }
+            else
             {
                 _logger.Information(ScheduledTransitionCompletedTemplate, transitionWork.MatchId,
                     preparedAttempt.MissionAttempt.MissionAttemptId);
@@ -129,16 +127,15 @@ namespace Application.UseCases
             return result;
         }
 
-        private MissionTransitionExecutionResult HandleScheduledTransitionFailure(
-            MissionTransitionWork transitionWork, Exception ex)
+        private MissionTransitionExecutionResult HandleScheduledTransitionFailure(MissionTransitionWork transitionWork,
+            Exception ex)
         {
             _logger.Error(ScheduledTransitionFailureTemplate, ex.GetType().Name);
             return ReleaseMissionTransitionReservation(transitionWork, true);
         }
 
         public MissionTransitionExecutionResult ReleaseMissionTransitionReservation(
-            MissionTransitionWork transitionWork,
-            bool hasPreparationFailed)
+            MissionTransitionWork transitionWork, bool hasPreparationFailed)
         {
             var result = new MissionTransitionExecutionResult { LobbyCode = transitionWork.LobbyCode };
             MatchState matchState = _matchStateStore.FindMatch(transitionWork.LobbyCode);

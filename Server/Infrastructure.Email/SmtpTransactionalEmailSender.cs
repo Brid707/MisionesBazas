@@ -16,17 +16,22 @@ namespace Infrastructure.Email
         private const int GmailSubmissionPort = 587;
         private const string GmailSubmissionHost = "smtp.gmail.com";
         private const int SmtpTimeoutMilliseconds = 5000;
+
         private readonly BlockingCollection<TransactionalEmailMessage> _messages =
             new BlockingCollection<TransactionalEmailMessage>(MaximumQueuedEmails);
         private readonly SmtpDeliveryOptions _options;
         private readonly ILoggerService _logger;
         private readonly Task _worker;
         private readonly Action<TransactionalEmailMessage> _submitMessage;
-        private readonly object _lifecycleLock = new object ();
+        private readonly object _lifecycleLock = new object();
         private bool _isDisposed;
+
         public SmtpTransactionalEmailSender(SmtpDeliveryOptions options, ILoggerService logger)
-            : this(options, logger, null)
         {
+            _submitMessage = SubmitToSmtp;
+            _options = options;
+            _logger = logger;
+            _worker = Task.Factory.StartNew(ProcessQueue, TaskCreationOptions.LongRunning);
         }
 
         internal SmtpTransactionalEmailSender(SmtpDeliveryOptions options, ILoggerService logger,

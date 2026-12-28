@@ -12,8 +12,8 @@ namespace Application.UseCases
         internal static MissionPreparationCommit IdentifyRequestedHeartNineOwner(MatchState state,
             MissionPreparationRequest request, int participantUserId)
         {
-            MissionPreparationCommit commit = MatchSpecialPreparationHandler.RejectPreparation(
-                request, MissionPreparationRejection.InvalidTarget);
+            MissionPreparationCommit commit = MatchSpecialPreparationHandler.RejectPreparation(request,
+                MissionPreparationRejection.InvalidTarget);
             int actorSeat = Array.IndexOf(state.ParticipantUserIds, participantUserId);
             bool isIdentificationMission = MissionCatalog.GetMission(state.MissionAttempt.MissionNumber).SpecialRule ==
                 SpecialMissionRuleType.M46_SeatLeftOfHeartNineWinsAllHearts;

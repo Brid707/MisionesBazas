@@ -21,8 +21,8 @@ namespace Application.UseCases
                 Card = DeckRuleSet.GetCardById(play.CardId)
             }).ToArray();
             TrickCardPlay winningTrickPlay = TrickWinnerResolver.DetermineTrickWinner(domainTrickPlays);
-            PreparedTrickEvaluation preparedEvaluation = CreateMissionEvaluationContext(
-                matchState, domainTrickPlays, winningTrickPlay);
+            PreparedTrickEvaluation preparedEvaluation = CreateMissionEvaluationContext(matchState, domainTrickPlays,
+                winningTrickPlay);
             MissionEvaluationResult missionEvaluationResult =
                 MissionEvaluationPolicy.EvaluateCompletedTrick(preparedEvaluation.Context);
             MissionAttemptState updatedMissionAttempt = matchState.MissionAttempt with
@@ -62,8 +62,8 @@ namespace Application.UseCases
                 PlayerCount = matchState.ParticipantUserIds.Length,
                 RoleConfig = matchState.MissionAttempt.RoleConfig,
                 HeartNineOwnerSeat = matchState.MissionAttempt.RoleConfig?.HeartNineOwnerSeat,
-                CapturedHeartCardCount = CreateCandidateHeartCaptureCount(matchState,
-                    completedTrickPlays, winningTrickPlay),
+                CapturedHeartCardCount = CreateCandidateHeartCaptureCount(matchState, completedTrickPlays,
+                    winningTrickPlay),
                 TricksWonWithNormalOneCount = candidateStatistics.TricksWonWithNormalOneCount,
                 SpecialCardsWonSoFar = candidateStatistics.SpecialWinningCardIds
                     .Select(DeckRuleSet.GetCardById).ToArray()
@@ -81,7 +81,7 @@ namespace Application.UseCases
             return candidateTrickWinCountsBySeat;
         }
 
-        private static int CreateCandidateHeartCaptureCount(MatchState state, TrickCardPlay[] trick,
+        private static int CreateCandidateHeartCaptureCount(MatchState state, TrickCardPlay[] completedTrickPlays,
             TrickCardPlay winningPlay)
         {
             int capturedHeartCardCount = MatchFinalMissionPreparationHandler.CountCapturedHearts(state);
@@ -89,7 +89,7 @@ namespace Application.UseCases
                 state.MissionAttempt.RoleConfig, state.ParticipantUserIds.Length);
             if (requiredSeat == winningPlay.Seat)
             {
-                capturedHeartCardCount += trick.Count(play => play.Card.Suit == CardSuit.Heart);
+                capturedHeartCardCount += completedTrickPlays.Count(play => play.Card.Suit == CardSuit.Heart);
             }
             return capturedHeartCardCount;
         }

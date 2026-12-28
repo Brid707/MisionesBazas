@@ -27,7 +27,7 @@ namespace Infrastructure.Email
         public T ExecuteUnderAccountLock<T>(int accountUserId, Func<T> operation)
         {
             T result;
-            lock (AccountLock(accountUserId))
+            lock (GetAccountLock(accountUserId))
             {
                 result = operation();
             }
@@ -123,7 +123,7 @@ namespace Infrastructure.Email
             }
         }
 
-        private object AccountLock(int accountUserId)
+        private object GetAccountLock(int accountUserId)
         {
             int slotIndex = Math.Abs(accountUserId % AccountSynchronizationSlotCount);
             return _accountLocks[slotIndex];
