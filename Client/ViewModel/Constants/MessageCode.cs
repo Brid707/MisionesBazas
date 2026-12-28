@@ -8,14 +8,14 @@ namespace ViewModel.Constants
     {
         public const int None = 0;
 
-        // Login validation codes (1000 - 1009)
+        // Login validation codes (1000 - 1009).
         public const int EmptyEmail = 1001;
         public const int EmptyPassword = 1002;
         public const int InvalidCredentials = 1003;
         public const int ChatAccountBanned = 1004;
         public const int ChatStorageUnavailable = 1005;
 
-        // Register validation codes (1010 - 1029)
+        // Register validation codes (1010 - 1029).
         public const int RegisterInvalidEmail = 1010;
         public const int RegisterEmptyEmail = 1011;
         public const int RegisterEmptyUsername = 1012;
@@ -31,7 +31,7 @@ namespace ViewModel.Constants
         public const int RegisterEmailPermanentlyBlocked = 1022;
         public const int AccountStorageUnavailable = 201;
 
-        // Match codes (1030 - 1049)
+        // Match codes (1030 - 1049).
         public const int EnterGameCodeEmptyCode = 1030;
         public const int EnterGameCodeInvalidCode = 1031;
         public const int EnterGameCodeLobbyAlreadyFull = 1032;
@@ -46,11 +46,11 @@ namespace ViewModel.Constants
         public const int MatchDisconnectedTimeout = 1041;
         public const int LobbyConnectionLost = 1042;
 
-        // Social and friend request codes (1050 - 1069)
+        // Social and friend request codes (1050 - 1069).
         public const int EmptyFriendUsername = 1050;
         public const int FriendUserNotFound = 1051;
 
-        // Network and communication codes (2000 - 2999)
+        // Network and communication codes (2000 - 2999).
         public const int ConnectionFailed = 2001;
         public const int RequestTimeout = 2002;
         public const int CommunicationError = 2003;

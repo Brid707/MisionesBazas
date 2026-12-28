@@ -88,7 +88,7 @@ namespace ViewModel.ViewModels
             get => _chatSubmissionFeedback;
             private set
             {
-                if (SetProperty(ref _chatSubmissionFeedback, value))
+                if (IsPropertyUpdated(ref _chatSubmissionFeedback, value))
                 {
                     OnPropertyChanged(nameof(ChatSubmissionFeedbackText));
                 }
@@ -132,8 +132,7 @@ namespace ViewModel.ViewModels
             PreparePendingChatSubmission();
             LobbyChatMessageSubmission submittedChatMessage = _pendingChatMessageSubmission;
             LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome =
-                await _chatLobbyClient.SendLobbyChatMessageAsync(
-                submittedChatMessage);
+                await _chatLobbyClient.SendLobbyChatMessageAsync(submittedChatMessage);
             if (!_isChatDisposed && !_hasAppliedAccountBan)
             {
                 ProcessSubmissionFeedback(submittedChatMessage, chatMessageSubmissionOutcome);
@@ -190,7 +189,7 @@ namespace ViewModel.ViewModels
 
         private void OnChatLobbyStateChanged(object sender, LobbyStateChangedEventArgs e)
         {
-            DispatchChatUiAction(() => ApplyChatAvailability(e.ConfirmedLobby));
+            DispatchToUiThread(_chatUiSynchronizationContext, () => ApplyChatAvailability(e.ConfirmedLobby));
         }
 
         private void ApplyChatAvailability(Lobby confirmedLobby)
@@ -225,7 +224,7 @@ namespace ViewModel.ViewModels
 
         private void OnLobbyChatMessageReceived(object sender, LobbyMessageEventArgs e)
         {
-            DispatchChatUiAction(() => AppendPublishedChatMessage(e.Message));
+            DispatchToUiThread(_chatUiSynchronizationContext, () => AppendPublishedChatMessage(e.Message));
         }
 
         private void AppendPublishedChatMessage(LobbyMessage publishedChatMessage)
@@ -248,7 +247,7 @@ namespace ViewModel.ViewModels
 
         private void OnChatAccountBanApplied(object sender, ChatAccountBanAppliedEventArgs e)
         {
-            DispatchChatUiAction(() => ApplyAccountBan(e.ChatAccountBanNotice));
+            DispatchToUiThread(_chatUiSynchronizationContext, () => ApplyAccountBan(e.ChatAccountBanNotice));
         }
 
         private void ApplyAccountBan(ChatAccountBanNotice chatAccountBanNotice)
@@ -261,19 +260,6 @@ namespace ViewModel.ViewModels
                 _userSession.ClearSession();
                 _navigationService.NavigateTo(ViewId.HomeScreen);
                 _chatModerationPresenter.ShowChatAccountBan(chatAccountBanNotice);
-            }
-        }
-
-        private void DispatchChatUiAction(Action chatUiAction)
-        {
-            if (_chatUiSynchronizationContext != null &&
-                SynchronizationContext.Current != _chatUiSynchronizationContext)
-            {
-                _chatUiSynchronizationContext.Post(_ => chatUiAction(), null);
-            }
-            else
-            {
-                chatUiAction();
             }
         }
     }

@@ -1,7 +1,7 @@
 using System;
 using System.Windows;
 using View.Composition;
-using ViewModel.Models;
+using ViewModel.Services;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -26,7 +26,7 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.RequestClose += Close;
+                _viewModel.CloseRequested += OnCloseRequested;
                 _viewModel.EmailSubmitted += OnEmailSubmitted;
                 Closed += OnDialogClosed;
             }
@@ -34,16 +34,21 @@ namespace View.Views
 
         private void OnDialogClosed(object sender, EventArgs e)
         {
-            _viewModel.RequestClose -= Close;
+            _viewModel.CloseRequested -= OnCloseRequested;
             _viewModel.EmailSubmitted -= OnEmailSubmitted;
             _viewModel.Dispose();
         }
 
-        private void OnEmailSubmitted(AccountEmailChallengeContext context)
+        private void OnCloseRequested(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void OnEmailSubmitted(object sender, EmailSubmittedEventArgs e)
         {
             if (ClientCompositionRoot.Current != null)
             {
-                ContentFrame.Navigate(ClientCompositionRoot.Current.CreateRecoverPasswordPage(context));
+                ContentFrame.Navigate(ClientCompositionRoot.Current.CreateRecoverPasswordPage(e.ChallengeContext));
             }
         }
     }

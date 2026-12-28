@@ -6,6 +6,7 @@ using Model.AccountCredentialService;
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
 
@@ -15,7 +16,7 @@ namespace ViewModel.ViewModels
     /// purpose.</summary>
     public class EmailChallengeViewModel : ViewModelBase, IDisposable
     {
-        private readonly AccountCredentialUiServices _services;
+        private readonly AccountCredentialUiContext _services;
         private readonly AccountEmailChallengeContext _context;
         private readonly SynchronizationContext _uiContext;
         private readonly Timer _timer;
@@ -24,25 +25,32 @@ namespace ViewModel.ViewModels
         private bool _isBusy;
         private bool _isDisposed;
         private bool _isNewCodeRequired;
-        public EmailChallengeViewModel(AccountCredentialUiServices services, AccountEmailChallengeContext context)
+
+        public EmailChallengeViewModel(AccountCredentialUiContext services, AccountEmailChallengeContext context)
         {
             _services = services;
             _context = context;
             _uiContext = SynchronizationContext.Current;
-            _feedbackResourceKey = context.IsRegistrationVerification ? "Credential_RegistrationPending"
-                : "Credential_RecoveryRequested";
+            _feedbackResourceKey = context.IsRegistrationVerification
+                ? AccountCredentialFeedback.RegistrationPendingKey
+                : AccountCredentialFeedback.RecoveryRequestedKey;
             ConfirmCodeCommand = new AsyncRelayCommand(ConfirmAsync, CanConfirm);
             ResendCodeCommand = new AsyncRelayCommand(ResendAsync, CanResend);
-            CloseCommand = new RelayCommand(RequestDialogClose);
+            CloseCommand = new RelayCommand(OnCloseRequested);
             _timer = new Timer(OnTimerTick, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
         }
 
-        public event Action RequestClose;
-        public event Action<string> RecoveryAuthorized;
+        public event EventHandler CloseRequested;
+
+        public event EventHandler<RecoveryAuthorizedEventArgs> RecoveryAuthorized;
+
         public bool HasEmailBeenVerified { get; private set; }
+
         public string MaskedEmail => _context.Notice.MaskedEmail;
-        public string TitleResourceKey => _context.IsRegistrationVerification ? "Credential_VerifyEmailTitle"
-            : "Credential_RecoveryCodeTitle";
+
+        public string TitleResourceKey => _context.IsRegistrationVerification
+            ? AccountCredentialFeedback.VerifyEmailTitleKey
+            : AccountCredentialFeedback.RecoveryCodeTitleKey;
 
         public string VerificationCode
         {
@@ -54,8 +62,11 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string FeedbackResourceKey { get => _feedbackResourceKey; private set => SetProperty(
-            ref _feedbackResourceKey, value); }
+        public string FeedbackResourceKey
+        {
+            get => _feedbackResourceKey;
+            private set => SetProperty(ref _feedbackResourceKey, value);
+        }
 
         public bool IsBusy
         {
@@ -69,8 +80,11 @@ namespace ViewModel.ViewModels
 
         public int RemainingResendSeconds => Math.Max(0, (int)Math.Ceiling((
             _context.Notice.NextResendAllowedAtUtc.GetValueOrDefault(DateTime.UtcNow) - DateTime.UtcNow).TotalSeconds));
+
         public ICommand ConfirmCodeCommand { get; }
+
         public ICommand ResendCodeCommand { get; }
+
         public ICommand CloseCommand { get; }
 
         private bool CanConfirm()
@@ -95,8 +109,11 @@ namespace ViewModel.ViewModels
                         ? AccountCredentialOperation.ConfirmRegistrationEmail
                         : AccountCredentialOperation.ConfirmRecoveryCode;
                     AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
-                        new AccountCredentialSubmission { ChallengeId = _context.Notice.ChallengeId,
-                        VerificationCode = VerificationCode });
+                        new AccountCredentialSubmission
+                        {
+                            ChallengeId = _context.Notice.ChallengeId,
+                            VerificationCode = VerificationCode
+                        });
                     if (!_isDisposed)
                     {
                         ApplyConfirmation(notice);
@@ -111,17 +128,19 @@ namespace ViewModel.ViewModels
 
         private void ApplyConfirmation(AccountCredentialNotice notice)
         {
-            FeedbackResourceKey = "Credential_" + notice.Status;
-            _isNewCodeRequired = notice.Status == "CodeExpired" || notice.Status == "CodeUnavailable" ||
-                notice.Status == "AttemptsExceeded";
-            if (notice.Status == "EmailVerified")
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
+            _isNewCodeRequired = notice.Status == AccountCredentialFeedback.CodeExpiredStatus ||
+                notice.Status == AccountCredentialFeedback.CodeUnavailableStatus ||
+                notice.Status == AccountCredentialFeedback.AttemptsExceededStatus;
+            if (notice.Status == AccountCredentialFeedback.EmailVerifiedStatus)
             {
                 HasEmailBeenVerified = true;
-                RequestDialogClose();
+                OnCloseRequested();
             }
-            else if (notice.Status == "CodeConfirmed")
+            else if (notice.Status == AccountCredentialFeedback.CodeConfirmedStatus)
             {
-                RecoveryAuthorized?.Invoke(notice.PasswordResetAuthorizationToken);
+                RecoveryAuthorized?.Invoke(this,
+                    new RecoveryAuthorizedEventArgs(notice.PasswordResetAuthorizationToken));
             }
         }
 
@@ -132,11 +151,16 @@ namespace ViewModel.ViewModels
                 IsBusy = true;
                 try
                 {
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(
-                        _context.IsRegistrationVerification ? AccountCredentialOperation.ResendRegistrationCode
-                        : AccountCredentialOperation.ResendRecoveryCode,
-                        new AccountCredentialSubmission { ChallengeId = _context.Notice.ChallengeId,
-                        Email = _context.Email, EmailCultureName = _services.GetCultureName() });
+                    AccountCredentialOperation operation = _context.IsRegistrationVerification
+                        ? AccountCredentialOperation.ResendRegistrationCode
+                        : AccountCredentialOperation.ResendRecoveryCode;
+                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
+                        new AccountCredentialSubmission
+                        {
+                            ChallengeId = _context.Notice.ChallengeId,
+                            Email = _context.Email,
+                            EmailCultureName = _services.GetCultureName()
+                        });
                     if (!_isDisposed)
                     {
                         ApplyResend(notice);
@@ -151,17 +175,17 @@ namespace ViewModel.ViewModels
 
         private void ApplyResend(AccountCredentialNotice notice)
         {
-            if (notice.Status == "ChallengeIssued")
+            if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
             {
                 _context.Notice = notice;
                 _isNewCodeRequired = false;
                 VerificationCode = string.Empty;
-                FeedbackResourceKey = "Credential_ResendRequested";
+                FeedbackResourceKey = AccountCredentialFeedback.ResendRequestedKey;
                 OnPropertyChanged(nameof(MaskedEmail));
             }
             else
             {
-                FeedbackResourceKey = "Credential_" + notice.Status;
+                FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
             }
         }
 
@@ -182,9 +206,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        protected void RequestDialogClose()
+        protected void OnCloseRequested()
         {
-            RequestClose?.Invoke();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
 
         public void Dispose()

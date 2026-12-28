@@ -219,7 +219,7 @@ namespace ViewModel.ViewModels
             get => _isDistressSignalDialogOpen;
             set
             {
-                if (SetProperty(ref _isDistressSignalDialogOpen, value))
+                if (IsPropertyUpdated(ref _isDistressSignalDialogOpen, value))
                 {
                     NotifyDistressPhaseVisibilities();
                 }
@@ -237,7 +237,7 @@ namespace ViewModel.ViewModels
             get => _selectedDistressCardId;
             set
             {
-                if (SetProperty(ref _selectedDistressCardId, value))
+                if (IsPropertyUpdated(ref _selectedDistressCardId, value))
                 {
                     OnPropertyChanged(nameof(CanConfirmDistressCard));
                     NotifyAllCommandsCanExecuteChanged();

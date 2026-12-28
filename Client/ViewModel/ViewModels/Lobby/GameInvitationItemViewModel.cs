@@ -12,7 +12,7 @@ namespace ViewModel.ViewModels
     {
         private const string PlayersCountFormat = "{0}/{1}";
 
-        public GameInvitationItemViewModel(GameInvitationDetails invitationDetails)
+        public GameInvitationItemViewModel(GameInvitationDetail invitationDetails)
         {
             SenderUserId = invitationDetails.SenderUserId;
             SenderUsername = invitationDetails.SenderUsername ?? string.Empty;

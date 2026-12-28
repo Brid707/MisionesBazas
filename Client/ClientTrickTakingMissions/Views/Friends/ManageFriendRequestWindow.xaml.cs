@@ -16,12 +16,12 @@ namespace View.Views
         public ManageFriendRequestWindow(ManageFriendRequestViewModel viewModel)
         {
             InitializeComponent();
-            viewModel.RequestClose += OnRequestClose;
+            viewModel.CloseRequested += OnCloseRequested;
             DataContext = viewModel;
             Closed += (sender, args) => viewModel.Dispose();
         }
 
-        private void OnRequestClose(object sender, EventArgs e)
+        private void OnCloseRequested(object sender, EventArgs e)
         {
             Close();
         }

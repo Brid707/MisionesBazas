@@ -12,7 +12,7 @@ using ViewModel.Services;
 namespace ViewModel.ViewModels
 {
     /// <summary>Shares profile-opening commands and limits guest entry points to the active lobby.</summary>
-    public sealed class PlayerProfileCommands : ViewModelBase
+    public sealed class PlayerProfileCommandGroup : ViewModelBase
     {
         private const int UnassignedUserId = 0;
         private const string ProfileLoadingResourceKey = "Profile_Status_Loading";
@@ -28,7 +28,7 @@ namespace ViewModel.ViewModels
         private int _usernameRevision;
         private bool _isUsernameLookupInProgress;
 
-        public PlayerProfileCommands(PlayerProfileCommandDependencies dependencies)
+        public PlayerProfileCommandGroup(PlayerProfileCommandDependencyContext dependencies)
         {
             _profileNavigation = dependencies?.ProfileNavigation;
             _profileClient = dependencies?.ProfileClient;

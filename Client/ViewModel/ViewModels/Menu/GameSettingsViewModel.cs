@@ -37,7 +37,7 @@ namespace ViewModel.ViewModels
         private int _selectedMissionCount;
         private bool _isPrivate;
 
-        public GameSettingsViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
+        public GameSettingsViewModel(ViewModelUiContext uiServices, ILobbySession lobbySession)
         {
             _dialogService = uiServices.DialogService;
             _lobbySession = lobbySession;

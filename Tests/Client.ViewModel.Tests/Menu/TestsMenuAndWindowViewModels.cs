@@ -45,6 +45,7 @@ namespace Client.ViewModel.Tests.Menu
         private IDialogService _dialogService;
         private ILoggerService _logger;
         private IUserSession _userSession;
+        private INetworkConnectivityMonitor _networkMonitor;
         private ILobbySession _lobbySession;
         private ILobbyClient _lobbyClient;
         private IFriendshipSession _friendshipSession;
@@ -57,6 +58,8 @@ namespace Client.ViewModel.Tests.Menu
             _dialogService = Substitute.For<IDialogService>();
             _logger = Substitute.For<ILoggerService>();
             _userSession = Substitute.For<IUserSession>();
+            _networkMonitor = Substitute.For<INetworkConnectivityMonitor>();
+            _networkMonitor.IsNetworkAvailable.Returns(true);
             _userSession.EnsureActiveUserId().Returns(ActiveUserId);
             _userSession.CurrentUser.Returns(new UserSessionData
             {
@@ -392,7 +395,7 @@ namespace Client.ViewModel.Tests.Menu
                 .Do(callInfo => selectedCulture = callInfo.Arg<string>());
             SelectLanguageViewModel viewModel = new SelectLanguageViewModel(languageService);
             bool hasClosed = false;
-            viewModel.RequestClose += (_, __) => hasClosed = true;
+            viewModel.CloseRequested += (_, __) => hasClosed = true;
 
             viewModel.SelectSpanishCommand.Execute(null);
 
@@ -408,7 +411,7 @@ namespace Client.ViewModel.Tests.Menu
                 .Do(callInfo => selectedCulture = callInfo.Arg<string>());
             SelectLanguageViewModel viewModel = new SelectLanguageViewModel(languageService);
             bool hasClosed = false;
-            viewModel.RequestClose += (_, __) => hasClosed = true;
+            viewModel.CloseRequested += (_, __) => hasClosed = true;
 
             viewModel.SelectEnglishCommand.Execute(null);
 
@@ -466,11 +469,12 @@ namespace Client.ViewModel.Tests.Menu
             Assert.That(!viewModel.HasPendingLobbyDisconnect && !hasClearedLobby, Is.True);
         }
 
-        private ViewModelUiServices CreateUiServices()
+        private ViewModelUiContext CreateUiServices()
         {
-            return new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            return new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
-                UserSession = _userSession
+                UserSession = _userSession,
+                NetworkMonitor = _networkMonitor
             };
         }
     }

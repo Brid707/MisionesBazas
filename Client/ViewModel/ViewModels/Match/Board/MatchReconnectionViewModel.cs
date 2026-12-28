@@ -50,7 +50,7 @@ namespace ViewModel.ViewModels
             get => _isLocalConnectionLost;
             private set
             {
-                if (SetProperty(ref _isLocalConnectionLost, value))
+                if (IsPropertyUpdated(ref _isLocalConnectionLost, value))
                 {
                     OnPropertyChanged(nameof(IsReconnectionOverlayVisible));
                     OnPropertyChanged(nameof(IsWaitingForPeerReconnection));
@@ -64,7 +64,7 @@ namespace ViewModel.ViewModels
             get => _isReconnecting;
             private set
             {
-                if (SetProperty(ref _isReconnecting, value))
+                if (IsPropertyUpdated(ref _isReconnecting, value))
                 {
                     NotifyAllCommandsCanExecuteChanged();
                 }
@@ -76,7 +76,7 @@ namespace ViewModel.ViewModels
             get => !_isLocalConnectionLost && _isWaitingForPeerReconnection;
             private set
             {
-                if (SetProperty(ref _isWaitingForPeerReconnection, value))
+                if (IsPropertyUpdated(ref _isWaitingForPeerReconnection, value))
                 {
                     OnPropertyChanged(nameof(IsReconnectionOverlayVisible));
                 }
@@ -96,7 +96,7 @@ namespace ViewModel.ViewModels
             get => _remainingGraceSeconds;
             private set
             {
-                if (SetProperty(ref _remainingGraceSeconds, value))
+                if (IsPropertyUpdated(ref _remainingGraceSeconds, value))
                 {
                     OnPropertyChanged(nameof(RemainingGraceSecondsDisplay));
                 }

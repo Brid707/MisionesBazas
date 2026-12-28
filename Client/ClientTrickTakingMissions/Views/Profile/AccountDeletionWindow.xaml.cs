@@ -16,7 +16,7 @@ namespace View.Views
             InitializeComponent();
             _viewModel = viewModel;
             DataContext = viewModel;
-            _viewModel.RequestClose += OnRequestClose;
+            _viewModel.CloseRequested += OnCloseRequested;
             _viewModel.PasswordCleared += OnPasswordCleared;
             Closing += OnDialogClosing;
             Closed += OnDialogClosed;
@@ -32,7 +32,7 @@ namespace View.Views
             CurrentPasswordBox.Clear();
         }
 
-        private void OnRequestClose()
+        private void OnCloseRequested(object sender, EventArgs e)
         {
             DialogResult = true;
         }
@@ -45,7 +45,7 @@ namespace View.Views
         private void OnDialogClosed(object sender, EventArgs e)
         {
             CurrentPasswordBox.Clear();
-            _viewModel.RequestClose -= OnRequestClose;
+            _viewModel.CloseRequested -= OnCloseRequested;
             _viewModel.PasswordCleared -= OnPasswordCleared;
             _viewModel.Dispose();
         }

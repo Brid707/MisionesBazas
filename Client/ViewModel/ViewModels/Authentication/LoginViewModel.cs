@@ -22,7 +22,7 @@ namespace ViewModel.ViewModels
     {
         private const int AccountBanCountdownIntervalSeconds = 1;
         private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
-        private const string CredentialFeedbackPrefix = "Credential_";
+        private const string EmailVerificationRequiredReason = "EmailVerificationRequired";
         private const string StatusConnectionFailed = "ConnectionFailed";
         private const string StatusConnectionTimeout = "ConnectionTimeout";
         private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
@@ -46,7 +46,7 @@ namespace ViewModel.ViewModels
         private string _accountBanFeedbackText;
         private bool _isLoginDisposed;
 
-        private readonly AccountCredentialUiServices _accountCredentials;
+        private readonly AccountCredentialUiContext _accountCredentials;
         private readonly ICommand _resumeVerificationCommand;
         private string _submittedLoginEmail;
         private string _emailVerificationFeedbackKey = string.Empty;
@@ -58,7 +58,7 @@ namespace ViewModel.ViewModels
         /// Initializes a new instance of the <see cref="LoginViewModel"/> class.
         /// </summary>
         /// <param name="dependencies">Grouped UI, moderation, credential and authentication services.</param>
-        public LoginViewModel(LoginViewModelDependencies dependencies)
+        public LoginViewModel(LoginViewModelDependencyContext dependencies)
         {
             _accountCredentials = dependencies.AccountCredentials;
             _resumeVerificationCommand = new AsyncRelayCommand(ResumeEmailVerificationAsync, CanExecuteLogin);
@@ -113,9 +113,9 @@ namespace ViewModel.ViewModels
         public bool IsLoading
         {
             get => _isLoading;
-            set
+            private set
             {
-                if (SetProperty(ref _isLoading, value))
+                if (IsPropertyUpdated(ref _isLoading, value))
                 {
                     NotifyAllCommandsCanExecuteChanged();
                     NotifyCommandCanExecuteChanged(_resumeVerificationCommand);
@@ -123,19 +123,10 @@ namespace ViewModel.ViewModels
             }
         }
 
-        /// <summary>
-        /// Gets the command that initiates the authentication process.
-        /// </summary>
         public ICommand LoginCommand { get; }
 
-        /// <summary>
-        /// Gets the command that navigates back to the home screen or closes the modal window.
-        /// </summary>
         public ICommand BackCommand { get; }
 
-        /// <summary>
-        /// Gets the command that displays the password recovery dialog.
-        /// </summary>
         public ICommand ForgotPasswordCommand { get; }
 
         /// <summary>
@@ -144,7 +135,7 @@ namespace ViewModel.ViewModels
         /// <param name="isSuccessful">Indicates whether credentials were authenticated successfully.</param>
         /// <param name="message">The outcome message provided by the server.</param>
         /// <param name="user">The authenticated user profile, or null if login failed.</param>
-        public void LoginResult(bool isSuccessful, string message, User user)
+        public void ProcessLoginResult(bool isSuccessful, string message, User user)
         {
             IsLoading = false;
 
@@ -188,7 +179,7 @@ namespace ViewModel.ViewModels
 
         private void ProcessLoginRejection(string rejectionReason, ChatAccountBanNotice accountBanNotice)
         {
-            if (rejectionReason == "EmailVerificationRequired")
+            if (rejectionReason == EmailVerificationRequiredReason)
             {
                 RequestEmailVerification();
             }
@@ -243,7 +234,7 @@ namespace ViewModel.ViewModels
         private async Task ResumeEmailVerificationAsync()
         {
             IsLoading = true;
-            EmailVerificationFeedbackKey = "Credential_RegistrationPending";
+            EmailVerificationFeedbackKey = AccountCredentialFeedback.RegistrationPendingKey;
             try
             {
                 AccountCredentialNotice notice = await _accountCredentials.Client.ExecuteAsync(
@@ -265,13 +256,14 @@ namespace ViewModel.ViewModels
 
         private void ApplyEmailVerificationNotice(AccountCredentialNotice notice)
         {
-            EmailVerificationFeedbackKey = "Credential_" + notice.Status;
-            if (notice.Status == "ChallengeIssued")
+            EmailVerificationFeedbackKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
+            if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
             {
-                bool isVerified = _accountCredentials.Dialogs.VerifyRegistration(new AccountEmailChallengeContext(
-                    notice, _submittedLoginEmail ?? Email?.Trim(), true));
-                EmailVerificationFeedbackKey = isVerified ? "Credential_EmailVerified"
-                    : "Credential_RegistrationPending";
+                bool isVerified = _accountCredentials.Dialogs.IsRegistrationVerified(
+                    new AccountEmailChallengeContext(notice, _submittedLoginEmail ?? Email?.Trim(), true));
+                EmailVerificationFeedbackKey = isVerified
+                    ? AccountCredentialFeedback.EmailVerifiedKey
+                    : AccountCredentialFeedback.RegistrationPendingKey;
             }
         }
 
@@ -340,7 +332,7 @@ namespace ViewModel.ViewModels
         {
             if (!_isLoginDisposed && eventArgs != null)
             {
-                LoginResult(eventArgs.IsSuccessful, eventArgs.Message, eventArgs.User);
+                ProcessLoginResult(eventArgs.IsSuccessful, eventArgs.Message, eventArgs.User);
             }
         }
 
@@ -349,7 +341,8 @@ namespace ViewModel.ViewModels
             if (!_isLoginDisposed && eventArgs != null)
             {
                 IsLoading = false;
-                EmailVerificationFeedbackKey = CredentialFeedbackPrefix + ResolveFailureStatus(eventArgs.ErrorType);
+                EmailVerificationFeedbackKey = AccountCredentialFeedback.CreateResourceKey(
+                    ResolveFailureStatus(eventArgs.ErrorType));
             }
         }
 

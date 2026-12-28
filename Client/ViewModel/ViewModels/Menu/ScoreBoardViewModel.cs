@@ -46,21 +46,12 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Occurs when the scoreboard requests to close.
         /// </summary>
-        public event EventHandler RequestClose;
+        public event EventHandler CloseRequested;
 
-        /// <summary>
-        /// Gets the collection of ranked players to display in the leaderboard.
-        /// </summary>
         public ObservableCollection<UserRankingItem> Rankings { get; }
 
-        /// <summary>
-        /// Gets the command that loads experience rankings from the server.
-        /// </summary>
         public ICommand LoadLeaderboardCommand { get; }
 
-        /// <summary>
-        /// Gets the command that dismisses the scoreboard dialog.
-        /// </summary>
         public ICommand CloseCommand { get; }
 
         /// <summary>
@@ -148,7 +139,7 @@ namespace ViewModel.ViewModels
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke(this, EventArgs.Empty);
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

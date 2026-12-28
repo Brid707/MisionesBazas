@@ -9,7 +9,6 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class HowToPlayViewModel : ViewModelBase
     {
-
         /// <summary>
         /// Initializes a new instance of the <see cref="HowToPlayViewModel"/> class.
         /// </summary>
@@ -17,19 +16,17 @@ namespace ViewModel.ViewModels
         {
             CloseCommand = new RelayCommand(ExecuteClose);
         }
+
         /// <summary>
         /// Occurs when the dialog requests to close.
         /// </summary>
-        public event EventHandler RequestClose;
+        public event EventHandler CloseRequested;
 
-        /// <summary>
-        /// Gets the command that dismisses the rules dialog.
-        /// </summary>
         public ICommand CloseCommand { get; }
 
         private void ExecuteClose()
         {
-            RequestClose?.Invoke(this, EventArgs.Empty);
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Threading;
+using System.Threading.Tasks;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;
@@ -13,6 +14,8 @@ namespace Client.ViewModel.Tests
     public sealed class TestsLoginViewModel
     {
         private const string CredentialFeedbackPrefix = "Credential_";
+        private const string SampleEmail = "player@example.com";
+        private const string SamplePassword = "fixture-password";
 
         [TestCase(AuthenticationErrorType.ConnectionFailed, "ConnectionFailed")]
         [TestCase(AuthenticationErrorType.Timeout, "ConnectionTimeout")]
@@ -24,7 +27,7 @@ namespace Client.ViewModel.Tests
             IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
             using (LoginViewModel model = CreateLoginViewModel(authenticationClient))
             {
-                model.IsLoading = true;
+                _ = StartPendingLogin(authenticationClient, model);
 
                 authenticationClient.ConnectionErrorOccurred += Raise.EventWith(
                     new ConnectionErrorEventArgs(errorType));
@@ -41,7 +44,7 @@ namespace Client.ViewModel.Tests
             IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
             using (LoginViewModel model = CreateLoginViewModel(authenticationClient))
             {
-                model.IsLoading = true;
+                _ = StartPendingLogin(authenticationClient, model);
 
                 authenticationClient.ConnectionErrorOccurred += Raise.EventWith(
                     new ConnectionErrorEventArgs(AuthenticationErrorType.Timeout));
@@ -57,24 +60,36 @@ namespace Client.ViewModel.Tests
             IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
             using (LoginViewModel model = CreateLoginViewModel(authenticationClient))
             {
-                model.IsLoading = true;
+                TaskCompletionSource<bool> pendingLogin = StartPendingLogin(authenticationClient, model);
 
                 authenticationClient.ConnectionErrorOccurred += Raise.EventWith(
                     new ConnectionErrorEventArgs(AuthenticationErrorType.Timeout));
+                pendingLogin.SetResult(false);
 
                 Assert.That(model.LoginCommand.CanExecute(null), Is.True);
             }
         }
 
+        private static TaskCompletionSource<bool> StartPendingLogin(IAuthenticationClient authenticationClient,
+            LoginViewModel model)
+        {
+            TaskCompletionSource<bool> pendingLogin = new TaskCompletionSource<bool>();
+            authenticationClient.IsLoginAnsweredAsync(SampleEmail, SamplePassword).Returns(pendingLogin.Task);
+            model.Email = SampleEmail;
+            model.Password = SamplePassword;
+            model.LoginCommand.Execute(null);
+            return pendingLogin;
+        }
+
         private static LoginViewModel CreateLoginViewModel(IAuthenticationClient authenticationClient)
         {
-            ViewModelUiServices uiServices = new ViewModelUiServices(Substitute.For<INavigationService>(),
+            ViewModelUiContext uiServices = new ViewModelUiContext(Substitute.For<INavigationService>(),
                 Substitute.For<IDialogService>(), Substitute.For<ILoggerService>());
-            LoginViewModelDependencies dependencies = new LoginViewModelDependencies
+            LoginViewModelDependencyContext dependencies = new LoginViewModelDependencyContext
             {
                 UiServices = uiServices,
                 ChatModerationPresenter = Substitute.For<IChatModerationPresenter>(),
-                AccountCredentials = new AccountCredentialUiServices(),
+                AccountCredentials = new AccountCredentialUiContext(),
                 AuthenticationClient = authenticationClient
             };
 

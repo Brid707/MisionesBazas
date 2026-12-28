@@ -5,6 +5,7 @@ using Model.AccountCredentialService;
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
 
@@ -13,21 +14,24 @@ namespace ViewModel.ViewModels
     /// <summary>Requests recovery without revealing whether the typed email identifies an account.</summary>
     public sealed class ForgotPasswordViewModel : ViewModelBase, IDisposable
     {
-        private readonly AccountCredentialUiServices _services;
+        private readonly AccountCredentialUiContext _services;
         private string _email;
         private bool _isBusy;
         private bool _isDisposed;
         private bool _isRecoveryChallengeActive;
         private string _feedbackResourceKey = string.Empty;
-        public ForgotPasswordViewModel(AccountCredentialUiServices services)
+
+        public ForgotPasswordViewModel(AccountCredentialUiContext services)
         {
             _services = services;
             SendCommand = new AsyncRelayCommand(SendAsync, CanSend);
             CloseCommand = new RelayCommand(CloseDialog);
         }
 
-        public event Action RequestClose;
-        public event Action<AccountEmailChallengeContext> EmailSubmitted;
+        public event EventHandler CloseRequested;
+
+        public event EventHandler<EmailSubmittedEventArgs> EmailSubmitted;
+
         public string Email
         {
             get => _email;
@@ -38,8 +42,11 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string FeedbackResourceKey { get => _feedbackResourceKey; private set => SetProperty(
-            ref _feedbackResourceKey, value); }
+        public string FeedbackResourceKey
+        {
+            get => _feedbackResourceKey;
+            private set => SetProperty(ref _feedbackResourceKey, value);
+        }
 
         public bool IsBusy
         {
@@ -56,7 +63,7 @@ namespace ViewModel.ViewModels
             get => _isRecoveryChallengeActive;
             private set
             {
-                if (SetProperty(ref _isRecoveryChallengeActive, value))
+                if (IsPropertyUpdated(ref _isRecoveryChallengeActive, value))
                 {
                     OnPropertyChanged(nameof(IsEmailEntryVisible));
                 }
@@ -66,6 +73,7 @@ namespace ViewModel.ViewModels
         public bool IsEmailEntryVisible => !IsRecoveryChallengeActive;
 
         public ICommand SendCommand { get; }
+
         public ICommand CloseCommand { get; }
 
         private bool CanSend()
@@ -102,11 +110,12 @@ namespace ViewModel.ViewModels
 
         private void ApplyRecoveryNotice(AccountCredentialNotice notice, string email)
         {
-            FeedbackResourceKey = "Credential_" + notice.Status;
-            if (notice.Status == "ChallengeIssued")
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
+            if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
             {
                 IsRecoveryChallengeActive = true;
-                EmailSubmitted?.Invoke(new AccountEmailChallengeContext(notice, email, false));
+                EmailSubmitted?.Invoke(this,
+                    new EmailSubmittedEventArgs(new AccountEmailChallengeContext(notice, email, false)));
             }
         }
 
@@ -117,7 +126,7 @@ namespace ViewModel.ViewModels
 
         private void CloseDialog()
         {
-            RequestClose?.Invoke();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

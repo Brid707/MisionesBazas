@@ -8,7 +8,7 @@ namespace ViewModel.Constants
     {
         public const int None = 0;
 
-        // Pages / Primary Views (1 - 99)
+        // Pages / Primary Views (1 - 99).
         public const int HomeScreen = 1;
         public const int LoginPage = 2;
         public const int RegisterPage = 3;
@@ -19,7 +19,7 @@ namespace ViewModel.Constants
         public const int SendFriendRequest = 8;
         public const int GameMatch = 9;
 
-        // Modal Dialogs / Windows (100+)
+        // Modal Dialogs / Windows (100+).
         public const int ForgotPasswordDialog = 101;
         public const int ChangePasswordDialog = 102;
         public const int EnterGameCodeDialog = 103;

@@ -4,7 +4,7 @@ using ViewModel.Services;
 
 namespace ViewModel.Models
 {
-    public sealed class PlayerProfileCommandDependencies
+    public sealed class PlayerProfileCommandDependencyContext
     {
         public IDialogService DialogService { get; set; }
 

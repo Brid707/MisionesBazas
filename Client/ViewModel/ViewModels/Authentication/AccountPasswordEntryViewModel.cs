@@ -6,6 +6,7 @@ using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -14,28 +15,32 @@ namespace ViewModel.ViewModels
     /// operations.</summary>
     public class AccountPasswordEntryViewModel : ViewModelBase, IDisposable
     {
-        private readonly AccountCredentialUiServices _services;
+        private readonly AccountCredentialUiContext _services;
         private readonly string _resetAuthorizationToken;
         private string _currentPassword;
         private string _newPassword;
         private string _confirmPassword;
         private bool _isBusy;
         private bool _isDisposed;
-        private string _feedbackResourceKey = "Credential_PasswordInstructions";
-        protected AccountPasswordEntryViewModel(AccountCredentialUiServices services, bool isCurrentPasswordRequired,
+        private string _feedbackResourceKey = AccountCredentialFeedback.PasswordInstructionsKey;
+        protected AccountPasswordEntryViewModel(AccountCredentialUiContext services, bool isCurrentPasswordRequired,
             string resetAuthorizationToken)
         {
             _services = services;
             IsCurrentPasswordRequired = isCurrentPasswordRequired;
             _resetAuthorizationToken = resetAuthorizationToken;
             ConfirmCommand = new AsyncRelayCommand(ConfirmAsync, CanConfirm);
-            CloseCommand = new RelayCommand(CloseDialog, CanCloseDialog);
+            CloseCommand = new RelayCommand(OnCloseRequested, CanCloseDialog);
         }
 
-        public event Action RequestClose;
+        public event EventHandler CloseRequested;
+
         public bool IsCurrentPasswordRequired { get; }
+
         public bool HasPasswordBeenUpdated { get; private set; }
+
         public bool IsPasswordUpdateUnconfirmed { get; private set; }
+
         public bool IsSignInRequired => HasPasswordBeenUpdated || IsPasswordUpdateUnconfirmed;
 
         public string CurrentPassword
@@ -78,9 +83,14 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string FeedbackResourceKey { get => _feedbackResourceKey; private set => SetProperty(
-            ref _feedbackResourceKey, value); }
+        public string FeedbackResourceKey
+        {
+            get => _feedbackResourceKey;
+            private set => SetProperty(ref _feedbackResourceKey, value);
+        }
+
         public ICommand ConfirmCommand { get; }
+
         public ICommand CloseCommand { get; }
 
         private void RefreshCommands()
@@ -102,12 +112,19 @@ namespace ViewModel.ViewModels
                 IsBusy = true;
                 try
                 {
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(IsCurrentPasswordRequired
-                        ? AccountCredentialOperation.ChangeOwnPassword : AccountCredentialOperation.ResetPassword,
-                        new AccountCredentialSubmission { CurrentPassword = CurrentPassword,
-                        NewPassword = NewPassword, AccountSessionToken = IsCurrentPasswordRequired
-                        ? _services.UserSession?.CurrentUser?.AccountSessionToken : null,
-                        PasswordResetAuthorizationToken = _resetAuthorizationToken });
+                    AccountCredentialOperation operation = IsCurrentPasswordRequired
+                        ? AccountCredentialOperation.ChangeOwnPassword
+                        : AccountCredentialOperation.ResetPassword;
+                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
+                        new AccountCredentialSubmission
+                        {
+                            CurrentPassword = CurrentPassword,
+                            NewPassword = NewPassword,
+                            AccountSessionToken = IsCurrentPasswordRequired
+                                ? _services.UserSession?.CurrentUser?.AccountSessionToken
+                                : null,
+                            PasswordResetAuthorizationToken = _resetAuthorizationToken
+                        });
                     if (!_isDisposed)
                     {
                         ApplyPasswordNotice(notice);
@@ -122,12 +139,12 @@ namespace ViewModel.ViewModels
 
         private void ApplyPasswordNotice(AccountCredentialNotice notice)
         {
-            FeedbackResourceKey = "Credential_" + notice.Status;
-            if (notice.Status == "PasswordUpdated")
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
+            if (notice.Status == AccountCredentialFeedback.PasswordUpdatedStatus)
             {
                 CompleteUpdate();
             }
-            else if (notice.Status == "PasswordUpdateUnconfirmed")
+            else if (notice.Status == AccountCredentialFeedback.PasswordUpdateUnconfirmedStatus)
             {
                 IsPasswordUpdateUnconfirmed = true;
                 ClearPasswords();
@@ -149,9 +166,9 @@ namespace ViewModel.ViewModels
             return !IsBusy;
         }
 
-        private void CloseDialog()
+        protected void OnCloseRequested()
         {
-            RequestClose?.Invoke();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
 
         public void Dispose()

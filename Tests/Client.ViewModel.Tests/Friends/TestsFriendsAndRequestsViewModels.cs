@@ -180,6 +180,32 @@ namespace Client.ViewModel.Tests.Friends
         }
 
         [Test]
+        public void Constructor_ManageFriendRequestsAuthenticatedUser_LoadsPendingRequests()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
+                {
+                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                }));
+
+            using ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+
+            Assert.That(viewModel.PendingRequests.Count, Is.EqualTo(SingleItemCount));
+        }
+
+        [Test]
+        public void Constructor_ManageFriendRequestsUnauthenticatedUser_DoesNotShowPendingRequests()
+        {
+            _userSession.IsAuthenticated.Returns(false);
+
+            using ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+
+            Assert.That(viewModel.HasNoPendingRequests, Is.True);
+        }
+
+        [Test]
         public void LoadRequestsCommand_AuthenticatedUser_PopulatesPendingRequests()
         {
             _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
@@ -287,12 +313,12 @@ namespace Client.ViewModel.Tests.Friends
         }
 
         [Test]
-        public void CloseCommand_ManageFriendRequests_RaisesRequestClose()
+        public void CloseCommand_ManageFriendRequests_RaisesCloseRequested()
         {
             ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
                 CreateUiServices());
             bool hasClosed = false;
-            viewModel.RequestClose += (_, __) => hasClosed = true;
+            viewModel.CloseRequested += (_, __) => hasClosed = true;
 
             viewModel.CloseCommand.Execute(null);
 
@@ -499,12 +525,12 @@ namespace Client.ViewModel.Tests.Friends
                 }));
         }
 
-        private ViewModelUiServices CreateUiServices()
+        private ViewModelUiContext CreateUiServices()
         {
-            return new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            return new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
                 UserSession = _userSession,
-                PlayerProfiles = new PlayerProfileCommands(new PlayerProfileCommandDependencies
+                PlayerProfiles = new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
                 {
                     UserSession = _userSession,
                     LobbySession = _lobbySession

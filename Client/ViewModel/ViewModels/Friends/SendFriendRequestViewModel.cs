@@ -44,7 +44,7 @@ namespace ViewModel.ViewModels
         /// </summary>
         /// <param name="uiServices">Grouped navigation, dialog and logging services.</param>
         /// <param name="friendshipSession">Active social session providing friend request services.</param>
-        public SendFriendRequestViewModel(ViewModelUiServices uiServices, IFriendshipSession friendshipSession)
+        public SendFriendRequestViewModel(ViewModelUiContext uiServices, IFriendshipSession friendshipSession)
         {
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
@@ -55,8 +55,7 @@ namespace ViewModel.ViewModels
             _username = string.Empty;
 
             SentRequests = new ObservableCollection<FriendRequestItemViewModel>();
-            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
-                LoadSentRequestsAsync);
+            _accountAvailability = CreateAccountSubscription();
 
             BackCommand = new RelayCommand(ExecuteBack);
             SendCommand = new AsyncRelayCommand(SendRequestAsync);
@@ -65,12 +64,8 @@ namespace ViewModel.ViewModels
             _ = LoadSentRequestsAsync();
         }
 
-        /// <summary>Gets the shared profile-opening actions for this screen.</summary>
-        public PlayerProfileCommands PlayerProfiles { get; }
+        public PlayerProfileCommandGroup PlayerProfiles { get; }
 
-        /// <summary>
-        /// Gets the observable collection of pending outgoing friend requests sent by the current player.
-        /// </summary>
         public ObservableCollection<FriendRequestItemViewModel> SentRequests { get; }
 
         /// <summary>
@@ -81,31 +76,32 @@ namespace ViewModel.ViewModels
             get => _username;
             set
             {
-                if (SetProperty(ref _username, value))
+                if (IsPropertyUpdated(ref _username, value))
                 {
                     PlayerProfiles.NotifyUsernameChanged();
                 }
             }
         }
 
-        /// <summary>
-        /// Gets the command that navigates back to the preceding view.
-        /// </summary>
         public ICommand BackCommand { get; }
 
-        /// <summary>
-        /// Gets the command that validates input and dispatches a friend request to the target player.
-        /// </summary>
         public ICommand SendCommand { get; }
 
-        /// <summary>
-        /// Gets the command that cancels an existing pending outgoing request.
-        /// </summary>
         public ICommand CancelSentRequestCommand { get; }
+
+        private AccountAvailabilitySubscription CreateAccountSubscription()
+        {
+            return new AccountAvailabilitySubscription(_friendshipSession,
+                new AccountAvailabilityHandlerContext
+                {
+                    InvalidateAccount = RemoveDeletedAccount,
+                    RefreshAsync = LoadSentRequestsAsync
+                }, _logger);
+        }
 
         private async Task LoadSentRequestsAsync()
         {
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (currentUserId > 0)
             {
@@ -126,7 +122,7 @@ namespace ViewModel.ViewModels
                     if (request != null && !_accountAvailability.IsAccountDeleted(request.SenderUserId) &&
                         !_accountAvailability.IsAccountDeleted(request.ReceiverUserId))
                     {
-                        FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
+                        FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetail
                         {
                             SenderUserId = request.SenderUserId,
                             SenderUsername = request.SenderUsername,
@@ -164,7 +160,7 @@ namespace ViewModel.ViewModels
 
         private async Task SendToUsernameAsync(string targetUsername)
         {
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
             if (currentUserId > 0)
             {
                 OperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
@@ -217,12 +213,11 @@ namespace ViewModel.ViewModels
         private async Task ExecuteCancelSentRequestAsync(object parameter)
         {
             FriendRequestItemViewModel requestItem = parameter as FriendRequestItemViewModel;
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (requestItem != null && currentUserId > 0)
             {
-                OperationResult result = await _friendshipSession.RequestClient.CancelFriendRequestAsync(
-                    currentUserId,
+                OperationResult result = await _friendshipSession.RequestClient.CancelFriendRequestAsync(currentUserId,
                     requestItem.ReceiverUserId);
 
                 if (result == null)
@@ -255,8 +250,7 @@ namespace ViewModel.ViewModels
         {
             if (_accountAvailability.IsDisposed)
             {
-                _accountAvailability = new AccountAvailabilitySubscription(_friendshipSession, RemoveDeletedAccount,
-                    LoadSentRequestsAsync);
+                _accountAvailability = CreateAccountSubscription();
                 _ = LoadSentRequestsAsync();
             }
         }
@@ -264,18 +258,6 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _accountAvailability.Dispose();
-        }
-
-        private int GetAuthenticatedUserId()
-        {
-            int userId = 0;
-
-            if (_userSession.IsAuthenticated && _userSession.CurrentUser != null)
-            {
-                userId = _userSession.CurrentUser.IdUser;
-            }
-
-            return userId;
         }
     }
 }

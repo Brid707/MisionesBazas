@@ -17,7 +17,7 @@ namespace Client.ViewModel.Tests.Base
         private const int SingleCallCount = 1;
 
         [Test]
-        public void SetProperty_DifferentValue_ReturnsTrueAndRaisesPropertyChanged()
+        public void IsPropertyUpdated_DifferentValue_ReturnsTrueAndRaisesPropertyChanged()
         {
             SampleViewModel viewModel = new SampleViewModel();
             string changedPropertyName = null;
@@ -30,7 +30,7 @@ namespace Client.ViewModel.Tests.Base
         }
 
         [Test]
-        public void SetProperty_EqualValue_ReturnsFalseWithoutRaisingPropertyChanged()
+        public void IsPropertyUpdated_EqualValue_ReturnsFalseWithoutRaisingPropertyChanged()
         {
             SampleViewModel viewModel = new SampleViewModel();
             viewModel.UpdateLabel(InitialValue);
@@ -192,7 +192,7 @@ namespace Client.ViewModel.Tests.Base
 
             public bool UpdateLabel(string newValue)
             {
-                return SetProperty(ref _label, newValue, nameof(Label));
+                return IsPropertyUpdated(ref _label, newValue, nameof(Label));
             }
 
             public void RefreshAllCommands()

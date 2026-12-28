@@ -83,7 +83,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
                 {
                     Status = ChallengeIssuedStatus
                 }));
-            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
+            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
             int navigatedViewId = ViewId.HomeScreen;
             _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
                 .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
@@ -104,7 +104,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
                 {
                     Status = ChallengeIssuedStatus
                 }));
-            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
+            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
             bool hasNavigated = false;
             _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>())).Do(_ => hasNavigated = true);
             using RegisterViewModel viewModel = CreateRegisterViewModel();
@@ -124,7 +124,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
                     Status = DuplicateEmailStatus
                 }));
             bool hasOpenedDialog = false;
-            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(_ =>
+            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(_ =>
             {
                 hasOpenedDialog = true;
                 return true;
@@ -182,7 +182,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             viewModel.Email = PaddedValidEmail;
             AccountEmailChallengeContext submittedContext = null;
-            viewModel.EmailSubmitted += context => submittedContext = context;
+            viewModel.EmailSubmitted += (_, args) => submittedContext = args.ChallengeContext;
 
             viewModel.SendCommand.Execute(null);
 
@@ -202,7 +202,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             viewModel.Email = ValidEmail;
             bool hasSubmitted = false;
-            viewModel.EmailSubmitted += _ => hasSubmitted = true;
+            viewModel.EmailSubmitted += (_, __) => hasSubmitted = true;
 
             viewModel.SendCommand.Execute(null);
 
@@ -211,11 +211,11 @@ namespace Client.ViewModel.Tests.AccountCredentials
         }
 
         [Test]
-        public void CloseCommand_ForgotPasswordViewModel_RaisesRequestClose()
+        public void CloseCommand_ForgotPasswordViewModel_RaisesCloseRequested()
         {
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             bool hasRequestedClose = false;
-            viewModel.RequestClose += () => hasRequestedClose = true;
+            viewModel.CloseRequested += (_, __) => hasRequestedClose = true;
 
             viewModel.CloseCommand.Execute(null);
 
@@ -235,7 +235,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
         private RegisterViewModel CreateRegisterViewModel()
         {
-            ViewModelUiServices uiServices = new ViewModelUiServices(_navigationService,
+            ViewModelUiContext uiServices = new ViewModelUiContext(_navigationService,
                 Substitute.For<IDialogService>(), Substitute.For<ILoggerService>());
             return new RegisterViewModel(uiServices, CreateCredentialUiServices());
         }
@@ -245,9 +245,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
             return new ForgotPasswordViewModel(CreateCredentialUiServices());
         }
 
-        private AccountCredentialUiServices CreateCredentialUiServices()
+        private AccountCredentialUiContext CreateCredentialUiServices()
         {
-            return new AccountCredentialUiServices
+            return new AccountCredentialUiContext
             {
                 Client = _credentialClient,
                 Dialogs = _credentialDialogs,

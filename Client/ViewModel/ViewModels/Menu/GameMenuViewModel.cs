@@ -17,13 +17,17 @@ namespace ViewModel.ViewModels
     public sealed class GameMenuViewModel : ViewModelBase, IDisposable
     {
         private const string LogDialogDisplayError = "Error displaying dialog ViewId={ViewId}.";
-        private const string LogSocialResubscribeFailed = "Failed to resubscribe social channel after reconnection.";
+        private const string LogSocialAttachFailed =
+            "Failed to attach the social connection handler ({ExceptionType}).";
+        private const string LogSocialResubscribeFailed =
+            "Failed to resubscribe social channel after reconnection ({ExceptionType}).";
 
         private readonly INavigationService _navigationService;
         private readonly ILobbySession _lobbySession;
         private readonly IFriendshipSession _friendshipSession;
         private readonly IUserSession _userSession;
         private readonly ILoggerService _logger;
+        private readonly INetworkConnectivityMonitor _networkMonitor;
         private readonly SynchronizationContext _uiContext;
         private string _username;
         private bool _isOffline;
@@ -38,7 +42,7 @@ namespace ViewModel.ViewModels
         /// <param name="uiServices">Grouped navigation, dialog, session and logging services.</param>
         /// <param name="lobbySession">The active lobby state shared across the lobby flow.</param>
         /// <param name="friendshipSession">The active social friendship session.</param>
-        public GameMenuViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession,
+        public GameMenuViewModel(ViewModelUiContext uiServices, ILobbySession lobbySession,
             IFriendshipSession friendshipSession)
         {
             _navigationService = uiServices.NavigationService;
@@ -46,6 +50,7 @@ namespace ViewModel.ViewModels
             _friendshipSession = friendshipSession;
             _userSession = uiServices.UserSession;
             _logger = uiServices.Logger;
+            _networkMonitor = uiServices.NetworkMonitor;
             _uiContext = SynchronizationContext.Current;
             ProfileCommand = new RelayCommand(ExecuteProfile);
             ScoreBoardCommand = new RelayCommand(ExecuteScoreBoard);
@@ -62,7 +67,7 @@ namespace ViewModel.ViewModels
             get => _isOffline;
             private set
             {
-                if (SetProperty(ref _isOffline, value))
+                if (IsPropertyUpdated(ref _isOffline, value))
                 {
                     NotifyAllCommandsCanExecuteChanged();
                 }
@@ -78,34 +83,16 @@ namespace ViewModel.ViewModels
             set => SetProperty(ref _username, value);
         }
 
-        /// <summary>
-        /// Gets the command that navigates to the user's profile view.
-        /// </summary>
         public ICommand ProfileCommand { get; }
 
-        /// <summary>
-        /// Gets the command that presents the scoreboard and leaderboard modal dialog.
-        /// </summary>
         public ICommand ScoreBoardCommand { get; }
 
-        /// <summary>
-        /// Gets the command that displays game settings and creates a match lobby.
-        /// </summary>
         public ICommand CreateRoomCommand { get; }
 
-        /// <summary>
-        /// Gets the command that prompts for a game code to join an existing lobby.
-        /// </summary>
         public ICommand JoinLobbyCommand { get; }
 
-        /// <summary>
-        /// Gets the command that displays the game rules and guide dialog.
-        /// </summary>
         public ICommand HowToPlayCommand { get; }
 
-        /// <summary>
-        /// Gets the command that clears the active user session and returns to the home screen.
-        /// </summary>
         public ICommand SignOutCommand { get; }
 
         public ProfileImageViewModel CurrentPlayerProfileImage { get; private set; }
@@ -126,8 +113,8 @@ namespace ViewModel.ViewModels
             {
                 _isActive = true;
                 LoadCurrentUsername();
-                IsOffline = !NetworkConnectivityMonitor.Current.IsNetworkAvailable;
-                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+                IsOffline = !_networkMonitor.IsNetworkAvailable;
+                _networkMonitor.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
                 AttachSocialConnectionHandler();
                 RefreshProfileImage();
                 NotifyAllCommandsCanExecuteChanged();
@@ -140,7 +127,7 @@ namespace ViewModel.ViewModels
             if (_isActive)
             {
                 _isActive = false;
-                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+                _networkMonitor.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
                 DetachSocialConnectionHandler();
                 RefreshProfileImage();
                 NotifyAllCommandsCanExecuteChanged();
@@ -183,7 +170,7 @@ namespace ViewModel.ViewModels
             }
             catch (InvalidOperationException ex)
             {
-                _logger.Warning(LogSocialResubscribeFailed + " ({ExceptionType})", ex.GetType().Name);
+                _logger.Warning(LogSocialAttachFailed, ex.GetType().Name);
             }
         }
 
@@ -198,7 +185,7 @@ namespace ViewModel.ViewModels
 
         private void OnNetworkAvailabilityChanged(object sender, bool isAvailable)
         {
-            DispatchToUiThread(() => ApplyNetworkAvailability(isAvailable));
+            DispatchToUiThread(_uiContext, () => ApplyNetworkAvailability(isAvailable));
         }
 
         private void ApplyNetworkAvailability(bool isAvailable)
@@ -215,9 +202,9 @@ namespace ViewModel.ViewModels
 
         private void OnSocialConnectionErrorOccurred(object sender, ConnectionErrorEventArgs e)
         {
-            if (_isActive && !_isDisposed && !NetworkConnectivityMonitor.Current.IsNetworkAvailable)
+            if (_isActive && !_isDisposed && !_networkMonitor.IsNetworkAvailable)
             {
-                DispatchToUiThread(() => ApplyNetworkAvailability(false));
+                DispatchToUiThread(_uiContext, () => ApplyNetworkAvailability(false));
             }
         }
 
@@ -232,20 +219,8 @@ namespace ViewModel.ViewModels
                 }
                 catch (InvalidOperationException ex)
                 {
-                    _logger.Warning(LogSocialResubscribeFailed + " ({ExceptionType})", ex.GetType().Name);
+                    _logger.Warning(LogSocialResubscribeFailed, ex.GetType().Name);
                 }
-            }
-        }
-
-        private void DispatchToUiThread(Action uiAction)
-        {
-            if (_uiContext != null && SynchronizationContext.Current != _uiContext)
-            {
-                _uiContext.Post(_ => uiAction(), null);
-            }
-            else
-            {
-                uiAction();
             }
         }
 

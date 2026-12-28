@@ -39,24 +39,12 @@ namespace ViewModel.ViewModels
             SelectLanguageCommand = new RelayCommand(ExecuteSelectLanguage);
         }
 
-        /// <summary>
-        /// Gets the command that navigates to the account registration view.
-        /// </summary>
         public ICommand SignUpCommand { get; }
 
-        /// <summary>
-        /// Gets the command that navigates to the user login view.
-        /// </summary>
         public ICommand LoginCommand { get; }
 
-        /// <summary>
-        /// Gets the command that navigates directly into the game menu as a guest player.
-        /// </summary>
         public ICommand GuestCommand { get; }
 
-        /// <summary>
-        /// Gets the command that presents the modal language selector dialog.
-        /// </summary>
         public ICommand SelectLanguageCommand { get; }
 
         private void ExecuteSignUp()

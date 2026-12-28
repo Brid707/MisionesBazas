@@ -14,18 +14,18 @@ namespace View.Views
             InitializeComponent();
             _viewModel = viewModel;
             DataContext = viewModel;
-            _viewModel.RequestClose += OnRequestClose;
+            _viewModel.CloseRequested += OnCloseRequested;
             Closed += OnDialogClosed;
         }
 
-        private void OnRequestClose()
+        private void OnCloseRequested(object sender, EventArgs e)
         {
             Close();
         }
 
         private void OnDialogClosed(object sender, EventArgs e)
         {
-            _viewModel.RequestClose -= OnRequestClose;
+            _viewModel.CloseRequested -= OnCloseRequested;
             _viewModel.Dispose();
         }
     }

@@ -49,7 +49,7 @@ namespace ViewModel.ViewModels
             get => _isEligibleForCommunication;
             private set
             {
-                if (SetProperty(ref _isEligibleForCommunication, value))
+                if (IsPropertyUpdated(ref _isEligibleForCommunication, value))
                 {
                     OnPropertyChanged(nameof(IsHighlightedForCommunication));
                     OnPropertyChanged(nameof(IsDimmedForCommunication));
@@ -62,7 +62,7 @@ namespace ViewModel.ViewModels
             get => _isCommunicationModeActive;
             private set
             {
-                if (SetProperty(ref _isCommunicationModeActive, value))
+                if (IsPropertyUpdated(ref _isCommunicationModeActive, value))
                 {
                     OnPropertyChanged(nameof(IsHighlightedForCommunication));
                     OnPropertyChanged(nameof(IsDimmedForCommunication));

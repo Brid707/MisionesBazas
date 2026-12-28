@@ -1,6 +1,8 @@
+using System;
 using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Windows.Input;
 
 namespace ViewModel.Base
@@ -32,8 +34,20 @@ namespace ViewModel.Base
         /// <param name="storage">Reference to the backing field.</param>
         /// <param name="value">New value to set.</param>
         /// <param name="propertyName">The name of the property. Automatically supplied by [CallerMemberName].</param>
+        protected void SetProperty<T>(ref T storage, T value, [CallerMemberName] string propertyName = null)
+        {
+            _ = IsPropertyUpdated(ref storage, value, propertyName);
+        }
+
+        /// <summary>
+        /// Sets a property field, raises PropertyChanged if the value changed and reports whether it did.
+        /// </summary>
+        /// <typeparam name="T">The type of the property.</typeparam>
+        /// <param name="storage">Reference to the backing field.</param>
+        /// <param name="value">New value to set.</param>
+        /// <param name="propertyName">The name of the property. Automatically supplied by [CallerMemberName].</param>
         /// <returns>True if the value was changed, false if it was already equal.</returns>
-        protected virtual bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string propertyName = null)
+        protected bool IsPropertyUpdated<T>(ref T storage, T value, [CallerMemberName] string propertyName = null)
         {
             bool isValueChanged;
 
@@ -62,6 +76,21 @@ namespace ViewModel.Base
                 {
                     notifyCommand.RaiseCanExecuteChanged();
                 }
+            }
+        }
+
+        /// <summary>Runs an action on the captured UI context, or immediately when already there.</summary>
+        /// <param name="uiContext">The UI context captured by the ViewModel, or null outside a UI thread.</param>
+        /// <param name="uiAction">The action that updates presentation state.</param>
+        protected static void DispatchToUiThread(SynchronizationContext uiContext, Action uiAction)
+        {
+            if (uiContext != null && SynchronizationContext.Current != uiContext)
+            {
+                uiContext.Post(_ => uiAction(), null);
+            }
+            else
+            {
+                uiAction();
             }
         }
 

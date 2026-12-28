@@ -5,9 +5,6 @@ namespace ViewModel.Services
     /// </summary>
     public interface ILanguageService
     {
-        /// <summary>
-        /// Gets the currently configured culture code.
-        /// </summary>
         string CurrentCultureCode { get; }
 
         /// <summary>

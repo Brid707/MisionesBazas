@@ -23,7 +23,7 @@ namespace View.Views
 
             if (_viewModel != null)
             {
-                _viewModel.RequestClose += (sender, e) => Close();
+                _viewModel.CloseRequested += (sender, e) => Close();
                 Loaded += (_, __) => _viewModel.LoadLeaderboardCommand.Execute(null);
                 Closed += OnScoreBoardClosed;
             }

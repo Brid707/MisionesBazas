@@ -166,7 +166,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(true, string.Empty, authenticatedUser);
+                viewModel.ProcessLoginResult(true, string.Empty, authenticatedUser);
                 bool hasMatchingUser = _storedSession != null &&
                     _storedSession.IdUser == AuthenticatedUserId &&
                     _storedSession.Username == Username &&
@@ -182,7 +182,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         {
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(true, string.Empty, CreateAuthenticatedUser());
+                viewModel.ProcessLoginResult(true, string.Empty, CreateAuthenticatedUser());
 
                 Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
@@ -194,7 +194,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         {
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(false, InvalidCredentialsReason, null);
+                viewModel.ProcessLoginResult(false, InvalidCredentialsReason, null);
 
                 Assert.That(_shownWarningCode, Is.EqualTo(MessageCode.InvalidCredentials));
             }
@@ -206,7 +206,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         {
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(false, ChatStorageUnavailableReason, null);
+                viewModel.ProcessLoginResult(false, ChatStorageUnavailableReason, null);
 
                 Assert.That(_shownWarningCode, Is.EqualTo(MessageCode.ChatStorageUnavailable));
             }
@@ -229,7 +229,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(false, string.Empty, bannedUser);
+                viewModel.ProcessLoginResult(false, string.Empty, bannedUser);
 
                 Assert.That(viewModel.AccountBanFeedbackText, Is.EqualTo(FormattedBanMessage));
             }
@@ -254,7 +254,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(false, string.Empty, bannedUser);
+                viewModel.ProcessLoginResult(false, string.Empty, bannedUser);
 
                 Assert.That(viewModel.AccountBanFeedbackText, Is.EqualTo(FormattedBanMessage));
             }
@@ -271,13 +271,13 @@ namespace Client.ViewModel.Tests.AccountCredentials
                 AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>())
                 .Returns(Task.FromResult(notice));
-            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
+            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
                 viewModel.Email = ValidEmail;
 
-                viewModel.LoginResult(false, EmailVerificationRequiredReason, null);
+                viewModel.ProcessLoginResult(false, EmailVerificationRequiredReason, null);
 
                 Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedVerifiedKey));
             }
@@ -294,13 +294,13 @@ namespace Client.ViewModel.Tests.AccountCredentials
                 AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>())
                 .Returns(Task.FromResult(notice));
-            _credentialDialogs.VerifyRegistration(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
+            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
                 viewModel.Email = ValidEmail;
 
-                viewModel.LoginResult(false, EmailVerificationRequiredReason, null);
+                viewModel.ProcessLoginResult(false, EmailVerificationRequiredReason, null);
 
                 Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedPendingKey));
             }
@@ -322,7 +322,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.Email = ValidEmail;
 
-                viewModel.LoginResult(false, EmailVerificationRequiredReason, null);
+                viewModel.ProcessLoginResult(false, EmailVerificationRequiredReason, null);
 
                 Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedRateLimitedKey));
             }
@@ -386,7 +386,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         {
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(true, string.Empty, null);
+                viewModel.ProcessLoginResult(true, string.Empty, null);
 
                 Assert.That(_navigatedViewId, Is.EqualTo(ZeroValue));
             }
@@ -403,7 +403,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             incompleteUser.AccountSessionToken = sessionToken;
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(true, string.Empty, incompleteUser);
+                viewModel.ProcessLoginResult(true, string.Empty, incompleteUser);
 
                 Assert.That(_storedSession, Is.Null);
             }
@@ -415,7 +415,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         {
             using (LoginViewModel viewModel = CreateViewModel())
             {
-                viewModel.LoginResult(true, string.Empty, null);
+                viewModel.ProcessLoginResult(true, string.Empty, null);
 
                 Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo("Credential_LoginResponseInvalid"));
             }
@@ -441,15 +441,15 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
         private LoginViewModel CreateViewModel()
         {
-            ViewModelUiServices uiServices = new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            ViewModelUiContext uiServices = new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
                 UserSession = _userSession
             };
-            LoginViewModelDependencies dependencies = new LoginViewModelDependencies
+            LoginViewModelDependencyContext dependencies = new LoginViewModelDependencyContext
             {
                 UiServices = uiServices,
                 ChatModerationPresenter = _chatModerationPresenter,
-                AccountCredentials = new AccountCredentialUiServices
+                AccountCredentials = new AccountCredentialUiContext
                 {
                     Client = _credentialClient,
                     Dialogs = _credentialDialogs,

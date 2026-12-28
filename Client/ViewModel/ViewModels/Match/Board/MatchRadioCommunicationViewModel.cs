@@ -89,7 +89,7 @@ namespace ViewModel.ViewModels
             get => _isCommunicationModeActive;
             set
             {
-                if (SetProperty(ref _isCommunicationModeActive, value))
+                if (IsPropertyUpdated(ref _isCommunicationModeActive, value))
                 {
                     RefreshCommunicationHighlights();
                     _onFeedbackChanged();
@@ -102,7 +102,7 @@ namespace ViewModel.ViewModels
             get => _selectedRadioCard;
             set
             {
-                if (SetProperty(ref _selectedRadioCard, value))
+                if (IsPropertyUpdated(ref _selectedRadioCard, value))
                 {
                     RefreshRadioMarkerChoices();
                 }

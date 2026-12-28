@@ -27,7 +27,7 @@ namespace ViewModel.ViewModels
         private readonly ILoggerService _logger;
         private string _gameCode;
 
-        public EnterGameCodeViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
+        public EnterGameCodeViewModel(ViewModelUiContext uiServices, ILobbySession lobbySession)
         {
             _dialogService = uiServices.DialogService;
             _lobbySession = lobbySession;

@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Model.PlayerProfileService;
 using Model.Services;
 using Model.Session;
+using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Models;
 using ViewModel.Services;
@@ -15,6 +16,7 @@ namespace ViewModel.ViewModels
     {
         private const string ProfileAccountDeletedKey = "Profile_Error_AccountDeleted";
         private const string FeedbackKeyPrefix = "Profile_Error_";
+        private const string ProfileNotFoundKey = "Profile_Error_ProfileNotFound";
         private const string ProfileNotLoadedKey = "Profile_Status_NotLoaded";
         private const string ProfileGuestHasNoPublicProfileKey = "Profile_Message_GuestHasNoPublicProfile";
         private const string ProfileLoadingKey = "Profile_Status_Loading";
@@ -78,11 +80,18 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public void ObserveAccountAvailability(IFriendshipSession session)
+        /// <summary>Clears the open profile when its account is deleted and refreshes it periodically.</summary>
+        /// <param name="session">Social session that announces deleted accounts.</param>
+        /// <param name="logger">Structured logger for recording deferred refreshes.</param>
+        public void ObserveAccountAvailability(IFriendshipSession session, ILoggerService logger)
         {
             _accountAvailability?.Dispose();
-            _accountAvailability = new AccountAvailabilitySubscription(session, OnAccountDeleted,
-                LoadPublicProfileAsync);
+            _accountAvailability = new AccountAvailabilitySubscription(session,
+                new AccountAvailabilityHandlerContext
+                {
+                    InvalidateAccount = OnAccountDeleted,
+                    RefreshAsync = LoadPublicProfileAsync
+                }, logger);
             int accountUserId = ProfileDetails?.ProfileOwnerUserId ?? _profileLookup?.ProfileOwnerUserId ?? 0;
             if (_accountAvailability.IsAccountDeleted(accountUserId))
             {
@@ -113,7 +122,7 @@ namespace ViewModel.ViewModels
             {
                 ClearProfile();
                 FeedbackResourceKey = _profileLookup == null
-                    ? FeedbackKeyPrefix + "ProfileNotFound"
+                    ? ProfileNotFoundKey
                     : ProfileGuestHasNoPublicProfileKey;
             }
             else if (CanReloadProfile())
@@ -165,7 +174,7 @@ namespace ViewModel.ViewModels
 
         private static string ResolveTransportFeedbackKey(PlayerProfileTransportErrorKind transportErrorKind)
         {
-            string feedbackKey = null;
+            string feedbackKey;
             switch (transportErrorKind)
             {
                 case PlayerProfileTransportErrorKind.ConnectionFailed:
@@ -176,6 +185,9 @@ namespace ViewModel.ViewModels
                     break;
                 case PlayerProfileTransportErrorKind.ClientConfigurationInvalid:
                     feedbackKey = ProfileClientConfigurationInvalidKey;
+                    break;
+                default:
+                    feedbackKey = null;
                     break;
             }
 

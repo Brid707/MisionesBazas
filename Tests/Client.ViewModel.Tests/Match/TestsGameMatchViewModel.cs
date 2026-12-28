@@ -462,7 +462,7 @@ namespace Client.ViewModel.Tests.Match
 
         private GameMatchViewModel CreateViewModel()
         {
-            ViewModelUiServices uiServices = new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            ViewModelUiContext uiServices = new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
                 UserSession = _userSession
             };

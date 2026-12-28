@@ -54,7 +54,7 @@ namespace ViewModel.ViewModels
         /// <param name="uiServices">Grouped navigation, dialog, session and logging services.</param>
         /// <param name="friendshipSession">Active social session providing friendship channels.</param>
         /// <param name="lobbySession">Active lobby session used when dispatching match invitations.</param>
-        public FriendsViewModel(ViewModelUiServices uiServices, IFriendshipSession friendshipSession,
+        public FriendsViewModel(ViewModelUiContext uiServices, IFriendshipSession friendshipSession,
             ILobbySession lobbySession)
         {
             _navigationService = uiServices.NavigationService;
@@ -69,8 +69,12 @@ namespace ViewModel.ViewModels
             _allFriends = new List<FriendItemViewModel>();
             Friends = new ObservableCollection<FriendItemViewModel>();
             GameInvitations = new ObservableCollection<GameInvitationItemViewModel>();
-            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
-                InitializeSocialStateAsync);
+            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession,
+                new AccountAvailabilityHandlerContext
+                {
+                    InvalidateAccount = RemoveDeletedAccount,
+                    RefreshAsync = InitializeSocialStateAsync
+                }, _logger);
             _isInLobby = false;
             _isFilteringOnlineOnly = false;
 
@@ -88,17 +92,10 @@ namespace ViewModel.ViewModels
             _ = InitializeSocialStateAsync();
         }
 
-        /// <summary>Gets the shared profile-opening actions for this screen.</summary>
-        public PlayerProfileCommands PlayerProfiles { get; }
+        public PlayerProfileCommandGroup PlayerProfiles { get; }
 
-        /// <summary>
-        /// Gets the observable collection of friends currently displayed in the sidebar.
-        /// </summary>
         public ObservableCollection<FriendItemViewModel> Friends { get; }
 
-        /// <summary>
-        /// Gets the observable collection of incoming match invitations displayed in the sidebar.
-        /// </summary>
         public ObservableCollection<GameInvitationItemViewModel> GameInvitations { get; }
 
         /// <summary>
@@ -110,14 +107,8 @@ namespace ViewModel.ViewModels
             set => SetProperty(ref _isInLobby, value);
         }
 
-        /// <summary>
-        /// Gets the command that displays the pending and incoming friend requests dialog.
-        /// </summary>
         public ICommand OpenManageFriendRequestsCommand { get; }
 
-        /// <summary>
-        /// Gets the command that navigates to the page for dispatching new friend requests.
-        /// </summary>
         public ICommand AddFriendCommand { get; }
 
         /// <summary>
@@ -125,34 +116,19 @@ namespace ViewModel.ViewModels
         /// </summary>
         public ICommand ViewProfileCommand => PlayerProfiles.OpenByUserIdCommand;
 
-        /// <summary>
-        /// Gets the command that removes a friendship connection.
-        /// </summary>
         public ICommand DeleteFriendCommand { get; }
 
-        /// <summary>
-        /// Gets the command that invites a friend to join the current lobby match.
-        /// </summary>
         public ICommand InviteFriendCommand { get; }
 
-        /// <summary>
-        /// Gets the command that accepts an incoming match invitation and joins the lobby.
-        /// </summary>
         public ICommand AcceptGameInvitationCommand { get; }
 
-        /// <summary>
-        /// Gets the command that dismisses an incoming match invitation.
-        /// </summary>
         public ICommand RejectGameInvitationCommand { get; }
 
-        /// <summary>
-        /// Gets the command that filters or refreshes the friends list.
-        /// </summary>
         public ICommand FilterFriendsCommand { get; }
 
         private async Task InitializeSocialStateAsync()
         {
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (IsValidUserId(currentUserId))
             {
@@ -163,7 +139,7 @@ namespace ViewModel.ViewModels
 
         private async Task LoadFriendsListAsync()
         {
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (IsValidUserId(currentUserId))
             {
@@ -184,9 +160,7 @@ namespace ViewModel.ViewModels
                 {
                     if (friend != null && !_accountAvailability.IsAccountDeleted(friend.UserId))
                     {
-                        FriendItemViewModel item = new FriendItemViewModel(
-                            friend.UserId,
-                            friend.Username,
+                        FriendItemViewModel item = new FriendItemViewModel(friend.UserId, friend.Username,
                             friend.IsOnline);
                         _allFriends.Add(item);
                     }
@@ -318,7 +292,7 @@ namespace ViewModel.ViewModels
             GameInvitation gameInvitation = e.Invitation;
             if (gameInvitation != null)
             {
-                GameInvitationItemViewModel invitationItem = new GameInvitationItemViewModel(new GameInvitationDetails
+                GameInvitationItemViewModel invitationItem = new GameInvitationItemViewModel(new GameInvitationDetail
                 {
                     SenderUserId = gameInvitation.SenderUserId,
                     SenderUsername = gameInvitation.SenderUsername,
@@ -423,7 +397,7 @@ namespace ViewModel.ViewModels
         private async Task ExecuteDeleteFriendAsync(object parameter)
         {
             FriendItemViewModel targetFriend = parameter as FriendItemViewModel;
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (targetFriend != null && IsValidUserId(currentUserId))
             {
@@ -451,7 +425,7 @@ namespace ViewModel.ViewModels
         private async Task ExecuteInviteFriendAsync(object parameter)
         {
             FriendItemViewModel targetFriend = parameter as FriendItemViewModel;
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
             Model.GameServices.Lobby activeLobby = _lobbySession.CurrentLobby;
             bool canSendInvitation = targetFriend != null && IsValidUserId(currentUserId)
                 && _lobbySession.HasActiveLobby && activeLobby != null;
@@ -544,18 +518,6 @@ namespace ViewModel.ViewModels
             client.FriendRemoved -= OnServerFriendRemoved;
             client.GameInvitationReceived -= OnServerGameInvitationReceived;
             _friendshipSession.FriendsListChanged -= OnSessionFriendsListChanged;
-        }
-
-        private int GetAuthenticatedUserId()
-        {
-            int userId = 0;
-
-            if (_userSession.IsAuthenticated && _userSession.CurrentUser != null)
-            {
-                userId = _userSession.CurrentUser.IdUser;
-            }
-
-            return userId;
         }
 
         private bool IsValidUserId(int userId)

@@ -31,7 +31,7 @@ namespace ViewModel.ViewModels
         private string _username;
         private string _email;
         private readonly IUserSession _userSession;
-        private readonly AccountCredentialUiServices _accountCredentials;
+        private readonly AccountCredentialUiContext _accountCredentials;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ProfileViewModel"/> class.
@@ -40,7 +40,7 @@ namespace ViewModel.ViewModels
         /// <param name="profileImagePicker">Selects the local file through a presentation adapter.</param>
         /// <param name="profileInteractions">Provides profile image and account data adapters.</param>
         public ProfileViewModel(ViewModelNavigationLogging navigationLogging, IProfileImagePicker profileImagePicker,
-            ProfileInteractionDependencies profileInteractions)
+            ProfileInteractionDependencyContext profileInteractions)
         {
             _navigationService = navigationLogging.NavigationService;
             _userSession = navigationLogging.UserSession;
@@ -78,9 +78,6 @@ namespace ViewModel.ViewModels
             set => SetProperty(ref _email, value);
         }
 
-        /// <summary>
-        /// Gets the command that navigates back from the profile view.
-        /// </summary>
         public ICommand CloseCommand { get; }
 
         public ProfileBiographyViewModel BiographyEditor { get; }
@@ -125,8 +122,7 @@ namespace ViewModel.ViewModels
         {
             if (ProfileImage == null)
             {
-                ProfileImage = new ProfileImageViewModel(_userSession.CurrentUser?.IdUser ?? 0,
-                    _profileImageCache);
+                ProfileImage = new ProfileImageViewModel(_userSession.CurrentUser?.IdUser ?? 0, _profileImageCache);
             }
         }
 
@@ -144,7 +140,7 @@ namespace ViewModel.ViewModels
 
         private void ChangeOwnPassword()
         {
-            if (CanChangeOwnPassword() && _accountCredentials.Dialogs.ChangeOwnPassword())
+            if (CanChangeOwnPassword() && _accountCredentials.Dialogs.IsSignInRequiredAfterPasswordChange())
             {
                 _userSession.ClearSession();
                 _navigationService.NavigateTo(ViewId.LoginPage);

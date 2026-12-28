@@ -6,7 +6,7 @@ namespace ViewModel.ViewModels
     /// <summary>Confirms registration email ownership without granting a password-reset permission.</summary>
     public sealed class EmailVerificationViewModel : EmailChallengeViewModel
     {
-        public EmailVerificationViewModel(AccountCredentialUiServices services,
+        public EmailVerificationViewModel(AccountCredentialUiContext services,
             AccountEmailChallengeContext context) : base(services, context)
         {
         }

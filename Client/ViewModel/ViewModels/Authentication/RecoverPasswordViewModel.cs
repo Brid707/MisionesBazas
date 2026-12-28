@@ -7,18 +7,19 @@ namespace ViewModel.ViewModels
     public sealed class RecoverPasswordViewModel : EmailChallengeViewModel
     {
         private readonly IAccountCredentialDialogs _dialogs;
-        public RecoverPasswordViewModel(AccountCredentialUiServices services, AccountEmailChallengeContext context)
+
+        public RecoverPasswordViewModel(AccountCredentialUiContext services, AccountEmailChallengeContext context)
             : base(services, context)
         {
             _dialogs = services.Dialogs;
-            RecoveryAuthorized += OpenResetDialog;
+            RecoveryAuthorized += OnRecoveryAuthorized;
         }
 
-        private void OpenResetDialog(string authorizationToken)
+        private void OnRecoveryAuthorized(object sender, RecoveryAuthorizedEventArgs e)
         {
-            if (_dialogs.ResetPassword(authorizationToken))
+            if (_dialogs.IsSignInRequiredAfterReset(e.AuthorizationToken))
             {
-                RequestDialogClose();
+                OnCloseRequested();
             }
         }
     }

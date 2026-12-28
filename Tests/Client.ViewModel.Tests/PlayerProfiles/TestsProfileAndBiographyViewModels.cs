@@ -218,7 +218,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         [Test]
         public void ChangeOwnPasswordCommand_DialogConfirmed_ClearsSessionAndNavigatesToLogin()
         {
-            _credentialDialogs.ChangeOwnPassword().Returns(true);
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(true);
             bool hasClearedSession = false;
             int navigatedViewId = ZeroValue;
             _userSession.When(session => session.ClearSession()).Do(_ => hasClearedSession = true);
@@ -336,11 +336,11 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             {
                 UserSession = _userSession
             };
-            ProfileInteractionDependencies interactions = new ProfileInteractionDependencies
+            ProfileInteractionDependencyContext interactions = new ProfileInteractionDependencyContext
             {
                 PlayerProfileClient = _profileClient,
                 ProfileImages = _profileImageCache,
-                AccountCredentials = new AccountCredentialUiServices { Dialogs = _credentialDialogs }
+                AccountCredentials = new AccountCredentialUiContext { Dialogs = _credentialDialogs }
             };
             return new ProfileViewModel(navigationLogging, _profileImagePicker, interactions);
         }

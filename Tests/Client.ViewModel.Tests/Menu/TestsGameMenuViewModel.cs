@@ -26,6 +26,7 @@ namespace Client.ViewModel.Tests.Menu
         private IDialogService _dialogService;
         private ILoggerService _logger;
         private IUserSession _userSession;
+        private INetworkConnectivityMonitor _networkMonitor;
         private ILobbySession _lobbySession;
         private IFriendshipSession _friendshipSession;
         private IFriendshipClient _friendshipClient;
@@ -42,6 +43,8 @@ namespace Client.ViewModel.Tests.Menu
             _dialogService = Substitute.For<IDialogService>();
             _logger = Substitute.For<ILoggerService>();
             _userSession = Substitute.For<IUserSession>();
+            _networkMonitor = Substitute.For<INetworkConnectivityMonitor>();
+            _networkMonitor.IsNetworkAvailable.Returns(true);
             _userSession.EnsureActiveUserId().Returns(RegisteredUserId);
             _userSession.CurrentUser.Returns(new UserSessionData
             {
@@ -90,6 +93,42 @@ namespace Client.ViewModel.Tests.Menu
             using (GameMenuViewModel viewModel = CreateViewModel())
             {
                 Assert.That(_warningLogCalls, Is.EqualTo(SingleCount));
+            }
+        }
+
+        [Test]
+        public void Constructor_NetworkUnavailable_DisablesOnlineActions()
+        {
+            _networkMonitor.IsNetworkAvailable.Returns(false);
+
+            using (GameMenuViewModel viewModel = CreateViewModel())
+            {
+                Assert.That(viewModel.CreateRoomCommand.CanExecute(null), Is.False);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NetworkAvailabilityChanged_ActiveMenu_UpdatesOfflineState(bool isAvailable)
+        {
+            using (GameMenuViewModel viewModel = CreateViewModel())
+            {
+                RaiseNetworkAvailability(isAvailable);
+
+                Assert.That(viewModel.IsOffline, Is.EqualTo(!isAvailable));
+            }
+        }
+
+        [Test]
+        public void NetworkAvailabilityChanged_DeactivatedMenu_KeepsPreviousState()
+        {
+            using (GameMenuViewModel viewModel = CreateViewModel())
+            {
+                viewModel.Deactivate();
+
+                RaiseNetworkAvailability(false);
+
+                Assert.That(viewModel.IsOffline, Is.False);
             }
         }
 
@@ -205,11 +244,18 @@ namespace Client.ViewModel.Tests.Menu
             }
         }
 
+        private void RaiseNetworkAvailability(bool isAvailable)
+        {
+            _networkMonitor.NetworkAvailabilityChanged += Raise.Event<EventHandler<bool>>(_networkMonitor,
+                isAvailable);
+        }
+
         private GameMenuViewModel CreateViewModel()
         {
-            ViewModelUiServices uiServices = new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            ViewModelUiContext uiServices = new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
-                UserSession = _userSession
+                UserSession = _userSession,
+                NetworkMonitor = _networkMonitor
             };
 
             return new GameMenuViewModel(uiServices, _lobbySession, _friendshipSession);

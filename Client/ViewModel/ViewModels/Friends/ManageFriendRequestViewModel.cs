@@ -39,43 +39,27 @@ namespace ViewModel.ViewModels
         private readonly SynchronizationContext _uiSyncContext;
         private bool _hasPendingRequests;
 
-        /// <summary>Initializes social actions and profile navigation from the shared UI dependencies.</summary>
-        public ManageFriendRequestViewModel(IFriendshipSession friendshipSession, ViewModelUiServices uiServices)
-            : this(friendshipSession, uiServices.DialogService, uiServices.Logger)
-        {
-            _userSession = uiServices.UserSession;
-            PlayerProfiles = uiServices.PlayerProfiles;
-        }
-
         /// <summary>
-        /// Initializes a new instance without an optional dialog service.
+        /// Initializes a new instance of the <see cref="ManageFriendRequestViewModel"/> class.
         /// </summary>
         /// <param name="friendshipSession">Active social session providing friend request services.</param>
-        /// <param name="logger">Structured logger for recording social operation failures.</param>
-        public ManageFriendRequestViewModel(IFriendshipSession friendshipSession, ILoggerService logger)
-            : this(friendshipSession, null, logger)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of <see cref="ManageFriendRequestViewModel"/> with explicit dependencies.
-        /// </summary>
-        /// <param name="friendshipSession">Active social session providing friend request services.</param>
-        /// <param name="dialogService">Optional dialog service for displaying error alerts.</param>
-        /// <param name="logger">Structured logger for recording social operation failures.</param>
-        public ManageFriendRequestViewModel(
-            IFriendshipSession friendshipSession,
-            IDialogService dialogService,
-            ILoggerService logger)
+        /// <param name="uiServices">Grouped dialog, session, profile and logging services.</param>
+        public ManageFriendRequestViewModel(IFriendshipSession friendshipSession, ViewModelUiContext uiServices)
         {
             _friendshipSession = friendshipSession;
-            _dialogService = dialogService;
-            _logger = logger;
+            _dialogService = uiServices.DialogService;
+            _logger = uiServices.Logger;
+            _userSession = uiServices.UserSession;
+            PlayerProfiles = uiServices.PlayerProfiles;
             _uiSyncContext = SynchronizationContext.Current;
 
             PendingRequests = new ObservableCollection<FriendRequestItemViewModel>();
-            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession, RemoveDeletedAccount,
-                LoadPendingRequestsAsync);
+            _accountAvailability = new AccountAvailabilitySubscription(friendshipSession,
+                new AccountAvailabilityHandlerContext
+                {
+                    InvalidateAccount = RemoveDeletedAccount,
+                    RefreshAsync = LoadPendingRequestsAsync
+                }, _logger);
             _hasPendingRequests = false;
 
             CloseCommand = new RelayCommand(ExecuteClose);
@@ -88,29 +72,24 @@ namespace ViewModel.ViewModels
             _ = LoadPendingRequestsAsync();
         }
 
-        /// <summary>Gets the shared profile-opening actions for this screen.</summary>
-        public PlayerProfileCommands PlayerProfiles { get; } =
-            new PlayerProfileCommands(new ViewModel.Models.PlayerProfileCommandDependencies());
+        public PlayerProfileCommandGroup PlayerProfiles { get; }
 
         /// <summary>
         /// Occurs when the dialog window requests to close.
         /// </summary>
-        public event EventHandler RequestClose;
+        public event EventHandler CloseRequested;
 
-        /// <summary>
-        /// Gets the observable collection of pending incoming friend requests.
-        /// </summary>
         public ObservableCollection<FriendRequestItemViewModel> PendingRequests { get; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether there are pending friend requests to display.
+        /// Gets a value indicating whether there are pending friend requests to display.
         /// </summary>
         public bool HasPendingRequests
         {
             get => _hasPendingRequests;
-            set
+            private set
             {
-                if (SetProperty(ref _hasPendingRequests, value))
+                if (IsPropertyUpdated(ref _hasPendingRequests, value))
                 {
                     OnPropertyChanged(nameof(HasNoPendingRequests));
                 }
@@ -122,29 +101,17 @@ namespace ViewModel.ViewModels
         /// </summary>
         public bool HasNoPendingRequests => !_hasPendingRequests;
 
-        /// <summary>
-        /// Gets the command that dismisses the friend request management dialog.
-        /// </summary>
         public ICommand CloseCommand { get; }
 
-        /// <summary>
-        /// Gets the command that accepts an incoming friend request.
-        /// </summary>
         public ICommand AcceptRequestCommand { get; }
 
-        /// <summary>
-        /// Gets the command that rejects an incoming friend request.
-        /// </summary>
         public ICommand RejectRequestCommand { get; }
 
-        /// <summary>
-        /// Gets the command that reloads pending friend requests from the backend.
-        /// </summary>
         public ICommand LoadRequestsCommand { get; }
 
         private async Task LoadPendingRequestsAsync()
         {
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (currentUserId > 0)
             {
@@ -171,7 +138,7 @@ namespace ViewModel.ViewModels
                     if (request != null && !_accountAvailability.IsAccountDeleted(request.SenderUserId) &&
                         !_accountAvailability.IsAccountDeleted(request.ReceiverUserId))
                     {
-                        FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
+                        FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetail
                         {
                             SenderUserId = request.SenderUserId,
                             SenderUsername = request.SenderUsername,
@@ -192,7 +159,7 @@ namespace ViewModel.ViewModels
             Model.IFriendShipService.FriendRequest incomingRequest = e.FriendRequest;
             if (incomingRequest != null)
             {
-                FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetails
+                FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetail
                 {
                     SenderUserId = incomingRequest.SenderUserId,
                     SenderUsername = incomingRequest.SenderUsername,
@@ -242,21 +209,21 @@ namespace ViewModel.ViewModels
         private void ExecuteClose()
         {
             _socialClient.FriendRequestReceived -= OnServerFriendRequestReceived;
-            RequestClose?.Invoke(this, EventArgs.Empty);
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private async Task ExecuteAcceptRequestAsync(object parameter)
         {
             FriendRequestItemViewModel requestItem = parameter as FriendRequestItemViewModel;
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (requestItem != null && currentUserId > 0)
             {
-                OperationResult result = await _friendshipSession.RequestClient.AcceptFriendRequestAsync(
-                    currentUserId,
+                OperationResult result = await _friendshipSession.RequestClient.AcceptFriendRequestAsync(currentUserId,
                     requestItem.SenderUserId);
 
-                if (TryApplyRequestDecisionResult(result, requestItem, OperationAcceptRequest))
+                ApplyRequestDecision(result, requestItem, OperationAcceptRequest);
+                if (result?.IsSuccess == true)
                 {
                     _friendshipSession.NotifyFriendsListChanged();
                 }
@@ -266,24 +233,20 @@ namespace ViewModel.ViewModels
         private async Task ExecuteRejectRequestAsync(object parameter)
         {
             FriendRequestItemViewModel requestItem = parameter as FriendRequestItemViewModel;
-            int currentUserId = GetAuthenticatedUserId();
+            int currentUserId = _userSession.GetAuthenticatedUserId();
 
             if (requestItem != null && currentUserId > 0)
             {
                 OperationResult result = await _friendshipSession.RequestClient.RejectFriendRequestAsync(currentUserId,
                     requestItem.SenderUserId);
 
-                TryApplyRequestDecisionResult(result, requestItem, OperationRejectRequest);
+                ApplyRequestDecision(result, requestItem, OperationRejectRequest);
             }
         }
 
-        private bool TryApplyRequestDecisionResult(
-            OperationResult result,
-            FriendRequestItemViewModel requestItem,
+        private void ApplyRequestDecision(OperationResult result, FriendRequestItemViewModel requestItem,
             string operationName)
         {
-            bool isDecisionApplied = false;
-
             if (result == null)
             {
                 _logger.Error(LogFriendRequestDecisionUnavailable, operationName, requestItem.SenderUserId);
@@ -293,7 +256,6 @@ namespace ViewModel.ViewModels
             {
                 PendingRequests.Remove(requestItem);
                 HasPendingRequests = PendingRequests.Count > 0;
-                isDecisionApplied = true;
             }
             else
             {
@@ -301,8 +263,6 @@ namespace ViewModel.ViewModels
                     requestItem.SenderUserId, result.ErrorCode);
                 _dialogService?.ShowWarning(MessageCode.UnexpectedError);
             }
-
-            return isDecisionApplied;
         }
 
         private void RemoveDeletedAccount(int accountUserId)
@@ -319,18 +279,6 @@ namespace ViewModel.ViewModels
         {
             _accountAvailability.Dispose();
             _socialClient.FriendRequestReceived -= OnServerFriendRequestReceived;
-        }
-
-        private int GetAuthenticatedUserId()
-        {
-            int userId = 0;
-
-            if (_userSession.IsAuthenticated && _userSession.CurrentUser != null)
-            {
-                userId = _userSession.CurrentUser.IdUser;
-            }
-
-            return userId;
         }
     }
 }

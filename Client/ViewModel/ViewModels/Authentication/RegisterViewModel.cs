@@ -14,16 +14,17 @@ namespace ViewModel.ViewModels
     /// login.</summary>
     public sealed class RegisterViewModel : ViewModelBase, System.IDisposable
     {
-        private readonly ViewModelUiServices _uiServices;
-        private readonly AccountCredentialUiServices _credentials;
+        private readonly ViewModelUiContext _uiServices;
+        private readonly AccountCredentialUiContext _credentials;
         private string _email;
         private string _username;
         private string _password;
         private string _passwordConfirm;
         private bool _isLoading;
         private bool _isDisposed;
-        private string _feedbackResourceKey = "Credential_RegistrationInstructions";
-        public RegisterViewModel(ViewModelUiServices uiServices, AccountCredentialUiServices credentials)
+        private string _feedbackResourceKey = AccountCredentialFeedback.RegistrationInstructionsKey;
+
+        public RegisterViewModel(ViewModelUiContext uiServices, AccountCredentialUiContext credentials)
         {
             _uiServices = uiServices;
             _credentials = credentials;
@@ -81,9 +82,14 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public string FeedbackResourceKey { get => _feedbackResourceKey; private set => SetProperty(
-            ref _feedbackResourceKey, value); }
+        public string FeedbackResourceKey
+        {
+            get => _feedbackResourceKey;
+            private set => SetProperty(ref _feedbackResourceKey, value);
+        }
+
         public ICommand BackCommand { get; }
+
         public ICommand SubmitCommand { get; }
 
         private void RefreshCommands()
@@ -130,8 +136,8 @@ namespace ViewModel.ViewModels
                     });
                 if (!_isDisposed)
                 {
-                    FeedbackResourceKey = "Credential_" + notice.Status;
-                    if (notice.Status == "ChallengeIssued")
+                    FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
+                    if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
                     {
                         ShowVerification(notice, email);
                     }
@@ -154,7 +160,7 @@ namespace ViewModel.ViewModels
 
         private void ShowVerification(AccountCredentialNotice notice, string email)
         {
-            if (_credentials.Dialogs.VerifyRegistration(new AccountEmailChallengeContext(notice, email, true)))
+            if (_credentials.Dialogs.IsRegistrationVerified(new AccountEmailChallengeContext(notice, email, true)))
             {
                 _uiServices.NavigationService.NavigateTo(ViewId.LoginPage);
             }

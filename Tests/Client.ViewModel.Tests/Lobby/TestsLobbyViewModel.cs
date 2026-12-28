@@ -44,6 +44,7 @@ namespace Client.ViewModel.Tests.LobbyRooms
         private IDialogService _dialogService;
         private ILoggerService _logger;
         private IUserSession _userSession;
+        private INetworkConnectivityMonitor _networkMonitor;
         private ILobbySession _lobbySession;
         private ILobbyClient _lobbyClient;
         private IChatModerationPresenter _moderationPresenter;
@@ -55,6 +56,8 @@ namespace Client.ViewModel.Tests.LobbyRooms
             _dialogService = Substitute.For<IDialogService>();
             _logger = Substitute.For<ILoggerService>();
             _userSession = Substitute.For<IUserSession>();
+            _networkMonitor = Substitute.For<INetworkConnectivityMonitor>();
+            _networkMonitor.IsNetworkAvailable.Returns(true);
             _userSession.EnsureActiveUserId().Returns(HostUserId);
             _lobbyClient = Substitute.For<ILobbyClient>();
             _lobbySession = Substitute.For<ILobbySession>();
@@ -317,11 +320,34 @@ namespace Client.ViewModel.Tests.LobbyRooms
             Assert.That(navigatedViewId == ViewId.Profile && shownDialogId == ViewId.GameSettingsDialog, Is.True);
         }
 
+        [Test]
+        public void Constructor_NetworkUnavailable_ReportsConnectionFailure()
+        {
+            _networkMonitor.IsNetworkAvailable.Returns(false);
+
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            Assert.That(viewModel.HasLobbyConnectionFailure, Is.True);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NetworkAvailabilityChanged_ActiveLobby_ReportsFailureOnlyWhenLost(bool isAvailable)
+        {
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            _networkMonitor.NetworkAvailabilityChanged += Raise.Event<System.EventHandler<bool>>(_networkMonitor,
+                isAvailable);
+
+            Assert.That(viewModel.HasLobbyConnectionFailure, Is.EqualTo(!isAvailable));
+        }
+
         private LobbyViewModel CreateViewModel()
         {
-            ViewModelUiServices uiServices = new ViewModelUiServices(_navigationService, _dialogService, _logger)
+            ViewModelUiContext uiServices = new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
-                UserSession = _userSession
+                UserSession = _userSession,
+                NetworkMonitor = _networkMonitor
             };
             return new LobbyViewModel(uiServices, _lobbySession, _moderationPresenter);
         }

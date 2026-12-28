@@ -22,7 +22,7 @@ namespace Client.ViewModel.Tests
         private IPlayerProfileClient _profileClient;
         private IPlayerProfileNavigation _navigation;
         private IUserSession _userSession;
-        private PlayerProfileCommands _commands;
+        private PlayerProfileCommandGroup _commands;
 
         [SetUp]
         public void SetUp()
@@ -37,7 +37,7 @@ namespace Client.ViewModel.Tests
                 AccountSessionToken = "fixture-session"
             });
             _userSession.IsAuthenticated.Returns(true);
-            _commands = new PlayerProfileCommands(new PlayerProfileCommandDependencies
+            _commands = new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
             {
                 DialogService = _dialogs,
                 ProfileClient = _profileClient,
@@ -257,7 +257,7 @@ namespace Client.ViewModel.Tests
                 IsSuccess = false,
                 ErrorCode = 102
             }));
-            var services = new ViewModelUiServices(Substitute.For<INavigationService>(),
+            var services = new ViewModelUiContext(Substitute.For<INavigationService>(),
                 Substitute.For<IDialogService>(), Substitute.For<ILoggerService>())
             {
                 UserSession = _userSession,

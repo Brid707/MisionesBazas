@@ -57,7 +57,7 @@ namespace ViewModel.ViewModels
         private bool _isDisposed;
         private bool _isExitingMatch;
 
-        public GameMatchViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession)
+        public GameMatchViewModel(ViewModelUiContext uiServices, ILobbySession lobbySession)
         {
             _navigationService = uiServices.NavigationService;
             _dialogService = uiServices.DialogService;
@@ -85,7 +85,7 @@ namespace ViewModel.ViewModels
             get => _currentMissionNumber;
             set
             {
-                if (SetProperty(ref _currentMissionNumber, value))
+                if (IsPropertyUpdated(ref _currentMissionNumber, value))
                 {
                     OnPropertyChanged(nameof(MissionProgressDisplay));
                 }
@@ -97,7 +97,7 @@ namespace ViewModel.ViewModels
             get => _targetMissionCount;
             set
             {
-                if (SetProperty(ref _targetMissionCount, value))
+                if (IsPropertyUpdated(ref _targetMissionCount, value))
                 {
                     OnPropertyChanged(nameof(MissionProgressDisplay));
                 }
@@ -112,7 +112,7 @@ namespace ViewModel.ViewModels
             get => _currentTrickNumber;
             set
             {
-                if (SetProperty(ref _currentTrickNumber, value))
+                if (IsPropertyUpdated(ref _currentTrickNumber, value))
                 {
                     OnPropertyChanged(nameof(TrickProgressDisplay));
                 }
@@ -124,7 +124,7 @@ namespace ViewModel.ViewModels
             get => _totalTricksCount;
             set
             {
-                if (SetProperty(ref _totalTricksCount, value))
+                if (IsPropertyUpdated(ref _totalTricksCount, value))
                 {
                     OnPropertyChanged(nameof(TrickProgressDisplay));
                 }
@@ -139,7 +139,7 @@ namespace ViewModel.ViewModels
             get => _bottomPlayer;
             private set
             {
-                if (SetProperty(ref _bottomPlayer, value))
+                if (IsPropertyUpdated(ref _bottomPlayer, value))
                 {
                     OnPropertyChanged(nameof(HasBottomPlayer));
                 }
@@ -151,7 +151,7 @@ namespace ViewModel.ViewModels
             get => _leftPlayer;
             private set
             {
-                if (SetProperty(ref _leftPlayer, value))
+                if (IsPropertyUpdated(ref _leftPlayer, value))
                 {
                     OnPropertyChanged(nameof(HasLeftPlayer));
                 }
@@ -163,7 +163,7 @@ namespace ViewModel.ViewModels
             get => _topPlayer;
             private set
             {
-                if (SetProperty(ref _topPlayer, value))
+                if (IsPropertyUpdated(ref _topPlayer, value))
                 {
                     OnPropertyChanged(nameof(HasTopPlayer));
                 }
@@ -175,7 +175,7 @@ namespace ViewModel.ViewModels
             get => _rightPlayer;
             private set
             {
-                if (SetProperty(ref _rightPlayer, value))
+                if (IsPropertyUpdated(ref _rightPlayer, value))
                 {
                     OnPropertyChanged(nameof(HasRightPlayer));
                 }

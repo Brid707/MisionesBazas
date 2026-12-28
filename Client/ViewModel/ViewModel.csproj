@@ -46,7 +46,7 @@
   <ItemGroup>
     <Compile Include="Services\IAccountExitNavigation.cs" />
     <Compile Include="ViewModels\Profile\AccountDeletionViewModel.cs" />
-    <Compile Include="Models\Profile\AccountDeletionUiDependencies.cs" />
+    <Compile Include="Models\Profile\AccountDeletionUiDependencyContext.cs" />
     <Compile Include="Services\AccountAvailabilitySubscription.cs" />
     <Compile Include="ViewModels\Lobby\LobbyChatViewModel.cs" />
     <Compile Include="ViewModels\Lobby\LobbyChatMessageViewModel.cs" />
@@ -60,11 +60,14 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\DialogResultEventArgs.cs" />
     <Compile Include="Services\EmailSubmittedEventArgs.cs" />
+    <Compile Include="Services\RecoveryAuthorizedEventArgs.cs" />
+    <Compile Include="Services\AccountAvailabilityHandlerContext.cs" />
+    <Compile Include="Constants\AccountCredentialFeedback.cs" />
     <Compile Include="Services\IDialogService.cs" />
     <Compile Include="Services\ILanguageService.cs" />
     <Compile Include="Services\INavigationService.cs" />
-    <Compile Include="Models\Friends\FriendRequestDetails.cs" />
-    <Compile Include="Models\Lobby\GameInvitationDetails.cs" />
+    <Compile Include="Models\Friends\FriendRequestDetail.cs" />
+    <Compile Include="Models\Lobby\GameInvitationDetail.cs" />
     <Compile Include="Services\MatchBoardContext.cs" />
     <Compile Include="Services\MatchBoardSharedContext.cs" />
     <Compile Include="Services\MatchDepartureResolutionContext.cs" />
@@ -76,7 +79,7 @@
     <Compile Include="Services\MatchReconnectionContext.cs" />
     <Compile Include="Services\MatchSpecialPreparationContext.cs" />
     <Compile Include="Services\ViewModelNavigationLogging.cs" />
-    <Compile Include="Services\ViewModelUiServices.cs" />
+    <Compile Include="Services\ViewModelUiContext.cs" />
     <Compile Include="ViewModels\Authentication\ChangePasswordViewModel.cs" />
     <Compile Include="ViewModels\Menu\EnterGameCodeViewModel.cs" />
     <Compile Include="ViewModels\Authentication\ForgotPasswordViewModel.cs" />
@@ -93,10 +96,10 @@
     <Compile Include="ViewModels\Lobby\LobbyViewModel.cs" />
     <Compile Include="ViewModels\MainWindowViewModel.cs" />
     <Compile Include="ViewModels\Authentication\LoginViewModel.cs" />
-    <Compile Include="Models\Account\LoginViewModelDependencies.cs" />
+    <Compile Include="Models\Account\LoginViewModelDependencyContext.cs" />
     <Compile Include="Models\Profile\PublicPlayerProfilePresentation.cs" />
     <Compile Include="Models\Profile\PlayerProfilePresentation.cs" />
-    <Compile Include="Models\Profile\PlayerProfileCommandDependencies.cs" />
+    <Compile Include="Models\Profile\PlayerProfileCommandDependencyContext.cs" />
     <Compile Include="Models\Match\MissionObjectiveTokenKind.cs" />
     <Compile Include="ViewModels\Friends\ManageFriendRequestViewModel.cs" />
     <Compile Include="ViewModels\Profile\ProfileViewModel.cs" />
@@ -141,7 +144,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ViewModels\Profile\ProfileBiographyViewModel.cs" />
-    <Compile Include="Models\Profile\ProfileInteractionDependencies.cs" />
+    <Compile Include="Models\Profile\ProfileInteractionDependencyContext.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
@@ -180,12 +183,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Services\IPlayerProfileNavigation.cs" />
-    <Compile Include="ViewModels\Profile\PlayerProfileCommands.cs" />
+    <Compile Include="ViewModels\Profile\PlayerProfileCommandGroup.cs" />
     <Compile Include="ViewModels\Profile\PlayerProfileViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\Account\AccountEmailChallengeContext.cs" />
-    <Compile Include="Services\AccountCredentialUiServices.cs" />
+    <Compile Include="Services\AccountCredentialUiContext.cs" />
     <Compile Include="Services\IAccountCredentialDialogs.cs" />
     <Compile Include="ViewModels\Authentication\AccountPasswordEntryViewModel.cs" />
     <Compile Include="ViewModels\Authentication\EmailChallengeViewModel.cs" />

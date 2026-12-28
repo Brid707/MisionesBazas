@@ -16,8 +16,8 @@ namespace ViewModel.Services
             Logger = logger;
         }
 
-        public PlayerProfileCommands PlayerProfiles { get; set; } =
-            new PlayerProfileCommands(new PlayerProfileCommandDependencies());
+        public PlayerProfileCommandGroup PlayerProfiles { get; set; } =
+            new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext());
 
         public IUserSession UserSession { get; set; }
 

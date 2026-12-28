@@ -38,6 +38,7 @@ namespace ViewModel.ViewModels
         private readonly ILoggerService _logger;
         private readonly ILobbySession _lobbySession;
         private readonly ILobbyClient _lobbyClient;
+        private readonly INetworkConnectivityMonitor _networkMonitor;
         private readonly SynchronizationContext _uiSyncContext;
         private readonly int _currentUserId;
 
@@ -53,13 +54,14 @@ namespace ViewModel.ViewModels
         private string _currentLobbyHostUsername;
         private int _lastConfirmedHostUserId;
 
-        public LobbyViewModel(ViewModelUiServices uiServices, ILobbySession lobbySession,
+        public LobbyViewModel(ViewModelUiContext uiServices, ILobbySession lobbySession,
             IChatModerationPresenter chatModerationPresenter)
         {
             _navigationService = uiServices.NavigationService;
             PlayerProfiles = uiServices.PlayerProfiles;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
+            _networkMonitor = uiServices.NetworkMonitor;
             _lobbySession = lobbySession;
             _lobbyClient = lobbySession.Client;
             _uiSyncContext = SynchronizationContext.Current;
@@ -85,16 +87,16 @@ namespace ViewModel.ViewModels
             Chat = new LobbyChatViewModel(chatNavigationLogging, lobbySession, chatModerationPresenter);
             LoadInitialLobbyState();
             SubscribeToLobbyEvents();
-            NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+            _networkMonitor.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
 
-            if (!NetworkConnectivityMonitor.Current.IsNetworkAvailable)
+            if (!_networkMonitor.IsNetworkAvailable)
             {
-                DispatchToUiThread(MarkLobbyConnectionFailure);
+                DispatchToUiThread(_uiSyncContext, MarkLobbyConnectionFailure);
             }
         }
 
-        /// <summary>Gets the shared profile-opening actions for this screen.</summary>
-        public PlayerProfileCommands PlayerProfiles { get; }
+        public PlayerProfileCommandGroup PlayerProfiles { get; }
+
         public bool CanEditCurrentLobby => _lobbySession.CurrentLobby?.HostUserId == _currentUserId &&
             !_hasLobbyConnectionFailure;
 
@@ -182,7 +184,7 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _isDisposed = true;
-            NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+            _networkMonitor.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
             Players.CollectionChanged -= OnLobbyParticipantsChanged;
             UnsubscribeFromLobbyEvents();
             Chat.Dispose();
@@ -205,7 +207,7 @@ namespace ViewModel.ViewModels
 
         private void OnServerLobbyStateChanged(object sender, LobbyStateChangedEventArgs e)
         {
-            DispatchToUiThread(() => ApplyConfirmedLobbyState(e.ConfirmedLobby));
+            DispatchToUiThread(_uiSyncContext, () => ApplyConfirmedLobbyState(e.ConfirmedLobby));
         }
 
         private void ApplyConfirmedLobbyState(Lobby confirmedLobby)
@@ -246,13 +248,13 @@ namespace ViewModel.ViewModels
         {
             if (!isAvailable && !_isDisposed)
             {
-                DispatchToUiThread(MarkLobbyConnectionFailure);
+                DispatchToUiThread(_uiSyncContext, MarkLobbyConnectionFailure);
             }
         }
 
         private void OnLobbyConnectionFailed(object sender, ConnectionErrorEventArgs e)
         {
-            DispatchToUiThread(MarkLobbyConnectionFailure);
+            DispatchToUiThread(_uiSyncContext, MarkLobbyConnectionFailure);
         }
 
         private void MarkLobbyConnectionFailure()
@@ -262,7 +264,7 @@ namespace ViewModel.ViewModels
                 _isDisposed = true;
                 _logger.Error(LogLobbyConnectionFailure, _lobbyCode);
                 HasLobbyConnectionFailure = true;
-                NetworkConnectivityMonitor.Current.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+                _networkMonitor.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
                 UnsubscribeFromLobbyEvents();
                 _lobbySession.ClearLobby();
                 _dialogService.ShowError(MessageCode.LobbyConnectionLost);
@@ -302,7 +304,7 @@ namespace ViewModel.ViewModels
 
         private void OnServerGameStarted(object sender, GameStartedEventArgs e)
         {
-            DispatchToUiThread(HandleGameStarted);
+            DispatchToUiThread(_uiSyncContext, HandleGameStarted);
         }
 
         private void HandleGameStarted()
@@ -319,7 +321,7 @@ namespace ViewModel.ViewModels
         {
             if (e.ParticipantUserId == _currentUserId && e.DepartureReason == PlayerKickedReason)
             {
-                DispatchToUiThread(HandleCurrentPlayerKick);
+                DispatchToUiThread(_uiSyncContext, HandleCurrentPlayerKick);
             }
         }
 
@@ -352,13 +354,15 @@ namespace ViewModel.ViewModels
 
         private void OnServerLobbyDisbanded(object sender, LobbyDisbandedEventArgs e)
         {
-            DispatchToUiThread(() =>
-            {
-                _logger.Information(LogLobbyDisbanded, _lobbyCode, e.Reason);
-                UnsubscribeFromLobbyEvents();
-                _lobbySession.ClearLobby();
-                _navigationService.NavigateTo(ViewId.GameMenu);
-            });
+            DispatchToUiThread(_uiSyncContext, () => HandleLobbyDisbanded(e.Reason));
+        }
+
+        private void HandleLobbyDisbanded(string reason)
+        {
+            _logger.Information(LogLobbyDisbanded, _lobbyCode, reason);
+            UnsubscribeFromLobbyEvents();
+            _lobbySession.ClearLobby();
+            _navigationService.NavigateTo(ViewId.GameMenu);
         }
 
         private void AddOrUpdateParticipantItem(LobbyPlayer participant)
@@ -368,10 +372,8 @@ namespace ViewModel.ViewModels
 
             if (existing == null)
             {
-                LobbyPlayerItemViewModel newItem = new LobbyPlayerItemViewModel(
-                    participant.IdUser,
-                    participant.Username,
-                    participant.IsHost)
+                LobbyPlayerItemViewModel newItem = new LobbyPlayerItemViewModel(participant.IdUser,
+                    participant.Username, participant.IsHost)
                 {
                     CanBeKickedByCurrentHost = CanEditCurrentLobby && !isLocalPlayer && !participant.IsHost &&
                         _lobbySession.CurrentLobby?.Status == WaitingLobbyStatus,
@@ -450,18 +452,6 @@ namespace ViewModel.ViewModels
             NotifyAllCommandsCanExecuteChanged();
         }
 
-        private void DispatchToUiThread(Action uiAction)
-        {
-            if (_uiSyncContext != null && SynchronizationContext.Current != _uiSyncContext)
-            {
-                _uiSyncContext.Post(_ => uiAction(), null);
-            }
-            else
-            {
-                uiAction();
-            }
-        }
-
         private async Task ExecuteBackAsync()
         {
             UnsubscribeFromLobbyEvents();
@@ -510,10 +500,7 @@ namespace ViewModel.ViewModels
 
             if (!string.IsNullOrWhiteSpace(_lobbyCode))
             {
-                await _lobbyClient.SetPlayerReadyStatusAsync(
-                    _lobbyCode,
-                    _currentUserId,
-                    isNextReadyState);
+                await _lobbyClient.SetPlayerReadyStatusAsync(_lobbyCode, _currentUserId, isNextReadyState);
             }
         }
     }

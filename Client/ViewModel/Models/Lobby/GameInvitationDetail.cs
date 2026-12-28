@@ -4,7 +4,7 @@ namespace ViewModel.Models
     /// Groups game invitation metadata passed to <see cref="ViewModels.GameInvitationItemViewModel"/>
     /// without exceeding three constructor parameters.
     /// </summary>
-    public sealed class GameInvitationDetails
+    public sealed class GameInvitationDetail
     {
         public int SenderUserId { get; set; }
 

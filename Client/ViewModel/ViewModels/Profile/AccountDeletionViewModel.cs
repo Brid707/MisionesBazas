@@ -17,14 +17,14 @@ namespace ViewModel.ViewModels
         private const string InitialFeedbackKey = "AccountDeletion_Message_Warning";
         private const string ResultFeedbackPrefix = "AccountDeletion_Error_";
         private const string DeletedFeedbackKey = "AccountDeletion_Status_Deleted";
-        private readonly AccountDeletionUiDependencies _dependencies;
+        private readonly AccountDeletionUiDependencyContext _dependencies;
         private string _currentPassword = string.Empty;
         private string _feedbackResourceKey = InitialFeedbackKey;
         private bool _isBusy;
         private bool _hasUnconfirmedResult;
         private bool _isCompleted;
 
-        public AccountDeletionViewModel(AccountDeletionUiDependencies dependencies)
+        public AccountDeletionViewModel(AccountDeletionUiDependencyContext dependencies)
         {
             _dependencies = dependencies;
             ConfirmCommand = new AsyncRelayCommand(ConfirmDeletionAsync, CanConfirmDeletion);
@@ -33,9 +33,10 @@ namespace ViewModel.ViewModels
 
         public event EventHandler PasswordCleared;
 
-        public event Action RequestClose;
+        public event EventHandler CloseRequested;
 
         public ICommand ConfirmCommand { get; }
+
         public ICommand CloseCommand { get; }
 
         public bool HasUnconfirmedResult => _hasUnconfirmedResult;
@@ -127,17 +128,22 @@ namespace ViewModel.ViewModels
             }
             else
             {
-                RequestClose?.Invoke();
+                CloseRequested?.Invoke(this, EventArgs.Empty);
             }
         }
 
         private void LeaveAccount()
         {
+            EndAccountSession();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+            ReturnHomeAndClearHistory();
+        }
+
+        private void EndAccountSession()
+        {
             _isCompleted = true;
             _dependencies.UserSession.ClearSession();
             _dependencies.FriendshipSession.ClearSession();
-            RequestClose?.Invoke();
-            ReturnHomeAndClearHistory();
         }
 
         private void ReturnHomeAndClearHistory()
@@ -157,9 +163,7 @@ namespace ViewModel.ViewModels
             CurrentPassword = string.Empty;
             if (_hasUnconfirmedResult && !_isCompleted)
             {
-                _isCompleted = true;
-                _dependencies.UserSession.ClearSession();
-                _dependencies.FriendshipSession.ClearSession();
+                EndAccountSession();
                 ReturnHomeAndClearHistory();
             }
             if (_dependencies.Client is IDisposable disposableClient)

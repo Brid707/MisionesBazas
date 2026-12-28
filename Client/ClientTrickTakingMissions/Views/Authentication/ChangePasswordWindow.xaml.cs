@@ -15,12 +15,12 @@ namespace View.Views
             InitializeComponent();
             _viewModel = viewModel;
             DataContext = viewModel;
-            _viewModel.RequestClose += OnRequestClose;
+            _viewModel.CloseRequested += OnCloseRequested;
             Closed += OnDialogClosed;
             Closing += OnDialogClosing;
         }
 
-        private void OnRequestClose()
+        private void OnCloseRequested(object sender, EventArgs e)
         {
             Close();
         }
@@ -32,7 +32,7 @@ namespace View.Views
 
         private void OnDialogClosed(object sender, EventArgs e)
         {
-            _viewModel.RequestClose -= OnRequestClose;
+            _viewModel.CloseRequested -= OnCloseRequested;
             _viewModel.Dispose();
         }
     }

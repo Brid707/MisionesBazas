@@ -9,7 +9,7 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class FriendRequestItemViewModel : ViewModelBase
     {
-        public FriendRequestItemViewModel(FriendRequestDetails requestDetails)
+        public FriendRequestItemViewModel(FriendRequestDetail requestDetails)
         {
             SenderUserId = requestDetails.SenderUserId;
             SenderUsername = requestDetails.SenderUsername ?? string.Empty;

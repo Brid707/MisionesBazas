@@ -97,7 +97,7 @@ namespace Client.ViewModel.Tests
         private static AccountPasswordEntryViewModel CreateModel(IAccountCredentialClient client,
             bool isCurrentPasswordRequired)
         {
-            var services = new AccountCredentialUiServices
+            var services = new AccountCredentialUiContext
             {
                 Client = client
             };

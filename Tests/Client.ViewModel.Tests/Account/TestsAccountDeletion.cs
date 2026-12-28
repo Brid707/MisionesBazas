@@ -14,7 +14,7 @@ namespace Client.ViewModel.Tests
     [TestFixture]
     public sealed class TestsAccountDeletion
     {
-        private AccountDeletionUiDependencies _dependencies;
+        private AccountDeletionUiDependencyContext _dependencies;
         private AccountDeletionViewModel _model;
         private TaskCompletionSource<AccountDeletionStatus> _completion;
 
@@ -22,7 +22,7 @@ namespace Client.ViewModel.Tests
         public void SetUp()
         {
             _completion = new TaskCompletionSource<AccountDeletionStatus>();
-            _dependencies = new AccountDeletionUiDependencies
+            _dependencies = new AccountDeletionUiDependencyContext
             {
                 Client = Substitute.For<IAccountDeletionClient>(),
                 UserSession = Substitute.For<IUserSession>(),

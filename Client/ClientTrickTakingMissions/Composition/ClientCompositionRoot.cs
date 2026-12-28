@@ -104,7 +104,8 @@ namespace View.Composition
             IPlayerProfileClient profileClient = ClientLoggingRuntime.CreatePlayerProfileClient();
             PlayerProfileViewModel viewModel = new PlayerProfileViewModel(
                 profileClient, _profileImageCache, profileLookup);
-            viewModel.ObserveAccountAvailability(FriendshipSession.Current);
+            viewModel.ObserveAccountAvailability(FriendshipSession.Current,
+                _loggerFactory.CreateLogger<AccountAvailabilitySubscription>());
             return new PlayerProfileWindow(viewModel);
         }
 
@@ -150,7 +151,7 @@ namespace View.Composition
 
         private Page CreateLoginPage()
         {
-            LoginViewModelDependencies dependencies = new LoginViewModelDependencies
+            LoginViewModelDependencyContext dependencies = new LoginViewModelDependencyContext
             {
                 UiServices = CreateUiServices<LoginViewModel>(false),
                 ChatModerationPresenter = new ChatModerationPresenter(),
@@ -191,7 +192,7 @@ namespace View.Composition
 
         private Page CreateProfilePage()
         {
-            ProfileInteractionDependencies dependencies = new ProfileInteractionDependencies
+            ProfileInteractionDependencyContext dependencies = new ProfileInteractionDependencyContext
             {
                 AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
                 ProfileImages = _profileImageCache,
@@ -220,7 +221,7 @@ namespace View.Composition
 
         private Window CreateAccountDeletionWindow()
         {
-            var viewModel = new AccountDeletionViewModel(new AccountDeletionUiDependencies
+            var viewModel = new AccountDeletionViewModel(new AccountDeletionUiDependencyContext
             {
                 Client = new AccountManagementClient(_loggerFactory.CreateLogger<AccountManagementClient>()),
                 UserSession = UserSession.Current,
@@ -286,14 +287,15 @@ namespace View.Composition
             return new ScoreBoardWindow(viewModel);
         }
 
-        private ViewModelUiServices CreateUiServices<TCaller>(bool canGuestsAccessLobby)
+        private ViewModelUiContext CreateUiServices<TCaller>(bool canGuestsAccessLobby)
         {
-            return new ViewModelUiServices(
+            return new ViewModelUiContext(
                 _navigationService,
                 _dialogService,
                 _loggerFactory.CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
+                NetworkMonitor = NetworkConnectivityMonitor.Current,
                 PlayerProfiles = ClientLoggingRuntime.CreatePlayerProfileCommands(canGuestsAccessLobby)
             };
         }

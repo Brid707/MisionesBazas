@@ -14,7 +14,9 @@ namespace ViewModel.Models
         }
 
         public AccountCredentialNotice Notice { get; set; }
+
         public string Email { get; }
+
         public bool IsRegistrationVerification { get; }
     }
 }

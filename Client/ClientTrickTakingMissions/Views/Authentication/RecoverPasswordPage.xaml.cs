@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using ViewModel.ViewModels;
@@ -14,18 +15,18 @@ namespace View.Views
             InitializeComponent();
             _viewModel = viewModel;
             DataContext = _viewModel;
-            _viewModel.RequestClose += OnRequestClose;
+            _viewModel.CloseRequested += OnCloseRequested;
             Unloaded += OnPageUnloaded;
         }
 
-        private void OnRequestClose()
+        private void OnCloseRequested(object sender, EventArgs e)
         {
             Window.GetWindow(this)?.Close();
         }
 
         private void OnPageUnloaded(object sender, RoutedEventArgs e)
         {
-            _viewModel.RequestClose -= OnRequestClose;
+            _viewModel.CloseRequested -= OnCloseRequested;
             _viewModel.Dispose();
         }
     }

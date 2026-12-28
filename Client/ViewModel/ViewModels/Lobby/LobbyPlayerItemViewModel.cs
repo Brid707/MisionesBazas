@@ -47,14 +47,8 @@ namespace ViewModel.ViewModels
 
         public bool IsCurrentPlayer { get; set; }
 
-        /// <summary>
-        /// Indicates whether this row offers host participant actions.
-        /// </summary>
         public bool CanBeKickedByCurrentHost { get; set; }
 
-        /// <summary>
-        /// Requests removal of this participant after checking the current host permission.
-        /// </summary>
         public ICommand KickPlayerCommand { get; set; }
 
         public bool IsOtherPlayer => !IsCurrentPlayer;
@@ -76,7 +70,7 @@ namespace ViewModel.ViewModels
             get => _wonTrickCount;
             private set
             {
-                if (SetProperty(ref _wonTrickCount, value))
+                if (IsPropertyUpdated(ref _wonTrickCount, value))
                 {
                     OnPropertyChanged(nameof(HasWonTricks));
                 }
@@ -90,7 +84,7 @@ namespace ViewModel.ViewModels
             get => _communicatedCardId;
             private set
             {
-                if (SetProperty(ref _communicatedCardId, value))
+                if (IsPropertyUpdated(ref _communicatedCardId, value))
                 {
                     OnPropertyChanged(nameof(HasCommunicatedCard));
                 }

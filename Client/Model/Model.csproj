@@ -134,6 +134,7 @@
     <Compile Include="Session\LobbySession.cs" />
     <Compile Include="Session\IUserSession.cs" />
     <Compile Include="Session\UserSession.cs" />
+    <Compile Include="Session\UserSessionExtension.cs" />
     <Compile Include="Session\UserSessionData.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -21,7 +21,7 @@ namespace Client.ViewModel.Tests
         private IFriendshipSession _session;
         private IAccountAvailability _availability;
         private IUserSession _user;
-        private ViewModelUiServices _ui;
+        private ViewModelUiContext _ui;
 
         [SetUp]
         public void SetUp()
@@ -35,11 +35,11 @@ namespace Client.ViewModel.Tests
                 AccountSessionToken = "fixture-session"
             });
             _user.IsAuthenticated.Returns(true);
-            _ui = new ViewModelUiServices(Substitute.For<INavigationService>(), Substitute.For<IDialogService>(),
+            _ui = new ViewModelUiContext(Substitute.For<INavigationService>(), Substitute.For<IDialogService>(),
                 Substitute.For<ILoggerService>())
             {
                 UserSession = _user,
-                PlayerProfiles = new PlayerProfileCommands(new PlayerProfileCommandDependencies
+                PlayerProfiles = new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
                 {
                     UserSession = _user
                 })
@@ -132,7 +132,7 @@ namespace Client.ViewModel.Tests
                     FailureReason = PlayerProfileFailureReason.ProfileNotFound
                 }));
             IPlayerProfileNavigation navigation = Substitute.For<IPlayerProfileNavigation>();
-            var commands = new PlayerProfileCommands(new PlayerProfileCommandDependencies
+            var commands = new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
             {
                 UserSession = _user,
                 ProfileClient = client,
@@ -153,7 +153,7 @@ namespace Client.ViewModel.Tests
             IPlayerProfileClient client = Substitute.For<IPlayerProfileClient>();
             client.GetPublicProfileAsync(Arg.Any<PublicPlayerProfileLookup>()).Returns(completion.Task);
             IPlayerProfileNavigation navigation = Substitute.For<IPlayerProfileNavigation>();
-            var commands = new PlayerProfileCommands(new PlayerProfileCommandDependencies
+            var commands = new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
             {
                 UserSession = _user,
                 ProfileClient = client,
@@ -175,7 +175,7 @@ namespace Client.ViewModel.Tests
         {
             using (var model = new FriendsViewModel(_ui, _session, Substitute.For<ILobbySession>()))
             {
-                model.GameInvitations.Add(new GameInvitationItemViewModel(new GameInvitationDetails
+                model.GameInvitations.Add(new GameInvitationItemViewModel(new GameInvitationDetail
                 {
                     SenderUserId = DeletedAccountUserId
                 }));
@@ -213,7 +213,7 @@ namespace Client.ViewModel.Tests
                 {
                     ProfileOwnerUserId = DeletedAccountUserId
                 });
-            model.ObserveAccountAvailability(_session);
+            model.ObserveAccountAvailability(_session, Substitute.For<ILoggerService>());
             model.ApplyPublicProfile(ProfileResult());
             return model;
         }

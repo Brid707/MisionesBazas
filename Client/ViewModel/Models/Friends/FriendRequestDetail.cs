@@ -6,7 +6,7 @@ namespace ViewModel.Models
     /// Groups friend request metadata passed to <see cref="ViewModels.FriendRequestItemViewModel"/>
     /// without exceeding three constructor parameters.
     /// </summary>
-    public sealed class FriendRequestDetails
+    public sealed class FriendRequestDetail
     {
         public int SenderUserId { get; set; }
 

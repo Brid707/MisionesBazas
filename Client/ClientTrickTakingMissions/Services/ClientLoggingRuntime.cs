@@ -57,9 +57,9 @@ namespace View.Services
             return logger;
         }
 
-        public static AccountCredentialUiServices CreateAccountCredentialServices()
+        public static AccountCredentialUiContext CreateAccountCredentialServices()
         {
-            return new AccountCredentialUiServices
+            return new AccountCredentialUiContext
             {
                 Client = new AccountCredentialClient(CreateLogger<AccountCredentialClient>()),
                 Dialogs = new WpfAccountCredentialDialogs(),
@@ -73,9 +73,9 @@ namespace View.Services
             return new PlayerProfileClient(CreateLogger<PlayerProfileClient>(), new PlayerProfileChannelFactory());
         }
 
-        public static PlayerProfileCommands CreatePlayerProfileCommands(bool canGuestsAccessLobby)
+        public static PlayerProfileCommandGroup CreatePlayerProfileCommands(bool canGuestsAccessLobby)
         {
-            return new PlayerProfileCommands(new PlayerProfileCommandDependencies
+            return new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
             {
                 ProfileNavigation = new WpfPlayerProfileNavigation(),
                 DialogService = new WpfDialogService(CreateLogger<WpfDialogService>()),
@@ -87,14 +87,15 @@ namespace View.Services
             });
         }
 
-        public static ViewModelUiServices CreateUiServices<TCaller>(bool canGuestsAccessLobby = false)
+        public static ViewModelUiContext CreateUiServices<TCaller>(bool canGuestsAccessLobby = false)
         {
-            return new ViewModelUiServices(
+            return new ViewModelUiContext(
                 new WpfNavigationService(),
                 new WpfDialogService(),
                 CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
+                NetworkMonitor = NetworkConnectivityMonitor.Current,
                 PlayerProfiles = CreatePlayerProfileCommands(canGuestsAccessLobby)
             };
         }

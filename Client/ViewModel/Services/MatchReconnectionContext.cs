@@ -6,7 +6,9 @@ using Model.Services;
 
 namespace ViewModel.Services
 {
-    /// <summary>Groups callbacks and services required by <see cref="ViewModels.MatchReconnectionViewModel"/>.</summary>
+    /// <summary>
+    /// Groups callbacks and services required by <see cref="ViewModels.MatchReconnectionViewModel"/>.
+    /// </summary>
     public sealed class MatchReconnectionContext
     {
         public Func<PlayerMatchSnapshot> SnapshotProvider { get; set; }

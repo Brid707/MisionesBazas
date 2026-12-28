@@ -10,14 +10,14 @@ namespace View.Services
     /// <summary>Composes modal credential views without leaking Window types into presentation logic.</summary>
     internal sealed class WpfAccountCredentialDialogs : IAccountCredentialDialogs
     {
-        public bool VerifyRegistration(AccountEmailChallengeContext context)
+        public bool IsRegistrationVerified(AccountEmailChallengeContext context)
         {
             var model = new EmailVerificationViewModel(ClientLoggingRuntime.CreateAccountCredentialServices(), context);
             Show(new EmailVerification(model));
             return model.HasEmailBeenVerified;
         }
 
-        public bool ResetPassword(string authorizationToken)
+        public bool IsSignInRequiredAfterReset(string authorizationToken)
         {
             var model = new PasswordResetViewModel(ClientLoggingRuntime.CreateAccountCredentialServices(),
                 authorizationToken);
@@ -25,7 +25,7 @@ namespace View.Services
             return model.IsSignInRequired;
         }
 
-        public bool ChangeOwnPassword()
+        public bool IsSignInRequiredAfterPasswordChange()
         {
             var model = new ChangePasswordViewModel(ClientLoggingRuntime.CreateAccountCredentialServices());
             Show(new ChangePasswordWindow(model));

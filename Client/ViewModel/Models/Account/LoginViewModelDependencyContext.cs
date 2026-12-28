@@ -3,13 +3,13 @@ using ViewModel.Services;
 
 namespace ViewModel.Models
 {
-    public sealed class LoginViewModelDependencies
+    public sealed class LoginViewModelDependencyContext
     {
-        public ViewModelUiServices UiServices { get; set; }
+        public ViewModelUiContext UiServices { get; set; }
 
         public IChatModerationPresenter ChatModerationPresenter { get; set; }
 
-        public AccountCredentialUiServices AccountCredentials { get; set; }
+        public AccountCredentialUiContext AccountCredentials { get; set; }
 
         public IAuthenticationClient AuthenticationClient { get; set; }
     }
