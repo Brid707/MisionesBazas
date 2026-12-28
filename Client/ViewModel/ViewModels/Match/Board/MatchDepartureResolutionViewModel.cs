@@ -22,11 +22,9 @@ namespace ViewModel.ViewModels
         {
             _context = context;
             VoteContinueWithThreePlayersCommand = new AsyncRelayCommand(
-                () => SubmitVoteAsync(MatchDepartureVoteOption.RestartMissionWithThreePlayers),
-                CanExecuteVote);
+                () => SubmitVoteAsync(MatchDepartureVoteOption.RestartMissionWithThreePlayers), CanExecuteVote);
             VoteReturnToLobbyCommand = new AsyncRelayCommand(
-                () => SubmitVoteAsync(MatchDepartureVoteOption.ReturnToLobby),
-                CanExecuteVote);
+                () => SubmitVoteAsync(MatchDepartureVoteOption.ReturnToLobby), CanExecuteVote);
         }
 
         public ICommand VoteContinueWithThreePlayersCommand { get; }

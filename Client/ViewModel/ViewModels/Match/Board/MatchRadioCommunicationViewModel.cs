@@ -73,13 +73,16 @@ namespace ViewModel.ViewModels
             RadioCommunications = new ObservableCollection<PlayerRadioCommunicationViewModel>();
 
             SubmitRadioCommunicationCommand = new AsyncRelayCommand(SubmitRadioCommunicationAsync, CanSubmitRadio);
-            ToggleCommunicationModeCommand = new RelayCommand(
-                ExecuteToggleCommunicationMode, CanToggleCommunicationMode);
+            ToggleCommunicationModeCommand = new RelayCommand(ExecuteToggleCommunicationMode,
+                CanToggleCommunicationMode);
         }
 
         public ObservableCollection<RadioMarkerOptionViewModel> AvailableRadioMarkers { get; }
+
         public ObservableCollection<PlayerRadioCommunicationViewModel> RadioCommunications { get; }
+
         public ICommand SubmitRadioCommunicationCommand { get; }
+
         public ICommand ToggleCommunicationModeCommand { get; }
 
         public bool HasPendingRadio => _pendingRadioSubmission != null;
@@ -193,21 +196,8 @@ namespace ViewModel.ViewModels
                 IReadOnlyList<RadioTokenPosition> positions = GetValidPositionsForCard(cardId);
                 if (positions != null && positions.Count > 0)
                 {
-                    RadioTokenPosition resolvedPosition = positions[0];
                     IsCommunicationModeActive = false;
-                    RadioCommunicationMarker marker = RadioMarkersByPosition[resolvedPosition];
-                    PlayerMatchSnapshot snapshot = _snapshotProvider();
-                    _pendingRadioSubmission = new RadioCommunicationSubmission
-                    {
-                        LobbyCode = _lobbyCode,
-                        MatchId = snapshot.MatchId,
-                        MissionAttemptId = snapshot.MissionPreparation.MissionAttemptId,
-                        RadioCommunicationSubmissionId = Guid.NewGuid(),
-                        ExpectedMatchStateVersion = _matchStateVersionProvider(),
-                        CardId = cardId,
-                        SelectedMarker = marker
-                    };
-                    await _synchronizeMatchAction();
+                    await SendRadioSubmissionAsync(cardId, RadioMarkersByPosition[positions[0]]);
                 }
             }
         }
@@ -222,19 +212,24 @@ namespace ViewModel.ViewModels
         {
             if (CanSubmitRadio())
             {
-                PlayerMatchSnapshot snapshot = _snapshotProvider();
-                _pendingRadioSubmission = new RadioCommunicationSubmission
-                {
-                    LobbyCode = _lobbyCode,
-                    MatchId = snapshot.MatchId,
-                    MissionAttemptId = snapshot.MissionPreparation.MissionAttemptId,
-                    RadioCommunicationSubmissionId = Guid.NewGuid(),
-                    ExpectedMatchStateVersion = _matchStateVersionProvider(),
-                    CardId = SelectedRadioCard.CardId,
-                    SelectedMarker = SelectedRadioMarker.Marker
-                };
-                await _synchronizeMatchAction();
+                await SendRadioSubmissionAsync(SelectedRadioCard.CardId, SelectedRadioMarker.Marker);
             }
+        }
+
+        private async Task SendRadioSubmissionAsync(int cardId, RadioCommunicationMarker marker)
+        {
+            PlayerMatchSnapshot snapshot = _snapshotProvider();
+            _pendingRadioSubmission = new RadioCommunicationSubmission
+            {
+                LobbyCode = _lobbyCode,
+                MatchId = snapshot.MatchId,
+                MissionAttemptId = snapshot.MissionPreparation.MissionAttemptId,
+                RadioCommunicationSubmissionId = Guid.NewGuid(),
+                ExpectedMatchStateVersion = _matchStateVersionProvider(),
+                CardId = cardId,
+                SelectedMarker = marker
+            };
+            await _synchronizeMatchAction();
         }
 
         public async Task<string> ConfirmPendingRadioAsync()
@@ -278,15 +273,9 @@ namespace ViewModel.ViewModels
         public void RefreshRadioMarkerChoices()
         {
             AvailableRadioMarkers.Clear();
-            PlayerMatchSnapshot snapshot = _snapshotProvider();
-            if (SelectedRadioCard != null && snapshot != null)
+            if (SelectedRadioCard != null)
             {
-                Card[] hand = _ownHandCards.Select(card => DeckRuleSet.GetCardById(card.CardId)).ToArray();
-                CommunicationRuleType mode = snapshot.RadioMode == RadioCommunicationMode.Interference
-                    ? CommunicationRuleType.Interference
-                    : CommunicationRuleType.Standard;
-                foreach (RadioTokenPosition position in RadioCommunicationRuleSet.GetValidPositionsForCard(hand,
-                    DeckRuleSet.GetCardById(SelectedRadioCard.CardId), mode))
+                foreach (RadioTokenPosition position in GetValidPositionsForCard(SelectedRadioCard.CardId))
                 {
                     AvailableRadioMarkers.Add(new RadioMarkerOptionViewModel(RadioMarkersByPosition[position]));
                 }

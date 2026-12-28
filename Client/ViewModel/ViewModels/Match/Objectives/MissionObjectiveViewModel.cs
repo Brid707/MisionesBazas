@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Model.GameServices;
 using ViewModel.Models;
 
@@ -7,6 +8,21 @@ namespace ViewModel.ViewModels
     public sealed class MissionObjectiveViewModel
     {
         private const string ObjectiveStatusPrefix = "MissionEvaluation_Objective_";
+
+        private static readonly IReadOnlyDictionary<MissionObjectiveToken, MissionObjectiveTokenKind>
+            TokenKindsByToken = new Dictionary<MissionObjectiveToken, MissionObjectiveTokenKind>
+            {
+                [MissionObjectiveToken.OrderOne] = MissionObjectiveTokenKind.OrderOne,
+                [MissionObjectiveToken.OrderTwo] = MissionObjectiveTokenKind.OrderTwo,
+                [MissionObjectiveToken.OrderThree] = MissionObjectiveTokenKind.OrderThree,
+                [MissionObjectiveToken.OrderFour] = MissionObjectiveTokenKind.OrderFour,
+                [MissionObjectiveToken.OrderFive] = MissionObjectiveTokenKind.OrderFive,
+                [MissionObjectiveToken.ArrowOne] = MissionObjectiveTokenKind.ArrowOne,
+                [MissionObjectiveToken.ArrowTwo] = MissionObjectiveTokenKind.ArrowTwo,
+                [MissionObjectiveToken.ArrowThree] = MissionObjectiveTokenKind.ArrowThree,
+                [MissionObjectiveToken.ArrowFour] = MissionObjectiveTokenKind.ArrowFour,
+                [MissionObjectiveToken.Omega] = MissionObjectiveTokenKind.Omega
+            };
 
         public MissionObjectiveViewModel(MissionObjectiveSnapshot objective)
         {
@@ -35,45 +51,9 @@ namespace ViewModel.ViewModels
 
         private static MissionObjectiveTokenKind MapTokenKind(MissionObjectiveToken token)
         {
-            MissionObjectiveTokenKind tokenKind;
-            switch (token)
-            {
-                case MissionObjectiveToken.OrderOne:
-                    tokenKind = MissionObjectiveTokenKind.OrderOne;
-                    break;
-                case MissionObjectiveToken.OrderTwo:
-                    tokenKind = MissionObjectiveTokenKind.OrderTwo;
-                    break;
-                case MissionObjectiveToken.OrderThree:
-                    tokenKind = MissionObjectiveTokenKind.OrderThree;
-                    break;
-                case MissionObjectiveToken.OrderFour:
-                    tokenKind = MissionObjectiveTokenKind.OrderFour;
-                    break;
-                case MissionObjectiveToken.OrderFive:
-                    tokenKind = MissionObjectiveTokenKind.OrderFive;
-                    break;
-                case MissionObjectiveToken.ArrowOne:
-                    tokenKind = MissionObjectiveTokenKind.ArrowOne;
-                    break;
-                case MissionObjectiveToken.ArrowTwo:
-                    tokenKind = MissionObjectiveTokenKind.ArrowTwo;
-                    break;
-                case MissionObjectiveToken.ArrowThree:
-                    tokenKind = MissionObjectiveTokenKind.ArrowThree;
-                    break;
-                case MissionObjectiveToken.ArrowFour:
-                    tokenKind = MissionObjectiveTokenKind.ArrowFour;
-                    break;
-                case MissionObjectiveToken.Omega:
-                    tokenKind = MissionObjectiveTokenKind.Omega;
-                    break;
-                default:
-                    tokenKind = MissionObjectiveTokenKind.None;
-                    break;
-            }
-
-            return tokenKind;
+            return TokenKindsByToken.TryGetValue(token, out MissionObjectiveTokenKind tokenKind)
+                ? tokenKind
+                : MissionObjectiveTokenKind.None;
         }
     }
 }

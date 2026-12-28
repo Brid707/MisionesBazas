@@ -73,15 +73,25 @@ namespace ViewModel.ViewModels
         }
 
         public ObservableCollection<int> EligibleDistressCardIds { get; }
+
         public ICommand OpenDistressSignalDialogCommand { get; private set; }
+
         public ICommand CloseDistressSignalDialogCommand { get; private set; }
+
         public ICommand SelectDistressCardCommand { get; private set; }
+
         public ICommand ProposeDistressSignalUsageCommand { get; private set; }
+
         public ICommand VoteDistressUsageYesCommand { get; private set; }
+
         public ICommand VoteDistressUsageNoCommand { get; private set; }
+
         public ICommand VoteDistressDirectionLeftCommand { get; private set; }
+
         public ICommand VoteDistressDirectionRightCommand { get; private set; }
+
         public ICommand ConfirmDistressCardSelectionCommand { get; private set; }
+
         public ICommand CancelDistressProposalCommand { get; private set; }
 
         public DistressSignalSnapshot DistressSignal => _snapshotProvider()?.DistressSignal;
@@ -282,25 +292,23 @@ namespace ViewModel.ViewModels
 
         private void InitializeDistressSignalCommands()
         {
-            OpenDistressSignalDialogCommand = new RelayCommand(
-                OpenDistressSignalDialog, CanOpenDistressSignalDialog);
-            CloseDistressSignalDialogCommand = new AsyncRelayCommand(
-                ExecuteCloseDistressSignalDialogAsync);
+            OpenDistressSignalDialogCommand = new RelayCommand(OpenDistressSignalDialog, CanOpenDistressSignalDialog);
+            CloseDistressSignalDialogCommand = new AsyncRelayCommand(ExecuteCloseDistressSignalDialogAsync);
             SelectDistressCardCommand = new RelayCommand(SelectDistressCard);
-            ProposeDistressSignalUsageCommand = new AsyncRelayCommand(
-                ExecuteProposeDistressSignalUsageAsync, CanExecuteProposeDistressSignal);
+            ProposeDistressSignalUsageCommand = new AsyncRelayCommand(ExecuteProposeDistressSignalUsageAsync,
+                CanExecuteProposeDistressSignal);
             VoteDistressUsageYesCommand = new AsyncRelayCommand(
-                ExecuteVoteDistressUsageYesAsync, CanExecuteVoteDistressUsage);
+                _ => VoteDistressUsageAsync(true), CanExecuteVoteDistressUsage);
             VoteDistressUsageNoCommand = new AsyncRelayCommand(
-                ExecuteVoteDistressUsageNoAsync, CanExecuteVoteDistressUsage);
+                _ => VoteDistressUsageAsync(false), CanExecuteVoteDistressUsage);
             VoteDistressDirectionLeftCommand = new AsyncRelayCommand(
-                ExecuteVoteDistressDirectionLeftAsync, CanExecuteVoteDistressDirection);
+                _ => VoteDistressDirectionAsync(DistressPassDirection.Left), CanExecuteVoteDistressDirection);
             VoteDistressDirectionRightCommand = new AsyncRelayCommand(
-                ExecuteVoteDistressDirectionRightAsync, CanExecuteVoteDistressDirection);
-            ConfirmDistressCardSelectionCommand = new AsyncRelayCommand(
-                ExecuteConfirmDistressCardSelectionAsync, CanExecuteConfirmDistressCard);
-            CancelDistressProposalCommand = new AsyncRelayCommand(
-                ExecuteCancelDistressProposalAsync, CanExecuteCancelDistressProposal);
+                _ => VoteDistressDirectionAsync(DistressPassDirection.Right), CanExecuteVoteDistressDirection);
+            ConfirmDistressCardSelectionCommand = new AsyncRelayCommand(ExecuteConfirmDistressCardSelectionAsync,
+                CanExecuteConfirmDistressCard);
+            CancelDistressProposalCommand = new AsyncRelayCommand(ExecuteCancelDistressProposalAsync,
+                CanExecuteCancelDistressProposal);
         }
 
         private bool CanOpenDistressSignalDialog(object parameter) => CanUseDistressSignal;
@@ -332,8 +340,7 @@ namespace ViewModel.ViewModels
 
         private async Task ExecuteProposeDistressSignalUsageAsync(object parameter)
         {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.ProposeUsage, true);
+            DistressSignalSubmission submission = CreateDistressSubmission(DistressSignalActionType.ProposeUsage, true);
             await IsDistressSubmissionSentAsync(submission);
         }
 
@@ -343,17 +350,10 @@ namespace ViewModel.ViewModels
                 CurrentDistressStep == DistressSignalPhase.VotingToUse && !IsLocalDistressUsageVoted;
         }
 
-        private async Task ExecuteVoteDistressUsageYesAsync(object parameter)
+        private async Task VoteDistressUsageAsync(bool isVoteAccepted)
         {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.VoteUsage, true);
-            await IsDistressSubmissionSentAsync(submission);
-        }
-
-        private async Task ExecuteVoteDistressUsageNoAsync(object parameter)
-        {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.VoteUsage, false);
+            DistressSignalSubmission submission = CreateDistressSubmission(DistressSignalActionType.VoteUsage,
+                isVoteAccepted);
             await IsDistressSubmissionSentAsync(submission);
         }
 
@@ -363,19 +363,11 @@ namespace ViewModel.ViewModels
                 CurrentDistressStep == DistressSignalPhase.VotingDirection && !IsLocalDistressDirectionVoted;
         }
 
-        private async Task ExecuteVoteDistressDirectionLeftAsync(object parameter)
+        private async Task VoteDistressDirectionAsync(DistressPassDirection direction)
         {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.VoteDirection, true);
-            submission.SelectedDirection = DistressPassDirection.Left;
-            await IsDistressSubmissionSentAsync(submission);
-        }
-
-        private async Task ExecuteVoteDistressDirectionRightAsync(object parameter)
-        {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.VoteDirection, true);
-            submission.SelectedDirection = DistressPassDirection.Right;
+            DistressSignalSubmission submission = CreateDistressSubmission(DistressSignalActionType.VoteDirection,
+                true);
+            submission.SelectedDirection = direction;
             await IsDistressSubmissionSentAsync(submission);
         }
 
@@ -386,8 +378,8 @@ namespace ViewModel.ViewModels
 
         private async Task ExecuteConfirmDistressCardSelectionAsync(object parameter)
         {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.SubmitPassCard, true);
+            DistressSignalSubmission submission = CreateDistressSubmission(DistressSignalActionType.SubmitPassCard,
+                true);
             submission.CardIdToPass = SelectedDistressCardId;
             submission.SelectedDirection = DistressSignal?.AgreedDirection ?? DistressPassDirection.Left;
             await IsDistressSubmissionSentAsync(submission);
@@ -400,13 +392,13 @@ namespace ViewModel.ViewModels
 
         private async Task ExecuteCancelDistressProposalAsync(object parameter)
         {
-            DistressSignalSubmission submission = CreateDistressSubmission(
-                DistressSignalActionType.CancelProposal, false);
+            DistressSignalSubmission submission = CreateDistressSubmission(DistressSignalActionType.CancelProposal,
+                false);
             await IsDistressSubmissionSentAsync(submission);
         }
 
-        private DistressSignalSubmission CreateDistressSubmission(
-            DistressSignalActionType actionType, bool isVoteAccepted)
+        private DistressSignalSubmission CreateDistressSubmission(DistressSignalActionType actionType,
+            bool isVoteAccepted)
         {
             PlayerMatchSnapshot snapshot = _snapshotProvider();
             return new DistressSignalSubmission
@@ -426,8 +418,8 @@ namespace ViewModel.ViewModels
             {
                 try
                 {
-                    DistressSignalConfirmation confirmation = await _matchClient.SubmitDistressSignalAsync(
-                        submission, _participantUserId);
+                    DistressSignalConfirmation confirmation = await _matchClient.SubmitDistressSignalAsync(submission,
+                        _participantUserId);
                     if (confirmation != null)
                     {
                         isAccepted = true;

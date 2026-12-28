@@ -157,16 +157,16 @@ namespace ViewModel.ViewModels
                 UiContext = _uiContext
             });
 
-            Instructions.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            Evaluation.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            Transition.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            ObjectiveDraft.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            FinalPreparation.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            SpecialPreparation.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            Radio.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            Distress.PropertyChanged += (s, e) => OnPropertyChanged(e.PropertyName);
-            DepartureResolution.PropertyChanged += (sender, e) => OnPropertyChanged(e.PropertyName);
-            Reconnection.PropertyChanged += (sender, e) => OnPropertyChanged(e.PropertyName);
+            Instructions.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            Evaluation.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            Transition.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            ObjectiveDraft.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            FinalPreparation.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            SpecialPreparation.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            Radio.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            Distress.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            DepartureResolution.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+            Reconnection.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
 
             PlayCardCommand = new AsyncRelayCommand(SubmitSelectedCardAsync, CanPlaySelectedCard);
             RetryPendingMatchRequestCommand = new AsyncRelayCommand(SynchronizeMatchAsync,
@@ -175,8 +175,7 @@ namespace ViewModel.ViewModels
             _matchClient.MatchStateChanged += OnMatchStateChanged;
             _completedTrickDisplayTimer = new Timer(OnCompletedTrickDisplayElapsed, null,
                 Timeout.Infinite, Timeout.Infinite);
-            _matchRefreshTimer = new Timer(OnRefreshTimer, null,
-                TimeSpan.FromSeconds(MatchRefreshIntervalSeconds),
+            _matchRefreshTimer = new Timer(OnRefreshTimer, null, TimeSpan.FromSeconds(MatchRefreshIntervalSeconds),
                 TimeSpan.FromSeconds(MatchRefreshIntervalSeconds));
         }
 
@@ -184,32 +183,50 @@ namespace ViewModel.ViewModels
 
         public event EventHandler MatchAccessLost;
 
-        // Sub-viewmodels
+        // Sub-viewmodels.
         public MatchInstructionsViewModel Instructions { get; }
+
         public MatchEvaluationViewModel Evaluation { get; }
+
         public MatchTransitionViewModel Transition { get; }
+
         public MatchObjectiveDraftViewModel ObjectiveDraft { get; }
+
         public MatchFinalPreparationViewModel FinalPreparation { get; }
+
         public MatchSpecialPreparationViewModel SpecialPreparation { get; }
+
         public MatchRadioCommunicationViewModel Radio { get; }
+
         public MatchDistressViewModel Distress { get; }
+
         public MatchDepartureResolutionViewModel DepartureResolution { get; }
+
         public MatchReconnectionViewModel Reconnection { get; }
 
-        // Local Board collections and commands
+        // Local Board collections and commands.
         public ObservableCollection<HandCardViewModel> OwnHandCards { get; }
+
         public ObservableCollection<PlayedCardViewModel> CurrentTrickCardPlays { get; }
+
         public ObservableCollection<PlayedCardViewModel> LastCompletedTrickCardPlays { get; }
+
         public ICommand PlayCardCommand { get; }
+
         public ICommand RetryPendingMatchRequestCommand { get; }
 
         public long MatchStateVersion => _confirmedMatchSnapshot?.MatchStateVersion ?? 0;
+
         public int CurrentTrickNumber => _confirmedMatchSnapshot?.CurrentTrickNumber ?? InitialTrickNumber;
+
         public int MaximumMissionTrickCount => _confirmedMatchSnapshot?.MaximumMissionTrickCount ?? 0;
+
         public int CurrentTurnPlayerUserId => _confirmedMatchSnapshot?.CurrentTurnPlayerUserId ?? 0;
+
         public int LastTrickWinnerUserId => _confirmedMatchSnapshot?.LastTrickWinnerUserId ?? 0;
 
         public string CurrentTurnPlayerName => GetParticipantName(CurrentTurnPlayerUserId);
+
         public string LastTrickWinnerName => GetParticipantName(LastTrickWinnerUserId);
 
         public string TrickProgressDisplay => string.Format(CultureInfo.InvariantCulture, TrickProgressFormat,
@@ -229,183 +246,282 @@ namespace ViewModel.ViewModels
 
         private bool IsDealCompleted => _confirmedMatchSnapshot?.IsDealCompleted ?? false;
 
-        // Passthroughs: Instructions
+        // Passthroughs: Instructions.
         public bool IsMissionInstructionVisible => Instructions.IsMissionInstructionVisible;
+
         public string MissionInstructionResourceKey => Instructions.MissionInstructionResourceKey;
 
-        // Passthroughs: Evaluation
+        // Passthroughs: Evaluation.
         public bool IsMissionAttemptFinished => Evaluation.IsMissionAttemptFinished;
+
         public bool IsMissionAttemptSucceeded => Evaluation.IsMissionAttemptSucceeded;
+
         public bool IsMissionAttemptFailed => Evaluation.IsMissionAttemptFailed;
+
         public bool IsTrickTurnVisible => Evaluation.IsTrickTurnVisible;
+
         public int MissionEarnedXp => Evaluation.EarnedXp;
+
         public bool HasMissionEarnedXp => Evaluation.HasMissionEarnedXp;
+
         public string MissionEarnedXpDisplay => Evaluation.MissionEarnedXpDisplay;
+
         public string MissionEvaluationFeedbackResourceKey => Evaluation.MissionEvaluationFeedbackResourceKey;
 
-        // Passthroughs: Transition
+        // Passthroughs: Transition.
         public int CurrentMissionAttemptNumber => Transition.CurrentMissionAttemptNumber;
+
         public string MissionProgressDisplay => Transition.MissionProgressDisplay;
+
         public bool IsCampaignCompleted => Transition.IsCampaignCompleted;
+
         public bool IsMissionTransitionVisible => Transition.IsMissionTransitionVisible;
+
         public int MissionTransitionRemainingSeconds => Transition.MissionTransitionRemainingSeconds;
+
         public bool HasMissionTransitionCountdown => Transition.HasMissionTransitionCountdown;
+
         public string MissionTransitionStatusResourceKey => Transition.MissionTransitionStatusResourceKey;
 
-        // Passthroughs: ObjectiveDraft
+        // Passthroughs: ObjectiveDraft.
         public ObservableCollection<MissionObjectiveViewModel> UnassignedMissionObjectives =>
             ObjectiveDraft.UnassignedMissionObjectives;
+
         public ICommand SelectMissionObjectiveCommand => ObjectiveDraft.SelectMissionObjectiveCommand;
+
         public ICommand PassObjectiveDraftCommand => ObjectiveDraft.PassObjectiveDraftCommand;
+
         public bool IsMissionPreparationComplete => ObjectiveDraft.IsMissionPreparationComplete;
+
         public bool IsObjectiveDraftVisible => !IsDepartureVoteVisible && !IsReconnectionOverlayVisible &&
             ObjectiveDraft.IsObjectiveDraftVisible;
+
         public string CurrentObjectiveDraftPlayerName => ObjectiveDraft.CurrentObjectiveDraftPlayerName;
 
-        // Passthroughs: FinalPreparation
+        // Passthroughs: FinalPreparation.
         public ObservableCollection<PublicMissionRoleViewModel> ConfirmedMissionRoles =>
             FinalPreparation.ConfirmedMissionRoles;
+
         public ICommand IdentifyHeartNineOwnerCommand => FinalPreparation.IdentifyHeartNineOwnerCommand;
+
         public ICommand AssignTrickDistributionCommand => FinalPreparation.AssignTrickDistributionCommand;
+
         public bool IsTrickDistributionSelection => FinalPreparation.IsTrickDistributionSelection;
+
         public bool IsHeartNineIdentificationStage => FinalPreparation.IsHeartNineIdentificationStage;
+
         public bool IsHeartCaptureProgressVisible => FinalPreparation.IsHeartCaptureProgressVisible;
+
         public string HeartCaptureProgressDisplay => FinalPreparation.HeartCaptureProgressDisplay;
+
         public bool CanIdentifyHeartNineOwnership => FinalPreparation.CanIdentifyHeartNineOwnership;
+
         public LobbyPlayerItemViewModel SelectedFirstFourTrickWinner
         {
             get => FinalPreparation.SelectedFirstFourTrickWinner;
             set => FinalPreparation.SelectedFirstFourTrickWinner = value;
         }
+
         public LobbyPlayerItemViewModel SelectedLastTrickWinner
         {
             get => FinalPreparation.SelectedLastTrickWinner;
             set => FinalPreparation.SelectedLastTrickWinner = value;
         }
 
-        // Passthroughs: SpecialPreparation
+        // Passthroughs: SpecialPreparation.
         public ObservableCollection<LobbyPlayerItemViewModel> EligibleRoleParticipants =>
             SpecialPreparation.EligibleRoleParticipants;
+
         public ObservableCollection<BlindObjectiveResponseViewModel> BlindObjectiveResponseDescriptions =>
             SpecialPreparation.BlindObjectiveResponseDescriptions;
+
         public ICommand AssignMissionRoleCommand => SpecialPreparation.AssignMissionRoleCommand;
+
         public ICommand RespondCapableCommand => SpecialPreparation.RespondCapableCommand;
+
         public ICommand RespondNotCapableCommand => SpecialPreparation.RespondNotCapableCommand;
+
         public bool IsSpecialPreparationVisible =>
             !IsDepartureVoteVisible && !IsReconnectionOverlayVisible &&
             SpecialPreparation.IsSpecialPreparationVisible;
+
         public bool IsRoleAssignmentVisible => SpecialPreparation.IsRoleAssignmentVisible;
+
         public bool IsBlindResponseChoiceVisible => SpecialPreparation.IsBlindResponseChoiceVisible;
+
         public bool AreBlindResponsesVisible => SpecialPreparation.AreBlindResponsesVisible;
+
         public bool CanRespondBlindObjectives => SpecialPreparation.CanRespondBlindObjectives;
+
         public bool CanSelectRoleParticipant => SpecialPreparation.CanSelectRoleParticipant;
+
         public string SpecialPreparationFeedbackKey => SpecialPreparation.SpecialPreparationFeedbackKey;
+
         public bool HasSingleTrickWinner => SpecialPreparation.HasSingleTrickWinner;
+
         public string SingleTrickWinnerParticipantName => SpecialPreparation.SingleTrickWinnerParticipantName;
+
         public bool IsSpecialPreparationPanelOpen
         {
             get => SpecialPreparation.IsSpecialPreparationPanelOpen;
             set => SpecialPreparation.IsSpecialPreparationPanelOpen = value;
         }
+
         public LobbyPlayerItemViewModel SelectedRoleParticipant
         {
             get => SpecialPreparation.SelectedRoleParticipant;
             set => SpecialPreparation.SelectedRoleParticipant = value;
         }
 
-        // Passthroughs: Radio
+        // Passthroughs: Radio.
         public ObservableCollection<RadioMarkerOptionViewModel> AvailableRadioMarkers => Radio.AvailableRadioMarkers;
+
         public ObservableCollection<PlayerRadioCommunicationViewModel> RadioCommunications =>
             Radio.RadioCommunications;
+
         public ICommand SubmitRadioCommunicationCommand => Radio.SubmitRadioCommunicationCommand;
+
         public ICommand ToggleCommunicationModeCommand => Radio.ToggleCommunicationModeCommand;
+
         public bool IsCommunicationModeActive
         {
             get => Radio.IsCommunicationModeActive;
             set => Radio.IsCommunicationModeActive = value;
         }
+
         public HandCardViewModel SelectedRadioCard
         {
             get => Radio.SelectedRadioCard;
             set => Radio.SelectedRadioCard = value;
         }
+
         public RadioMarkerOptionViewModel SelectedRadioMarker
         {
             get => Radio.SelectedRadioMarker;
             set => Radio.SelectedRadioMarker = value;
         }
+
         public bool CanCommunicate => Radio.CanCommunicate;
+
         public bool CanChooseRadioCard => Radio.CanChooseRadioCard;
 
-        // Passthroughs: Distress
+        // Passthroughs: Distress.
         public ObservableCollection<int> EligibleDistressCardIds => Distress.EligibleDistressCardIds;
+
         public ICommand OpenDistressSignalDialogCommand => Distress.OpenDistressSignalDialogCommand;
+
         public ICommand CloseDistressSignalDialogCommand => Distress.CloseDistressSignalDialogCommand;
+
         public ICommand SelectDistressCardCommand => Distress.SelectDistressCardCommand;
+
         public ICommand ProposeDistressSignalUsageCommand => Distress.ProposeDistressSignalUsageCommand;
+
         public ICommand VoteDistressUsageYesCommand => Distress.VoteDistressUsageYesCommand;
+
         public ICommand VoteDistressUsageNoCommand => Distress.VoteDistressUsageNoCommand;
+
         public ICommand VoteDistressDirectionLeftCommand => Distress.VoteDistressDirectionLeftCommand;
+
         public ICommand VoteDistressDirectionRightCommand => Distress.VoteDistressDirectionRightCommand;
+
         public ICommand ConfirmDistressCardSelectionCommand => Distress.ConfirmDistressCardSelectionCommand;
+
         public ICommand CancelDistressProposalCommand => Distress.CancelDistressProposalCommand;
+
         public DistressSignalSnapshot DistressSignal => Distress.DistressSignal;
+
         public bool HasUsedDistressSignal => Distress.HasUsedDistressSignal;
+
         public bool IsDistressSignalInProgress => Distress.IsDistressSignalInProgress;
+
         public DistressSignalPhase CurrentDistressStep => Distress.CurrentDistressStep;
+
         public bool IsLocalDistressUsageVoted => Distress.IsLocalDistressUsageVoted;
+
         public bool IsLocalDistressDirectionVoted => Distress.IsLocalDistressDirectionVoted;
+
         public bool IsLocalDistressCardSubmitted => Distress.IsLocalDistressCardSubmitted;
+
         public bool IsDistressInitiatorConfirmVisible => Distress.IsDistressInitiatorConfirmVisible;
+
         public bool IsDistressUsageVoteVisible => Distress.IsDistressUsageVoteVisible;
+
         public bool IsDistressDirectionVoteVisible => Distress.IsDistressDirectionVoteVisible;
+
         public bool IsDistressCardSelectionVisible => Distress.IsDistressCardSelectionVisible;
+
         public bool IsDistressWaitingVisible => Distress.IsDistressWaitingVisible;
+
         public string DistressInitiatorName => Distress.DistressInitiatorName;
+
         public int DistressUsageYesVotesCount => Distress.DistressUsageYesVotesCount;
+
         public int DistressDirectionVotesCount => Distress.DistressDirectionVotesCount;
+
         public int DistressCardsSubmittedCount => Distress.DistressCardsSubmittedCount;
+
         public int DistressTotalPlayersCount => Distress.DistressTotalPlayersCount;
+
         public string DistressWaitingProgressText => Distress.DistressWaitingProgressText;
+
         public string DistressStepWaitingResourceKey => Distress.DistressStepWaitingResourceKey;
+
         public string DistressAgreedDirectionResourceKey => Distress.DistressAgreedDirectionResourceKey;
+
         public bool IsDistressSignalDialogOpen
         {
             get => Distress.IsDistressSignalDialogOpen;
             set => Distress.IsDistressSignalDialogOpen = value;
         }
+
         public DistressPassDirection SelectedDistressDirection
         {
             get => Distress.SelectedDistressDirection;
             set => Distress.SelectedDistressDirection = value;
         }
+
         public int SelectedDistressCardId
         {
             get => Distress.SelectedDistressCardId;
             set => Distress.SelectedDistressCardId = value;
         }
+
         public bool CanConfirmDistressCard => Distress.CanConfirmDistressCard;
+
         public bool HasLocalPlayerCommunicated => Distress.HasLocalPlayerCommunicated;
+
         public bool HasAnyPlayerCommunicated => Distress.HasAnyPlayerCommunicated;
+
         public bool CanUseDistressSignal => !IsDepartureVoteVisible && !IsReconnectionOverlayVisible &&
             Distress.CanUseDistressSignal;
 
-        // Passthroughs: Departure Resolution
+        // Passthroughs: Departure Resolution.
         public bool IsDepartureVoteVisible => DepartureResolution.IsDepartureVoteVisible;
+
         public string DepartedPlayerName => DepartureResolution.DepartedPlayerName;
+
         public bool HasLocalPlayerVoted => DepartureResolution.HasLocalPlayerVoted;
+
         public string DepartureVotesProgressDisplay => DepartureResolution.DepartureVotesProgressDisplay;
+
         public ICommand VoteContinueWithThreePlayersCommand =>
             DepartureResolution.VoteContinueWithThreePlayersCommand;
+
         public ICommand VoteReturnToLobbyCommand => DepartureResolution.VoteReturnToLobbyCommand;
 
-        // Passthroughs: Reconnection
+        // Passthroughs: Reconnection.
         public bool IsLocalConnectionLost => Reconnection.IsLocalConnectionLost;
+
         public bool IsReconnecting => Reconnection.IsReconnecting;
+
         public bool IsWaitingForPeerReconnection => Reconnection.IsWaitingForPeerReconnection;
+
         public bool IsReconnectionOverlayVisible => Reconnection.IsReconnectionOverlayVisible;
+
         public string DisconnectedPlayersDisplay => Reconnection.DisconnectedPlayersDisplay;
+
         public string RemainingGraceSecondsDisplay => Reconnection.RemainingGraceSecondsDisplay;
+
         public ICommand RetryReconnectCommand => Reconnection.RetryReconnectCommand;
 
         public bool IsMatchTerminated => IsCampaignCompleted ||
@@ -508,8 +624,8 @@ namespace ViewModel.ViewModels
             if (_pendingCardPlaySubmission != null)
             {
                 MatchFeedbackResourceKey = MatchConfirmingKey;
-                CardPlayDecision playDecision = await _matchClient.PlayCardAsync(
-                    _pendingCardPlaySubmission, _participantUserId);
+                CardPlayDecision playDecision = await _matchClient.PlayCardAsync(_pendingCardPlaySubmission,
+                    _participantUserId);
                 if (!_isDisposed && playDecision.CardPlaySubmissionId ==
                     _pendingCardPlaySubmission.CardPlaySubmissionId)
                 {
@@ -630,10 +746,8 @@ namespace ViewModel.ViewModels
             {
                 ResetAttemptPresentationIfChanged(playerSnapshot);
                 _confirmedMatchSnapshot = playerSnapshot;
-                Transition.ApplyTransitionSnapshot(
-                    playerSnapshot.MissionTransition,
-                    playerSnapshot.MissionPreparation?.MissionNumber,
-                    _isMatchConnected);
+                Transition.ApplyTransitionSnapshot(playerSnapshot.MissionTransition,
+                    playerSnapshot.MissionPreparation?.MissionNumber, _isMatchConnected);
                 _isMatchConnected = true;
                 NotifyParticipantsChangedIfNeeded(playerSnapshot);
                 HashSet<int> playableCardIds = new HashSet<int>(GetPlayableCardIds());
@@ -689,8 +803,7 @@ namespace ViewModel.ViewModels
                 OwnHandCards.Clear();
                 foreach (int cardId in playerSnapshot.OwnHandCardIds)
                 {
-                    OwnHandCards.Add(new HandCardViewModel(cardId, PlayCardCommand,
-                        playableCardIds.Contains(cardId)));
+                    OwnHandCards.Add(new HandCardViewModel(cardId, PlayCardCommand, playableCardIds.Contains(cardId)));
                 }
             }
             Radio.RefreshCommunicationHighlights();
@@ -865,8 +978,8 @@ namespace ViewModel.ViewModels
         private void HandleMatchAccessFault(MatchClientException accessFault)
         {
             string failureCode = accessFault.Detail.FailureCode;
-            string feedbackKey = Evaluation.GetMatchFaultFeedback(
-                accessFault.Detail.AccessFault, Radio.HasPendingRadio, SpecialPreparation.HasPendingPreparation);
+            string feedbackKey = Evaluation.GetMatchFaultFeedback(accessFault.Detail.AccessFault, Radio.HasPendingRadio,
+                SpecialPreparation.HasPendingPreparation);
             SetConnectionFailure(feedbackKey, accessFault.Detail.FailureKind.ToString());
 
             bool hasActiveOrLostSession = _confirmedMatchSnapshot != null || Reconnection.IsLocalConnectionLost;

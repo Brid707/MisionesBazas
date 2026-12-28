@@ -366,18 +366,43 @@ namespace ViewModel.ViewModels
 
         private async Task PerformMatchExitAsync()
         {
-            _isExitingMatch = true;
             string lobbyCode = _lobbySession.CurrentLobby?.LobbyCode;
-            UnsubscribeMatchAndLobbyEvents();
-            MatchBoard?.Dispose();
+            CloseMatchBoard();
 
             if (!string.IsNullOrWhiteSpace(lobbyCode) && _matchClient != null)
             {
                 await NotifyServerLeaveSafelyAsync(lobbyCode);
             }
 
+            ReturnToGameMenu(null);
+        }
+
+        private void CloseMatchBoard()
+        {
+            _isExitingMatch = true;
+            UnsubscribeMatchAndLobbyEvents();
+            MatchBoard?.Dispose();
+        }
+
+        private void ReturnToGameMenu(int? informationCode)
+        {
             _lobbySession.ClearLobby();
+
+            if (informationCode.HasValue)
+            {
+                _dialogService.ShowInformation(informationCode.Value);
+            }
+
             _navigationService.NavigateTo(ViewId.GameMenu);
+        }
+
+        private void CloseMatchAndReturnToGameMenu(int? informationCode)
+        {
+            if (CanExecuteExitMatch())
+            {
+                CloseMatchBoard();
+                ReturnToGameMenu(informationCode);
+            }
         }
 
         private async Task NotifyServerLeaveSafelyAsync(string lobbyCode)
@@ -398,16 +423,14 @@ namespace ViewModel.ViewModels
 
         private void OnServerMatchReturnedToLobby(object sender, MatchReturnedToLobbyEventArgs e)
         {
-            DispatchToUiThread(() => HandleMatchReturnedToLobby(e));
+            DispatchToUiThread(_uiContext, () => HandleMatchReturnedToLobby(e));
         }
 
         private void HandleMatchReturnedToLobby(MatchReturnedToLobbyEventArgs e)
         {
-            if (!_isDisposed && !_isExitingMatch)
+            if (CanExecuteExitMatch())
             {
-                _isExitingMatch = true;
-                UnsubscribeMatchAndLobbyEvents();
-                MatchBoard?.Dispose();
+                CloseMatchBoard();
                 _lobbySession.SetLobby(e.UpdatedLobby);
 
                 int messageCode = e.DepartedUserId != 0
@@ -420,52 +443,28 @@ namespace ViewModel.ViewModels
 
         private void OnServerLobbyDisbanded(object sender, LobbyDisbandedEventArgs e)
         {
-            DispatchToUiThread(HandleLobbyDisbanded);
-        }
-
-        private void HandleLobbyDisbanded()
-        {
-            if (!_isDisposed && !_isExitingMatch)
-            {
-                _isExitingMatch = true;
-                UnsubscribeMatchAndLobbyEvents();
-                MatchBoard?.Dispose();
-                _lobbySession.ClearLobby();
-                _navigationService.NavigateTo(ViewId.GameMenu);
-            }
+            DispatchToUiThread(_uiContext, () => CloseMatchAndReturnToGameMenu(null));
         }
 
         private void OnServerLobbyStateChanged(object sender, LobbyStateChangedEventArgs e)
         {
-            DispatchToUiThread(() => _lobbySession.SetLobby(e.ConfirmedLobby));
+            DispatchToUiThread(_uiContext, () => _lobbySession.SetLobby(e.ConfirmedLobby));
         }
 
         private void OnLobbyConnectionErrorOccurred(object sender, ConnectionErrorEventArgs e)
         {
-            DispatchToUiThread(() => MatchBoard?.NotifyChannelConnectionLost());
+            DispatchToUiThread(_uiContext, () => MatchBoard?.NotifyChannelConnectionLost());
         }
 
         private void OnMatchAccessLost(object sender, EventArgs e)
         {
-            DispatchToUiThread(HandleMatchAccessLost);
-        }
-
-        private void HandleMatchAccessLost()
-        {
-            if (!_isDisposed && !_isExitingMatch)
-            {
-                _isExitingMatch = true;
-                UnsubscribeMatchAndLobbyEvents();
-                MatchBoard?.Dispose();
-                _lobbySession.ClearLobby();
-                _dialogService.ShowInformation(MessageCode.MatchDisconnectedTimeout);
-                _navigationService.NavigateTo(ViewId.GameMenu);
-            }
+            DispatchToUiThread(_uiContext,
+                () => CloseMatchAndReturnToGameMenu(MessageCode.MatchDisconnectedTimeout));
         }
 
         private void OnMatchParticipantsChanged(object sender, MatchParticipantsChangedEventArgs e)
         {
-            DispatchToUiThread(() => RealignSeatedParticipants(e.ParticipantUserIds));
+            DispatchToUiThread(_uiContext, () => RealignSeatedParticipants(e.ParticipantUserIds));
         }
 
         private void RealignSeatedParticipants(int[] activeParticipantUserIds)
@@ -508,18 +507,6 @@ namespace ViewModel.ViewModels
             }
 
             return lobbyPlayer;
-        }
-
-        private void DispatchToUiThread(Action uiAction)
-        {
-            if (_uiContext != null && SynchronizationContext.Current != _uiContext)
-            {
-                _uiContext.Post(_ => uiAction(), null);
-            }
-            else
-            {
-                uiAction();
-            }
         }
 
         private void ExecuteHowToPlay()

@@ -64,7 +64,7 @@ namespace ViewModel.ViewModels
                 ? evaluation.MissionFailureReason.ToString()
                 : null;
             _isPreparationComplete = isPreparationComplete;
-            _earnedXp = evaluation != null && evaluation.MissionAttemptStatus == MissionAttemptEvaluationStatus.Succeeded
+            _earnedXp = evaluation?.MissionAttemptStatus == MissionAttemptEvaluationStatus.Succeeded
                 ? evaluation.EarnedXp
                 : 0;
             NotifyMissionEvaluationProperties();

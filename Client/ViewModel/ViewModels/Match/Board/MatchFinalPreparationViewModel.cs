@@ -65,7 +65,9 @@ namespace ViewModel.ViewModels
         }
 
         public ObservableCollection<PublicMissionRoleViewModel> ConfirmedMissionRoles { get; }
+
         public ICommand IdentifyHeartNineOwnerCommand { get; }
+
         public ICommand AssignTrickDistributionCommand { get; }
 
         public bool HasPendingFinalPreparation =>
@@ -180,8 +182,7 @@ namespace ViewModel.ViewModels
         public void ApplyFinalMissionRoles(PlayerMissionPreparationSnapshot preparation)
         {
             ConfirmedMissionRoles.Clear();
-            AddPublicMissionRole(FirstAndLastRoleLabelKey,
-                preparation?.FirstAndLastTrickWinnerParticipantUserId);
+            AddPublicMissionRole(FirstAndLastRoleLabelKey, preparation?.FirstAndLastTrickWinnerParticipantUserId);
             AddPublicMissionRole(FirstFourRoleLabelKey, preparation?.FirstFourTricksWinnerParticipantUserId);
             AddPublicMissionRole(LastTrickRoleLabelKey, preparation?.LastTrickWinnerParticipantUserId);
             AddPublicMissionRole(HeartNineOwnerRoleLabelKey, preparation?.HeartNineOwnerParticipantUserId);

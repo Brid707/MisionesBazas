@@ -47,13 +47,15 @@ namespace ViewModel.ViewModels
             _isDisposedProvider = context.IsDisposedProvider;
 
             UnassignedMissionObjectives = new ObservableCollection<MissionObjectiveViewModel>();
-            SelectMissionObjectiveCommand = new AsyncRelayCommand(
-                SelectMissionObjectiveAsync, CanSelectMissionObjective);
+            SelectMissionObjectiveCommand = new AsyncRelayCommand(SelectMissionObjectiveAsync,
+                CanSelectMissionObjective);
             PassObjectiveDraftCommand = new AsyncRelayCommand(PassObjectiveDraftAsync, CanSubmitObjectiveDraft);
         }
 
         public ObservableCollection<MissionObjectiveViewModel> UnassignedMissionObjectives { get; }
+
         public ICommand SelectMissionObjectiveCommand { get; }
+
         public ICommand PassObjectiveDraftCommand { get; }
 
         public bool HasPendingSubmission => _pendingObjectiveDraftSubmission != null;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
 using NSubstitute;
@@ -196,6 +197,41 @@ namespace Client.ViewModel.Tests.Match
             Assert.That(_lastFeedback == ExpectedDistressErrorKey && _synchronizeCount == SingleCount, Is.True);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task VoteDistressUsageCommand_Accepted_SubmitsSelectedVoteAsync(bool isVoteAccepted)
+        {
+            SetDistressStep(DistressSignalPhase.VotingToUse);
+            MatchDistressViewModel viewModel = CreateDistressViewModel();
+            ICommand voteCommand = isVoteAccepted
+                ? viewModel.VoteDistressUsageYesCommand
+                : viewModel.VoteDistressUsageNoCommand;
+
+            voteCommand.Execute(null);
+
+            await _matchClient.Received(SingleCount).SubmitDistressSignalAsync(
+                Arg.Is<DistressSignalSubmission>(submission => submission.IsVoteAccepted == isVoteAccepted &&
+                submission.ActionType == DistressSignalActionType.VoteUsage), FirstUserId);
+        }
+
+        [TestCase(DistressPassDirection.Left)]
+        [TestCase(DistressPassDirection.Right)]
+        public async Task VoteDistressDirectionCommand_Accepted_SubmitsSelectedDirectionAsync(
+            DistressPassDirection direction)
+        {
+            SetDistressStep(DistressSignalPhase.VotingDirection);
+            MatchDistressViewModel viewModel = CreateDistressViewModel();
+            ICommand voteCommand = direction == DistressPassDirection.Left
+                ? viewModel.VoteDistressDirectionLeftCommand
+                : viewModel.VoteDistressDirectionRightCommand;
+
+            voteCommand.Execute(null);
+
+            await _matchClient.Received(SingleCount).SubmitDistressSignalAsync(
+                Arg.Is<DistressSignalSubmission>(submission => submission.SelectedDirection == direction &&
+                submission.ActionType == DistressSignalActionType.VoteDirection), FirstUserId);
+        }
+
         [Test]
         public void ConfirmDistressCardSelectionCommand_SelectedCard_SubmitsPassCardWithAgreedDirection()
         {
@@ -255,6 +291,27 @@ namespace Client.ViewModel.Tests.Match
 
             Assert.That(viewModel.HasPendingRadio && !viewModel.IsCommunicationModeActive &&
                 _synchronizeCount == SingleCount, Is.True);
+        }
+
+        [Test]
+        public async Task SubmitRadioCommunicationCommand_SelectedMarker_SubmitsSelectedCardAndMarkerAsync()
+        {
+            MatchRadioCommunicationViewModel viewModel = CreateRadioViewModel(() => { });
+            viewModel.SelectedRadioCard = _ownHandCards[SingleCount];
+            RadioCommunicationMarker expectedMarker = viewModel.SelectedRadioMarker.Marker;
+            _matchClient.SubmitRadioCommunicationAsync(Arg.Any<RadioCommunicationSubmission>(), FirstUserId)
+                .Returns(callInfo => Task.FromResult(new RadioCommunicationConfirmation
+                {
+                    RadioCommunicationSubmissionId =
+                        callInfo.Arg<RadioCommunicationSubmission>().RadioCommunicationSubmissionId
+                }));
+
+            viewModel.SubmitRadioCommunicationCommand.Execute(null);
+            await viewModel.ConfirmPendingRadioAsync();
+
+            await _matchClient.Received(SingleCount).SubmitRadioCommunicationAsync(
+                Arg.Is<RadioCommunicationSubmission>(submission => submission.CardId == DiamondFiveCardId &&
+                submission.SelectedMarker == expectedMarker), FirstUserId);
         }
 
         [Test]
@@ -330,6 +387,15 @@ namespace Client.ViewModel.Tests.Match
             Assert.That(viewModel.RadioCommunications.Count == SingleCount &&
                 _ownHandCards[SingleCount].IsCommunicated &&
                 _ownHandCards[SingleCount].TokenPosition == RadioTokenPosition.Highest, Is.True);
+        }
+
+        private void SetDistressStep(DistressSignalPhase currentStep)
+        {
+            _snapshot.DistressSignal = new DistressSignalSnapshot
+            {
+                IsInProgress = true,
+                CurrentStep = currentStep
+            };
         }
 
         private MatchBoardSharedContext CreateSharedContext()
