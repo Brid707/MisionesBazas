@@ -241,11 +241,9 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                 SelectionFeedback = ProfileImageFeedback.None
             }));
             bool hasUploaded = false;
-            _profileImageCache.ChangeOwnProfileImageAsync(selectedBytes).Returns(_ =>
-            {
-                hasUploaded = true;
-                return Task.CompletedTask;
-            });
+            _profileImageCache.ChangeOwnProfileImageAsync(selectedBytes).Returns(Task.CompletedTask);
+            _profileImageCache.When(cache => cache.ChangeOwnProfileImageAsync(selectedBytes))
+                .Do(_ => hasUploaded = true);
             ProfileViewModel viewModel = CreateProfileViewModel();
 
             viewModel.ChangeProfilePhotoCommand.Execute(null);

@@ -160,8 +160,7 @@ namespace Client.ViewModel.Tests.Match
         {
             _snapshot.MissionPreparation.MissionNumber = missionNumber;
             _snapshot.MissionPreparation.Stage = MissionPreparationStage.RoleSelection;
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel _) =
-                CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = CreatePreparationViewModels().Special;
 
             string feedbackKey = specialViewModel.SpecialPreparationFeedbackKey;
 
@@ -183,8 +182,9 @@ namespace Client.ViewModel.Tests.Match
             };
             _snapshot.MissionPreparation.FirstFourTricksWinnerParticipantUserId = SecondUserId;
             _snapshot.MissionPreparation.LastTrickWinnerParticipantUserId = ThirdUserId;
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel finalViewModel) =
-                CreatePreparationViewModels();
+            PreparationViewModelPair preparation = CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = preparation.Special;
+            MatchFinalPreparationViewModel finalViewModel = preparation.Final;
 
             specialViewModel.ApplySpecialPreparationSnapshot(_snapshot.MissionPreparation);
 
@@ -204,8 +204,7 @@ namespace Client.ViewModel.Tests.Match
                     MissionPreparationSubmissionId =
                         callInfo.Arg<MissionRoleAssignmentSubmission>().MissionPreparationSubmissionId
                 }));
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel _) =
-                CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = CreatePreparationViewModels().Special;
             specialViewModel.ApplySpecialPreparationSnapshot(_snapshot.MissionPreparation);
             specialViewModel.SelectedRoleParticipant = specialViewModel.EligibleRoleParticipants[ZeroCount];
             specialViewModel.AssignMissionRoleCommand.Execute(null);
@@ -229,8 +228,7 @@ namespace Client.ViewModel.Tests.Match
                         FailureKind = MatchClientFailureKind.MissionPreparationRejected,
                         PreparationFailureReason = failureReason
                     })));
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel _) =
-                CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = CreatePreparationViewModels().Special;
             specialViewModel.RespondCapableCommand.Execute(null);
 
             string feedback = await specialViewModel.ConfirmPendingPreparationAsync();
@@ -247,8 +245,7 @@ namespace Client.ViewModel.Tests.Match
             {
                 CapturedHeartCardCount = CapturedHeartsCount
             };
-            (MatchSpecialPreparationViewModel _, MatchFinalPreparationViewModel finalViewModel) =
-                CreatePreparationViewModels();
+            MatchFinalPreparationViewModel finalViewModel = CreatePreparationViewModels().Final;
 
             bool isProgressVisible = finalViewModel.IsHeartCaptureProgressVisible;
 
@@ -261,8 +258,9 @@ namespace Client.ViewModel.Tests.Match
         {
             _snapshot.MissionPreparation.Stage = MissionPreparationStage.TrickDistributionSelection;
             _snapshot.MissionPreparation.EligibleRoleParticipantUserIds = new[] { SecondUserId, ThirdUserId };
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel finalViewModel) =
-                CreatePreparationViewModels();
+            PreparationViewModelPair preparation = CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = preparation.Special;
+            MatchFinalPreparationViewModel finalViewModel = preparation.Final;
             specialViewModel.ApplySpecialPreparationSnapshot(_snapshot.MissionPreparation);
             finalViewModel.SelectedFirstFourTrickWinner = specialViewModel.EligibleRoleParticipants[ZeroCount];
             finalViewModel.SelectedLastTrickWinner = specialViewModel.EligibleRoleParticipants[ZeroCount];
@@ -283,8 +281,9 @@ namespace Client.ViewModel.Tests.Match
                     MissionPreparationSubmissionId =
                         callInfo.Arg<MissionTrickDistributionSubmission>().MissionPreparationSubmissionId
                 }));
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel finalViewModel) =
-                CreatePreparationViewModels();
+            PreparationViewModelPair preparation = CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = preparation.Special;
+            MatchFinalPreparationViewModel finalViewModel = preparation.Final;
             specialViewModel.ApplySpecialPreparationSnapshot(_snapshot.MissionPreparation);
             finalViewModel.SelectedFirstFourTrickWinner = specialViewModel.EligibleRoleParticipants[ZeroCount];
             finalViewModel.SelectedLastTrickWinner = specialViewModel.EligibleRoleParticipants[SingleCount];
@@ -306,13 +305,20 @@ namespace Client.ViewModel.Tests.Match
                     MissionPreparationSubmissionId =
                         callInfo.Arg<HeartNineIdentificationSubmission>().MissionPreparationSubmissionId
                 }));
-            (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel finalViewModel) =
-                CreatePreparationViewModels();
+            PreparationViewModelPair preparation = CreatePreparationViewModels();
+            MatchSpecialPreparationViewModel specialViewModel = preparation.Special;
+            MatchFinalPreparationViewModel finalViewModel = preparation.Final;
             finalViewModel.IdentifyHeartNineOwnerCommand.Execute(null);
 
             string feedback = await specialViewModel.ConfirmPendingPreparationAsync();
 
             Assert.That(feedback == null && !finalViewModel.HasPendingFinalPreparation, Is.True);
+        }
+
+        private Task SynchronizeMatchStubAsync()
+        {
+            _synchronizeCount++;
+            return Task.CompletedTask;
         }
 
         private MatchBoardSharedContext CreateSharedContext()
@@ -324,11 +330,7 @@ namespace Client.ViewModel.Tests.Match
                 MatchStateVersionProvider = () => MatchStateVersion,
                 CanSubmitMatchRequestProvider = () => true,
                 ParticipantNameResolver = ResolveName,
-                SynchronizeMatchAction = () =>
-                {
-                    _synchronizeCount++;
-                    return Task.CompletedTask;
-                },
+                SynchronizeMatchAction = SynchronizeMatchStubAsync,
                 SeatedPlayers = _seatedPlayers
             };
         }
@@ -343,8 +345,7 @@ namespace Client.ViewModel.Tests.Match
             });
         }
 
-        private (MatchSpecialPreparationViewModel Special, MatchFinalPreparationViewModel Final)
-            CreatePreparationViewModels()
+        private PreparationViewModelPair CreatePreparationViewModels()
         {
             MatchBoardSharedContext shared = CreateSharedContext();
             ObservableCollection<LobbyPlayerItemViewModel> eligibleParticipants =
@@ -366,20 +367,32 @@ namespace Client.ViewModel.Tests.Match
             FieldInfo eligibleField = typeof(MatchFinalPreparationViewModel).GetField(EligibleParticipantsFieldName,
                 BindingFlags.Instance | BindingFlags.NonPublic);
             eligibleField.SetValue(finalViewModel, specialViewModel.EligibleRoleParticipants);
-            return (specialViewModel, finalViewModel);
+            return new PreparationViewModelPair
+            {
+                Special = specialViewModel,
+                Final = finalViewModel
+            };
         }
 
         private static string ResolveName(int userId)
         {
+            string playerName = ThirdPlayerName;
             if (userId == FirstUserId)
             {
-                return FirstPlayerName;
+                playerName = FirstPlayerName;
             }
-            if (userId == SecondUserId)
+            else if (userId == SecondUserId)
             {
-                return SecondPlayerName;
+                playerName = SecondPlayerName;
             }
-            return ThirdPlayerName;
+            return playerName;
+        }
+
+        private sealed class PreparationViewModelPair
+        {
+            public MatchSpecialPreparationViewModel Special { get; set; }
+
+            public MatchFinalPreparationViewModel Final { get; set; }
         }
     }
 }

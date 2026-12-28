@@ -16,6 +16,9 @@ namespace Client.ViewModel.Tests.Base
         private const int ZeroCount = 0;
         private const int SingleCallCount = 1;
 
+        private object _capturedParameter;
+        private bool _hasExecutedCommand;
+
         [Test]
         public void IsPropertyUpdated_DifferentValue_ReturnsTrueAndRaisesPropertyChanged()
         {
@@ -23,7 +26,7 @@ namespace Client.ViewModel.Tests.Base
             string changedPropertyName = null;
             viewModel.PropertyChanged += (_, args) => changedPropertyName = args.PropertyName;
 
-            bool hasChanged = viewModel.UpdateLabel(UpdatedValue);
+            bool hasChanged = viewModel.HasUpdatedLabel(UpdatedValue);
 
             Assert.That(hasChanged && viewModel.Label == UpdatedValue &&
                 changedPropertyName == nameof(SampleViewModel.Label), Is.True);
@@ -33,11 +36,11 @@ namespace Client.ViewModel.Tests.Base
         public void IsPropertyUpdated_EqualValue_ReturnsFalseWithoutRaisingPropertyChanged()
         {
             SampleViewModel viewModel = new SampleViewModel();
-            viewModel.UpdateLabel(InitialValue);
+            viewModel.HasUpdatedLabel(InitialValue);
             bool hasRaisedEvent = false;
             viewModel.PropertyChanged += (_, __) => hasRaisedEvent = true;
 
-            bool hasChanged = viewModel.UpdateLabel(InitialValue);
+            bool hasChanged = viewModel.HasUpdatedLabel(InitialValue);
 
             Assert.That(!hasChanged && !hasRaisedEvent, Is.True);
         }
@@ -159,19 +162,21 @@ namespace Client.ViewModel.Tests.Base
         [Test]
         public void Execute_AsyncRelayCommandParameterized_ForwardsParameterAndRestoresCanExecute()
         {
-            object capturedParameter = null;
-            TaskCompletionSource<bool> completed = new TaskCompletionSource<bool>();
-            AsyncRelayCommand command = new AsyncRelayCommand(parameter =>
-            {
-                capturedParameter = parameter;
-                completed.SetResult(true);
-                return Task.CompletedTask;
-            });
+            _capturedParameter = null;
+            _hasExecutedCommand = false;
+            AsyncRelayCommand command = new AsyncRelayCommand(CaptureParameterAsync);
 
             command.Execute(SampleParameter);
 
-            Assert.That(completed.Task.IsCompleted && Equals(capturedParameter, SampleParameter) &&
+            Assert.That(_hasExecutedCommand && Equals(_capturedParameter, SampleParameter) &&
                 command.CanExecute(SampleParameter), Is.True);
+        }
+
+        private Task CaptureParameterAsync(object parameter)
+        {
+            _capturedParameter = parameter;
+            _hasExecutedCommand = true;
+            return Task.CompletedTask;
         }
 
         private sealed class SampleViewModel : ViewModelBase
@@ -190,7 +195,7 @@ namespace Client.ViewModel.Tests.Base
 
             public ICommand SecondaryCommand { get; }
 
-            public bool UpdateLabel(string newValue)
+            public bool HasUpdatedLabel(string newValue)
             {
                 return IsPropertyUpdated(ref _label, newValue, nameof(Label));
             }

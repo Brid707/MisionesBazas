@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Model.GameServices;
 using Model.Services;
@@ -24,6 +26,7 @@ namespace Client.ViewModel.Tests.LobbyRooms
 
         private const int RegisteredUserId = 101;
         private const int ZeroCount = 0;
+        private const int ExpectedSubmissionCount = 2;
         private const int FirstStateVersion = 1;
         private const int SecondStateVersion = 2;
         private const int ThirdStateVersion = 3;
@@ -109,28 +112,20 @@ namespace Client.ViewModel.Tests.LobbyRooms
         [Test]
         public void SendChatMessageCommand_NullOutcomeRetry_ReusesSameSubmissionIdAndSetsDeliveryUnknown()
         {
-            Guid firstSubmissionId = Guid.Empty;
-            Guid secondSubmissionId = Guid.Empty;
-            _lobbyClient.SendLobbyChatMessageAsync(Arg.Any<LobbyChatMessageSubmission>()).Returns(callInfo =>
-            {
-                Guid currentId = callInfo.Arg<LobbyChatMessageSubmission>().ChatMessageSubmissionId;
-                if (firstSubmissionId == Guid.Empty)
-                {
-                    firstSubmissionId = currentId;
-                }
-                else
-                {
-                    secondSubmissionId = currentId;
-                }
-                return Task.FromResult<LobbyChatMessageSubmissionOutcome>(null);
-            });
+            List<Guid> submissionIds = new List<Guid>();
+            _lobbyClient.SendLobbyChatMessageAsync(Arg.Any<LobbyChatMessageSubmission>())
+                .Returns(Task.FromResult<LobbyChatMessageSubmissionOutcome>(null));
+            _lobbyClient.When(client => client.SendLobbyChatMessageAsync(Arg.Any<LobbyChatMessageSubmission>()))
+                .Do(callInfo => submissionIds.Add(
+                    callInfo.Arg<LobbyChatMessageSubmission>().ChatMessageSubmissionId));
             using LobbyChatViewModel viewModel = CreateViewModel();
             viewModel.DraftChatMessageText = SampleMessageText;
             viewModel.SendChatMessageCommand.Execute(null);
 
             viewModel.SendChatMessageCommand.Execute(null);
 
-            Assert.That(firstSubmissionId != Guid.Empty && firstSubmissionId == secondSubmissionId &&
+            Assert.That(submissionIds.Count == ExpectedSubmissionCount && submissionIds.First() != Guid.Empty &&
+                submissionIds.First() == submissionIds.Last() &&
                 viewModel.ChatSubmissionFeedback?.ChatMessageRejectionReason ==
                 ChatMessageRejectionReason.ChatDeliveryUnknown, Is.True);
         }

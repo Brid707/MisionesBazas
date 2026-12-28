@@ -57,6 +57,21 @@ namespace Client.ViewModel.Tests.Match
         private const int RemainingGraceSeconds = 45;
         private const long MatchStateVersion = 7L;
 
+        private bool _hasSynchronized;
+
+        public enum PendingMatchRequest
+        {
+            None,
+            Radio,
+            Preparation
+        }
+
+        [SetUp]
+        public void SetUp()
+        {
+            _hasSynchronized = false;
+        }
+
         [Test]
         public void ApplyEvaluation_InProgressWithPreparationComplete_EnablesTrickTurnAndInProgressKey()
         {
@@ -107,21 +122,24 @@ namespace Client.ViewModel.Tests.Match
                 viewModel.MissionEvaluationFeedbackResourceKey == ExpectedFailedKey, Is.True);
         }
 
-        [TestCase(nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached), false, false, DraftLimitKey)]
-        [TestCase(EvaluationUnavailableCode, false, false, EvaluationUnavailableKey)]
-        [TestCase(RetryUnavailableCode, false, false, RetryUnavailableKey)]
-        [TestCase(nameof(RadioCommunicationFailureReason.OperationUnavailable), true, false, RadioUnavailableKey)]
-        [TestCase(EvaluationUnavailableCode, false, true, PreparationUnavailableKey)]
-        [TestCase(null, false, false, AccessUnavailableKey)]
+        [TestCase(nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached), PendingMatchRequest.None,
+            DraftLimitKey)]
+        [TestCase(EvaluationUnavailableCode, PendingMatchRequest.None, EvaluationUnavailableKey)]
+        [TestCase(RetryUnavailableCode, PendingMatchRequest.None, RetryUnavailableKey)]
+        [TestCase(nameof(RadioCommunicationFailureReason.OperationUnavailable), PendingMatchRequest.Radio,
+            RadioUnavailableKey)]
+        [TestCase(EvaluationUnavailableCode, PendingMatchRequest.Preparation, PreparationUnavailableKey)]
+        [TestCase(null, PendingMatchRequest.None, AccessUnavailableKey)]
         public void GetMatchFaultFeedback_FaultAndPendingContext_ReturnsExpectedResourceKey(string failureCode,
-            bool hasPendingRadio, bool hasPendingPreparation, string expectedKey)
+            PendingMatchRequest pendingRequest, string expectedKey)
         {
             MatchEvaluationViewModel viewModel = new MatchEvaluationViewModel();
             MatchAccessFault fault = failureCode == null
                 ? null
                 : new MatchAccessFault { FailureCode = failureCode };
 
-            string feedbackKey = viewModel.GetMatchFaultFeedback(fault, hasPendingRadio, hasPendingPreparation);
+            string feedbackKey = viewModel.GetMatchFaultFeedback(fault,
+                pendingRequest == PendingMatchRequest.Radio, pendingRequest == PendingMatchRequest.Preparation);
 
             Assert.That(feedbackKey, Is.EqualTo(expectedKey));
         }
@@ -297,21 +315,16 @@ namespace Client.ViewModel.Tests.Match
         {
             INetworkConnectivityMonitor monitor = Substitute.For<INetworkConnectivityMonitor>();
             monitor.IsNetworkAvailable.Returns(true);
-            bool hasSynchronized = false;
             using MatchReconnectionViewModel viewModel = new MatchReconnectionViewModel(new MatchReconnectionContext
             {
                 NetworkMonitor = monitor,
-                SynchronizeMatchAction = () =>
-                {
-                    hasSynchronized = true;
-                    return Task.CompletedTask;
-                }
+                SynchronizeMatchAction = SynchronizeMatchStubAsync
             });
             viewModel.MarkLocalConnectionLost();
 
             viewModel.RetryReconnectCommand.Execute(null);
 
-            Assert.That(hasSynchronized, Is.True);
+            Assert.That(_hasSynchronized, Is.True);
         }
 
         [Test]
@@ -319,22 +332,17 @@ namespace Client.ViewModel.Tests.Match
         {
             INetworkConnectivityMonitor monitor = Substitute.For<INetworkConnectivityMonitor>();
             monitor.IsNetworkAvailable.Returns(true);
-            bool hasSynchronized = false;
             using MatchReconnectionViewModel viewModel = new MatchReconnectionViewModel(new MatchReconnectionContext
             {
                 NetworkMonitor = monitor,
-                SynchronizeMatchAction = () =>
-                {
-                    hasSynchronized = true;
-                    return Task.CompletedTask;
-                }
+                SynchronizeMatchAction = SynchronizeMatchStubAsync
             });
 
             monitor.NetworkAvailabilityChanged += Raise.Event<EventHandler<bool>>(monitor, false);
-            bool becameLost = viewModel.IsLocalConnectionLost;
+            bool hasBecomeLost = viewModel.IsLocalConnectionLost;
             monitor.NetworkAvailabilityChanged += Raise.Event<EventHandler<bool>>(monitor, true);
 
-            Assert.That(becameLost && hasSynchronized, Is.True);
+            Assert.That(hasBecomeLost && _hasSynchronized, Is.True);
         }
 
         [Test]
@@ -342,7 +350,7 @@ namespace Client.ViewModel.Tests.Match
         {
             PlayerMatchSnapshot snapshot = CreateDepartureVotingSnapshot(new[] { SecondUserId });
             MatchDepartureResolutionViewModel viewModel = CreateDepartureViewModel(snapshot,
-                Substitute.For<IMatchClient>(), () => Task.CompletedTask, _ => { });
+                Substitute.For<IMatchClient>(), _ => { });
 
             bool isReadyToVote = viewModel.IsDepartureVoteVisible &&
                 viewModel.DepartedPlayerName == DepartedPlayerName &&
@@ -358,23 +366,18 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot snapshot = CreateDepartureVotingSnapshot(new[] { SecondUserId });
             IMatchClient matchClient = Substitute.For<IMatchClient>();
             MatchDepartureVoteOption? submittedOption = null;
-            bool hasSynchronized = false;
             matchClient.SubmitDepartureResolutionVoteAsync(Arg.Any<DepartureResolutionVoteSubmission>(), FirstUserId)
-                .Returns(callInfo =>
-                {
-                    submittedOption = callInfo.Arg<DepartureResolutionVoteSubmission>().SelectedOption;
-                    return Task.FromResult(new DepartureResolutionConfirmation());
-                });
-            MatchDepartureResolutionViewModel viewModel = CreateDepartureViewModel(snapshot, matchClient, () =>
-            {
-                hasSynchronized = true;
-                return Task.CompletedTask;
-            }, _ => { });
+                .Returns(Task.FromResult(new DepartureResolutionConfirmation()));
+            matchClient.When(client => client.SubmitDepartureResolutionVoteAsync(
+                Arg.Any<DepartureResolutionVoteSubmission>(), FirstUserId)).Do(callInfo =>
+                submittedOption = callInfo.Arg<DepartureResolutionVoteSubmission>().SelectedOption);
+            MatchDepartureResolutionViewModel viewModel = CreateDepartureViewModel(snapshot, matchClient,
+                _ => { });
 
             viewModel.VoteContinueWithThreePlayersCommand.Execute(null);
 
             Assert.That(submittedOption == MatchDepartureVoteOption.RestartMissionWithThreePlayers &&
-                hasSynchronized, Is.True);
+                _hasSynchronized, Is.True);
         }
 
         [Test]
@@ -390,16 +393,18 @@ namespace Client.ViewModel.Tests.Match
                         DepartureFailureReason = DepartureResolutionFailureReason.AlreadyVoted
                     })));
             string feedback = null;
-            bool hasSynchronized = false;
-            MatchDepartureResolutionViewModel viewModel = CreateDepartureViewModel(snapshot, matchClient, () =>
-            {
-                hasSynchronized = true;
-                return Task.CompletedTask;
-            }, key => feedback = key);
+            MatchDepartureResolutionViewModel viewModel = CreateDepartureViewModel(snapshot, matchClient,
+                key => feedback = key);
 
             viewModel.VoteReturnToLobbyCommand.Execute(null);
 
-            Assert.That(feedback == ExpectedDepartureErrorKey && hasSynchronized, Is.True);
+            Assert.That(feedback == ExpectedDepartureErrorKey && _hasSynchronized, Is.True);
+        }
+
+        private Task SynchronizeMatchStubAsync()
+        {
+            _hasSynchronized = true;
+            return Task.CompletedTask;
         }
 
         private static PlayerMatchSnapshot CreateDepartureVotingSnapshot(int[] votedUserIds)
@@ -418,8 +423,8 @@ namespace Client.ViewModel.Tests.Match
             };
         }
 
-        private static MatchDepartureResolutionViewModel CreateDepartureViewModel(PlayerMatchSnapshot snapshot,
-            IMatchClient matchClient, Func<Task> synchronizeAction, Action<string> setFeedbackAction)
+        private MatchDepartureResolutionViewModel CreateDepartureViewModel(PlayerMatchSnapshot snapshot,
+            IMatchClient matchClient, Action<string> setFeedbackAction)
         {
             return new MatchDepartureResolutionViewModel(new MatchDepartureResolutionContext
             {
@@ -430,7 +435,7 @@ namespace Client.ViewModel.Tests.Match
                 MatchStateVersionProvider = () => MatchStateVersion,
                 CanSubmitMatchRequestProvider = () => true,
                 ParticipantNameResolver = userId => userId == FourthUserId ? DepartedPlayerName : FirstPlayerName,
-                SynchronizeMatchAction = synchronizeAction,
+                SynchronizeMatchAction = SynchronizeMatchStubAsync,
                 SetFeedbackAction = setFeedbackAction
             });
         }

@@ -116,7 +116,7 @@ namespace Client.ViewModel.Tests
             {
                 MarkAccountDeleted();
 
-                model.ApplyPublicProfile(ProfileResult());
+                model.ApplyPublicProfile(CreateProfileResult());
 
                 Assert.That(model.ProfileDetails, Is.Null);
             }
@@ -164,7 +164,7 @@ namespace Client.ViewModel.Tests
             Task lookup = commands.OpenByUserIdAsync(DeletedAccountUserId);
             MarkAccountDeleted();
 
-            completion.SetResult(ProfileResult());
+            completion.SetResult(CreateProfileResult());
             await lookup;
 
             Assert.That(navigation.ReceivedCalls(), Is.Empty);
@@ -214,7 +214,7 @@ namespace Client.ViewModel.Tests
                     ProfileOwnerUserId = DeletedAccountUserId
                 });
             model.ObserveAccountAvailability(_session, Substitute.For<ILoggerService>());
-            model.ApplyPublicProfile(ProfileResult());
+            model.ApplyPublicProfile(CreateProfileResult());
             return model;
         }
 
@@ -224,7 +224,7 @@ namespace Client.ViewModel.Tests
             _availability.AccountDeleted += Raise.EventWith(new AccountDeletedEventArgs(DeletedAccountUserId));
         }
 
-        private static PlayerProfileClientResult ProfileResult()
+        private static PlayerProfileClientResult CreateProfileResult()
         {
             return new PlayerProfileClientResult
             {

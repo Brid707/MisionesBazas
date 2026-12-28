@@ -124,11 +124,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
                     Status = DuplicateEmailStatus
                 }));
             bool hasOpenedDialog = false;
-            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(_ =>
-            {
-                hasOpenedDialog = true;
-                return true;
-            });
+            _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
+            _credentialDialogs.When(dialogs => dialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()))
+                .Do(_ => hasOpenedDialog = true);
             using RegisterViewModel viewModel = CreateRegisterViewModel();
             PopulateValidRegistration(viewModel);
 

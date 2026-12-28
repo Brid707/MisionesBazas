@@ -86,7 +86,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(CurrentUserId, CurrentUsername, TargetUserId, TargetUsername)
+                    CreateRequestContract(CurrentUserId, TargetUserId)
                 }));
 
             SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
@@ -133,11 +133,10 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.SendFriendRequestAsync(CurrentUserId, TargetUsername).Returns(
                 Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
             int loadCount = ZeroCount;
-            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(_ =>
-            {
-                loadCount++;
-                return Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>());
-            });
+            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>()));
+            _requestClient.When(client => client.GetSentFriendRequestByUserIdAsync(CurrentUserId))
+                .Do(_ => loadCount++);
             SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
                 _friendshipSession);
             viewModel.Username = PaddedTargetUsername;
@@ -153,7 +152,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(CurrentUserId, CurrentUsername, TargetUserId, TargetUsername)
+                    CreateRequestContract(CurrentUserId, TargetUserId)
                 }));
             _requestClient.CancelFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
                 Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
@@ -185,7 +184,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                    CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
 
             using ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
@@ -211,7 +210,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                    CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
                 CreateUiServices());
@@ -248,7 +247,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                    CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             _requestClient.AcceptFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
                 Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
@@ -272,7 +271,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                    CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             _requestClient.RejectFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
                 Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
@@ -295,7 +294,7 @@ namespace Client.ViewModel.Tests.Friends
             _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>
                 {
-                    CreateRequestContract(TargetUserId, TargetUsername, CurrentUserId, CurrentUsername)
+                    CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             _requestClient.AcceptFriendRequestAsync(CurrentUserId, TargetUserId)
                 .Returns(Task.FromResult<RequestContract.OperationResult>(null));
@@ -431,11 +430,10 @@ namespace Client.ViewModel.Tests.Friends
                 PlayerLimit = FourPlayerLimit
             });
             FriendContract.GameInvitation sentInvitation = null;
-            _friendshipClient.SendGameInvitationAsync(Arg.Any<FriendContract.GameInvitation>()).Returns(callInfo =>
-            {
-                sentInvitation = callInfo.Arg<FriendContract.GameInvitation>();
-                return Task.FromResult(true);
-            });
+            _friendshipClient.SendGameInvitationAsync(Arg.Any<FriendContract.GameInvitation>())
+                .Returns(Task.FromResult(true));
+            _friendshipClient.When(client => client.SendGameInvitationAsync(Arg.Any<FriendContract.GameInvitation>()))
+                .Do(callInfo => sentInvitation = callInfo.Arg<FriendContract.GameInvitation>());
             FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
             FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
 
@@ -538,17 +536,21 @@ namespace Client.ViewModel.Tests.Friends
             };
         }
 
-        private static RequestContract.FriendRequest CreateRequestContract(int senderId, string senderName,
-            int receiverId, string receiverName)
+        private static RequestContract.FriendRequest CreateRequestContract(int senderId, int receiverId)
         {
             return new RequestContract.FriendRequest
             {
                 SenderUserId = senderId,
-                SenderUsername = senderName,
+                SenderUsername = ResolveUsername(senderId),
                 ReceiverUserId = receiverId,
-                ReceiverUsername = receiverName,
+                ReceiverUsername = ResolveUsername(receiverId),
                 RequestedAt = DateTime.UtcNow
             };
+        }
+
+        private static string ResolveUsername(int userId)
+        {
+            return userId == CurrentUserId ? CurrentUsername : TargetUsername;
         }
 
         private static FriendContract.GameInvitation CreateGameInvitation()

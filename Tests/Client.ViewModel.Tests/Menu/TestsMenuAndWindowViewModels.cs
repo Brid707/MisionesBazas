@@ -88,12 +88,12 @@ namespace Client.ViewModel.Tests.Menu
         public void CloseCommand_EnterGameCodeViewModel_RaisesRequestCloseWithFalse()
         {
             EnterGameCodeViewModel viewModel = new EnterGameCodeViewModel(CreateUiServices(), _lobbySession);
-            bool? dialogResult = null;
-            viewModel.RequestClose += (_, args) => dialogResult = args.IsConfirmed;
+            bool? isDialogConfirmed = null;
+            viewModel.RequestClose += (_, args) => isDialogConfirmed = args.IsConfirmed;
 
             viewModel.CloseCommand.Execute(null);
 
-            Assert.That(dialogResult, Is.False);
+            Assert.That(isDialogConfirmed, Is.False);
         }
 
         [Test]
@@ -161,12 +161,12 @@ namespace Client.ViewModel.Tests.Menu
                 .Do(callInfo => storedLobby = callInfo.Arg<Lobby>());
             EnterGameCodeViewModel viewModel = new EnterGameCodeViewModel(CreateUiServices(), _lobbySession);
             viewModel.GameCode = RawGameCode;
-            bool? dialogResult = null;
-            viewModel.RequestClose += (_, args) => dialogResult = args.IsConfirmed;
+            bool? isDialogConfirmed = null;
+            viewModel.RequestClose += (_, args) => isDialogConfirmed = args.IsConfirmed;
 
             viewModel.JoinCommand.Execute(null);
 
-            Assert.That(ReferenceEquals(storedLobby, joinedLobby) && dialogResult == true, Is.True);
+            Assert.That(ReferenceEquals(storedLobby, joinedLobby) && isDialogConfirmed == true, Is.True);
         }
 
         [Test]
@@ -207,12 +207,12 @@ namespace Client.ViewModel.Tests.Menu
             _lobbySession.When(session => session.SetLobby(Arg.Any<Lobby>()))
                 .Do(callInfo => storedLobby = callInfo.Arg<Lobby>());
             GameSettingsViewModel viewModel = new GameSettingsViewModel(CreateUiServices(), _lobbySession);
-            bool? dialogResult = null;
-            viewModel.RequestClose += (_, args) => dialogResult = args.IsConfirmed;
+            bool? isDialogConfirmed = null;
+            viewModel.RequestClose += (_, args) => isDialogConfirmed = args.IsConfirmed;
 
             viewModel.ConfirmCommand.Execute(null);
 
-            Assert.That(ReferenceEquals(storedLobby, createdLobby) && dialogResult == true, Is.True);
+            Assert.That(ReferenceEquals(storedLobby, createdLobby) && isDialogConfirmed == true, Is.True);
         }
 
         [Test]
@@ -272,12 +272,12 @@ namespace Client.ViewModel.Tests.Menu
             _lobbySession.When(session => session.SetLobby(Arg.Any<Lobby>()))
                 .Do(callInfo => storedLobby = callInfo.Arg<Lobby>());
             GameSettingsViewModel viewModel = new GameSettingsViewModel(CreateUiServices(), _lobbySession);
-            bool? dialogResult = null;
-            viewModel.RequestClose += (_, args) => dialogResult = args.IsConfirmed;
+            bool? isDialogConfirmed = null;
+            viewModel.RequestClose += (_, args) => isDialogConfirmed = args.IsConfirmed;
 
             viewModel.ConfirmCommand.Execute(null);
 
-            Assert.That(ReferenceEquals(storedLobby, updatedLobby) && dialogResult == true, Is.True);
+            Assert.That(ReferenceEquals(storedLobby, updatedLobby) && isDialogConfirmed == true, Is.True);
         }
 
         [Test]
@@ -372,11 +372,8 @@ namespace Client.ViewModel.Tests.Menu
         {
             bool hasEnsuredUser = false;
             int navigatedViewId = ZeroCount;
-            _userSession.EnsureActiveUserId().Returns(_ =>
-            {
-                hasEnsuredUser = true;
-                return ActiveUserId;
-            });
+            _userSession.EnsureActiveUserId().Returns(ActiveUserId);
+            _userSession.When(session => session.EnsureActiveUserId()).Do(_ => hasEnsuredUser = true);
             _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
                 .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
             HomeScreenViewModel viewModel = new HomeScreenViewModel(_navigationService, _userSession, _logger);
@@ -425,11 +422,10 @@ namespace Client.ViewModel.Tests.Menu
             _lobbySession.CurrentLobby.Returns(new Lobby { LobbyCode = UpperGameCode });
             bool hasLeftLobby = false;
             bool hasClearedLobby = false;
-            _lobbyClient.LeaveLobbyAsync(UpperGameCode, ActiveUserId).Returns(_ =>
-            {
-                hasLeftLobby = true;
-                return Task.FromResult(new LobbyResult { IsSuccess = true });
-            });
+            _lobbyClient.LeaveLobbyAsync(UpperGameCode, ActiveUserId)
+                .Returns(Task.FromResult(new LobbyResult { IsSuccess = true }));
+            _lobbyClient.When(client => client.LeaveLobbyAsync(UpperGameCode, ActiveUserId))
+                .Do(_ => hasLeftLobby = true);
             _lobbySession.When(session => session.ClearLobby()).Do(_ => hasClearedLobby = true);
             MainWindowViewModel viewModel = new MainWindowViewModel(_logger, _lobbySession, _userSession);
 

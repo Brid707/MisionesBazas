@@ -21,8 +21,8 @@ namespace Client.ViewModel.Tests
         [TestCase(AuthenticationErrorType.Timeout, "ConnectionTimeout")]
         [TestCase(AuthenticationErrorType.ClientConfigurationInvalid, "ClientConfigurationInvalid")]
         [Apartment(ApartmentState.STA)]
-        public void ConnectionErrorOccurred_ConnectionFailure_UpdatesFeedback(
-            AuthenticationErrorType errorType, string expectedStatus)
+        public void ConnectionErrorOccurred_ConnectionFailure_UpdatesFeedback(AuthenticationErrorType errorType,
+            string expectedStatus)
         {
             IAuthenticationClient authenticationClient = Substitute.For<IAuthenticationClient>();
             using (LoginViewModel model = CreateLoginViewModel(authenticationClient))

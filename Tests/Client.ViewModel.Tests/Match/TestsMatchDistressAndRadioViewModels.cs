@@ -47,6 +47,7 @@ namespace Client.ViewModel.Tests.Match
         private ObservableCollection<HandCardViewModel> _ownHandCards;
         private int _synchronizeCount;
         private string _lastFeedback;
+        private DistressSignalSubmission _sentSubmission;
 
         [SetUp]
         public void SetUp()
@@ -54,6 +55,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient = Substitute.For<IMatchClient>();
             _synchronizeCount = ZeroCount;
             _lastFeedback = null;
+            _sentSubmission = null;
             _seatedPlayers = new List<LobbyPlayerItemViewModel>
             {
                 new LobbyPlayerItemViewModel(FirstUserId, FirstPlayerName, true),
@@ -162,18 +164,14 @@ namespace Client.ViewModel.Tests.Match
         [Test]
         public void ProposeDistressSignalUsageCommand_Accepted_SubmitsProposeUsageAndSynchronizes()
         {
-            DistressSignalSubmission sentSubmission = null;
-            _matchClient.SubmitDistressSignalAsync(Arg.Any<DistressSignalSubmission>(), FirstUserId).Returns(callInfo =>
-            {
-                sentSubmission = callInfo.Arg<DistressSignalSubmission>();
-                return Task.FromResult(new DistressSignalConfirmation());
-            });
+            ConfigureAcceptedDistressSignal();
             MatchDistressViewModel viewModel = CreateDistressViewModel();
 
             viewModel.ProposeDistressSignalUsageCommand.Execute(null);
 
-            Assert.That(sentSubmission != null && sentSubmission.ActionType == DistressSignalActionType.ProposeUsage &&
-                sentSubmission.IsVoteAccepted && _synchronizeCount == SingleCount, Is.True);
+            Assert.That(_sentSubmission != null &&
+                _sentSubmission.ActionType == DistressSignalActionType.ProposeUsage &&
+                _sentSubmission.IsVoteAccepted && _synchronizeCount == SingleCount, Is.True);
         }
 
         [Test]
@@ -242,21 +240,16 @@ namespace Client.ViewModel.Tests.Match
                 CurrentStep = DistressSignalPhase.SelectingCard,
                 AgreedDirection = DistressPassDirection.Right
             };
-            DistressSignalSubmission sentSubmission = null;
-            _matchClient.SubmitDistressSignalAsync(Arg.Any<DistressSignalSubmission>(), FirstUserId).Returns(callInfo =>
-            {
-                sentSubmission = callInfo.Arg<DistressSignalSubmission>();
-                return Task.FromResult(new DistressSignalConfirmation());
-            });
+            ConfigureAcceptedDistressSignal();
             MatchDistressViewModel viewModel = CreateDistressViewModel();
             viewModel.SelectDistressCardCommand.Execute(DiamondFiveCardId);
 
             viewModel.ConfirmDistressCardSelectionCommand.Execute(null);
 
-            Assert.That(sentSubmission != null &&
-                sentSubmission.ActionType == DistressSignalActionType.SubmitPassCard &&
-                sentSubmission.CardIdToPass == DiamondFiveCardId &&
-                sentSubmission.SelectedDirection == DistressPassDirection.Right, Is.True);
+            Assert.That(_sentSubmission != null &&
+                _sentSubmission.ActionType == DistressSignalActionType.SubmitPassCard &&
+                _sentSubmission.CardIdToPass == DiamondFiveCardId &&
+                _sentSubmission.SelectedDirection == DistressPassDirection.Right, Is.True);
         }
 
         [Test]
@@ -401,6 +394,20 @@ namespace Client.ViewModel.Tests.Match
             };
         }
 
+        private void ConfigureAcceptedDistressSignal()
+        {
+            _matchClient.SubmitDistressSignalAsync(Arg.Any<DistressSignalSubmission>(), FirstUserId)
+                .Returns(Task.FromResult(new DistressSignalConfirmation()));
+            _matchClient.When(client => client.SubmitDistressSignalAsync(Arg.Any<DistressSignalSubmission>(),
+                FirstUserId)).Do(callInfo => _sentSubmission = callInfo.Arg<DistressSignalSubmission>());
+        }
+
+        private Task SynchronizeMatchStubAsync()
+        {
+            _synchronizeCount++;
+            return Task.CompletedTask;
+        }
+
         private MatchBoardSharedContext CreateSharedContext()
         {
             return new MatchBoardSharedContext
@@ -410,11 +417,7 @@ namespace Client.ViewModel.Tests.Match
                 MatchStateVersionProvider = () => MatchStateVersion,
                 CanSubmitMatchRequestProvider = () => true,
                 ParticipantNameResolver = userId => userId == FirstUserId ? FirstPlayerName : SecondPlayerName,
-                SynchronizeMatchAction = () =>
-                {
-                    _synchronizeCount++;
-                    return Task.CompletedTask;
-                },
+                SynchronizeMatchAction = SynchronizeMatchStubAsync,
                 SeatedPlayers = _seatedPlayers
             };
         }

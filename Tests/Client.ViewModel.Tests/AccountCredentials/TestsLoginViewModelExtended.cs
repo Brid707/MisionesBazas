@@ -124,11 +124,10 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Apartment(ApartmentState.STA)]
         public void LoginCommand_ValidPaddedEmail_SubmitsTrimmedCredentials()
         {
-            _authenticationClient.IsLoginAnsweredAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
-            {
-                _submittedEmail = callInfo.ArgAt<string>(ZeroValue);
-                return Task.FromResult(true);
-            });
+            _authenticationClient.IsLoginAnsweredAsync(Arg.Any<string>(), Arg.Any<string>())
+                .Returns(Task.FromResult(true));
+            _authenticationClient.When(client => client.IsLoginAnsweredAsync(Arg.Any<string>(), Arg.Any<string>()))
+                .Do(callInfo => _submittedEmail = callInfo.ArgAt<string>(ZeroValue));
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
@@ -267,10 +266,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 Status = ChallengeIssuedStatus
             };
-            _credentialClient.ExecuteAsync(
-                AccountCredentialOperation.RequestRegistrationVerification,
-                Arg.Any<AccountCredentialSubmission>())
-                .Returns(Task.FromResult(notice));
+            _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestRegistrationVerification,
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(notice));
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
 
             using (LoginViewModel viewModel = CreateViewModel())
@@ -290,10 +287,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 Status = ChallengeIssuedStatus
             };
-            _credentialClient.ExecuteAsync(
-                AccountCredentialOperation.RequestRegistrationVerification,
-                Arg.Any<AccountCredentialSubmission>())
-                .Returns(Task.FromResult(notice));
+            _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestRegistrationVerification,
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(notice));
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
 
             using (LoginViewModel viewModel = CreateViewModel())
@@ -313,10 +308,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 Status = VerificationRateLimitedStatus
             };
-            _credentialClient.ExecuteAsync(
-                AccountCredentialOperation.RequestRegistrationVerification,
-                Arg.Any<AccountCredentialSubmission>())
-                .Returns(Task.FromResult(notice));
+            _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestRegistrationVerification,
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(notice));
 
             using (LoginViewModel viewModel = CreateViewModel())
             {

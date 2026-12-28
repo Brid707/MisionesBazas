@@ -147,28 +147,26 @@ namespace Client.ViewModel.Tests.LobbyRooms
         [Test]
         public void ToggleReadyCommand_LocalPlayerTogglesReady_UpdatesStateAndNotifiesClient()
         {
-            bool? sentReadyState = null;
-            _lobbyClient.SetPlayerReadyStatusAsync(LobbyCode, HostUserId, Arg.Any<bool>()).Returns(callInfo =>
-            {
-                sentReadyState = callInfo.Arg<bool>();
-                return Task.FromResult(true);
-            });
+            bool? isReadyStateSent = null;
+            _lobbyClient.SetPlayerReadyStatusAsync(LobbyCode, HostUserId, Arg.Any<bool>())
+                .Returns(Task.FromResult(true));
+            _lobbyClient.When(client => client.SetPlayerReadyStatusAsync(LobbyCode, HostUserId, Arg.Any<bool>()))
+                .Do(callInfo => isReadyStateSent = callInfo.Arg<bool>());
             using LobbyViewModel viewModel = CreateViewModel();
 
             viewModel.ToggleReadyCommand.Execute(null);
 
-            Assert.That(viewModel.IsReady && sentReadyState == true, Is.True);
+            Assert.That(viewModel.IsReady && isReadyStateSent == true, Is.True);
         }
 
         [Test]
         public void KickPlayerCommand_HostKickingGuest_InvokesKickPlayerOnClient()
         {
             int kickedUserId = ZeroCount;
-            _lobbyClient.KickPlayerAsync(LobbyCode, HostUserId, Arg.Any<int>()).Returns(callInfo =>
-            {
-                kickedUserId = callInfo.ArgAt<int>(ThirdArgIndex);
-                return Task.FromResult(new LobbyResult { IsSuccess = true });
-            });
+            _lobbyClient.KickPlayerAsync(LobbyCode, HostUserId, Arg.Any<int>())
+                .Returns(Task.FromResult(new LobbyResult { IsSuccess = true }));
+            _lobbyClient.When(client => client.KickPlayerAsync(LobbyCode, HostUserId, Arg.Any<int>()))
+                .Do(callInfo => kickedUserId = callInfo.ArgAt<int>(ThirdArgIndex));
             using LobbyViewModel viewModel = CreateViewModel();
             LobbyPlayerItemViewModel guestPlayer = viewModel.Players.Single(player => player.IdUser == SecondUserId);
 
@@ -288,11 +286,10 @@ namespace Client.ViewModel.Tests.LobbyRooms
             bool hasLeftOnServer = false;
             bool hasClearedLobby = false;
             int navigatedViewId = ZeroCount;
-            _lobbyClient.LeaveLobbyAsync(LobbyCode, HostUserId).Returns(_ =>
-            {
-                hasLeftOnServer = true;
-                return Task.FromResult(new LobbyResult { IsSuccess = true });
-            });
+            _lobbyClient.LeaveLobbyAsync(LobbyCode, HostUserId)
+                .Returns(Task.FromResult(new LobbyResult { IsSuccess = true }));
+            _lobbyClient.When(client => client.LeaveLobbyAsync(LobbyCode, HostUserId))
+                .Do(_ => hasLeftOnServer = true);
             _lobbySession.When(session => session.ClearLobby()).Do(_ => hasClearedLobby = true);
             _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
                 .Do(callInfo => navigatedViewId = callInfo.Arg<int>());

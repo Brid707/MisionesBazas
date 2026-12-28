@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
 using NSubstitute;
@@ -62,6 +63,8 @@ namespace Client.ViewModel.Tests.Match
         private const int SingleCount = 1;
         private const int TwoCount = 2;
         private const int ThreeCount = 3;
+        private const int ThreePlayersCount = 3;
+        private const int FourPlayersCount = 4;
         private const long VersionOne = 1L;
         private const long VersionTwo = 2L;
         private const long VersionThree = 3L;
@@ -85,7 +88,7 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionTwo, LocalUserId);
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -100,7 +103,7 @@ namespace Client.ViewModel.Tests.Match
             snapshot.LastTrickWinnerUserId = TopUserId;
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 bool hasExpectedMetadata = board.TrickProgressDisplay == ExpectedTrickProgress &&
@@ -135,7 +138,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -155,7 +158,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithThreePlayers())
+            using (MatchBoardViewModel board = CreateBoard(ThreePlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -173,7 +176,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -190,7 +193,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromResult(initial), Task.FromResult(otherMatch));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 await board.SynchronizeMatchAsync();
@@ -207,7 +210,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromResult(newer), Task.FromResult(older));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 await board.SynchronizeMatchAsync();
@@ -237,7 +240,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromResult(firstAttempt), Task.FromResult(secondAttempt));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 await board.SynchronizeMatchAsync();
@@ -255,7 +258,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
             int[] reportedParticipants = null;
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 board.MatchParticipantsChanged += (_, args) => reportedParticipants = args.ParticipantUserIds;
 
@@ -269,17 +272,15 @@ namespace Client.ViewModel.Tests.Match
         public async Task PlayCardCommand_LocalTurnLegalCard_SubmitsCardPlayToClient()
         {
             PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionOne, LocalUserId);
-            CardPlayDecision acceptedDecision = new CardPlayDecision { IsAccepted = true };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
             _matchClient.PlayCardAsync(Arg.Any<CardPlaySubmission>(), LocalUserId)
-                .Returns(callInfo =>
+                .Returns(callInfo => Task.FromResult(new CardPlayDecision
                 {
-                    CardPlaySubmission submitted = callInfo.Arg<CardPlaySubmission>();
-                    acceptedDecision.CardPlaySubmissionId = submitted.CardPlaySubmissionId;
-                    return Task.FromResult(acceptedDecision);
-                });
+                    CardPlaySubmissionId = callInfo.Arg<CardPlaySubmission>().CardPlaySubmissionId,
+                    IsAccepted = true
+                }));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 bool canExecuteBefore = board.PlayCardCommand.CanExecute(DiamondOneCardId);
@@ -295,18 +296,14 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionOne, LocalUserId);
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
             _matchClient.PlayCardAsync(Arg.Any<CardPlaySubmission>(), LocalUserId)
-                .Returns(callInfo =>
+                .Returns(callInfo => Task.FromResult(new CardPlayDecision
                 {
-                    CardPlaySubmission submitted = callInfo.Arg<CardPlaySubmission>();
-                    return Task.FromResult(new CardPlayDecision
-                    {
-                        CardPlaySubmissionId = submitted.CardPlaySubmissionId,
-                        IsAccepted = false,
-                        RejectionReason = MatchRejectionReason.NotPlayerTurn
-                    });
-                });
+                    CardPlaySubmissionId = callInfo.Arg<CardPlaySubmission>().CardPlaySubmissionId,
+                    IsAccepted = false,
+                    RejectionReason = MatchRejectionReason.NotPlayerTurn
+                }));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 board.PlayCardCommand.Execute(DiamondOneCardId);
@@ -321,7 +318,7 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionOne, LocalUserId);
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -335,7 +332,7 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionOne, LeftUserId);
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -350,7 +347,7 @@ namespace Client.ViewModel.Tests.Match
             snapshot.IsDealCompleted = true;
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -381,7 +378,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -402,7 +399,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -422,7 +419,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -438,7 +435,7 @@ namespace Client.ViewModel.Tests.Match
             snapshot.OwnRadioAvailability = new RadioAvailabilitySnapshot { IsAvailable = true };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 board.ToggleCommunicationModeCommand.Execute(null);
@@ -453,7 +450,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromException<PlayerMatchSnapshot>(new TimeoutException(TimeoutMessage)));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -471,7 +468,7 @@ namespace Client.ViewModel.Tests.Match
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromException<PlayerMatchSnapshot>(new MatchClientException(detail)));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -493,15 +490,15 @@ namespace Client.ViewModel.Tests.Match
                 .Returns(
                     Task.FromResult(snapshot),
                     Task.FromException<PlayerMatchSnapshot>(new MatchClientException(detail)));
-            bool accessLostRaised = false;
+            bool hasRaisedAccessLost = false;
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
-                board.MatchAccessLost += (_, __) => accessLostRaised = true;
+                board.MatchAccessLost += (_, __) => hasRaisedAccessLost = true;
                 await board.SynchronizeMatchAsync();
                 await board.SynchronizeMatchAsync();
 
-                Assert.That(accessLostRaised, Is.True);
+                Assert.That(hasRaisedAccessLost, Is.True);
             }
         }
 
@@ -518,22 +515,22 @@ namespace Client.ViewModel.Tests.Match
                 .Returns(
                     Task.FromResult(snapshot),
                     Task.FromException<PlayerMatchSnapshot>(new MatchClientException(detail)));
-            bool accessLostRaised = false;
+            bool hasRaisedAccessLost = false;
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
-                board.MatchAccessLost += (_, __) => accessLostRaised = true;
+                board.MatchAccessLost += (_, __) => hasRaisedAccessLost = true;
                 await board.SynchronizeMatchAsync();
                 await board.SynchronizeMatchAsync();
 
-                Assert.That(accessLostRaised, Is.True);
+                Assert.That(hasRaisedAccessLost, Is.True);
             }
         }
 
         [Test]
         public void NotifyChannelConnectionLost_ActiveBoard_SetsConnectionLostFeedback()
         {
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 board.NotifyChannelConnectionLost();
 
@@ -551,7 +548,7 @@ namespace Client.ViewModel.Tests.Match
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
 
@@ -565,7 +562,7 @@ namespace Client.ViewModel.Tests.Match
             PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionOne, LocalUserId);
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
 
-            using (MatchBoardViewModel board = CreateBoardWithFourPlayers())
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
                 await board.SynchronizeMatchAsync();
                 board.SelectedDistressCardId = DiamondOneCardId;
@@ -573,72 +570,80 @@ namespace Client.ViewModel.Tests.Match
                 board.IsDistressSignalDialogOpen = false;
                 board.IsSpecialPreparationPanelOpen = false;
 
-                bool passthroughsAccessible = board.IsMissionPreparationComplete &&
-                    board.RetryPendingMatchRequestCommand != null &&
-                    board.SelectMissionObjectiveCommand != null &&
-                    board.PassObjectiveDraftCommand != null &&
-                    board.IdentifyHeartNineOwnerCommand != null &&
-                    board.AssignTrickDistributionCommand != null &&
-                    board.AssignMissionRoleCommand != null &&
-                    board.RespondCapableCommand != null &&
-                    board.RespondNotCapableCommand != null &&
-                    board.SubmitRadioCommunicationCommand != null &&
-                    board.OpenDistressSignalDialogCommand != null &&
-                    board.CloseDistressSignalDialogCommand != null &&
-                    board.SelectDistressCardCommand != null &&
-                    board.ProposeDistressSignalUsageCommand != null &&
-                    board.VoteDistressUsageYesCommand != null &&
-                    board.VoteDistressUsageNoCommand != null &&
-                    board.VoteDistressDirectionLeftCommand != null &&
-                    board.VoteDistressDirectionRightCommand != null &&
-                    board.ConfirmDistressCardSelectionCommand != null &&
-                    board.CancelDistressProposalCommand != null &&
-                    board.VoteContinueWithThreePlayersCommand != null &&
-                    board.VoteReturnToLobbyCommand != null &&
-                    board.RetryReconnectCommand != null &&
+                bool areValuesForwarded = board.IsMissionPreparationComplete &&
                     board.SelectedDistressCardId == DiamondOneCardId &&
                     board.SelectedDistressDirection == DistressPassDirection.Right;
 
-                Assert.That(passthroughsAccessible, Is.True);
+                Assert.That(areValuesForwarded, Is.True);
             }
         }
 
         [Test]
-        public void MissionObjectiveViewModel_TokenMapping_MapsAllExpectedTokenKinds()
+        public async Task MatchBoardPassthroughCommands_ValidSnapshot_AreAvailable()
         {
-            (MissionObjectiveToken Source, MissionObjectiveTokenKind Expected)[] cases =
+            PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionOne, LocalUserId);
+            _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
+
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
             {
-                (MissionObjectiveToken.None, MissionObjectiveTokenKind.None),
-                (MissionObjectiveToken.OrderOne, MissionObjectiveTokenKind.OrderOne),
-                (MissionObjectiveToken.OrderTwo, MissionObjectiveTokenKind.OrderTwo),
-                (MissionObjectiveToken.OrderThree, MissionObjectiveTokenKind.OrderThree),
-                (MissionObjectiveToken.OrderFour, MissionObjectiveTokenKind.OrderFour),
-                (MissionObjectiveToken.OrderFive, MissionObjectiveTokenKind.OrderFive),
-                (MissionObjectiveToken.ArrowOne, MissionObjectiveTokenKind.ArrowOne),
-                (MissionObjectiveToken.ArrowTwo, MissionObjectiveTokenKind.ArrowTwo),
-                (MissionObjectiveToken.ArrowThree, MissionObjectiveTokenKind.ArrowThree),
-                (MissionObjectiveToken.ArrowFour, MissionObjectiveTokenKind.ArrowFour),
-                (MissionObjectiveToken.Omega, MissionObjectiveTokenKind.Omega)
+                await board.SynchronizeMatchAsync();
+
+                ICommand[] passthroughCommands =
+                {
+                    board.RetryPendingMatchRequestCommand,
+                    board.SelectMissionObjectiveCommand,
+                    board.PassObjectiveDraftCommand,
+                    board.IdentifyHeartNineOwnerCommand,
+                    board.AssignTrickDistributionCommand,
+                    board.AssignMissionRoleCommand,
+                    board.RespondCapableCommand,
+                    board.RespondNotCapableCommand,
+                    board.SubmitRadioCommunicationCommand,
+                    board.OpenDistressSignalDialogCommand,
+                    board.CloseDistressSignalDialogCommand,
+                    board.SelectDistressCardCommand,
+                    board.ProposeDistressSignalUsageCommand,
+                    board.VoteDistressUsageYesCommand,
+                    board.VoteDistressUsageNoCommand,
+                    board.VoteDistressDirectionLeftCommand,
+                    board.VoteDistressDirectionRightCommand,
+                    board.ConfirmDistressCardSelectionCommand,
+                    board.CancelDistressProposalCommand,
+                    board.VoteContinueWithThreePlayersCommand,
+                    board.VoteReturnToLobbyCommand,
+                    board.RetryReconnectCommand
+                };
+
+                Assert.That(passthroughCommands, Has.None.Null);
+            }
+        }
+
+        [TestCase(MissionObjectiveToken.None, MissionObjectiveTokenKind.None)]
+        [TestCase(MissionObjectiveToken.OrderOne, MissionObjectiveTokenKind.OrderOne)]
+        [TestCase(MissionObjectiveToken.OrderTwo, MissionObjectiveTokenKind.OrderTwo)]
+        [TestCase(MissionObjectiveToken.OrderThree, MissionObjectiveTokenKind.OrderThree)]
+        [TestCase(MissionObjectiveToken.OrderFour, MissionObjectiveTokenKind.OrderFour)]
+        [TestCase(MissionObjectiveToken.OrderFive, MissionObjectiveTokenKind.OrderFive)]
+        [TestCase(MissionObjectiveToken.ArrowOne, MissionObjectiveTokenKind.ArrowOne)]
+        [TestCase(MissionObjectiveToken.ArrowTwo, MissionObjectiveTokenKind.ArrowTwo)]
+        [TestCase(MissionObjectiveToken.ArrowThree, MissionObjectiveTokenKind.ArrowThree)]
+        [TestCase(MissionObjectiveToken.ArrowFour, MissionObjectiveTokenKind.ArrowFour)]
+        [TestCase(MissionObjectiveToken.Omega, MissionObjectiveTokenKind.Omega)]
+        public void MissionObjectiveViewModel_TokenMapping_MapsExpectedTokenKind(MissionObjectiveToken sourceToken,
+            MissionObjectiveTokenKind expectedKind)
+        {
+            MissionObjectiveSnapshot snapshot = new MissionObjectiveSnapshot
+            {
+                MissionObjectiveId = Guid.NewGuid(),
+                CardId = DiamondOneCardId,
+                Token = sourceToken,
+                Status = MissionObjectiveStatus.Completed,
+                CompletedAtTrickNumber = TrickNumberTwo
             };
 
-            Assert.Multiple(() =>
-            {
-                foreach ((MissionObjectiveToken sourceToken, MissionObjectiveTokenKind expectedKind) in cases)
-                {
-                    MissionObjectiveSnapshot snapshot = new MissionObjectiveSnapshot
-                    {
-                        MissionObjectiveId = Guid.NewGuid(),
-                        CardId = DiamondOneCardId,
-                        Token = sourceToken,
-                        Status = MissionObjectiveStatus.Completed,
-                        CompletedAtTrickNumber = TrickNumberTwo
-                    };
+            MissionObjectiveViewModel viewModel = new MissionObjectiveViewModel(snapshot);
 
-                    MissionObjectiveViewModel viewModel = new MissionObjectiveViewModel(snapshot);
-
-                    Assert.That(viewModel.Token, Is.EqualTo(expectedKind), sourceToken.ToString());
-                }
-            });
+            Assert.That(viewModel.Token, Is.EqualTo(expectedKind));
         }
 
         [Test]
@@ -654,11 +659,11 @@ namespace Client.ViewModel.Tests.Match
             };
 
             MissionObjectiveViewModel viewModel = new MissionObjectiveViewModel(snapshot);
-            bool matchesStatus = viewModel.IsCompleted && !viewModel.IsFailed &&
+            bool isStatusMatched = viewModel.IsCompleted && !viewModel.IsFailed &&
                 viewModel.ObjectiveStatusResourceKey == ExpectedObjectiveCompletedKey &&
                 viewModel.CompletedAtTrickNumber == TrickNumberTwo;
 
-            Assert.That(matchesStatus, Is.True);
+            Assert.That(isStatusMatched, Is.True);
         }
 
         [Test]
@@ -696,9 +701,9 @@ namespace Client.ViewModel.Tests.Match
                 int minCount = player.HiddenCardSlots.Count();
                 player.UpdateRemainingHandCardCount(ExcessiveCardsCount);
                 int maxCount = player.HiddenCardSlots.Count();
-                bool clampedCorrectly = minCount == ZeroCount && maxCount == MaxVisibleCardsCount;
+                bool isClampedCorrectly = minCount == ZeroCount && maxCount == MaxVisibleCardsCount;
 
-                Assert.That(clampedCorrectly, Is.True);
+                Assert.That(isClampedCorrectly, Is.True);
             }
         }
 
@@ -710,31 +715,15 @@ namespace Client.ViewModel.Tests.Match
                 player.UpdateMissionCaptain(true);
                 player.UpdateCapturedCards(WonTricksCount, new[] { DiamondOneCardId, DiamondFiveCardId });
                 player.UpdateCommunicatedCard(DiamondOneCardId, RadioTokenPosition.Only);
-                bool stateValid = player.IsMissionCaptain && player.HasWonTricks &&
+                bool isStateValid = player.IsMissionCaptain && player.HasWonTricks &&
                     player.WonCardIds.Count == TwoCount && player.HasCommunicatedCard &&
                     player.CommunicatedTokenPosition == RadioTokenPosition.Only && player.IsOtherPlayer;
 
-                Assert.That(stateValid, Is.True);
+                Assert.That(isStateValid, Is.True);
             }
         }
 
-        private MatchBoardViewModel CreateBoardWithFourPlayers()
-        {
-            MatchBoardContext context = new MatchBoardContext(LobbyCode, LocalUserId, _matchClient);
-            MatchBoardViewModel board = new MatchBoardViewModel(context, _logger);
-            List<LobbyPlayerItemViewModel> players = new List<LobbyPlayerItemViewModel>
-            {
-                new LobbyPlayerItemViewModel(LocalUserId, LocalPlayerName, true),
-                new LobbyPlayerItemViewModel(LeftUserId, LeftPlayerName, false),
-                new LobbyPlayerItemViewModel(TopUserId, TopPlayerName, false),
-                new LobbyPlayerItemViewModel(RightUserId, RightPlayerName, false)
-            };
-            board.ConfigureParticipantNames(players);
-
-            return board;
-        }
-
-        private MatchBoardViewModel CreateBoardWithThreePlayers()
+        private MatchBoardViewModel CreateBoard(int participantCount)
         {
             MatchBoardContext context = new MatchBoardContext(LobbyCode, LocalUserId, _matchClient);
             MatchBoardViewModel board = new MatchBoardViewModel(context, _logger);
@@ -744,6 +733,10 @@ namespace Client.ViewModel.Tests.Match
                 new LobbyPlayerItemViewModel(LeftUserId, LeftPlayerName, false),
                 new LobbyPlayerItemViewModel(TopUserId, TopPlayerName, false)
             };
+            if (participantCount == FourPlayersCount)
+            {
+                players.Add(new LobbyPlayerItemViewModel(RightUserId, RightPlayerName, false));
+            }
             board.ConfigureParticipantNames(players);
 
             return board;

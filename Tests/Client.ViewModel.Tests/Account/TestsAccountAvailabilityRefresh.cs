@@ -18,7 +18,6 @@ namespace Client.ViewModel.Tests
         {
             IFriendshipSession session = Substitute.For<IFriendshipSession>();
             Exception failure = (Exception)Activator.CreateInstance(failureType);
-            Exception escapedFailure = null;
             using (var subscription = new AccountAvailabilitySubscription(session,
                 new AccountAvailabilityHandlerContext
                 {
@@ -26,16 +25,10 @@ namespace Client.ViewModel.Tests
                     RefreshAsync = () => Task.FromException(failure)
                 }, Substitute.For<ILoggerService>()))
             {
-                try
-                {
-                    await subscription.RefreshActiveViewAsync();
-                }
-                catch (SystemException ex)
-                {
-                    escapedFailure = ex;
-                }
+                Task refreshTask = subscription.RefreshActiveViewAsync();
+                await Task.WhenAny(refreshTask);
 
-                Assert.That(escapedFailure, Is.Null);
+                Assert.That(refreshTask.Status, Is.EqualTo(TaskStatus.RanToCompletion));
             }
         }
 

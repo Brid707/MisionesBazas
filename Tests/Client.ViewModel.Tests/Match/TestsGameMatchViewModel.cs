@@ -152,10 +152,10 @@ namespace Client.ViewModel.Tests.Match
                 viewModel.CurrentMissionNumber = CustomMissionNumber;
                 viewModel.CurrentTrickNumber = CustomTrickNumber;
                 viewModel.TotalTricksCount = CustomTotalTricks;
-                bool displaysMatch = viewModel.MissionProgressDisplay == ExpectedCustomMissionProgress &&
+                bool areDisplaysMatching = viewModel.MissionProgressDisplay == ExpectedCustomMissionProgress &&
                     viewModel.TrickProgressDisplay == ExpectedCustomTrickProgress;
 
-                Assert.That(displaysMatch, Is.True);
+                Assert.That(areDisplaysMatching, Is.True);
             }
         }
 
@@ -360,7 +360,7 @@ namespace Client.ViewModel.Tests.Match
 
         [Test]
         [Apartment(ApartmentState.STA)]
-        public void MatchAccessLost_DuringSynchronization_ShowsTimeoutInfoAndNavigatesToGameMenu()
+        public async Task MatchAccessLost_DuringSynchronization_ShowsTimeoutInfoAndNavigatesToGameMenuAsync()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
             IMatchClient matchClient = Substitute.For<IMatchClient>();
@@ -376,7 +376,7 @@ namespace Client.ViewModel.Tests.Match
             {
                 viewModel.ConfigureMatch(matchClient);
                 viewModel.MatchBoard.NotifyChannelConnectionLost();
-                viewModel.MatchBoard.SynchronizeMatchAsync().GetAwaiter().GetResult();
+                await viewModel.MatchBoard.SynchronizeMatchAsync();
 
                 Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.MatchDisconnectedTimeout));
             }
@@ -413,11 +413,11 @@ namespace Client.ViewModel.Tests.Match
                 int initialCount = viewModel.Players.Count;
                 viewModel.ConfigureMatch(matchClient);
 
-                bool realignedToThree = initialCount == FourPlayersCount &&
+                bool isRealignedToThree = initialCount == FourPlayersCount &&
                     viewModel.Players.Count == ThreePlayersCount &&
                     !viewModel.HasTopPlayer;
 
-                Assert.That(realignedToThree, Is.True);
+                Assert.That(isRealignedToThree, Is.True);
             }
         }
 
@@ -511,8 +511,8 @@ namespace Client.ViewModel.Tests.Match
 
         private static LobbyPlayer[] CreateFourPlayers()
         {
-            List<LobbyPlayer> list = new List<LobbyPlayer>(CreateThreePlayers());
-            list.Add(new LobbyPlayer
+            List<LobbyPlayer> players = new List<LobbyPlayer>(CreateThreePlayers());
+            players.Add(new LobbyPlayer
             {
                 IdUser = FourthUserId,
                 Username = FourthPlayerName,
@@ -520,7 +520,7 @@ namespace Client.ViewModel.Tests.Match
                 IsReady = true
             });
 
-            return list.ToArray();
+            return players.ToArray();
         }
     }
 }

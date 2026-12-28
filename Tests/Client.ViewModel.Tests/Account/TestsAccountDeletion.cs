@@ -14,6 +14,12 @@ namespace Client.ViewModel.Tests
     [TestFixture]
     public sealed class TestsAccountDeletion
     {
+        private const string SessionToken = "fixture-session";
+        private const string ValidPassword = "fixture-password";
+        private const string ResultUnconfirmedResourceKey = "AccountDeletion_Error_ResultUnconfirmed";
+        private const int AuthenticatedUserId = 7;
+        private const int GuestUserId = -1;
+
         private AccountDeletionUiDependencyContext _dependencies;
         private AccountDeletionViewModel _model;
         private TaskCompletionSource<AccountDeletionStatus> _completion;
@@ -31,13 +37,13 @@ namespace Client.ViewModel.Tests
             };
             _dependencies.UserSession.CurrentUser.Returns(new UserSessionData
             {
-                IdUser = 7,
-                AccountSessionToken = "fixture-session"
+                IdUser = AuthenticatedUserId,
+                AccountSessionToken = SessionToken
             });
             _dependencies.Client.DeleteOwnAccountAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(_completion.Task);
             _model = new AccountDeletionViewModel(_dependencies)
             {
-                CurrentPassword = "fixture-password"
+                CurrentPassword = ValidPassword
             };
         }
 
@@ -80,7 +86,7 @@ namespace Client.ViewModel.Tests
         {
             _completion.SetResult(AccountDeletionStatus.ResultUnconfirmed);
             await _model.ConfirmDeletionAsync();
-            _model.CurrentPassword = "fixture-password";
+            _model.CurrentPassword = ValidPassword;
 
             await _model.ConfirmDeletionAsync();
 
@@ -107,7 +113,7 @@ namespace Client.ViewModel.Tests
 
             await _model.ConfirmDeletionAsync();
 
-            Assert.That(_model.FeedbackResourceKey, Is.EqualTo("AccountDeletion_Error_ResultUnconfirmed"));
+            Assert.That(_model.FeedbackResourceKey, Is.EqualTo(ResultUnconfirmedResourceKey));
         }
 
         [Test]
@@ -127,7 +133,7 @@ namespace Client.ViewModel.Tests
         {
             _dependencies.UserSession.CurrentUser.Returns(new UserSessionData
             {
-                IdUser = -1
+                IdUser = GuestUserId
             });
 
             bool canDelete = _model.ConfirmCommand.CanExecute(null);
@@ -145,7 +151,7 @@ namespace Client.ViewModel.Tests
 
             Assert.That(((IAccountAvailability)_dependencies.FriendshipSession).ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(IAccountAvailability.RecordAccountDeleted) &&
-                (int)call.GetArguments()[0] == 7), Is.EqualTo(1));
+                (int)call.GetArguments()[0] == AuthenticatedUserId), Is.EqualTo(1));
         }
 
         [Test]
