@@ -5,6 +5,9 @@ using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship
 {
+    /// <summary>
+    /// Defines friend list, block, presence and game invitation operations for the account that owns the session.
+    /// </summary>
     [ServiceContract(CallbackContract = typeof(IFriendshipServiceCallback))]
     public interface IFriendshipService
     {

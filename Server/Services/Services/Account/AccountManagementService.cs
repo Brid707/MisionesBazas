@@ -47,7 +47,7 @@ namespace Services.Services
         }
 
         /// <inheritdoc />
-        public OperationResult RegisterUser(UserRegister user)
+        public OperationResult RegisterUser(UserRegistration user)
         {
             return new OperationResult
             {
@@ -105,7 +105,7 @@ namespace Services.Services
             return mappedStatus;
         }
 
-        private OperationResult HandleRegistrationFault(Exception ex, UserRegister user)
+        private OperationResult HandleRegistrationFault(Exception ex, UserRegistration user)
         {
             _logger.Error(ex, UnexpectedRegistrationFaultTemplate);
             return new OperationResult

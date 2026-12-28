@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AppModels = Application.Models;
 using Contract = Services.DataContracts;
 
@@ -7,58 +8,140 @@ namespace Services.Mapping
     /// <summary>Maps application gameplay enum values explicitly to their public WCF counterparts.</summary>
     internal static class MatchGameplayContractEnumMapper
     {
+        private static readonly IReadOnlyDictionary<AppModels.MatchRejectionReason,
+            Contract.MatchRejectionReason> MatchRejectionReasons =
+            new Dictionary<AppModels.MatchRejectionReason, Contract.MatchRejectionReason>
+            {
+                { AppModels.MatchRejectionReason.None, Contract.MatchRejectionReason.None },
+                { AppModels.MatchRejectionReason.MatchUnavailable, Contract.MatchRejectionReason.MatchUnavailable },
+                {
+                    AppModels.MatchRejectionReason.ParticipantNotAllowed,
+                    Contract.MatchRejectionReason.ParticipantNotAllowed
+                },
+                { AppModels.MatchRejectionReason.InvalidSubmission, Contract.MatchRejectionReason.InvalidSubmission },
+                {
+                    AppModels.MatchRejectionReason.SubmissionIdentityReused,
+                    Contract.MatchRejectionReason.SubmissionIdentityReused
+                },
+                { AppModels.MatchRejectionReason.StaleMatchState, Contract.MatchRejectionReason.StaleMatchState },
+                { AppModels.MatchRejectionReason.NotPlayerTurn, Contract.MatchRejectionReason.NotPlayerTurn },
+                { AppModels.MatchRejectionReason.CardNotInHand, Contract.MatchRejectionReason.CardNotInHand },
+                { AppModels.MatchRejectionReason.MustFollowLeadSuit, Contract.MatchRejectionReason.MustFollowLeadSuit },
+                { AppModels.MatchRejectionReason.DealCompleted, Contract.MatchRejectionReason.DealCompleted },
+                {
+                    AppModels.MatchRejectionReason.SubmissionCapacityReached,
+                    Contract.MatchRejectionReason.SubmissionCapacityReached
+                },
+                {
+                    AppModels.MatchRejectionReason.MissionPreparationRequired,
+                    Contract.MatchRejectionReason.MissionPreparationRequired
+                },
+                {
+                    AppModels.MatchRejectionReason.MissionAttemptFinished,
+                    Contract.MatchRejectionReason.MissionAttemptFinished
+                },
+                {
+                    AppModels.MatchRejectionReason.WrongMissionAttempt,
+                    Contract.MatchRejectionReason.WrongMissionAttempt
+                }
+            };
+
+        private static readonly IReadOnlyDictionary<AppModels.MissionObjectiveToken,
+            Contract.MissionObjectiveToken> MissionObjectiveTokens =
+            new Dictionary<AppModels.MissionObjectiveToken, Contract.MissionObjectiveToken>
+            {
+                { AppModels.MissionObjectiveToken.None, Contract.MissionObjectiveToken.None },
+                { AppModels.MissionObjectiveToken.OrderOne, Contract.MissionObjectiveToken.OrderOne },
+                { AppModels.MissionObjectiveToken.OrderTwo, Contract.MissionObjectiveToken.OrderTwo },
+                { AppModels.MissionObjectiveToken.OrderThree, Contract.MissionObjectiveToken.OrderThree },
+                { AppModels.MissionObjectiveToken.OrderFour, Contract.MissionObjectiveToken.OrderFour },
+                { AppModels.MissionObjectiveToken.OrderFive, Contract.MissionObjectiveToken.OrderFive },
+                { AppModels.MissionObjectiveToken.ArrowOne, Contract.MissionObjectiveToken.ArrowOne },
+                { AppModels.MissionObjectiveToken.ArrowTwo, Contract.MissionObjectiveToken.ArrowTwo },
+                { AppModels.MissionObjectiveToken.ArrowThree, Contract.MissionObjectiveToken.ArrowThree },
+                { AppModels.MissionObjectiveToken.ArrowFour, Contract.MissionObjectiveToken.ArrowFour },
+                { AppModels.MissionObjectiveToken.Omega, Contract.MissionObjectiveToken.Omega }
+            };
+
+        private static readonly IReadOnlyDictionary<AppModels.RadioCommunicationFailureReason,
+            Contract.RadioCommunicationFailureReason> RadioFailureReasons =
+            new Dictionary<AppModels.RadioCommunicationFailureReason, Contract.RadioCommunicationFailureReason>
+            {
+                { AppModels.RadioCommunicationFailureReason.None, Contract.RadioCommunicationFailureReason.None },
+                {
+                    AppModels.RadioCommunicationFailureReason.InvalidSubmission,
+                    Contract.RadioCommunicationFailureReason.InvalidSubmission
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.MatchUnavailable,
+                    Contract.RadioCommunicationFailureReason.MatchUnavailable
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.ParticipantNotAllowed,
+                    Contract.RadioCommunicationFailureReason.ParticipantNotAllowed
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.WrongMissionAttempt,
+                    Contract.RadioCommunicationFailureReason.WrongMissionAttempt
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.SubmissionIdentityReused,
+                    Contract.RadioCommunicationFailureReason.SubmissionIdentityReused
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.StaleMatchState,
+                    Contract.RadioCommunicationFailureReason.StaleMatchState
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.MissionPreparationRequired,
+                    Contract.RadioCommunicationFailureReason.MissionPreparationRequired
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.MissionAttemptFinished,
+                    Contract.RadioCommunicationFailureReason.MissionAttemptFinished
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.CardNotInHand,
+                    Contract.RadioCommunicationFailureReason.CardNotInHand
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.SpecialCardNotAllowed,
+                    Contract.RadioCommunicationFailureReason.SpecialCardNotAllowed
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.AlreadyCommunicatedThisAttempt,
+                    Contract.RadioCommunicationFailureReason.AlreadyCommunicatedThisAttempt
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.CannotCommunicateDuringActiveTrick,
+                    Contract.RadioCommunicationFailureReason.CannotCommunicateDuringActiveTrick
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.InvalidTokenPositionForCard,
+                    Contract.RadioCommunicationFailureReason.InvalidTokenPositionForCard
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.RequestLimitReached,
+                    Contract.RadioCommunicationFailureReason.RequestLimitReached
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.OperationUnavailable,
+                    Contract.RadioCommunicationFailureReason.OperationUnavailable
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.DisruptedUntilTrick,
+                    Contract.RadioCommunicationFailureReason.DisruptedUntilTrick
+                },
+                {
+                    AppModels.RadioCommunicationFailureReason.SilencedByCaptain,
+                    Contract.RadioCommunicationFailureReason.SilencedByCaptain
+                }
+            };
+
         internal static Contract.MatchRejectionReason MapMatchRejectionReason(
             AppModels.MatchRejectionReason rejectionReason)
         {
-            Contract.MatchRejectionReason mappedValue;
-            switch (rejectionReason)
-            {
-                case AppModels.MatchRejectionReason.None:
-                    mappedValue = Contract.MatchRejectionReason.None;
-                    break;
-                case AppModels.MatchRejectionReason.MatchUnavailable:
-                    mappedValue = Contract.MatchRejectionReason.MatchUnavailable;
-                    break;
-                case AppModels.MatchRejectionReason.ParticipantNotAllowed:
-                    mappedValue = Contract.MatchRejectionReason.ParticipantNotAllowed;
-                    break;
-                case AppModels.MatchRejectionReason.InvalidSubmission:
-                    mappedValue = Contract.MatchRejectionReason.InvalidSubmission;
-                    break;
-                case AppModels.MatchRejectionReason.SubmissionIdentityReused:
-                    mappedValue = Contract.MatchRejectionReason.SubmissionIdentityReused;
-                    break;
-                case AppModels.MatchRejectionReason.StaleMatchState:
-                    mappedValue = Contract.MatchRejectionReason.StaleMatchState;
-                    break;
-                case AppModels.MatchRejectionReason.NotPlayerTurn:
-                    mappedValue = Contract.MatchRejectionReason.NotPlayerTurn;
-                    break;
-                case AppModels.MatchRejectionReason.CardNotInHand:
-                    mappedValue = Contract.MatchRejectionReason.CardNotInHand;
-                    break;
-                case AppModels.MatchRejectionReason.MustFollowLeadSuit:
-                    mappedValue = Contract.MatchRejectionReason.MustFollowLeadSuit;
-                    break;
-                case AppModels.MatchRejectionReason.DealCompleted:
-                    mappedValue = Contract.MatchRejectionReason.DealCompleted;
-                    break;
-                case AppModels.MatchRejectionReason.SubmissionCapacityReached:
-                    mappedValue = Contract.MatchRejectionReason.SubmissionCapacityReached;
-                    break;
-                case AppModels.MatchRejectionReason.MissionPreparationRequired:
-                    mappedValue = Contract.MatchRejectionReason.MissionPreparationRequired;
-                    break;
-                case AppModels.MatchRejectionReason.MissionAttemptFinished:
-                    mappedValue = Contract.MatchRejectionReason.MissionAttemptFinished;
-                    break;
-                case AppModels.MatchRejectionReason.WrongMissionAttempt:
-                    mappedValue = Contract.MatchRejectionReason.WrongMissionAttempt;
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(rejectionReason));
-            }
-            return mappedValue;
+            return ContractEnumMapper.MapEnum(rejectionReason, MatchRejectionReasons);
         }
 
         internal static Contract.RadioCommunicationMode MapRadioCommunicationMode(
@@ -126,46 +209,7 @@ namespace Services.Mapping
 
         internal static Contract.MissionObjectiveToken MapMissionObjectiveToken(AppModels.MissionObjectiveToken token)
         {
-            Contract.MissionObjectiveToken mappedValue;
-            switch (token)
-            {
-                case AppModels.MissionObjectiveToken.None:
-                    mappedValue = Contract.MissionObjectiveToken.None;
-                    break;
-                case AppModels.MissionObjectiveToken.OrderOne:
-                    mappedValue = Contract.MissionObjectiveToken.OrderOne;
-                    break;
-                case AppModels.MissionObjectiveToken.OrderTwo:
-                    mappedValue = Contract.MissionObjectiveToken.OrderTwo;
-                    break;
-                case AppModels.MissionObjectiveToken.OrderThree:
-                    mappedValue = Contract.MissionObjectiveToken.OrderThree;
-                    break;
-                case AppModels.MissionObjectiveToken.OrderFour:
-                    mappedValue = Contract.MissionObjectiveToken.OrderFour;
-                    break;
-                case AppModels.MissionObjectiveToken.OrderFive:
-                    mappedValue = Contract.MissionObjectiveToken.OrderFive;
-                    break;
-                case AppModels.MissionObjectiveToken.ArrowOne:
-                    mappedValue = Contract.MissionObjectiveToken.ArrowOne;
-                    break;
-                case AppModels.MissionObjectiveToken.ArrowTwo:
-                    mappedValue = Contract.MissionObjectiveToken.ArrowTwo;
-                    break;
-                case AppModels.MissionObjectiveToken.ArrowThree:
-                    mappedValue = Contract.MissionObjectiveToken.ArrowThree;
-                    break;
-                case AppModels.MissionObjectiveToken.ArrowFour:
-                    mappedValue = Contract.MissionObjectiveToken.ArrowFour;
-                    break;
-                case AppModels.MissionObjectiveToken.Omega:
-                    mappedValue = Contract.MissionObjectiveToken.Omega;
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(token));
-            }
-            return mappedValue;
+            return ContractEnumMapper.MapEnum(token, MissionObjectiveTokens);
         }
 
         internal static Contract.BlindObjectiveResponse MapBlindObjectiveResponse(
@@ -304,67 +348,7 @@ namespace Services.Mapping
         internal static Contract.RadioCommunicationFailureReason MapRadioCommunicationFailureReason(
             AppModels.RadioCommunicationFailureReason failureReason)
         {
-            Contract.RadioCommunicationFailureReason mappedValue;
-            switch (failureReason)
-            {
-                case AppModels.RadioCommunicationFailureReason.None:
-                    mappedValue = Contract.RadioCommunicationFailureReason.None;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.InvalidSubmission:
-                    mappedValue = Contract.RadioCommunicationFailureReason.InvalidSubmission;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.MatchUnavailable:
-                    mappedValue = Contract.RadioCommunicationFailureReason.MatchUnavailable;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.ParticipantNotAllowed:
-                    mappedValue = Contract.RadioCommunicationFailureReason.ParticipantNotAllowed;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.WrongMissionAttempt:
-                    mappedValue = Contract.RadioCommunicationFailureReason.WrongMissionAttempt;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.SubmissionIdentityReused:
-                    mappedValue = Contract.RadioCommunicationFailureReason.SubmissionIdentityReused;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.StaleMatchState:
-                    mappedValue = Contract.RadioCommunicationFailureReason.StaleMatchState;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.MissionPreparationRequired:
-                    mappedValue = Contract.RadioCommunicationFailureReason.MissionPreparationRequired;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.MissionAttemptFinished:
-                    mappedValue = Contract.RadioCommunicationFailureReason.MissionAttemptFinished;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.CardNotInHand:
-                    mappedValue = Contract.RadioCommunicationFailureReason.CardNotInHand;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.SpecialCardNotAllowed:
-                    mappedValue = Contract.RadioCommunicationFailureReason.SpecialCardNotAllowed;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.AlreadyCommunicatedThisAttempt:
-                    mappedValue = Contract.RadioCommunicationFailureReason.AlreadyCommunicatedThisAttempt;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.CannotCommunicateDuringActiveTrick:
-                    mappedValue = Contract.RadioCommunicationFailureReason.CannotCommunicateDuringActiveTrick;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.InvalidTokenPositionForCard:
-                    mappedValue = Contract.RadioCommunicationFailureReason.InvalidTokenPositionForCard;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.RequestLimitReached:
-                    mappedValue = Contract.RadioCommunicationFailureReason.RequestLimitReached;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.OperationUnavailable:
-                    mappedValue = Contract.RadioCommunicationFailureReason.OperationUnavailable;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.DisruptedUntilTrick:
-                    mappedValue = Contract.RadioCommunicationFailureReason.DisruptedUntilTrick;
-                    break;
-                case AppModels.RadioCommunicationFailureReason.SilencedByCaptain:
-                    mappedValue = Contract.RadioCommunicationFailureReason.SilencedByCaptain;
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(failureReason));
-            }
-            return mappedValue;
+            return ContractEnumMapper.MapEnum(failureReason, RadioFailureReasons);
         }
 
         internal static Contract.DistressPassDirection MapDistressPassDirection(

@@ -2,6 +2,7 @@ using System.Runtime.Serialization;
 
 namespace Services.DataContracts.Friendship
 {
+    /// <summary>Carries an invitation from a room participant to a friend.</summary>
     [DataContract]
     public sealed class GameInvitation
     {

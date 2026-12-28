@@ -3,6 +3,9 @@ using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship
 {
+    /// <summary>
+    /// Defines the social notifications that the server sends to a subscribed client.
+    /// </summary>
     public interface IFriendshipServiceCallback
     {
         [OperationContract(IsOneWay = true)]

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace Services.DataContracts.Friendship
 {
+    /// <summary>Describes a friend request with its participants, status and creation date.</summary>
     [DataContract]
     public sealed class FriendRequest
     {

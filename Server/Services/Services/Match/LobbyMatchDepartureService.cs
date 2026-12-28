@@ -10,15 +10,19 @@ namespace Services.Services
     public sealed class LobbyMatchDepartureService
     {
         private const int MaximumLobbyCodeLength = 16;
+        private const int NoDepartedUserId = 0;
         private const string FaultInvalidSubmission = "InvalidSubmission";
 
         private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly LobbyMatchDepartureCallbacks _callbacks;
+        private readonly LobbyMatchDepartureCallbackSet _callbacks;
+        private readonly MatchOperationExecutor _operationExecutor;
 
-        internal LobbyMatchDepartureService(ILobbyUseCase lobbyUseCase, LobbyMatchDepartureCallbacks callbacks)
+        internal LobbyMatchDepartureService(ILobbyUseCase lobbyUseCase, LobbyMatchDepartureCallbackSet callbacks,
+            MatchOperationExecutor operationExecutor)
         {
             _lobbyUseCase = lobbyUseCase;
             _callbacks = callbacks;
+            _operationExecutor = operationExecutor;
         }
 
         public LeaveMatchConfirmation LeaveMatch(string lobbyCode, int participantUserId)
@@ -128,7 +132,7 @@ namespace Services.Services
             if (departureResolutionCommit.ResolutionStatus == MatchDepartureResolutionStatus.ReturnedToLobby)
             {
                 LobbyActionOutcome lobbyReturnOutcome = _lobbyUseCase.ReturnLobbyToWaitingState(lobbyCode);
-                _callbacks.NotifyMatchReturnedToLobby(lobbyReturnOutcome, 0);
+                _callbacks.NotifyMatchReturnedToLobby(lobbyReturnOutcome, NoDepartedUserId);
             }
             else if (departureResolutionCommit.HasStateChanged)
             {
@@ -140,29 +144,9 @@ namespace Services.Services
         private DepartureResolutionCommit ExecuteVote(DepartureResolutionVoteSubmission submission,
             int participantUserId)
         {
-            DepartureResolutionCommit departureResolutionCommit;
-
-            try
-            {
-                departureResolutionCommit = _lobbyUseCase.Match.SubmitDepartureResolutionVote(
-                    DepartureResolutionMapper.MapSubmission(submission), participantUserId);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(DepartureResolutionFailureReason.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(DepartureResolutionFailureReason.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-
-            return departureResolutionCommit;
+            return _operationExecutor.Execute(() => _lobbyUseCase.Match.SubmitDepartureResolutionVote(
+                DepartureResolutionMapper.MapSubmission(submission), participantUserId),
+                nameof(DepartureResolutionFailureReason.OperationUnavailable));
         }
 
         private static bool IsSubmissionValid(DepartureResolutionVoteSubmission submission)

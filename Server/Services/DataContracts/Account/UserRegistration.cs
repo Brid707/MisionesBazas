@@ -5,8 +5,8 @@ namespace Services.DataContracts
     /// <summary>
     /// Data transfer object carrying credentials and details for user account registration.
     /// </summary>
-    [DataContract]
-    public sealed class UserRegister
+    [DataContract(Name = "UserRegister")]
+    public sealed class UserRegistration
     {
         [DataMember]
         public string Username { get; set; }

@@ -282,7 +282,8 @@ namespace Services.Mapping
                 {
                     HasUsedDistressSignal = distress.HasUsedDistressSignal,
                     IsInProgress = distress.IsInProgress,
-                    AgreedDirection = MatchGameplayContractEnumMapper.MapDistressPassDirection(distress.AgreedDirection),
+                    AgreedDirection =
+                        MatchGameplayContractEnumMapper.MapDistressPassDirection(distress.AgreedDirection),
                     SubmittedParticipantUserIds = distress.SubmittedParticipantUserIds,
                     InitiatorUserId = distress.InitiatorUserId,
                     InitiatorPlayerName = distress.InitiatorPlayerName,

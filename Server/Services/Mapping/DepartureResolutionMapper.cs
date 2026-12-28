@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Application.Models;
 using Domain;
@@ -64,13 +63,13 @@ namespace Services.Mapping
                 MatchId = submission.MatchId,
                 MissionAttemptId = submission.MissionAttemptId,
                 ExpectedMatchStateVersion = submission.ExpectedMatchStateVersion,
-                SelectedOption = MapEnum(submission.SelectedOption, VoteOptionsByContract)
+                SelectedOption = ContractEnumMapper.MapEnum(submission.SelectedOption, VoteOptionsByContract)
             };
         }
 
         internal static MatchDepartureOutcomeStatus MapResolutionStatus(MatchDepartureResolutionStatus resolutionStatus)
         {
-            return MapEnum(resolutionStatus, OutcomeStatusesByApp);
+            return ContractEnumMapper.MapEnum(resolutionStatus, OutcomeStatusesByApp);
         }
 
         internal static DepartureResolutionFailureReason MapRejection(DepartureResolutionRejection rejection)
@@ -121,17 +120,6 @@ namespace Services.Mapping
             }
 
             return mapped;
-        }
-
-        private static TTarget MapEnum<TSource, TTarget>(TSource sourceValue,
-            IReadOnlyDictionary<TSource, TTarget> mappings) where TSource : struct, Enum where TTarget : struct, Enum
-        {
-            if (!mappings.TryGetValue(sourceValue, out TTarget mappedValue))
-            {
-                throw new ArgumentOutOfRangeException(nameof(sourceValue));
-            }
-
-            return mappedValue;
         }
     }
 }

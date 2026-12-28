@@ -105,7 +105,7 @@ namespace Services.Services
         private static void NotifyCurrentCallback(bool isLoginSuccessful, string responseMessage, User user)
         {
             OperationContext.Current?.GetCallbackChannel<IUserLoginCallback>()?
-                .LoginResult(isLoginSuccessful, responseMessage, user);
+                .NotifyLoginResult(isLoginSuccessful, responseMessage, user);
         }
 
         private static string ResolveLoginResponseMessage(LoginAuthenticationStatus status)

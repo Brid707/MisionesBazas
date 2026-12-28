@@ -260,7 +260,8 @@ namespace Host
                 {
                     Logger = loggerFactory.CreateLogger<MatchUseCase>(),
                     MatchClock = new MonotonicMatchClock(),
-                    ParticipantPresence = new LobbyMatchPresence(loggerFactory.CreateLogger<LobbyMatchPresence>()),
+                    ParticipantPresence = new LobbyMatchPresence(LobbyCallbackRegistry.Shared,
+                        loggerFactory.CreateLogger<LobbyMatchPresence>()),
                     ExperienceRepository = context.ExperienceRepository
                 });
             var lobbyUseCase = new LobbyUseCase(

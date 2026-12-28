@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Application.Models;
 using Domain;
@@ -67,7 +66,7 @@ namespace Services.Mapping
                 CardIdToPass = submission.CardIdToPass,
                 SelectedDirection = selectedDirection,
                 IsVoteAccepted = submission.IsVoteAccepted,
-                ActionType = MapEnum(submission.ActionType, ActionTypesByContract)
+                ActionType = ContractEnumMapper.MapEnum(submission.ActionType, ActionTypesByContract)
             };
         }
 
@@ -76,17 +75,6 @@ namespace Services.Mapping
             return FailuresByRejection.TryGetValue(rejection, out DistressSignalFailureReason reason)
                 ? reason
                 : DistressSignalFailureReason.InvalidSubmission;
-        }
-
-        private static TTarget MapEnum<TSource, TTarget>(TSource sourceValue, IReadOnlyDictionary<TSource, TTarget>
-            mappings) where TSource : struct, Enum where TTarget : struct, Enum
-        {
-            if (!mappings.TryGetValue(sourceValue, out TTarget mappedValue))
-            {
-                throw new ArgumentOutOfRangeException(nameof(sourceValue));
-            }
-
-            return mappedValue;
         }
     }
 }

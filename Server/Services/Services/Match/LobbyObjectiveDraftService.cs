@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
@@ -13,17 +12,12 @@ namespace Services.Services
         private const string FaultInvalidSubmission = "InvalidSubmission";
 
         private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action _ensureSessionBudget;
-        private readonly Action<string, int> _ensureParticipantAllowed;
+        private readonly LobbyMatchActionCallbackSet _callbacks;
 
-        public LobbyObjectiveDraftService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
-            Action ensureSessionBudget, Action<string, int> ensureParticipantAllowed)
+        internal LobbyObjectiveDraftService(ILobbyUseCase lobbyUseCase, LobbyMatchActionCallbackSet callbacks)
         {
             _lobbyUseCase = lobbyUseCase;
-            _broadcastMatchStateChanged = broadcastMatchStateChanged;
-            _ensureSessionBudget = ensureSessionBudget;
-            _ensureParticipantAllowed = ensureParticipantAllowed;
+            _callbacks = callbacks;
         }
 
         public MissionObjectiveDraftDecision ProcessObjectiveDraftAction(MissionObjectiveDraftSubmission submission,
@@ -38,15 +32,15 @@ namespace Services.Services
                 });
             }
 
-            _ensureSessionBudget();
-            _ensureParticipantAllowed(submission.LobbyCode, participantUserId);
+            _callbacks.EnsureSessionBudget();
+            _callbacks.EnsureParticipantAllowed(submission.LobbyCode, participantUserId);
 
             ObjectiveDraftDecision decision = _lobbyUseCase.Match.ProcessObjectiveDraftAction(
                 MissionObjectiveDraftMapper.MapSubmission(submission), participantUserId);
 
             if (decision.HasStateChanged)
             {
-                _broadcastMatchStateChanged(submission.LobbyCode, decision.CommittedMatchStateVersion);
+                _callbacks.BroadcastMatchStateChanged(submission.LobbyCode, decision.CommittedMatchStateVersion);
             }
 
             return MissionObjectiveDraftMapper.MapDecision(decision);

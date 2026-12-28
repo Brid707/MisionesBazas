@@ -15,7 +15,7 @@ namespace Services.Contracts
         /// <param name="settings">The requested mission, capacity and privacy values.</param>
         /// <returns>The confirmed room snapshot or a specific rejection.</returns>
         [OperationContract]
-        LobbyResult UpdateLobbySettings(string lobbyCode, int requesterUserId, LobbySettings settings);
+        LobbyResult UpdateLobbySettings(string lobbyCode, int requesterUserId, LobbyConfigurationRequest settings);
 
         /// <summary>
         /// Creates a new game lobby hosted by the specified user with custom configuration settings.
@@ -24,7 +24,7 @@ namespace Services.Contracts
         /// <param name="settings">The initial room configuration settings (limit and missions).</param>
         /// <returns>A <see cref="LobbyResult"/> encapsulating the outcome and generated lobby data.</returns>
         [OperationContract]
-        LobbyResult CreateLobby(int hostUserId, LobbySettings settings);
+        LobbyResult CreateLobby(int hostUserId, LobbyConfigurationRequest settings);
 
         /// <summary>
         /// Attempts to connect a user to an active lobby using its unique invitation code.

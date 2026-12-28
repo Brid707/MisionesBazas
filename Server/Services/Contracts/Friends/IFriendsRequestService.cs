@@ -9,6 +9,9 @@ using Services.DataContracts.Friendship;
 
 namespace Services.Contracts.Friendship
 {
+    /// <summary>
+    /// Defines the friend request operations available to the account that owns the current session.
+    /// </summary>
     [ServiceContract]
     public interface IFriendsRequestService
     {

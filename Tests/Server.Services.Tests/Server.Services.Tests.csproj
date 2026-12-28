@@ -33,9 +33,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\TestsUserLoginService.cs" />
+    <Compile Include="Contracts\TestsLobbyChatMessageSubmissionOutcome.cs" />
+    <Compile Include="Contracts\TestsWireContractNames.cs" />
     <Compile Include="Friends\TestsFriendshipNotificationDispatcher.cs" />
     <Compile Include="Friends\TestsFriendshipService.cs" />
     <Compile Include="Friends\TestsFriendsRequestService.cs" />
+    <Compile Include="Mapping\TestsContractEnumMappers.cs" />
+    <Compile Include="Match\TestsMatchOperationExecutor.cs" />
     <Compile Include="Security\TestsAuthenticatedAccountSessionRegistry.cs" />
     <Compile Include="Security\TestsFriendshipRequestAuthorizer.cs" />
     <Compile Include="Security\TestsGuestSecurityAndAdmissionGate.cs" />

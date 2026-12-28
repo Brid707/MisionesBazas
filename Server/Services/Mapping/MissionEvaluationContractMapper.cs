@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AppModels = Application.Models;
 using Contract = Services.DataContracts;
 
@@ -7,6 +8,173 @@ namespace Services.Mapping
     /// <summary>Maps application evaluation values explicitly to stable WCF contracts.</summary>
     internal static class MissionEvaluationContractMapper
     {
+        private static readonly IReadOnlyDictionary<AppModels.MissionEvaluationFailureReason,
+            Contract.MissionEvaluationFailureReason> EvaluationFailureReasons =
+            new Dictionary<AppModels.MissionEvaluationFailureReason, Contract.MissionEvaluationFailureReason>
+            {
+                { AppModels.MissionEvaluationFailureReason.None, Contract.MissionEvaluationFailureReason.None },
+                {
+                    AppModels.MissionEvaluationFailureReason.ObjectiveCapturedByWrongSeat,
+                    Contract.MissionEvaluationFailureReason.ObjectiveCapturedByWrongSeat
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.MultipleOrderedTokensInSameTrick,
+                    Contract.MissionEvaluationFailureReason.MultipleOrderedTokensInSameTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.MultipleArrowTokensInSameTrick,
+                    Contract.MissionEvaluationFailureReason.MultipleArrowTokensInSameTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.OmegaSimultaneousCompletion,
+                    Contract.MissionEvaluationFailureReason.OmegaSimultaneousCompletion
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.PrecedingOrderTokenNotCompleted,
+                    Contract.MissionEvaluationFailureReason.PrecedingOrderTokenNotCompleted
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.PrecedingArrowTokenNotCompleted,
+                    Contract.MissionEvaluationFailureReason.PrecedingArrowTokenNotCompleted
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.OmegaObjectiveNotCompletedLast,
+                    Contract.MissionEvaluationFailureReason.OmegaObjectiveNotCompletedLast
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.ObjectivesIncompleteAtMissionEnd,
+                    Contract.MissionEvaluationFailureReason.ObjectivesIncompleteAtMissionEnd
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.Mission48OmegaNotInLastTrick,
+                    Contract.MissionEvaluationFailureReason.Mission48OmegaNotInLastTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.Mission48PendingNonOmegaBeforeLastTrick,
+                    Contract.MissionEvaluationFailureReason.Mission48PendingNonOmegaBeforeLastTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SpecialMissionConstraint,
+                    Contract.MissionEvaluationFailureReason.SpecialMissionConstraint
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.AllParticipantsWonAtLeastOneTrick,
+                    Contract.MissionEvaluationFailureReason.AllParticipantsWonAtLeastOneTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.NormalOneDidNotWinTrick,
+                    Contract.MissionEvaluationFailureReason.NormalOneDidNotWinTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SpecialCardLostTrick,
+                    Contract.MissionEvaluationFailureReason.SpecialCardLostTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SpecialCardsDidNotWinAllRequiredTricks,
+                    Contract.MissionEvaluationFailureReason.SpecialCardsDidNotWinAllRequiredTricks
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.NormalNineWonTrick,
+                    Contract.MissionEvaluationFailureReason.NormalNineWonTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.InsufficientNormalOneWinningTricks,
+                    Contract.MissionEvaluationFailureReason.InsufficientNormalOneWinningTricks
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.WonTrickDifferenceExceeded,
+                    Contract.MissionEvaluationFailureReason.WonTrickDifferenceExceeded
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SingleTrickWinnerUnassigned,
+                    Contract.MissionEvaluationFailureReason.SingleTrickWinnerUnassigned
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SelectedParticipantWonWithSpecialCard,
+                    Contract.MissionEvaluationFailureReason.SelectedParticipantWonWithSpecialCard
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SelectedParticipantWonMultipleTricks,
+                    Contract.MissionEvaluationFailureReason.SelectedParticipantWonMultipleTricks
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SelectedParticipantDidNotWinExactlyOneTrick,
+                    Contract.MissionEvaluationFailureReason.SelectedParticipantDidNotWinExactlyOneTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.CaptainDidNotWinFirstTrick,
+                    Contract.MissionEvaluationFailureReason.CaptainDidNotWinFirstTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.CaptainDidNotWinLastTrick,
+                    Contract.MissionEvaluationFailureReason.CaptainDidNotWinLastTrick
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.FirstAndLastWinnerUnassigned,
+                    Contract.MissionEvaluationFailureReason.FirstAndLastWinnerUnassigned
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.FirstTrickWonByWrongParticipant,
+                    Contract.MissionEvaluationFailureReason.FirstTrickWonByWrongParticipant
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.FirstTrickWonWithSpecialCard,
+                    Contract.MissionEvaluationFailureReason.FirstTrickWonWithSpecialCard
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.IntermediateTrickWonBySelectedParticipant,
+                    Contract.MissionEvaluationFailureReason.IntermediateTrickWonBySelectedParticipant
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.LastTrickWonByWrongParticipant,
+                    Contract.MissionEvaluationFailureReason.LastTrickWonByWrongParticipant
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.LastTrickWonWithSpecialCard,
+                    Contract.MissionEvaluationFailureReason.LastTrickWonWithSpecialCard
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.SpecialCardWinningOrderViolated,
+                    Contract.MissionEvaluationFailureReason.SpecialCardWinningOrderViolated
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.HeartNineOwnerUnidentified,
+                    Contract.MissionEvaluationFailureReason.HeartNineOwnerUnidentified
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.HeartCapturedByWrongParticipant,
+                    Contract.MissionEvaluationFailureReason.HeartCapturedByWrongParticipant
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.HeartCardsNotAllCaptured,
+                    Contract.MissionEvaluationFailureReason.HeartCardsNotAllCaptured
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.TrickDistributionUnassigned,
+                    Contract.MissionEvaluationFailureReason.TrickDistributionUnassigned
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.InitialTricksWonByWrongParticipant,
+                    Contract.MissionEvaluationFailureReason.InitialTricksWonByWrongParticipant
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.InitialTrickWinnerWonExtra,
+                    Contract.MissionEvaluationFailureReason.InitialTrickWinnerWonExtra
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.FinalTrickWinnerWonEarly,
+                    Contract.MissionEvaluationFailureReason.FinalTrickWinnerWonEarly
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.FinalTrickWonByWrongParticipant,
+                    Contract.MissionEvaluationFailureReason.FinalTrickWonByWrongParticipant
+                },
+                {
+                    AppModels.MissionEvaluationFailureReason.RemainingParticipantWonNoTrick,
+                    Contract.MissionEvaluationFailureReason.RemainingParticipantWonNoTrick
+                }
+            };
+
         internal static Contract.MissionObjectiveStatus MapObjectiveStatus(
             AppModels.MissionObjectiveStatus objectiveStatus)
         {
@@ -55,136 +223,7 @@ namespace Services.Mapping
         internal static Contract.MissionEvaluationFailureReason MapFailureReason(
             AppModels.MissionEvaluationFailureReason failureReason)
         {
-            Contract.MissionEvaluationFailureReason mappedValue;
-            switch (failureReason)
-            {
-                case AppModels.MissionEvaluationFailureReason.None:
-                    mappedValue = Contract.MissionEvaluationFailureReason.None;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.ObjectiveCapturedByWrongSeat:
-                    mappedValue = Contract.MissionEvaluationFailureReason.ObjectiveCapturedByWrongSeat;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.MultipleOrderedTokensInSameTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.MultipleOrderedTokensInSameTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.MultipleArrowTokensInSameTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.MultipleArrowTokensInSameTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.OmegaSimultaneousCompletion:
-                    mappedValue = Contract.MissionEvaluationFailureReason.OmegaSimultaneousCompletion;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.PrecedingOrderTokenNotCompleted:
-                    mappedValue = Contract.MissionEvaluationFailureReason.PrecedingOrderTokenNotCompleted;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.PrecedingArrowTokenNotCompleted:
-                    mappedValue = Contract.MissionEvaluationFailureReason.PrecedingArrowTokenNotCompleted;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.OmegaObjectiveNotCompletedLast:
-                    mappedValue = Contract.MissionEvaluationFailureReason.OmegaObjectiveNotCompletedLast;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.ObjectivesIncompleteAtMissionEnd:
-                    mappedValue = Contract.MissionEvaluationFailureReason.ObjectivesIncompleteAtMissionEnd;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.Mission48OmegaNotInLastTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.Mission48OmegaNotInLastTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.Mission48PendingNonOmegaBeforeLastTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.Mission48PendingNonOmegaBeforeLastTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SpecialMissionConstraint:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SpecialMissionConstraint;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.AllParticipantsWonAtLeastOneTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.AllParticipantsWonAtLeastOneTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.NormalOneDidNotWinTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.NormalOneDidNotWinTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SpecialCardLostTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SpecialCardLostTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SpecialCardsDidNotWinAllRequiredTricks:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SpecialCardsDidNotWinAllRequiredTricks;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.NormalNineWonTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.NormalNineWonTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.InsufficientNormalOneWinningTricks:
-                    mappedValue = Contract.MissionEvaluationFailureReason.InsufficientNormalOneWinningTricks;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.WonTrickDifferenceExceeded:
-                    mappedValue = Contract.MissionEvaluationFailureReason.WonTrickDifferenceExceeded;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SingleTrickWinnerUnassigned:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SingleTrickWinnerUnassigned;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SelectedParticipantWonWithSpecialCard:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SelectedParticipantWonWithSpecialCard;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SelectedParticipantWonMultipleTricks:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SelectedParticipantWonMultipleTricks;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SelectedParticipantDidNotWinExactlyOneTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SelectedParticipantDidNotWinExactlyOneTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.CaptainDidNotWinFirstTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.CaptainDidNotWinFirstTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.CaptainDidNotWinLastTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.CaptainDidNotWinLastTrick;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.FirstAndLastWinnerUnassigned:
-                    mappedValue = Contract.MissionEvaluationFailureReason.FirstAndLastWinnerUnassigned;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.FirstTrickWonByWrongParticipant:
-                    mappedValue = Contract.MissionEvaluationFailureReason.FirstTrickWonByWrongParticipant;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.FirstTrickWonWithSpecialCard:
-                    mappedValue = Contract.MissionEvaluationFailureReason.FirstTrickWonWithSpecialCard;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.IntermediateTrickWonBySelectedParticipant:
-                    mappedValue = Contract.MissionEvaluationFailureReason.IntermediateTrickWonBySelectedParticipant;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.LastTrickWonByWrongParticipant:
-                    mappedValue = Contract.MissionEvaluationFailureReason.LastTrickWonByWrongParticipant;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.LastTrickWonWithSpecialCard:
-                    mappedValue = Contract.MissionEvaluationFailureReason.LastTrickWonWithSpecialCard;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.SpecialCardWinningOrderViolated:
-                    mappedValue = Contract.MissionEvaluationFailureReason.SpecialCardWinningOrderViolated;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.HeartNineOwnerUnidentified:
-                    mappedValue = Contract.MissionEvaluationFailureReason.HeartNineOwnerUnidentified;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.HeartCapturedByWrongParticipant:
-                    mappedValue = Contract.MissionEvaluationFailureReason.HeartCapturedByWrongParticipant;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.HeartCardsNotAllCaptured:
-                    mappedValue = Contract.MissionEvaluationFailureReason.HeartCardsNotAllCaptured;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.TrickDistributionUnassigned:
-                    mappedValue = Contract.MissionEvaluationFailureReason.TrickDistributionUnassigned;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.InitialTricksWonByWrongParticipant:
-                    mappedValue = Contract.MissionEvaluationFailureReason.InitialTricksWonByWrongParticipant;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.InitialTrickWinnerWonExtra:
-                    mappedValue = Contract.MissionEvaluationFailureReason.InitialTrickWinnerWonExtra;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.FinalTrickWinnerWonEarly:
-                    mappedValue = Contract.MissionEvaluationFailureReason.FinalTrickWinnerWonEarly;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.FinalTrickWonByWrongParticipant:
-                    mappedValue = Contract.MissionEvaluationFailureReason.FinalTrickWonByWrongParticipant;
-                    break;
-                case AppModels.MissionEvaluationFailureReason.RemainingParticipantWonNoTrick:
-                    mappedValue = Contract.MissionEvaluationFailureReason.RemainingParticipantWonNoTrick;
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(failureReason));
-            }
-            return mappedValue;
+            return ContractEnumMapper.MapEnum(failureReason, EvaluationFailureReasons);
         }
     }
 }

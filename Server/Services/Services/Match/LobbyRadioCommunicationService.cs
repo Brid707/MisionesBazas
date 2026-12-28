@@ -14,18 +14,15 @@ namespace Services.Services
         private const int MaximumMatchActionLobbyCodeLength = 16;
 
         private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action _ensureSessionBudget;
-        private readonly Action<string, int> _ensureParticipantAllowed;
+        private readonly LobbyMatchActionCallbackSet _callbacks;
+        private readonly MatchOperationExecutor _operationExecutor;
 
-        public LobbyRadioCommunicationService(ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged, Action ensureSessionBudget,
-            Action<string, int> ensureParticipantAllowed)
+        internal LobbyRadioCommunicationService(ILobbyUseCase lobbyUseCase, LobbyMatchActionCallbackSet callbacks,
+            MatchOperationExecutor operationExecutor)
         {
             _lobbyUseCase = lobbyUseCase;
-            _broadcastMatchStateChanged = broadcastMatchStateChanged;
-            _ensureSessionBudget = ensureSessionBudget;
-            _ensureParticipantAllowed = ensureParticipantAllowed;
+            _callbacks = callbacks;
+            _operationExecutor = operationExecutor;
         }
 
         public RadioCommunicationConfirmation SubmitRadioCommunication(RadioCommunicationSubmission submission,
@@ -38,8 +35,8 @@ namespace Services.Services
                 throw CreateRadioFault(ContractRadioFailure.InvalidSubmission);
             }
 
-            _ensureSessionBudget();
-            _ensureParticipantAllowed(submission.LobbyCode, participantUserId);
+            _callbacks.EnsureSessionBudget();
+            _callbacks.EnsureParticipantAllowed(submission.LobbyCode, participantUserId);
 
             RadioCommunicationCommit result = ExecuteRadioCommunication(submission, participantUserId);
 
@@ -50,7 +47,7 @@ namespace Services.Services
 
             if (result.HasStateChanged)
             {
-                _broadcastMatchStateChanged(submission.LobbyCode, result.CommittedMatchStateVersion);
+                _callbacks.BroadcastMatchStateChanged(submission.LobbyCode, result.CommittedMatchStateVersion);
             }
 
             return new RadioCommunicationConfirmation
@@ -63,29 +60,9 @@ namespace Services.Services
         private RadioCommunicationCommit ExecuteRadioCommunication(RadioCommunicationSubmission submission,
             int participantUserId)
         {
-            RadioCommunicationCommit result;
-
-            try
-            {
-                result = _lobbyUseCase.Match.SubmitRadioCommunication(
-                    RadioCommunicationMapper.MapSubmission(submission), participantUserId);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(ContractRadioFailure.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(ContractRadioFailure.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-
-            return result;
+            return _operationExecutor.Execute(() => _lobbyUseCase.Match.SubmitRadioCommunication(
+                RadioCommunicationMapper.MapSubmission(submission), participantUserId),
+                nameof(ContractRadioFailure.OperationUnavailable));
         }
 
         private static FaultException<RadioCommunicationFault> CreateRadioFault(ContractRadioFailure reason)

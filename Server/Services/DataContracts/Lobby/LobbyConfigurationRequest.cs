@@ -5,8 +5,8 @@ namespace Services.DataContracts
     /// <summary>
     /// Represents the configuration settings specified when creating or updating a lobby room.
     /// </summary>
-    [DataContract]
-    public sealed class LobbySettings
+    [DataContract(Name = "LobbySettings")]
+    public sealed class LobbyConfigurationRequest
     {
         [DataMember]
         public byte TargetMissionCount { get; set; }

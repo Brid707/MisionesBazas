@@ -15,7 +15,7 @@ namespace Services.Contracts
         /// <param name="user">The registration data transfer object.</param>
         /// <returns>An <see cref="OperationResult"/> indicating success or reason for failure.</returns>
         [OperationContract]
-        OperationResult RegisterUser(UserRegister user);
+        OperationResult RegisterUser(UserRegistration user);
 
         [OperationContract]
         AccountDeletionStatus DeleteOwnAccount(AccountDeletionRequest request);

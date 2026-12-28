@@ -1,5 +1,3 @@
-using System;
-using System.Security.Cryptography;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
@@ -15,17 +13,15 @@ namespace Services.Services
         private const string MissionRetryPreparationUnavailableCode = "MissionRetryPreparationUnavailable";
 
         private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action _ensureSessionBudget;
-        private readonly Action<string, int> _ensureParticipantAllowed;
+        private readonly LobbyMatchActionCallbackSet _callbacks;
+        private readonly MatchOperationExecutor _operationExecutor;
 
-        public LobbyMissionRetryService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
-            Action ensureSessionBudget, Action<string, int> ensureParticipantAllowed)
+        internal LobbyMissionRetryService(ILobbyUseCase lobbyUseCase, LobbyMatchActionCallbackSet callbacks,
+            MatchOperationExecutor operationExecutor)
         {
             _lobbyUseCase = lobbyUseCase;
-            _broadcastMatchStateChanged = broadcastMatchStateChanged;
-            _ensureSessionBudget = ensureSessionBudget;
-            _ensureParticipantAllowed = ensureParticipantAllowed;
+            _callbacks = callbacks;
+            _operationExecutor = operationExecutor;
         }
 
         public MissionRetryDecision ConfirmMissionRetry(MissionRetrySubmission submission, int participantUserId)
@@ -39,13 +35,13 @@ namespace Services.Services
                 });
             }
 
-            _ensureSessionBudget();
-            _ensureParticipantAllowed(submission.LobbyCode, participantUserId);
+            _callbacks.EnsureSessionBudget();
+            _callbacks.EnsureParticipantAllowed(submission.LobbyCode, participantUserId);
 
             MissionRetryConfirmation confirmation = ProcessMissionRetry(submission, participantUserId);
             if (confirmation.HasStateChanged)
             {
-                _broadcastMatchStateChanged(submission.LobbyCode, confirmation.CommittedMatchStateVersion);
+                _callbacks.BroadcastMatchStateChanged(submission.LobbyCode, confirmation.CommittedMatchStateVersion);
             }
 
             return MissionRetryMapper.MapDecision(confirmation);
@@ -53,35 +49,8 @@ namespace Services.Services
 
         private MissionRetryConfirmation ProcessMissionRetry(MissionRetrySubmission submission, int participantUserId)
         {
-            MissionRetryConfirmation confirmation;
-            try
-            {
-                confirmation = _lobbyUseCase.Match.ConfirmMissionRetry(
-                    MissionRetryMapper.MapRequest(submission), participantUserId);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = MissionRetryPreparationUnavailableCode
-                }, new FaultReason(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = MissionRetryPreparationUnavailableCode
-                }, new FaultReason(ex.Message));
-            }
-            catch (CryptographicException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = MissionRetryPreparationUnavailableCode
-                }, new FaultReason(ex.Message));
-            }
-
-            return confirmation;
+            return _operationExecutor.Execute(() => _lobbyUseCase.Match.ConfirmMissionRetry(
+                MissionRetryMapper.MapRequest(submission), participantUserId), MissionRetryPreparationUnavailableCode);
         }
     }
 }

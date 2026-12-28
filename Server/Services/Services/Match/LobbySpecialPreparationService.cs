@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
@@ -13,18 +12,15 @@ namespace Services.Services
         private const int MaximumMatchActionLobbyCodeLength = 16;
 
         private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action _ensureSessionBudget;
-        private readonly Action<string, int> _ensureParticipantAllowed;
+        private readonly LobbyMatchActionCallbackSet _callbacks;
+        private readonly MatchOperationExecutor _operationExecutor;
 
-        public LobbySpecialPreparationService(ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged, Action ensureSessionBudget,
-            Action<string, int> ensureParticipantAllowed)
+        internal LobbySpecialPreparationService(ILobbyUseCase lobbyUseCase, LobbyMatchActionCallbackSet callbacks,
+            MatchOperationExecutor operationExecutor)
         {
             _lobbyUseCase = lobbyUseCase;
-            _broadcastMatchStateChanged = broadcastMatchStateChanged;
-            _ensureSessionBudget = ensureSessionBudget;
-            _ensureParticipantAllowed = ensureParticipantAllowed;
+            _callbacks = callbacks;
+            _operationExecutor = operationExecutor;
         }
 
         public MissionPreparationConfirmation IdentifyHeartNineOwner(HeartNineIdentificationSubmission submission,
@@ -34,6 +30,7 @@ namespace Services.Services
             {
                 throw CreatePreparationFault(MissionPreparationFailureReason.InvalidSubmission);
             }
+
             return CommitMissionPreparation(MissionPreparationMapper.MapSubmission(submission), participantUserId);
         }
 
@@ -80,8 +77,8 @@ namespace Services.Services
                 throw CreatePreparationFault(MissionPreparationFailureReason.InvalidSubmission);
             }
 
-            _ensureSessionBudget();
-            _ensureParticipantAllowed(request.LobbyCode, participantUserId);
+            _callbacks.EnsureSessionBudget();
+            _callbacks.EnsureParticipantAllowed(request.LobbyCode, participantUserId);
 
             MissionPreparationCommit commit = ExecuteMissionPreparation(request, participantUserId);
 
@@ -92,7 +89,7 @@ namespace Services.Services
 
             if (commit.HasStateChanged)
             {
-                _broadcastMatchStateChanged(request.LobbyCode, commit.CommittedMatchStateVersion);
+                _callbacks.BroadcastMatchStateChanged(request.LobbyCode, commit.CommittedMatchStateVersion);
             }
 
             return new MissionPreparationConfirmation
@@ -105,27 +102,9 @@ namespace Services.Services
         private MissionPreparationCommit ExecuteMissionPreparation(MissionPreparationRequest request,
             int participantUserId)
         {
-            MissionPreparationCommit commit;
-            try
-            {
-                commit = _lobbyUseCase.Match.ProcessMissionPreparation(request, participantUserId);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-
-            return commit;
+            return _operationExecutor.Execute(
+                () => _lobbyUseCase.Match.ProcessMissionPreparation(request, participantUserId),
+                nameof(MissionPreparationFailureReason.OperationUnavailable));
         }
 
         private static FaultException<MissionPreparationFault>

@@ -21,15 +21,10 @@ namespace Services.Services
         private static readonly Dictionary<string, long> RoomVersions =
             new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         private static long _connectionVersion;
-        private readonly LobbyCallbackRegistry _callbackRegistry;
+        private readonly ILobbyCallbackRegistry _callbackRegistry;
         private readonly ILoggerService _logger;
 
-        public LobbyMatchPresence(ILoggerService logger)
-            : this(LobbyCallbackRegistry.Shared, logger)
-        {
-        }
-
-        public LobbyMatchPresence(LobbyCallbackRegistry callbackRegistry, ILoggerService logger)
+        public LobbyMatchPresence(ILobbyCallbackRegistry callbackRegistry, ILoggerService logger)
         {
             _callbackRegistry = callbackRegistry;
             _logger = logger;
@@ -54,12 +49,11 @@ namespace Services.Services
             }
         }
 
-        internal static void Touch(string lobbyCode, int participantUserId, string sessionId)
+        /// <summary>Renews the lease only when the request arrived through the registered channel.</summary>
+        internal static void Touch(string lobbyCode, ILobbyCallback callback, string sessionId)
         {
             lock (RegistryGate)
             {
-                ILobbyCallback callback = LobbyCallbackRegistry.Shared.GetRoomCallbacks(lobbyCode)
-                    .FirstOrDefault(entry => entry.Key == participantUserId).Value;
                 if (callback is IContextChannel channel && channel.SessionId == sessionId)
                 {
                     TouchCallback(lobbyCode, callback);
@@ -213,8 +207,7 @@ namespace Services.Services
             }
         }
 
-        private void UpdateProbeLease(string lobbyCode, KeyValuePair<int, ILobbyCallback> entry,
-            bool hasResponse)
+        private void UpdateProbeLease(string lobbyCode, KeyValuePair<int, ILobbyCallback> entry, bool hasResponse)
         {
             lock (RegistryGate)
             {

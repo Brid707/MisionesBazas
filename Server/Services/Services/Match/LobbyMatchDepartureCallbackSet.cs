@@ -3,7 +3,8 @@ using Application.Models;
 
 namespace Services.Services
 {
-    internal sealed class LobbyMatchDepartureCallbacks
+    /// <summary>Groups the room operations needed to process a participant leaving a match.</summary>
+    internal sealed class LobbyMatchDepartureCallbackSet
     {
         public Action<string, long> BroadcastMatchStateChanged { get; set; }
 

@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using Application.Ports;
 using Services.DataContracts;
@@ -14,22 +13,20 @@ namespace Services.Services
         private const string MissionEvaluationUnavailableCode = "MissionEvaluationUnavailable";
 
         private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action<string, int> _ensureParticipantAllowed;
+        private readonly LobbyMatchActionCallbackSet _callbacks;
+        private readonly MatchOperationExecutor _operationExecutor;
 
-        public LobbyMatchGameplayService(ILobbyUseCase lobbyUseCase,
-            Action<string, long> broadcastMatchStateChanged, Action<string, int> ensureParticipantAllowed)
+        internal LobbyMatchGameplayService(ILobbyUseCase lobbyUseCase, LobbyMatchActionCallbackSet callbacks,
+            MatchOperationExecutor operationExecutor)
         {
             _lobbyUseCase = lobbyUseCase;
-            _broadcastMatchStateChanged = broadcastMatchStateChanged;
-            _ensureParticipantAllowed = ensureParticipantAllowed;
+            _callbacks = callbacks;
+            _operationExecutor = operationExecutor;
         }
 
         public PlayerMatchSnapshot GetPlayerMatch(string lobbyCode, int participantUserId)
         {
-            _ensureParticipantAllowed(lobbyCode, participantUserId);
-            LobbyMatchPresence.Touch(lobbyCode.Trim().ToUpperInvariant(), participantUserId,
-                OperationContext.Current?.SessionId);
+            _callbacks.EnsureParticipantAllowed(lobbyCode, participantUserId);
             Application.Models.PlayerMatchSnapshot participantSnapshot = _lobbyUseCase.Match.GetPlayerMatch(
                 lobbyCode, participantUserId);
 
@@ -55,34 +52,17 @@ namespace Services.Services
                 }, new FaultReason(FaultInvalidSubmission));
             }
 
-            _ensureParticipantAllowed(cardPlaySubmission.LobbyCode, participantUserId);
+            _callbacks.EnsureParticipantAllowed(cardPlaySubmission.LobbyCode, participantUserId);
 
-            CardPlayDecision playDecision;
-
-            try
-            {
-                playDecision = MatchGameplayMapper.MapCardPlayDecision(
-                    _lobbyUseCase.Match.PlayCard(MatchGameplayMapper.MapCardPlaySubmission(cardPlaySubmission),
-                        participantUserId));
-            }
-            catch (ArgumentException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = MissionEvaluationUnavailableCode
-                }, new FaultReason(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = MissionEvaluationUnavailableCode
-                }, new FaultReason(ex.Message));
-            }
+            CardPlayDecision playDecision = _operationExecutor.Execute(
+                () => MatchGameplayMapper.MapCardPlayDecision(_lobbyUseCase.Match.PlayCard(
+                    MatchGameplayMapper.MapCardPlaySubmission(cardPlaySubmission), participantUserId)),
+                MissionEvaluationUnavailableCode);
 
             if (playDecision.IsAccepted)
             {
-                _broadcastMatchStateChanged(cardPlaySubmission.LobbyCode, playDecision.CommittedMatchStateVersion);
+                _callbacks.BroadcastMatchStateChanged(cardPlaySubmission.LobbyCode,
+                    playDecision.CommittedMatchStateVersion);
             }
 
             return playDecision;

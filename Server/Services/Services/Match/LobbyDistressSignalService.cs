@@ -12,16 +12,17 @@ namespace Services.Services
     public sealed class LobbyDistressSignalService
     {
         private const int MaximumMatchActionLobbyCodeLength = 16;
-        private readonly ILobbyUseCase _lobbyUseCase;
-        private readonly Action<string, long> _broadcastMatchStateChanged;
-        private readonly Action<string, int> _ensureRequestAllowed;
 
-        public LobbyDistressSignalService(ILobbyUseCase lobbyUseCase, Action<string, long> broadcastMatchStateChanged,
-            Action<string, int> ensureRequestAllowed)
+        private readonly ILobbyUseCase _lobbyUseCase;
+        private readonly LobbyMatchActionCallbackSet _callbacks;
+        private readonly MatchOperationExecutor _operationExecutor;
+
+        internal LobbyDistressSignalService(ILobbyUseCase lobbyUseCase, LobbyMatchActionCallbackSet callbacks,
+            MatchOperationExecutor operationExecutor)
         {
             _lobbyUseCase = lobbyUseCase;
-            _broadcastMatchStateChanged = broadcastMatchStateChanged;
-            _ensureRequestAllowed = ensureRequestAllowed;
+            _callbacks = callbacks;
+            _operationExecutor = operationExecutor;
         }
 
         public DistressSignalConfirmation SubmitDistressSignal(DistressSignalSubmission submission,
@@ -32,7 +33,8 @@ namespace Services.Services
                 throw CreateDistressFault(DistressSignalFailureReason.InvalidSubmission);
             }
 
-            _ensureRequestAllowed(submission.LobbyCode, participantUserId);
+            _callbacks.EnsureSessionBudget();
+            _callbacks.EnsureParticipantAllowed(submission.LobbyCode, participantUserId);
 
             DistressSignalCommit signalCommit = ExecuteDistressSignal(submission, participantUserId);
 
@@ -43,7 +45,7 @@ namespace Services.Services
 
             if (signalCommit.HasStateChanged)
             {
-                _broadcastMatchStateChanged(submission.LobbyCode, signalCommit.CommittedMatchStateVersion);
+                _callbacks.BroadcastMatchStateChanged(submission.LobbyCode, signalCommit.CommittedMatchStateVersion);
             }
 
             return new DistressSignalConfirmation
@@ -55,28 +57,9 @@ namespace Services.Services
 
         private DistressSignalCommit ExecuteDistressSignal(DistressSignalSubmission submission, int participantUserId)
         {
-            DistressSignalCommit signalCommit;
-            try
-            {
-                signalCommit = _lobbyUseCase.Match.SubmitDistressSignal(
-                    DistressSignalMapper.MapSubmission(submission), participantUserId);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(DistressSignalFailureReason.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new FaultException<MatchAccessFault>(new MatchAccessFault
-                {
-                    FailureCode = nameof(DistressSignalFailureReason.OperationUnavailable)
-                }, new FaultReason(ex.Message));
-            }
-
-            return signalCommit;
+            return _operationExecutor.Execute(() => _lobbyUseCase.Match.SubmitDistressSignal(
+                DistressSignalMapper.MapSubmission(submission), participantUserId),
+                nameof(DistressSignalFailureReason.OperationUnavailable));
         }
 
         private static bool IsSubmissionValid(DistressSignalSubmission submission)

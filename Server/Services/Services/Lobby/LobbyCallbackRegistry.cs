@@ -9,11 +9,11 @@ namespace Services.Services
     /// <summary>Maintains thread-safe room callback registrations shared by lobby adapters.</summary>
     public sealed class LobbyCallbackRegistry : ILobbyCallbackRegistry
     {
-        public static LobbyCallbackRegistry Shared { get; } = new LobbyCallbackRegistry();
-
         private readonly ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> _roomCallbacks =
             new ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>>(
                 StringComparer.OrdinalIgnoreCase);
+
+        public static LobbyCallbackRegistry Shared { get; } = new LobbyCallbackRegistry();
 
         internal ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> Rooms => _roomCallbacks;
 
