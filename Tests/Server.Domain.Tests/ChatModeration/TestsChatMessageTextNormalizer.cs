@@ -67,8 +67,7 @@ namespace Server.Domain.Tests.ChatModeration
         [TestCase(InvisibleFormatCharacterMessage, ExpectedStrippedFormatMessage)]
         [TestCase(FullwidthCompatibilityMessage, ExpectedFullwidthNormalizedMessage)]
         [TestCase(LigatureCompatibilityMessage, ExpectedLigatureNormalizedMessage)]
-        public void NormalizeChatMessageText_UnicodeVariants_ReturnsExpectedComparableText(
-            string originalMessage,
+        public void NormalizeChatMessageText_UnicodeVariants_ReturnsExpectedComparableText(string originalMessage,
             string expectedComparableText)
         {
             ChatMessageTextNormalizer normalizer = new ChatMessageTextNormalizer();

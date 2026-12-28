@@ -76,7 +76,7 @@ namespace Server.Domain.Tests.Match
         [TestCase(FivePlayers)]
         public void CanDraftObjective_UnsupportedPlayerCount_ReturnsFalse(int playerCount)
         {
-            MissionDraftContext context = CreateDraftContext(playerCount: playerCount);
+            MissionDraftContext context = CreateDraftContext() with { PlayerCount = playerCount };
 
             bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
@@ -87,7 +87,7 @@ namespace Server.Domain.Tests.Match
         [TestCase(OutOfBoundsObjectiveIndex)]
         public void CanDraftObjective_ObjectiveIndexOutOfRange_ReturnsFalse(int objectiveIndex)
         {
-            MissionDraftContext context = CreateDraftContext(objectiveIndex: objectiveIndex);
+            MissionDraftContext context = CreateDraftContext() with { ObjectiveIndex = objectiveIndex };
 
             bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
@@ -109,7 +109,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = MissionSetupRuleSet.AssignObjective(
                 CreateUnassignedObjectives(), FirstObjectiveIndex, SeatZero);
-            MissionDraftContext context = CreateDraftContext(objectives: objectives);
+            MissionDraftContext context = CreateDraftContext() with { CurrentObjectives = objectives };
 
             bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
@@ -119,8 +119,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanDraftObjective_WrongTurnSeatInStandardMission_ReturnsFalse()
         {
-            MissionDraftContext context = CreateDraftContext(attemptingSeat: SeatOne,
-                currentDraftSeat: SeatZero);
+            MissionDraftContext context = CreateDraftContext(attemptingSeat: SeatOne, currentDraftSeat: SeatZero);
 
             bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
@@ -136,7 +135,10 @@ namespace Server.Domain.Tests.Match
                 SoleObjectiveAssigneeSeat = SeatTwo
             };
             MissionDraftContext context = CreateDraftContext(specialRule: specialRule, attemptingSeat: SeatTwo,
-                currentDraftSeat: SeatZero, roleConfig: roleConfig);
+                currentDraftSeat: SeatZero) with
+            {
+                RoleConfig = roleConfig
+            };
 
             bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
@@ -163,7 +165,10 @@ namespace Server.Domain.Tests.Match
             };
             MissionDraftContext context = CreateDraftContext(
                 specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
-                attemptingSeat: SeatOne, roleConfig: roleConfig);
+                attemptingSeat: SeatOne) with
+            {
+                RoleConfig = roleConfig
+            };
 
             bool canDraft = MissionSetupRuleSet.CanDraftObjective(context);
 
@@ -175,10 +180,10 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AssignObjective(objectives,
+            IReadOnlyList<MissionObjective> updatedObjectives = MissionSetupRuleSet.AssignObjective(objectives,
                 FirstObjectiveIndex, SeatTwo);
 
-            Assert.That(updated[FirstObjectiveIndex].AssignedSeat, Is.EqualTo(SeatTwo));
+            Assert.That(updatedObjectives[FirstObjectiveIndex].AssignedSeat, Is.EqualTo(SeatTwo));
         }
 
         [Test]
@@ -186,10 +191,10 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateHiddenUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AssignObjective(objectives,
+            IReadOnlyList<MissionObjective> updatedObjectives = MissionSetupRuleSet.AssignObjective(objectives,
                 FirstObjectiveIndex, SeatTwo);
 
-            Assert.That(updated[FirstObjectiveIndex].IsRevealed, Is.True);
+            Assert.That(updatedObjectives[FirstObjectiveIndex].IsRevealed, Is.True);
         }
 
         [Test]
@@ -197,10 +202,10 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AssignObjective(objectives,
+            IReadOnlyList<MissionObjective> updatedObjectives = MissionSetupRuleSet.AssignObjective(objectives,
                 FirstObjectiveIndex, SeatTwo);
 
-            Assert.That(updated[SecondObjectiveIndex].AssignedSeat, Is.Null);
+            Assert.That(updatedObjectives[SecondObjectiveIndex].AssignedSeat, Is.Null);
         }
 
         [Test]
@@ -218,9 +223,10 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateHiddenUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AutoAssignAllObjectives(objectives, SeatOne);
+            IReadOnlyList<MissionObjective> updatedObjectives = MissionSetupRuleSet.AutoAssignAllObjectives(objectives,
+                SeatOne);
 
-            Assert.That(updated.Select(objective => objective.AssignedSeat), Is.All.EqualTo(SeatOne));
+            Assert.That(updatedObjectives.Select(objective => objective.AssignedSeat), Is.All.EqualTo(SeatOne));
         }
 
         [Test]
@@ -228,9 +234,10 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> objectives = CreateHiddenUnassignedObjectives();
 
-            IReadOnlyList<MissionObjective> updated = MissionSetupRuleSet.AutoAssignAllObjectives(objectives, SeatOne);
+            IReadOnlyList<MissionObjective> updatedObjectives = MissionSetupRuleSet.AutoAssignAllObjectives(objectives,
+                SeatOne);
 
-            Assert.That(updated.Select(objective => objective.IsRevealed), Is.All.True);
+            Assert.That(updatedObjectives.Select(objective => objective.IsRevealed), Is.All.True);
         }
 
         [Test]
@@ -506,8 +513,8 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanPassObjectiveDraft_BlindObjectiveMission_ReturnsFalse()
         {
-            MissionDraftContext context = CreateDraftContext(specialRule:
-                SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer);
+            MissionDraftContext context = CreateDraftContext(
+                specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer);
 
             bool canPass = MissionSetupRuleSet.CanPassObjectiveDraft(context);
 
@@ -519,7 +526,7 @@ namespace Server.Domain.Tests.Match
         {
             IReadOnlyList<MissionObjective> assignedObjectives = MissionSetupRuleSet.AutoAssignAllObjectives(
                 CreateUnassignedObjectives(), SeatZero);
-            MissionDraftContext context = CreateDraftContext(objectives: assignedObjectives);
+            MissionDraftContext context = CreateDraftContext() with { CurrentObjectives = assignedObjectives };
 
             bool canPass = MissionSetupRuleSet.CanPassObjectiveDraft(context);
 
@@ -617,21 +624,19 @@ namespace Server.Domain.Tests.Match
         }
 
         private static MissionDraftContext CreateDraftContext(
-            SpecialMissionRuleType specialRule = SpecialMissionRuleType.None,
-            IReadOnlyList<MissionObjective> objectives = null, int objectiveIndex = FirstObjectiveIndex,
-            byte attemptingSeat = SeatZero, byte currentDraftSeat = SeatZero,
-            MissionRoleConfiguration roleConfig = null, int playerCount = ThreePlayers)
+            SpecialMissionRuleType specialRule = SpecialMissionRuleType.None, byte attemptingSeat = SeatZero,
+            byte currentDraftSeat = SeatZero)
         {
             return new MissionDraftContext
             {
                 Definition = CreateDefinition(specialRule),
-                CurrentObjectives = objectives ?? CreateUnassignedObjectives(),
-                ObjectiveIndex = objectiveIndex,
+                CurrentObjectives = CreateUnassignedObjectives(),
+                ObjectiveIndex = FirstObjectiveIndex,
                 AttemptingSeat = attemptingSeat,
                 CurrentObjectiveDraftSeat = currentDraftSeat,
                 CaptainSeat = SeatZero,
-                RoleConfig = roleConfig ?? MissionRoleConfiguration.Default,
-                PlayerCount = playerCount
+                RoleConfig = MissionRoleConfiguration.Default,
+                PlayerCount = ThreePlayers
             };
         }
 

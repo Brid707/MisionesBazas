@@ -55,8 +55,8 @@ namespace Server.Domain.Tests.Match
         [TestCase(MissionFifty, FirstAttempt, ExpectedMissionFiftyBaseXp)]
         [TestCase(MissionOne, SecondAttempt, ExpectedMissionOneSecondAttemptXp)]
         [TestCase(MissionOne, FourthAttempt, ExpectedMissionOneFourthAttemptXp)]
-        public void CalculateMissionXp_WithinPenaltyRange_AppliesAttemptPenalty(int missionNumber,
-            int attemptNumber, int expectedXp)
+        public void CalculateMissionXp_WithinPenaltyRange_AppliesAttemptPenalty(int missionNumber, int attemptNumber,
+            int expectedXp)
         {
             int evaluatedMission = missionNumber;
 
@@ -68,8 +68,7 @@ namespace Server.Domain.Tests.Match
         [TestCase(MissionOne, FifthAttempt)]
         [TestCase(MissionOne, HundredthAttempt)]
         [TestCase(MissionFifty, int.MaxValue)]
-        public void CalculateMissionXp_ExcessiveAttempts_ClampsToMinimumMissionXp(int missionNumber,
-            int attemptNumber)
+        public void CalculateMissionXp_ExcessiveAttempts_ClampsToMinimumMissionXp(int missionNumber, int attemptNumber)
         {
             int evaluatedMission = missionNumber;
 

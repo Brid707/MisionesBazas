@@ -91,7 +91,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanExecuteDistressSignal_AfterFirstTrick_ReturnsFalse()
         {
-            DistressSignalContext context = CreateThreePlayerContext(currentTrickNumber: SecondTrickNumber);
+            DistressSignalContext context = CreateThreePlayerContext() with { CurrentTrickNumber = SecondTrickNumber };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -101,7 +101,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanExecuteDistressSignal_TrickInProgress_ReturnsFalse()
         {
-            DistressSignalContext context = CreateThreePlayerContext(isTrickInProgress: true);
+            DistressSignalContext context = CreateThreePlayerContext() with { IsTrickInProgress = true };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -111,7 +111,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanExecuteDistressSignal_AlreadyUsedDistressSignal_ReturnsFalse()
         {
-            DistressSignalContext context = CreateThreePlayerContext(hasUsedDistressSignal: true);
+            DistressSignalContext context = CreateThreePlayerContext() with { HasUsedDistressSignal = true };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -121,7 +121,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanExecuteDistressSignal_PlayerAlreadyCommunicated_ReturnsFalse()
         {
-            DistressSignalContext context = CreateThreePlayerContext(hasAnyPlayerCommunicated: true);
+            DistressSignalContext context = CreateThreePlayerContext() with { HasAnyPlayerCommunicated = true };
 
             bool canExecute = DistressSignalRules.CanExecuteDistressSignal(context);
 
@@ -328,16 +328,12 @@ namespace Server.Domain.Tests.Match
             };
         }
 
-        private static DistressSignalContext CreateThreePlayerContext(int currentTrickNumber = FirstTrickNumber,
-            bool isTrickInProgress = false, bool hasUsedDistressSignal = false, bool hasAnyPlayerCommunicated = false,
+        private static DistressSignalContext CreateThreePlayerContext(
             PassDirection agreedDirection = PassDirection.Left)
         {
             return new DistressSignalContext
             {
-                CurrentTrickNumber = currentTrickNumber,
-                IsTrickInProgress = isTrickInProgress,
-                HasUsedDistressSignal = hasUsedDistressSignal,
-                HasAnyPlayerCommunicated = hasAnyPlayerCommunicated,
+                CurrentTrickNumber = FirstTrickNumber,
                 AgreedDirection = agreedDirection,
                 HandsBySeat = new[]
                 {

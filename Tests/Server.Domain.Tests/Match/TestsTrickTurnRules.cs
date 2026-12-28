@@ -34,9 +34,7 @@ namespace Server.Domain.Tests.Match
         [TestCase(SeatOne, FourPlayers, SeatTwo)]
         [TestCase(SeatTwo, FourPlayers, SeatThree)]
         [TestCase(SeatThree, FourPlayers, SeatZero)]
-        public void GetNextClockwiseSeat_ValidSeatAndPlayerCount_WrapsClockwise(
-            byte currentSeat,
-            int playerCount,
+        public void GetNextClockwiseSeat_ValidSeatAndPlayerCount_WrapsClockwise(byte currentSeat, int playerCount,
             byte expectedNextSeat)
         {
             byte startingSeat = currentSeat;
@@ -49,9 +47,7 @@ namespace Server.Domain.Tests.Match
         [TestCase(SeatZero, ThreePlayers, SeatOne)]
         [TestCase(SeatTwo, ThreePlayers, SeatZero)]
         [TestCase(SeatThree, FourPlayers, SeatZero)]
-        public void GetNextTurnSeat_ValidSeatAndPlayerCount_RotatesClockwise(
-            byte currentSeat,
-            int playerCount,
+        public void GetNextTurnSeat_ValidSeatAndPlayerCount_RotatesClockwise(byte currentSeat, int playerCount,
             byte expectedNextSeat)
         {
             byte startingSeat = currentSeat;

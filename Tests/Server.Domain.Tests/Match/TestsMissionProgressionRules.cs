@@ -67,8 +67,8 @@ namespace Server.Domain.Tests
         {
             IReadOnlyCollection<byte> currentVotes = null;
 
-            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes,
-                SeatOne, ThreePlayers);
+            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes, SeatOne,
+                ThreePlayers);
 
             Assert.That(updatedVotes, Is.EquivalentTo(new[] { SeatOne }));
         }
@@ -78,8 +78,8 @@ namespace Server.Domain.Tests
         {
             byte[] currentVotes = { SeatZero };
 
-            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes,
-                SeatOne, ThreePlayers);
+            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes, SeatOne,
+                ThreePlayers);
 
             Assert.That(updatedVotes, Is.EquivalentTo(new[] { SeatZero, SeatOne }));
         }
@@ -89,8 +89,8 @@ namespace Server.Domain.Tests
         {
             byte[] currentVotes = { SeatZero, SeatOne };
 
-            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes,
-                SeatOne, ThreePlayers);
+            IReadOnlyCollection<byte> updatedVotes = MissionProgressionPolicy.RegisterVote(currentVotes, SeatOne,
+                ThreePlayers);
 
             Assert.That(updatedVotes.Count, Is.EqualTo(TwoVotesCount));
         }

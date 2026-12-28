@@ -62,8 +62,7 @@ namespace Server.Domain.Tests.Match
         [TestCase(SpecialMissionRuleType.M11_CaptainSilencesOnePlayer)]
         [TestCase(SpecialMissionRuleType.M33_SelectedPlayerWinsExactlyOneTrickWithoutSpecialCard)]
         [TestCase(SpecialMissionRuleType.M41_SelectedPlayerWinsOnlyFirstAndLastTrickWithoutSpecialCard)]
-        public void CanAssignRole_CaptainInRolePreparationSingleRoleRule_ReturnsTrue(
-            SpecialMissionRuleType specialRule)
+        public void CanAssignRole_CaptainInRolePreparationSingleRoleRule_ReturnsTrue(SpecialMissionRuleType specialRule)
         {
             MissionRoleAssignmentContext context = CreateRoleContext(specialRule: specialRule);
 
@@ -77,8 +76,8 @@ namespace Server.Domain.Tests.Match
         public void CanAssignRole_BlindRuleWithAllResponsesAndNonCaptainTarget_ReturnsTrue(
             SpecialMissionRuleType specialRule)
         {
-            MissionRoleAssignmentContext context = CreateRoleContext(specialRule: specialRule,
-                selectedSeat: SeatOne, responsesBySeat: CreateCompleteBlindResponses());
+            MissionRoleAssignmentContext context = CreateRoleContext(specialRule: specialRule, selectedSeat: SeatOne,
+                responsesBySeat: CreateCompleteBlindResponses());
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
@@ -89,8 +88,8 @@ namespace Server.Domain.Tests.Match
         public void CanAssignRole_BlindRuleTargetingCaptainSeat_ReturnsFalse()
         {
             MissionRoleAssignmentContext context = CreateRoleContext(
-                specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
-                selectedSeat: SeatZero, responsesBySeat: CreateCompleteBlindResponses());
+                specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer, selectedSeat: SeatZero,
+                responsesBySeat: CreateCompleteBlindResponses());
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
@@ -101,8 +100,8 @@ namespace Server.Domain.Tests.Match
         public void CanAssignRole_BlindRuleWithMissingResponses_ReturnsFalse()
         {
             MissionRoleAssignmentContext context = CreateRoleContext(
-                specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer,
-                selectedSeat: SeatOne, responsesBySeat: new Dictionary<byte, BlindObjectiveCapableResponse>());
+                specialRule: SpecialMissionRuleType.M20_CaptainAssignsAllObjectivesToOnePlayer, selectedSeat: SeatOne,
+                responsesBySeat: new Dictionary<byte, BlindObjectiveCapableResponse>());
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
@@ -154,7 +153,10 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanAssignRole_WrongAttemptPhase_ReturnsFalse()
         {
-            MissionRoleAssignmentContext context = CreateRoleContext(phase: MissionAttemptPhase.PlayingTricks);
+            MissionRoleAssignmentContext context = CreateRoleContext() with
+            {
+                Attempt = CreateRoleAttempt(MissionAttemptPhase.PlayingTricks)
+            };
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
@@ -164,7 +166,7 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanAssignRole_ActingParticipantNotCaptain_ReturnsFalse()
         {
-            MissionRoleAssignmentContext context = CreateRoleContext(actingSeat: SeatOne);
+            MissionRoleAssignmentContext context = CreateRoleContext() with { ActingParticipantSeat = SeatOne };
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignRole(context);
 
@@ -254,7 +256,7 @@ namespace Server.Domain.Tests.Match
         {
             MissionRoleAssignmentContext context = CreateRoleContext(
                 specialRule: SpecialMissionRuleType.M41_SelectedPlayerWinsOnlyFirstAndLastTrickWithoutSpecialCard,
-                selectedSeat: SeatOne, roleConfig: null);
+                selectedSeat: SeatOne);
 
             MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignRole(context);
 
@@ -284,8 +286,8 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanAssignTrickDistribution_NonMission50Rule_ReturnsFalse()
         {
-            MissionTrickDistributionContext context = CreateDistributionContext(specialRule:
-                SpecialMissionRuleType.None);
+            MissionTrickDistributionContext context = CreateDistributionContext(
+                specialRule: SpecialMissionRuleType.None);
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
@@ -295,8 +297,10 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanAssignTrickDistribution_WrongPhase_ReturnsFalse()
         {
-            MissionTrickDistributionContext context = CreateDistributionContext(phase:
-                MissionAttemptPhase.PlayingTricks);
+            MissionTrickDistributionContext context = CreateDistributionContext() with
+            {
+                Attempt = CreateDistributionAttempt(MissionAttemptPhase.PlayingTricks)
+            };
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
@@ -306,7 +310,10 @@ namespace Server.Domain.Tests.Match
         [Test]
         public void CanAssignTrickDistribution_ActingParticipantNotCaptain_ReturnsFalse()
         {
-            MissionTrickDistributionContext context = CreateDistributionContext(actingSeat: SeatOne);
+            MissionTrickDistributionContext context = CreateDistributionContext() with
+            {
+                ActingParticipantSeat = SeatOne
+            };
 
             bool canAssign = MissionSpecialPreparationPolicy.CanAssignTrickDistribution(context);
 
@@ -343,7 +350,7 @@ namespace Server.Domain.Tests.Match
         public void AssignTrickDistribution_ValidContext_SetsFirstFourTricksWinnerSeat()
         {
             MissionTrickDistributionContext context = CreateDistributionContext(firstFourSeat: SeatOne,
-                lastTrickSeat: SeatThree, roleConfig: null);
+                lastTrickSeat: SeatThree);
 
             MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignTrickDistribution(context);
 
@@ -354,7 +361,7 @@ namespace Server.Domain.Tests.Match
         public void AssignTrickDistribution_ValidContext_SetsLastTrickWinnerSeat()
         {
             MissionTrickDistributionContext context = CreateDistributionContext(firstFourSeat: SeatOne,
-                lastTrickSeat: SeatThree, roleConfig: null);
+                lastTrickSeat: SeatThree);
 
             MissionAttemptState updated = MissionSpecialPreparationPolicy.AssignTrickDistribution(context);
 
@@ -394,8 +401,8 @@ namespace Server.Domain.Tests.Match
         [TestCase(SeatZero, ThreePlayers, SeatOne)]
         [TestCase(SeatTwo, ThreePlayers, SeatZero)]
         [TestCase(SeatThree, FourPlayers, SeatZero)]
-        public void GetRequiredHeartCaptureSeat_AssignedHeartNineOwner_ReturnsNextClockwiseSeat(
-            byte heartNineOwnerSeat, int playerCount, byte expectedRequiredSeat)
+        public void GetRequiredHeartCaptureSeat_AssignedHeartNineOwner_ReturnsNextClockwiseSeat(byte heartNineOwnerSeat,
+            int playerCount, byte expectedRequiredSeat)
         {
             MissionRoleConfiguration roles = new MissionRoleConfiguration
             {
@@ -426,54 +433,56 @@ namespace Server.Domain.Tests.Match
             };
         }
 
-        private static MissionRoleAssignmentContext CreateRoleContext(
-            SpecialMissionRuleType specialRule = SpecialMissionRuleType.M11_CaptainSilencesOnePlayer,
-            MissionAttemptPhase phase = MissionAttemptPhase.RoleAndPreparation, int actingSeat = SeatZero,
-            int selectedSeat = SeatOne,
-            IReadOnlyDictionary<byte, BlindObjectiveCapableResponse> responsesBySeat = null,
-            MissionRoleConfiguration roleConfig = null)
+        private static MissionAttemptState CreateRoleAttempt(MissionAttemptPhase phase)
         {
-            MissionAttemptState attempt = new MissionAttemptState
+            return new MissionAttemptState
             {
                 Phase = phase,
                 CaptainSeat = SeatZero,
                 PlayerCount = ThreePlayers,
-                RoleConfig = roleConfig,
+                RoleConfig = null,
                 Objectives = new[]
                 {
                     new MissionObjective { CardId = FirstObjectiveCardId, IsRevealed = false },
                     new MissionObjective { CardId = SecondObjectiveCardId, IsRevealed = false }
                 }
             };
+        }
 
+        private static MissionRoleAssignmentContext CreateRoleContext(
+            SpecialMissionRuleType specialRule = SpecialMissionRuleType.M11_CaptainSilencesOnePlayer,
+            int selectedSeat = SeatOne, IReadOnlyDictionary<byte, BlindObjectiveCapableResponse> responsesBySeat = null)
+        {
             return new MissionRoleAssignmentContext
             {
-                Attempt = attempt,
+                Attempt = CreateRoleAttempt(MissionAttemptPhase.RoleAndPreparation),
                 Definition = CreateDefinition(specialRule, TwoObjectivesCount),
-                ActingParticipantSeat = actingSeat,
+                ActingParticipantSeat = SeatZero,
                 SelectedParticipantSeat = selectedSeat,
                 ResponsesBySeat = responsesBySeat
             };
         }
 
-        private static MissionTrickDistributionContext CreateDistributionContext(
-            SpecialMissionRuleType specialRule = SpecialMissionRuleType.M50_SplitTrickWinsDistribution,
-            MissionAttemptPhase phase = MissionAttemptPhase.RoleAndPreparation, int actingSeat = SeatZero,
-            int firstFourSeat = SeatZero, int lastTrickSeat = SeatTwo, MissionRoleConfiguration roleConfig = null)
+        private static MissionAttemptState CreateDistributionAttempt(MissionAttemptPhase phase)
         {
-            MissionAttemptState attempt = new MissionAttemptState
+            return new MissionAttemptState
             {
                 Phase = phase,
                 CaptainSeat = SeatZero,
                 PlayerCount = FourPlayers,
-                RoleConfig = roleConfig
+                RoleConfig = null
             };
+        }
 
+        private static MissionTrickDistributionContext CreateDistributionContext(
+            SpecialMissionRuleType specialRule = SpecialMissionRuleType.M50_SplitTrickWinsDistribution,
+            int firstFourSeat = SeatZero, int lastTrickSeat = SeatTwo)
+        {
             return new MissionTrickDistributionContext
             {
-                Attempt = attempt,
+                Attempt = CreateDistributionAttempt(MissionAttemptPhase.RoleAndPreparation),
                 Definition = CreateDefinition(specialRule, ZeroObjectivesCount),
-                ActingParticipantSeat = actingSeat,
+                ActingParticipantSeat = SeatZero,
                 FirstFourTricksWinnerSeat = firstFourSeat,
                 LastTrickWinnerSeat = lastTrickSeat
             };

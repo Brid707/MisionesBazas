@@ -12,9 +12,11 @@ namespace Server.Domain.Tests
     public sealed class TestsMissionObjectiveDealRules
     {
         private const int NormalCardCount = 36;
+        private const int MinimumNormalCardId = 1;
         private const int ReproducibleTestSeed = 173;
 
-        private static IEnumerable<int> AllMissionNumbers => Enumerable.Range(1, 50);
+        private static IEnumerable<int> AllMissionNumbers => Enumerable.Range(MissionCatalog.MinimumMissionNumber,
+            MissionCatalog.MaximumMissionNumber);
 
         [TestCaseSource(nameof(AllMissionNumbers))]
         public void DrawObjectives_AllFiftyDefinitions_PreservesMissionNumber(int missionNumber)
@@ -57,8 +59,8 @@ namespace Server.Domain.Tests
             IReadOnlyList<MissionObjective> objectives = MissionObjectiveDealRuleSet.DrawObjectives(definition,
                 new Random(ReproducibleTestSeed));
 
-            Assert.That(objectives.All(objective => objective.CardId >= 1 && objective.CardId <= NormalCardCount),
-                Is.True);
+            Assert.That(objectives.All(objective => objective.CardId >= MinimumNormalCardId &&
+                objective.CardId <= NormalCardCount), Is.True);
         }
 
         [TestCaseSource(nameof(AllMissionNumbers))]
@@ -88,10 +90,10 @@ namespace Server.Domain.Tests
         [Test]
         public void CreateObjectives_DuplicateNormalCard_RejectsMalformedObjectiveDeck()
         {
-            int[] duplicatedIds = Enumerable.Repeat(1, NormalCardCount).ToArray();
+            int[] duplicatedIds = Enumerable.Repeat(MinimumNormalCardId, NormalCardCount).ToArray();
 
             TestDelegate createObjectives = () => MissionObjectiveDealRuleSet.CreateObjectives(
-                MissionCatalog.GetMission(1), duplicatedIds);
+                MissionCatalog.GetMission(MissionCatalog.MinimumMissionNumber), duplicatedIds);
 
             Assert.That(createObjectives, Throws.TypeOf<ArgumentException>());
         }

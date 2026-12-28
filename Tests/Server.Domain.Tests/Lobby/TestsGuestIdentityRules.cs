@@ -52,8 +52,7 @@ namespace Server.Domain.Tests.Lobby
         [TestCase(ExactModulusMultipleGuestId, ExpectedZeroSuffixGuestName)]
         [TestCase(ZeroUserId, ExpectedZeroSuffixGuestName)]
         [TestCase(PositiveSampleUserId, ExpectedPositiveSampleGuestName)]
-        public void BuildGuestUsername_ValidIdentifier_FormatsPrefixedFourDigitSuffix(
-            int candidateUserId,
+        public void BuildGuestUsername_ValidIdentifier_FormatsPrefixedFourDigitSuffix(int candidateUserId,
             string expectedUsername)
         {
             int userId = candidateUserId;

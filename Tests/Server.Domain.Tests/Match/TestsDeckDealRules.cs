@@ -14,33 +14,52 @@ namespace Server.Domain.Tests
     {
         private const int OfficialDeckCount = 40;
         private const int ReproducibleTestSeed = 173;
+        private const int FirstOfficialCardId = 1;
+        private const int FirstCardIndex = 0;
+        private const int SecondCardIndex = 1;
+        private const int MaximumHandSizeDifference = 1;
+        private const int ExpectedSelectedSeatSpecialCards = 2;
+        private const int ExpectedNormalCardsInThreePlayerHand = 12;
 
-        [TestCase(3, 13)]
-        [TestCase(4, 10)]
+        private const int ZeroPlayers = 0;
+        private const int TwoPlayers = 2;
+        private const int ThreePlayers = 3;
+        private const int FourPlayers = 4;
+        private const int FivePlayers = 5;
+        private const int ThreePlayerTrickCount = 13;
+        private const int FourPlayerTrickCount = 10;
+
+        private const int SeatZero = 0;
+        private const int SeatOne = 1;
+        private const int SeatTwo = 2;
+
+        [TestCase(ThreePlayers, ThreePlayerTrickCount)]
+        [TestCase(FourPlayers, FourPlayerTrickCount)]
         public void DealCards_SupportedPlayerCount_ContainsFortyCards(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
-            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
             Card[] allCards = deal.HandsBySeat.SelectMany(hand => hand).ToArray();
 
             Assert.That(allCards.Length, Is.EqualTo(OfficialDeckCount));
         }
 
-        [TestCase(3, 13)]
-        [TestCase(4, 10)]
+        [TestCase(ThreePlayers, ThreePlayerTrickCount)]
+        [TestCase(FourPlayers, FourPlayerTrickCount)]
         public void DealCards_SupportedPlayerCount_ContainsEachOfficialCardOnce(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
-            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
             Card[] allCards = deal.HandsBySeat.SelectMany(hand => hand).ToArray();
 
-            Assert.That(allCards.Select(card => card.IdCard), Is.EquivalentTo(Enumerable.Range(1, OfficialDeckCount)));
+            Assert.That(allCards.Select(card => card.IdCard),
+                Is.EquivalentTo(Enumerable.Range(FirstOfficialCardId, OfficialDeckCount)));
         }
 
-        [TestCase(3, 13)]
-        [TestCase(4, 10)]
+        [TestCase(ThreePlayers, ThreePlayerTrickCount)]
+        [TestCase(FourPlayers, FourPlayerTrickCount)]
         public void DealCards_SupportedPlayerCount_UsesCorrectTrickCount(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
@@ -50,8 +69,8 @@ namespace Server.Domain.Tests
             Assert.That(deal.TotalTricksInMission, Is.EqualTo(trickCount));
         }
 
-        [TestCase(3, 13)]
-        [TestCase(4, 10)]
+        [TestCase(ThreePlayers, ThreePlayerTrickCount)]
+        [TestCase(FourPlayers, FourPlayerTrickCount)]
         public void DealCards_SupportedPlayerCount_BalancesHandSizes(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
@@ -59,11 +78,11 @@ namespace Server.Domain.Tests
             MissionDeal deal = DeckDealRuleSet.DealCards(deck, playerCount);
 
             Assert.That(deal.HandsBySeat.Max(hand => hand.Count) - deal.HandsBySeat.Min(hand => hand.Count),
-                Is.LessThanOrEqualTo(1));
+                Is.LessThanOrEqualTo(MaximumHandSizeDifference));
         }
 
-        [TestCase(3, 13)]
-        [TestCase(4, 10)]
+        [TestCase(ThreePlayers, ThreePlayerTrickCount)]
+        [TestCase(FourPlayers, FourPlayerTrickCount)]
         public void DealCards_SupportedPlayerCount_AssignsCaptainToHighestSpecialCard(int playerCount, int trickCount)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
@@ -74,34 +93,35 @@ namespace Server.Domain.Tests
                 && card.SpecialSymbol == SpecialCardSymbol.Spade), Is.True);
         }
 
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
+        [TestCase(SeatZero)]
+        [TestCase(SeatOne)]
+        [TestCase(SeatTwo)]
         public void DealCards_ThreePlayers_PlacesAdditionalSpecialCardAtSelectedSeat(int selectedSeat)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRuleSet.DealCards(deck, 3, selectedSeat);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, ThreePlayers, selectedSeat);
 
-            Assert.That(deal.HandsBySeat[selectedSeat].Count(card => card.Suit == CardSuit.Special), Is.EqualTo(2));
+            Assert.That(deal.HandsBySeat[selectedSeat].Count(card => card.Suit == CardSuit.Special),
+                Is.EqualTo(ExpectedSelectedSeatSpecialCards));
         }
 
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
+        [TestCase(SeatZero)]
+        [TestCase(SeatOne)]
+        [TestCase(SeatTwo)]
         public void DealCards_ThreePlayers_DealsTwelveNormalCardsPerPlayer(int selectedSeat)
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            MissionDeal deal = DeckDealRuleSet.DealCards(deck, 3, selectedSeat);
+            MissionDeal deal = DeckDealRuleSet.DealCards(deck, ThreePlayers, selectedSeat);
 
             Assert.That(deal.HandsBySeat.Select(hand => hand.Count(card => card.Suit != CardSuit.Special)),
-                Is.All.EqualTo(12));
+                Is.All.EqualTo(ExpectedNormalCardsInThreePlayerHand));
         }
 
-        [TestCase(0)]
-        [TestCase(2)]
-        [TestCase(5)]
+        [TestCase(ZeroPlayers)]
+        [TestCase(TwoPlayers)]
+        [TestCase(FivePlayers)]
         public void DealCards_UnsupportedPlayerCount_RejectsBeforeDealing(int playerCount)
         {
             TestDelegate dealCards = () => DeckDealRuleSet.DealCards(DeckRuleSet.CreateStandardDeck(), playerCount);
@@ -113,9 +133,9 @@ namespace Server.Domain.Tests
         public void DealCards_DuplicatedCard_RejectsInvalidDeck()
         {
             Card[] malformedDeck = DeckRuleSet.CreateStandardDeck().ToArray();
-            malformedDeck[1] = malformedDeck[0];
+            malformedDeck[SecondCardIndex] = malformedDeck[FirstCardIndex];
 
-            TestDelegate dealCards = () => DeckDealRuleSet.DealCards(malformedDeck, 4);
+            TestDelegate dealCards = () => DeckDealRuleSet.DealCards(malformedDeck, FourPlayers);
 
             Assert.That(dealCards, Throws.TypeOf<ArgumentException>());
         }

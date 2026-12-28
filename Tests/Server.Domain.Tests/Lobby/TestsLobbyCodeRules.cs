@@ -27,6 +27,8 @@ namespace Server.Domain.Tests.Lobby
         private const string CodeWithHyphen = "AB-K9";
         private const string CodeWithInternalSpace = "AB K9";
 
+        private List<int> _requestedUpperBounds;
+
         [Test]
         public void GenerateCode_DeterministicSequence_ReturnsConfiguredCodeLength()
         {
@@ -40,15 +42,11 @@ namespace Server.Domain.Tests.Lobby
         [Test]
         public void GenerateCode_DeterministicSequence_RequestsOfficialAlphabetUpperBound()
         {
-            List<int> requestedUpperBounds = new List<int>();
+            _requestedUpperBounds = new List<int>();
 
-            LobbyCodeRules.GenerateCode(upperBound =>
-            {
-                requestedUpperBounds.Add(upperBound);
-                return FirstAlphabetIndex;
-            });
+            LobbyCodeRules.GenerateCode(RecordUpperBound);
 
-            Assert.That(requestedUpperBounds, Is.All.EqualTo(ExpectedAlphabetLength));
+            Assert.That(_requestedUpperBounds, Is.All.EqualTo(ExpectedAlphabetLength));
         }
 
         [Test]
@@ -134,6 +132,12 @@ namespace Server.Domain.Tests.Lobby
             bool isValid = LobbyCodeRules.IsCodeFormatValid(candidateCode);
 
             Assert.That(isValid, Is.False);
+        }
+
+        private int RecordUpperBound(int upperBound)
+        {
+            _requestedUpperBounds.Add(upperBound);
+            return FirstAlphabetIndex;
         }
     }
 }

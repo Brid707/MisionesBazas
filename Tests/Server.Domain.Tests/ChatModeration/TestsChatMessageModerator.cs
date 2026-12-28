@@ -45,8 +45,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void EvaluateChatMessage_CleanMessage_ReturnsNoneCategory()
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(ProfanityExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(CleanMessage);
 
@@ -56,8 +56,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void EvaluateChatMessage_CleanMessage_PreservesOriginalMessageText()
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(ProfanityExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(CleanMessage);
 
@@ -87,8 +87,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void EvaluateChatMessage_AccentedUppercaseMatch_ReturnsProfanityCategory()
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(AccentedSpanishExpression,
-                CultureSpanish, ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(AccentedSpanishExpression,
+                CultureSpanish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(AccentedPunctuatedMessage);
 
@@ -98,8 +98,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void EvaluateChatMessage_AccentedUppercaseMatch_MasksWordAndPreservesPunctuation()
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(AccentedSpanishExpression,
-                CultureSpanish, ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(AccentedSpanishExpression,
+                CultureSpanish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(AccentedPunctuatedMessage);
 
@@ -110,8 +110,8 @@ namespace Server.Domain.Tests.ChatModeration
         [TestCase(EmbeddedSuffixWordMessage)]
         public void EvaluateChatMessage_SubstringInsideLongerWord_ReturnsNoneCategory(string originalMessage)
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression,
-                CultureEnglish, ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(ProfanityExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(originalMessage);
 
@@ -124,8 +124,8 @@ namespace Server.Domain.Tests.ChatModeration
         [TestCase(ZeroWidthObfuscatedMessage)]
         public void EvaluateChatMessage_ObfuscationEnabledVariants_ReturnsProfanityCategory(string originalMessage)
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression,
-                CultureEnglish, ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(ProfanityExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(originalMessage);
 
@@ -138,8 +138,8 @@ namespace Server.Domain.Tests.ChatModeration
         [TestCase(ZeroWidthObfuscatedMessage)]
         public void EvaluateChatMessage_ObfuscationEnabledVariants_ReplacesSpanWithSingleMask(string originalMessage)
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression,
-                CultureEnglish, ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(ProfanityExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(originalMessage);
 
@@ -149,8 +149,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void EvaluateChatMessage_AllObfuscatedLeetSubstitutions_ReturnsProfanityCategory()
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(LeetCoverageExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(LeetCoverageExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(FullLeetCoverageMessage);
 
@@ -160,8 +160,8 @@ namespace Server.Domain.Tests.ChatModeration
         [Test]
         public void EvaluateChatMessage_FourRepeatedLettersExceedingQuantifier_ReturnsNoneCategory()
         {
-            ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, true));
+            ChatMessageModerator moderator = CreateModerator(CreateObfuscatedProfanity(ProfanityExpression,
+                CultureEnglish));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(RepeatedFourLettersMessage);
 
@@ -172,7 +172,7 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_ObfuscationDisabledLiteralUppercase_MasksWord()
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(UppercaseLiteralBadwordMessage);
 
@@ -184,7 +184,7 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_ObfuscationDisabledObfuscatedInput_ReturnsNoneCategory(string originalMessage)
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(originalMessage);
 
@@ -195,7 +195,7 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_MultiWordExpressionWithExtraSpaces_MasksEntirePhrase()
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(MultiWordExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(MultiSpacePhraseMessage);
 
@@ -208,7 +208,7 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_ApostropheTypographyVariant_MasksExpression(string originalMessage)
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(ApostropheExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(originalMessage);
 
@@ -219,7 +219,7 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_MultipleSeparateMatches_MasksEachOccurrenceIndependently()
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(MultipleMatchesMessage);
 
@@ -230,8 +230,8 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_OverlappingMatches_CollapsesContiguousMaskIntoSingleToken()
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(OverlapPrefixExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false), CreateExpression(OverlapPhraseExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Profanity), CreateExpression(OverlapPhraseExpression, CultureEnglish,
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(OverlappingMatchMessage);
 
@@ -242,8 +242,8 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_ProfanityListedBeforeThreat_ReturnsThreatCategory()
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false), CreateExpression(ThreatExpression, CultureEnglish,
-                ChatInfractionCategory.Threat, false));
+                ChatInfractionCategory.Profanity), CreateExpression(ThreatExpression, CultureEnglish,
+                ChatInfractionCategory.Threat));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(MixedProfanityAndThreatMessage);
 
@@ -254,8 +254,8 @@ namespace Server.Domain.Tests.ChatModeration
         public void EvaluateChatMessage_ThreatListedBeforeProfanity_PreservesThreatCategory()
         {
             ChatMessageModerator moderator = CreateModerator(CreateExpression(ThreatExpression, CultureEnglish,
-                ChatInfractionCategory.Threat, false), CreateExpression(ProfanityExpression, CultureEnglish,
-                ChatInfractionCategory.Profanity, false));
+                ChatInfractionCategory.Threat), CreateExpression(ProfanityExpression, CultureEnglish,
+                ChatInfractionCategory.Profanity));
 
             ChatMessageModerationDecision decision = moderator.EvaluateChatMessage(MixedProfanityAndThreatMessage);
 
@@ -268,14 +268,21 @@ namespace Server.Domain.Tests.ChatModeration
         }
 
         private static ProhibitedChatExpression CreateExpression(string expressionText, string cultureName,
-            ChatInfractionCategory category, bool canMatchObfuscatedLetters)
+            ChatInfractionCategory category)
         {
             return new ProhibitedChatExpression
             {
                 ExpressionText = expressionText,
                 ExpressionCultureName = cultureName,
-                InfractionCategory = category,
-                CanMatchObfuscatedLetters = canMatchObfuscatedLetters
+                InfractionCategory = category
+            };
+        }
+
+        private static ProhibitedChatExpression CreateObfuscatedProfanity(string expressionText, string cultureName)
+        {
+            return CreateExpression(expressionText, cultureName, ChatInfractionCategory.Profanity) with
+            {
+                CanMatchObfuscatedLetters = true
             };
         }
     }

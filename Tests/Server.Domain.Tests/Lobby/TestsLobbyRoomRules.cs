@@ -30,8 +30,8 @@ namespace Server.Domain.Tests.Lobby
         [TestCase(LobbyRoomRules.MaximumTargetMissionCount, LobbyRoomRules.MaximumPlayerLimit, FourPlayers)]
         [TestCase(LobbyRoomRules.DefaultTargetMissionCount, LobbyRoomRules.MaximumPlayerLimit, OnePlayer)]
         [TestCase(LobbyRoomRules.DefaultTargetMissionCount, LobbyRoomRules.MinimumPlayerLimit, ZeroPlayers)]
-        public void IsConfigurationValid_ValuesWithinDomainBounds_ReturnsTrue(byte targetMissionCount,
-            byte playerLimit, int currentPlayerCount)
+        public void IsConfigurationValid_ValuesWithinDomainBounds_ReturnsTrue(byte targetMissionCount, byte playerLimit,
+            int currentPlayerCount)
         {
             byte missions = targetMissionCount;
 

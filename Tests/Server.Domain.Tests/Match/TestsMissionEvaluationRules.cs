@@ -108,14 +108,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_PendingObjectiveBeforeLastTrick_ReturnsInProgress()
         {
             MissionEvaluationContext context = CreateContext(Mission01, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), new[]
-                {
-                    new MissionObjective
-                    {
-                        CardId = DiamondOneCardId,
-                        AssignedSeat = SeatZero
-                    }
-                });
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = CreateDiamondOneObjectives(SeatZero)
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -126,14 +122,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_PendingObjectiveAtLastTrick_ReturnsIncompleteObjectivesFailure()
         {
             MissionEvaluationContext context = CreateContext(Mission01, LastTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), new[]
-                {
-                    new MissionObjective
-                    {
-                        CardId = DiamondOneCardId,
-                        AssignedSeat = SeatZero
-                    }
-                });
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = CreateDiamondOneObjectives(SeatZero)
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -144,14 +136,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_PendingObjectiveAtLastTrick_MarksFirstPendingObjectiveFailed()
         {
             MissionEvaluationContext context = CreateContext(Mission01, LastTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), new[]
-                {
-                    new MissionObjective
-                    {
-                        CardId = DiamondOneCardId,
-                        AssignedSeat = SeatZero
-                    }
-                });
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = CreateDiamondOneObjectives(SeatZero)
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -166,14 +154,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_AllObjectivesCompletedEarlyNonOngoingRule_ReturnsSucceeded(int missionNumber)
         {
             MissionEvaluationContext context = CreateContext(missionNumber, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondOneCardId, FirstPlayOrder), new[]
-                {
-                    new MissionObjective
-                    {
-                        CardId = DiamondOneCardId,
-                        AssignedSeat = SeatZero
-                    }
-                });
+                DiamondOneCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = CreateDiamondOneObjectives(SeatZero)
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -198,7 +182,10 @@ namespace Server.Domain.Tests
                 }
             };
             MissionEvaluationContext context = CreateContext(Mission48, PenultimateTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), objectives);
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = objectives
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -225,7 +212,10 @@ namespace Server.Domain.Tests
                 }
             };
             MissionEvaluationContext context = CreateContext(Mission48, PenultimateTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), objectives);
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = objectives
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -251,7 +241,10 @@ namespace Server.Domain.Tests
                 }
             };
             MissionEvaluationContext context = CreateContext(Mission48, LastTrickNumber, CreatePlay(SeatZero,
-                ClubTwoCardId, FirstPlayOrder), objectives);
+                ClubTwoCardId, FirstPlayOrder)) with
+            {
+                CurrentObjectives = objectives
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -263,8 +256,10 @@ namespace Server.Domain.Tests
         {
             Dictionary<int, int> tricksBySeat = CreateTricksBySeat(OneCount, OneCount, OneCount);
             MissionEvaluationContext context = CreateContext(Mission05, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TotalTricksWonBySeat = tricksBySeat };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TotalTricksWonBySeat = tricksBySeat
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -276,8 +271,10 @@ namespace Server.Domain.Tests
         {
             Dictionary<int, int> tricksBySeat = CreateTricksBySeat(OneCount, OneCount, ZeroCount);
             MissionEvaluationContext context = CreateContext(Mission05, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TotalTricksWonBySeat = tricksBySeat };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TotalTricksWonBySeat = tricksBySeat
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -289,8 +286,10 @@ namespace Server.Domain.Tests
         {
             Dictionary<int, int> tricksBySeat = CreateTricksBySeat(TwoCount, OneCount, ZeroCount);
             MissionEvaluationContext context = CreateContext(Mission05, LastTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TotalTricksWonBySeat = tricksBySeat };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TotalTricksWonBySeat = tricksBySeat
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -301,8 +300,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission09NormalOneWonBeforeLastTrick_ReturnsSucceeded()
         {
             MissionEvaluationContext context = CreateContext(Mission09, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondOneCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TricksWonWithNormalOneCount = OneCount };
+                DiamondOneCardId, FirstPlayOrder)) with
+            {
+                TricksWonWithNormalOneCount = OneCount
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -313,8 +314,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission09NoNormalOneWonBeforeLastTrick_ReturnsInProgress()
         {
             MissionEvaluationContext context = CreateContext(Mission09, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TricksWonWithNormalOneCount = ZeroCount };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TricksWonWithNormalOneCount = ZeroCount
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -325,8 +328,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission09NoNormalOneWonAtLastTrick_ReturnsNormalOneFailure()
         {
             MissionEvaluationContext context = CreateContext(Mission09, LastTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TricksWonWithNormalOneCount = ZeroCount };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TricksWonWithNormalOneCount = ZeroCount
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -338,8 +343,10 @@ namespace Server.Domain.Tests
         {
             TrickCardPlay winningPlay = CreatePlay(SeatZero, SpecialSpadeCardId, FirstPlayOrder);
             TrickCardPlay losingSpecial = CreatePlay(SeatOne, SpecialDiamondCardId, SecondPlayOrder);
-            MissionEvaluationContext context = CreateContext(Mission13, FirstTrickNumber, winningPlay,
-                Array.Empty<MissionObjective>(), new[] { winningPlay, losingSpecial });
+            MissionEvaluationContext context = CreateContext(Mission13, FirstTrickNumber, winningPlay) with
+            {
+                CompletedTrickPlays = new[] { winningPlay, losingSpecial }
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -356,8 +363,10 @@ namespace Server.Domain.Tests
                 DeckRuleSet.GetCardById(SpecialHeartCardId)
             };
             MissionEvaluationContext context = CreateContext(Mission13, PenultimateTrickNumber, CreatePlay(SeatZero,
-                SpecialSpadeCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { SpecialCardsWonSoFar = priorSpecials };
+                SpecialSpadeCardId, FirstPlayOrder)) with
+            {
+                SpecialCardsWonSoFar = priorSpecials
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -369,8 +378,10 @@ namespace Server.Domain.Tests
         {
             Card[] priorSpecials = { DeckRuleSet.GetCardById(SpecialDiamondCardId) };
             MissionEvaluationContext context = CreateContext(Mission13, PenultimateTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { SpecialCardsWonSoFar = priorSpecials };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                SpecialCardsWonSoFar = priorSpecials
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -383,8 +394,10 @@ namespace Server.Domain.Tests
         {
             Card[] priorSpecials = { DeckRuleSet.GetCardById(SpecialDiamondCardId) };
             MissionEvaluationContext context = CreateContext(Mission13, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { SpecialCardsWonSoFar = priorSpecials };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                SpecialCardsWonSoFar = priorSpecials
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -396,7 +409,7 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_NormalNineWinsTrick_ReturnsNormalNineFailure(int missionNumber)
         {
             MissionEvaluationContext context = CreateContext(missionNumber, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondNineCardId, FirstPlayOrder), Array.Empty<MissionObjective>());
+                DiamondNineCardId, FirstPlayOrder));
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -407,7 +420,7 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission16NonNineWinsLastTrick_ReturnsSucceeded()
         {
             MissionEvaluationContext context = CreateContext(Mission16, LastTrickNumber, CreatePlay(SeatZero,
-                SpecialSpadeCardId, FirstPlayOrder), Array.Empty<MissionObjective>());
+                SpecialSpadeCardId, FirstPlayOrder));
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -418,8 +431,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission26TwoNormalOnesWon_ReturnsSucceeded()
         {
             MissionEvaluationContext context = CreateContext(Mission26, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondOneCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TricksWonWithNormalOneCount = TwoCount };
+                DiamondOneCardId, FirstPlayOrder)) with
+            {
+                TricksWonWithNormalOneCount = TwoCount
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -430,8 +445,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission26InsufficientTricksRemaining_ReturnsInsufficientOnesFailure()
         {
             MissionEvaluationContext context = CreateContext(Mission26, PenultimateTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TricksWonWithNormalOneCount = ZeroCount };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TricksWonWithNormalOneCount = ZeroCount
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -443,8 +460,10 @@ namespace Server.Domain.Tests
         public void EvaluateCompletedTrick_Mission26OneNormalOneRemainingAtPenultimateTrick_ReturnsInProgress()
         {
             MissionEvaluationContext context = CreateContext(Mission26, PenultimateTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TricksWonWithNormalOneCount = OneCount };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TricksWonWithNormalOneCount = OneCount
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -456,8 +475,10 @@ namespace Server.Domain.Tests
         {
             Dictionary<int, int> tricksBySeat = CreateTricksBySeat(ThreeCount, OneCount, ZeroCount);
             MissionEvaluationContext context = CreateContext(Mission29, FirstTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TotalTricksWonBySeat = tricksBySeat };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TotalTricksWonBySeat = tricksBySeat
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -469,8 +490,10 @@ namespace Server.Domain.Tests
         {
             Dictionary<int, int> tricksBySeat = CreateTricksBySeat(TwoCount, OneCount, ZeroCount);
             MissionEvaluationContext context = CreateContext(Mission29, LastTrickNumber, CreatePlay(SeatZero,
-                DiamondFiveCardId, FirstPlayOrder), Array.Empty<MissionObjective>()) with
-                { TotalTricksWonBySeat = tricksBySeat };
+                DiamondFiveCardId, FirstPlayOrder)) with
+            {
+                TotalTricksWonBySeat = tricksBySeat
+            };
 
             MissionEvaluationResult result = MissionEvaluationPolicy.EvaluateCompletedTrick(context);
 
@@ -498,8 +521,7 @@ namespace Server.Domain.Tests
         }
 
         private static MissionEvaluationContext CreateContext(int missionNumber, int currentTrickNumber,
-            TrickCardPlay winningPlay, IReadOnlyList<MissionObjective> objectives,
-            IReadOnlyList<TrickCardPlay> completedPlays = null)
+            TrickCardPlay winningPlay)
         {
             return new MissionEvaluationContext
             {
@@ -508,22 +530,30 @@ namespace Server.Domain.Tests
                 CurrentTrickNumber = currentTrickNumber,
                 TotalTricksInMission = TotalTricksThreePlayers,
                 WinningPlay = winningPlay,
-                CompletedTrickPlays = completedPlays ?? new[] { winningPlay },
-                CurrentObjectives = objectives
+                CompletedTrickPlays = new[] { winningPlay },
+                CurrentObjectives = Array.Empty<MissionObjective>()
             };
         }
 
-        private static MissionEvaluationContext CreateObjectiveCaptureContext(int assignedSeat)
+        private static MissionObjective[] CreateDiamondOneObjectives(int assignedSeat)
         {
-            TrickCardPlay winningPlay = CreatePlay(SeatZero, DiamondOneCardId, FirstPlayOrder);
-            return CreateContext(Mission01, FirstTrickNumber, winningPlay, new[]
+            return new[]
             {
                 new MissionObjective
                 {
                     CardId = DiamondOneCardId,
                     AssignedSeat = assignedSeat
                 }
-            });
+            };
+        }
+
+        private static MissionEvaluationContext CreateObjectiveCaptureContext(int assignedSeat)
+        {
+            TrickCardPlay winningPlay = CreatePlay(SeatZero, DiamondOneCardId, FirstPlayOrder);
+            return CreateContext(Mission01, FirstTrickNumber, winningPlay) with
+            {
+                CurrentObjectives = CreateDiamondOneObjectives(assignedSeat)
+            };
         }
 
         private static MissionEvaluationContext CreateConflictingTokensContext(ObjectiveTokenType firstToken,
@@ -536,7 +566,11 @@ namespace Server.Domain.Tests
                 new MissionObjective { CardId = DiamondTwoCardId, AssignedSeat = SeatZero, Token = firstToken },
                 new MissionObjective { CardId = DiamondOneCardId, AssignedSeat = SeatZero, Token = secondToken }
             };
-            return CreateContext(Mission01, FirstTrickNumber, firstPlay, objectives, new[] { firstPlay, secondPlay });
+            return CreateContext(Mission01, FirstTrickNumber, firstPlay) with
+            {
+                CurrentObjectives = objectives,
+                CompletedTrickPlays = new[] { firstPlay, secondPlay }
+            };
         }
     }
 }
