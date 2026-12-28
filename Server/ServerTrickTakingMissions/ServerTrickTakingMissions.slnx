@@ -18,6 +18,6 @@
     <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageLimitPolicy.cs" />
   </Folder>
   <Folder Name="/Tests/">
-    <Project Path="../../Tests/Server.Persistence.Tests/Server.Persistence.Tests.csproj" />
+    <Project Path="../../Tests/Server.Persistence.Tests/Server.Persistence.Tests.csproj" Id="c11dff7a-4150-4264-bf77-69d6b83789fc" />
   </Folder>
 </Solution>

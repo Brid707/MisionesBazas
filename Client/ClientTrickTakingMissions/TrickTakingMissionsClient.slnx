@@ -12,7 +12,7 @@
     <File Path="../../Shared/TrickTakingMissions.Rules/ProfileImages/ProfileImageLimitPolicy.cs" />
   </Folder>
   <Folder Name="/Tests/">
-    <Project Path="../../Tests/Client.Model.Tests/Client.Model.Tests.csproj" />
-    <Project Path="../../Tests/Client.View.Tests/Client.View.Tests.csproj" />
+    <Project Path="../../Tests/Client.Model.Tests/Client.Model.Tests.csproj" Id="e621557b-4678-4ee7-b699-56ca8aab66d9" />
+    <Project Path="../../Tests/Client.View.Tests/Client.View.Tests.csproj" Id="6a87b404-8e58-4796-9a22-197448900ca9" />
   </Folder>
 </Solution>

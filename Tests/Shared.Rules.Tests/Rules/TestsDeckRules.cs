@@ -31,36 +31,81 @@ namespace Shared.Rules.Tests.Rules
         private const int ZeroInvalidCardId = 0;
         private const int AboveMaximumCardId = 41;
 
+        private static readonly SpecialCardSymbol[] OfficialSpecialSymbols =
+        {
+            SpecialCardSymbol.Spade, SpecialCardSymbol.Heart, SpecialCardSymbol.Club, SpecialCardSymbol.Diamond
+        };
+
         [Test]
-        public void CreateStandardDeck_Called_BuildsOfficialFortyCardDeck()
+        public void CreateStandardDeck_Called_ContainsFortyCards()
         {
             IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(deck.Count, Is.EqualTo(DeckRuleSet.TotalDeckSize));
-                Assert.That(deck.Select(card => card.IdCard).ToArray(),
-                    Is.EqualTo(Enumerable.Range(DeckRuleSet.MinimumCardId, DeckRuleSet.TotalDeckSize)));
-                Assert.That(deck.Count(card => card.Suit != CardSuit.Special), Is.EqualTo(NormalCardCount));
-                foreach (CardSuit suit in new[] { CardSuit.Diamond, CardSuit.Club, CardSuit.Heart, CardSuit.Spade })
-                {
-                    Assert.That(deck.Where(card => card.Suit == suit).Select(card => card.Number).ToArray(),
-                        Is.EqualTo(Enumerable.Range(MinimumNormalNumber, NormalCardsPerSuit)));
-                }
-                Assert.That(deck.Where(card => card.Suit != CardSuit.Special)
-                    .Select(card => card.SpecialSymbol).ToArray(), Is.All.EqualTo(SpecialCardSymbol.None));
-                Assert.That(deck.Count(card => card.Suit == CardSuit.Special), Is.EqualTo(SpecialCardCount));
-                Assert.That(deck.Where(card => card.Suit == CardSuit.Special)
-                    .Select(card => card.Number).ToArray(), Is.All.EqualTo(SpecialCardNumber));
-                Assert.That(deck.Where(card => card.Suit == CardSuit.Special)
-                    .Select(card => card.SpecialSymbol).ToArray(), Is.EqualTo(new[]
-                {
-                    SpecialCardSymbol.Spade,
-                    SpecialCardSymbol.Heart,
-                    SpecialCardSymbol.Club,
-                    SpecialCardSymbol.Diamond
-                }));
-            });
+            Assert.That(deck.Count, Is.EqualTo(DeckRuleSet.TotalDeckSize));
+        }
+
+        [Test]
+        public void CreateStandardDeck_Called_AssignsConsecutiveCardIds()
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Select(card => card.IdCard),
+                Is.EqualTo(Enumerable.Range(DeckRuleSet.MinimumCardId, DeckRuleSet.TotalDeckSize)));
+        }
+
+        [Test]
+        public void CreateStandardDeck_Called_ContainsThirtySixNormalCards()
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Count(card => card.Suit != CardSuit.Special), Is.EqualTo(NormalCardCount));
+        }
+
+        [TestCase(CardSuit.Diamond)]
+        [TestCase(CardSuit.Club)]
+        [TestCase(CardSuit.Heart)]
+        [TestCase(CardSuit.Spade)]
+        public void CreateStandardDeck_NormalSuit_ContainsConsecutiveNumbers(CardSuit suit)
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Where(card => card.Suit == suit).Select(card => card.Number),
+                Is.EqualTo(Enumerable.Range(MinimumNormalNumber, NormalCardsPerSuit)));
+        }
+
+        [Test]
+        public void CreateStandardDeck_NormalCards_HaveNoSpecialSymbol()
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Where(card => card.Suit != CardSuit.Special).Select(card => card.SpecialSymbol),
+                Is.All.EqualTo(SpecialCardSymbol.None));
+        }
+
+        [Test]
+        public void CreateStandardDeck_Called_ContainsFourSpecialCards()
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Count(card => card.Suit == CardSuit.Special), Is.EqualTo(SpecialCardCount));
+        }
+
+        [Test]
+        public void CreateStandardDeck_SpecialCards_HaveSpecialNumber()
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Where(card => card.Suit == CardSuit.Special).Select(card => card.Number),
+                Is.All.EqualTo(SpecialCardNumber));
+        }
+
+        [Test]
+        public void CreateStandardDeck_SpecialCards_FollowOfficialSymbolOrder()
+        {
+            IReadOnlyList<Card> deck = DeckRuleSet.CreateStandardDeck();
+
+            Assert.That(deck.Where(card => card.Suit == CardSuit.Special).Select(card => card.SpecialSymbol),
+                Is.EqualTo(OfficialSpecialSymbols));
         }
 
         [Test]
@@ -73,27 +118,55 @@ namespace Shared.Rules.Tests.Rules
             Assert.That(secondDeck, Is.Not.SameAs(firstDeck));
         }
 
-        [TestCase(DiamondOneCardId, CardSuit.Diamond, MinimumNormalNumber, SpecialCardSymbol.None)]
-        [TestCase(DiamondNineCardId, CardSuit.Diamond, MaximumNormalNumber, SpecialCardSymbol.None)]
-        [TestCase(ClubOneCardId, CardSuit.Club, MinimumNormalNumber, SpecialCardSymbol.None)]
-        [TestCase(HeartOneCardId, CardSuit.Heart, MinimumNormalNumber, SpecialCardSymbol.None)]
-        [TestCase(SpadeOneCardId, CardSuit.Spade, MinimumNormalNumber, SpecialCardSymbol.None)]
-        [TestCase(SpadeNineCardId, CardSuit.Spade, MaximumNormalNumber, SpecialCardSymbol.None)]
-        [TestCase(SpecialSpadeCardId, CardSuit.Special, SpecialCardNumber, SpecialCardSymbol.Spade)]
-        [TestCase(SpecialHeartCardId, CardSuit.Special, SpecialCardNumber, SpecialCardSymbol.Heart)]
-        [TestCase(SpecialClubCardId, CardSuit.Special, SpecialCardNumber, SpecialCardSymbol.Club)]
-        [TestCase(SpecialDiamondCardId, CardSuit.Special, SpecialCardNumber, SpecialCardSymbol.Diamond)]
-        public void GetCardById_ValidCardId_ReturnsExpectedProperties(int cardId, CardSuit expectedSuit,
-            int expectedNumber, SpecialCardSymbol expectedSymbol)
+        [TestCase(DiamondOneCardId, CardSuit.Diamond)]
+        [TestCase(DiamondNineCardId, CardSuit.Diamond)]
+        [TestCase(ClubOneCardId, CardSuit.Club)]
+        [TestCase(HeartOneCardId, CardSuit.Heart)]
+        [TestCase(SpadeOneCardId, CardSuit.Spade)]
+        [TestCase(SpadeNineCardId, CardSuit.Spade)]
+        [TestCase(SpecialSpadeCardId, CardSuit.Special)]
+        [TestCase(SpecialHeartCardId, CardSuit.Special)]
+        [TestCase(SpecialClubCardId, CardSuit.Special)]
+        [TestCase(SpecialDiamondCardId, CardSuit.Special)]
+        public void GetCardById_ValidCardId_ReturnsExpectedSuit(int cardId, CardSuit expectedSuit)
         {
             Card card = DeckRuleSet.GetCardById(cardId);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(card.Suit, Is.EqualTo(expectedSuit));
-                Assert.That(card.Number, Is.EqualTo(expectedNumber));
-                Assert.That(card.SpecialSymbol, Is.EqualTo(expectedSymbol));
-            });
+            Assert.That(card.Suit, Is.EqualTo(expectedSuit));
+        }
+
+        [TestCase(DiamondOneCardId, MinimumNormalNumber)]
+        [TestCase(DiamondNineCardId, MaximumNormalNumber)]
+        [TestCase(ClubOneCardId, MinimumNormalNumber)]
+        [TestCase(HeartOneCardId, MinimumNormalNumber)]
+        [TestCase(SpadeOneCardId, MinimumNormalNumber)]
+        [TestCase(SpadeNineCardId, MaximumNormalNumber)]
+        [TestCase(SpecialSpadeCardId, SpecialCardNumber)]
+        [TestCase(SpecialHeartCardId, SpecialCardNumber)]
+        [TestCase(SpecialClubCardId, SpecialCardNumber)]
+        [TestCase(SpecialDiamondCardId, SpecialCardNumber)]
+        public void GetCardById_ValidCardId_ReturnsExpectedNumber(int cardId, int expectedNumber)
+        {
+            Card card = DeckRuleSet.GetCardById(cardId);
+
+            Assert.That(card.Number, Is.EqualTo(expectedNumber));
+        }
+
+        [TestCase(DiamondOneCardId, SpecialCardSymbol.None)]
+        [TestCase(DiamondNineCardId, SpecialCardSymbol.None)]
+        [TestCase(ClubOneCardId, SpecialCardSymbol.None)]
+        [TestCase(HeartOneCardId, SpecialCardSymbol.None)]
+        [TestCase(SpadeOneCardId, SpecialCardSymbol.None)]
+        [TestCase(SpadeNineCardId, SpecialCardSymbol.None)]
+        [TestCase(SpecialSpadeCardId, SpecialCardSymbol.Spade)]
+        [TestCase(SpecialHeartCardId, SpecialCardSymbol.Heart)]
+        [TestCase(SpecialClubCardId, SpecialCardSymbol.Club)]
+        [TestCase(SpecialDiamondCardId, SpecialCardSymbol.Diamond)]
+        public void GetCardById_ValidCardId_ReturnsExpectedSymbol(int cardId, SpecialCardSymbol expectedSymbol)
+        {
+            Card card = DeckRuleSet.GetCardById(cardId);
+
+            Assert.That(card.SpecialSymbol, Is.EqualTo(expectedSymbol));
         }
 
         [TestCase(int.MinValue)]

@@ -539,9 +539,9 @@ namespace Shared.Rules.Tests.Rules
         public void GetValidPositionsForCard_SpecialCardInHand_ReturnsEmptyCollection()
         {
             Card specialCard = DeckRuleSet.GetCardById(SpecialSpadeCardId);
-            Card[] hand = { DeckRuleSet.GetCardById(DiamondTwoCardId), specialCard };
+            Card[] handCards = { DeckRuleSet.GetCardById(DiamondTwoCardId), specialCard };
 
-            IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRuleSet.GetValidPositionsForCard(hand,
+            IReadOnlyList<RadioTokenPosition> positions = RadioCommunicationRuleSet.GetValidPositionsForCard(handCards,
                 specialCard, CommunicationRuleType.Standard);
 
             Assert.That(positions, Is.Empty);
@@ -636,12 +636,19 @@ namespace Shared.Rules.Tests.Rules
         private sealed class RadioContextBuilder
         {
             public int CurrentTrickNumber { get; set; } = TrickOne;
+
             public bool IsTrickInProgress { get; set; }
+
             public bool HasCommunicatedThisAttempt { get; set; }
+
             public bool IsSilencedByCaptain { get; set; }
+
             public CommunicationRuleType CommunicationRule { get; set; } = CommunicationRuleType.Standard;
+
             public IReadOnlyList<Card> HandCards { get; set; } = new[] { DeckRuleSet.GetCardById(ClubThreeCardId) };
+
             public Card CardToCommunicate { get; set; } = DeckRuleSet.GetCardById(ClubThreeCardId);
+
             public RadioTokenPosition SelectedPosition { get; set; } = RadioTokenPosition.Only;
 
             public RadioCommunicationContext Build()

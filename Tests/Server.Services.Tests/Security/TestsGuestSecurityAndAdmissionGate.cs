@@ -41,8 +41,8 @@ namespace Server.Services.Tests.Security
         private const int ExpiredWindowMinutesOffset = -2;
         private const int ExpiredGuestHoursOffset = -13;
 
-        private readonly List<int> _registeredGuestIds = new List<int>();
         private static int _guestIdCounter = BaseGuestUserId;
+        private readonly List<int> _registeredGuestIds = new List<int>();
 
         [TearDown]
         public void TearDown()
@@ -186,8 +186,8 @@ namespace Server.Services.Tests.Security
             int guestUserId = AllocateGuestUserId();
             string issuedCredential = IssueGuestCredential(guestUserId);
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
-            RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
-            RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Opened);
+            RegisterCallback(registry, guestUserId, CommunicationState.Opened);
+            RegisterCallback(registry, RegisteredOwnerUserId, CommunicationState.Opened);
             GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
@@ -201,8 +201,8 @@ namespace Server.Services.Tests.Security
             int guestUserId = AllocateGuestUserId();
             IssueGuestCredential(guestUserId);
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
-            RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
-            RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Opened);
+            RegisterCallback(registry, guestUserId, CommunicationState.Opened);
+            RegisterCallback(registry, RegisteredOwnerUserId, CommunicationState.Opened);
             GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, WrongCredential));
@@ -216,7 +216,7 @@ namespace Server.Services.Tests.Security
             int guestUserId = AllocateGuestUserId();
             string issuedCredential = IssueGuestCredential(guestUserId);
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
-            RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
+            RegisterCallback(registry, guestUserId, CommunicationState.Opened);
             GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
@@ -230,8 +230,8 @@ namespace Server.Services.Tests.Security
             int guestUserId = AllocateGuestUserId();
             string issuedCredential = IssueGuestCredential(guestUserId);
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
-            RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Faulted);
-            RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Opened);
+            RegisterCallback(registry, guestUserId, CommunicationState.Faulted);
+            RegisterCallback(registry, RegisteredOwnerUserId, CommunicationState.Opened);
             GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
@@ -245,8 +245,8 @@ namespace Server.Services.Tests.Security
             int guestUserId = AllocateGuestUserId();
             string issuedCredential = IssueGuestCredential(guestUserId);
             LobbyCallbackRegistry registry = new LobbyCallbackRegistry();
-            RegisterCallback(registry, LobbyCode, guestUserId, CommunicationState.Opened);
-            RegisterCallback(registry, LobbyCode, RegisteredOwnerUserId, CommunicationState.Closed);
+            RegisterCallback(registry, guestUserId, CommunicationState.Opened);
+            RegisterCallback(registry, RegisteredOwnerUserId, CommunicationState.Closed);
             GuestLobbyProfileAccess policy = new GuestLobbyProfileAccess(registry);
 
             bool canView = policy.CanViewProfile(CreateProfileAccessRequest(guestUserId, issuedCredential));
@@ -262,7 +262,7 @@ namespace Server.Services.Tests.Security
 
             for (int requestIndex = ZeroIndex; requestIndex < MaximumRequestsPerMinute; requestIndex++)
             {
-                hasAcceptedAll = hasAcceptedAll && InvokeHasAdmittedRequest(admissionGate);
+                hasAcceptedAll = hasAcceptedAll && HasAdmittedRequest(admissionGate);
             }
 
             Assert.That(hasAcceptedAll, Is.True);
@@ -274,10 +274,10 @@ namespace Server.Services.Tests.Security
             object admissionGate = CreateAdmissionGate();
             for (int requestIndex = ZeroIndex; requestIndex < MaximumRequestsPerMinute; requestIndex++)
             {
-                InvokeHasAdmittedRequest(admissionGate);
+                HasAdmittedRequest(admissionGate);
             }
 
-            bool isExcessAccepted = InvokeHasAdmittedRequest(admissionGate);
+            bool isExcessAccepted = HasAdmittedRequest(admissionGate);
 
             Assert.That(isExcessAccepted, Is.False);
         }
@@ -288,13 +288,13 @@ namespace Server.Services.Tests.Security
             object admissionGate = CreateAdmissionGate();
             for (int requestIndex = ZeroIndex; requestIndex < MaximumRequestsPerMinute; requestIndex++)
             {
-                InvokeHasAdmittedRequest(admissionGate);
+                HasAdmittedRequest(admissionGate);
             }
             FieldInfo windowField = admissionGate.GetType().GetField(WindowStartedFieldName,
                 BindingFlags.Instance | BindingFlags.NonPublic);
             windowField.SetValue(admissionGate, DateTime.UtcNow.AddMinutes(ExpiredWindowMinutesOffset));
 
-            bool isAcceptedAfterReset = InvokeHasAdmittedRequest(admissionGate);
+            bool isAcceptedAfterReset = HasAdmittedRequest(admissionGate);
 
             Assert.That(isAcceptedAfterReset, Is.True);
         }
@@ -329,7 +329,7 @@ namespace Server.Services.Tests.Security
             };
         }
 
-        private static void RegisterCallback(LobbyCallbackRegistry registry, string lobbyCode, int participantUserId,
+        private static void RegisterCallback(LobbyCallbackRegistry registry, int participantUserId,
             CommunicationState channelState)
         {
             ILobbyCallback callback = Substitute.For<ILobbyCallback, ICommunicationObject>();
@@ -338,7 +338,7 @@ namespace Server.Services.Tests.Security
                 BindingFlags.Instance | BindingFlags.NonPublic);
             ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> rooms =
                 (ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>>)roomsField.GetValue(registry);
-            ConcurrentDictionary<int, ILobbyCallback> participants = rooms.GetOrAdd(lobbyCode,
+            ConcurrentDictionary<int, ILobbyCallback> participants = rooms.GetOrAdd(LobbyCode,
                 _ => new ConcurrentDictionary<int, ILobbyCallback>());
             participants[participantUserId] = callback;
         }
@@ -364,7 +364,7 @@ namespace Server.Services.Tests.Security
             return Activator.CreateInstance(gateType, true);
         }
 
-        private static bool InvokeHasAdmittedRequest(object admissionGate)
+        private static bool HasAdmittedRequest(object admissionGate)
         {
             MethodInfo method = admissionGate.GetType().GetMethod(HasAdmittedRequestMethodName,
                 BindingFlags.Instance | BindingFlags.NonPublic);

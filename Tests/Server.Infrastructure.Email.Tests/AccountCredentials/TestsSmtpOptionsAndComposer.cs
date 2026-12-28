@@ -62,12 +62,12 @@ namespace Server.Infrastructure.Email.Tests.AccountCredentials
             File.WriteAllBytes(Path.Combine(_tempDirectory, SmtpSecretFileName), protectedSecret);
 
             SmtpDeliveryOptions options = SmtpDeliveryOptions.Load(_tempDirectory);
-            bool loaded = options.IsConfigured &&
+            bool areOptionsLoaded = options.IsConfigured &&
                 options.Username == SenderEmail &&
                 options.SenderAddress == SenderEmail &&
                 options.ApplicationPassword == AppPassword;
 
-            Assert.That(loaded, Is.True);
+            Assert.That(areOptionsLoaded, Is.True);
         }
 
         [Test]
@@ -120,7 +120,8 @@ namespace Server.Infrastructure.Email.Tests.AccountCredentials
             Type composerType = typeof(SmtpDeliveryOptions).Assembly
                 .GetType("Infrastructure.Email.TransactionalEmailComposer", true);
             MethodInfo composeMethod = composerType.GetMethod("Compose", BindingFlags.Static | BindingFlags.NonPublic);
-            using (MailMessage composed = (MailMessage)composeMethod.Invoke(null, new object[] { message, SenderEmail }))
+            object[] composeArguments = { message, SenderEmail };
+            using (MailMessage composed = (MailMessage)composeMethod.Invoke(null, composeArguments))
             {
                 bool isValid = !string.IsNullOrWhiteSpace(composed.Subject) &&
                     composed.Body.Contains(VerificationCode) &&
@@ -133,28 +134,28 @@ namespace Server.Infrastructure.Email.Tests.AccountCredentials
         [Test]
         public void SmtpTransactionalEmailSender_FormatExceptionDuringSend_LogsWarning()
         {
-            bool loggedWarning = VerifySenderExceptionLogging(new FormatException(FailureDetail));
+            bool hasLoggedWarning = HasLoggedWarningForSendFailure(new FormatException(FailureDetail));
 
-            Assert.That(loggedWarning, Is.True);
+            Assert.That(hasLoggedWarning, Is.True);
         }
 
         [Test]
         public void SmtpTransactionalEmailSender_InvalidOperationExceptionDuringSend_LogsWarning()
         {
-            bool loggedWarning = VerifySenderExceptionLogging(new InvalidOperationException(FailureDetail));
+            bool hasLoggedWarning = HasLoggedWarningForSendFailure(new InvalidOperationException(FailureDetail));
 
-            Assert.That(loggedWarning, Is.True);
+            Assert.That(hasLoggedWarning, Is.True);
         }
 
         [Test]
         public void SmtpTransactionalEmailSender_SmtpExceptionDuringSend_LogsWarning()
         {
-            bool loggedWarning = VerifySenderExceptionLogging(new SmtpException(FailureDetail));
+            bool hasLoggedWarning = HasLoggedWarningForSendFailure(new SmtpException(FailureDetail));
 
-            Assert.That(loggedWarning, Is.True);
+            Assert.That(hasLoggedWarning, Is.True);
         }
 
-        private bool VerifySenderExceptionLogging(Exception failure)
+        private bool HasLoggedWarningForSendFailure(Exception failure)
         {
             File.WriteAllText(Path.Combine(_tempDirectory, SmtpConfigFileName), ValidXmlConfig);
             byte[] protectedSecret = ProtectedData.Protect(

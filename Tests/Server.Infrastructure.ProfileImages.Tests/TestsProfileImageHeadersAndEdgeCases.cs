@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Linq;
 using Application.Models;
 using Infrastructure.ProfileImages;
 using NUnit.Framework;
@@ -28,6 +29,13 @@ namespace Server.Infrastructure.ProfileImages.Tests
         private const byte OversizedHighByte = 0x13;
         private const byte OversizedLowByte = 0x88;
 
+        private const int FirstByteShift = 24;
+        private const int SecondByteShift = 16;
+        private const int ThirdByteShift = 8;
+
+        private static readonly byte[] PngSignatureBytes = { 137, 80, 78, 71, 13, 10, 26, 10 };
+        private static readonly byte[] PngHeaderChunkBytes = { 0, 0, 0, 13, 73, 72, 68, 82 };
+
         private ProfileImageProcessor _processor;
 
         [SetUp]
@@ -37,7 +45,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
         }
 
         [Test]
-        public void NormalizeToPng_ValidJpegImage_ReturnsNormalizedPngBytes()
+        public void NormalizeProfileImage_ValidJpegImage_ReturnsNormalizedPngBytes()
         {
             byte[] jpegBytes = CreateValidJpegBytes(SmallImageDimension, SmallImageDimension);
 
@@ -47,7 +55,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
         }
 
         [Test]
-        public void NormalizeToPng_TruncatedJpegMissingMarkerPrefix_ThrowsInvalidImageFormat()
+        public void NormalizeProfileImage_TruncatedJpegMissingMarkerPrefix_ThrowsInvalidImageFormat()
         {
             byte[] badJpeg =
             {
@@ -62,7 +70,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
         }
 
         [Test]
-        public void NormalizeToPng_JpegWithInvalidSegmentLength_ThrowsInvalidImageFormat()
+        public void NormalizeProfileImage_JpegWithInvalidSegmentLength_ThrowsInvalidImageFormat()
         {
             byte[] badLengthJpeg =
             {
@@ -77,7 +85,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
         }
 
         [Test]
-        public void NormalizeToPng_JpegWithTruncatedMarkerAtEnd_ThrowsInvalidImageFormat()
+        public void NormalizeProfileImage_JpegWithTruncatedMarkerAtEnd_ThrowsInvalidImageFormat()
         {
             byte[] truncatedMarkerJpeg =
             {
@@ -92,7 +100,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
         }
 
         [Test]
-        public void NormalizeToPng_JpegWithOversizedSofDimensions_ThrowsImageDimensionsExceeded()
+        public void NormalizeProfileImage_JpegWithOversizedSofDimensions_ThrowsImageDimensionsExceeded()
         {
             byte[] oversizedJpeg =
             {
@@ -109,7 +117,7 @@ namespace Server.Infrastructure.ProfileImages.Tests
         }
 
         [Test]
-        public void NormalizeToPng_PngWithOversizedHeaderDimensions_ThrowsImageDimensionsExceeded()
+        public void NormalizeProfileImage_PngWithOversizedHeaderDimensions_ThrowsImageDimensionsExceeded()
         {
             byte[] pngHeader = CreatePngHeaderBytes(OversizedWidth, OversizedHeight);
 
@@ -132,15 +140,19 @@ namespace Server.Infrastructure.ProfileImages.Tests
 
         private static byte[] CreatePngHeaderBytes(int width, int height)
         {
-            byte[] header =
-            {
-                137, 80, 78, 71, 13, 10, 26, 10,
-                0, 0, 0, 13, 73, 72, 68, 82,
-                (byte)(width >> 24), (byte)(width >> 16), (byte)(width >> 8), (byte)width,
-                (byte)(height >> 24), (byte)(height >> 16), (byte)(height >> 8), (byte)height
-            };
+            return PngSignatureBytes.Concat(PngHeaderChunkBytes)
+                .Concat(CreateBigEndianBytes(width))
+                .Concat(CreateBigEndianBytes(height))
+                .ToArray();
+        }
 
-            return header;
+        private static byte[] CreateBigEndianBytes(int value)
+        {
+            return new[]
+            {
+                (byte)(value >> FirstByteShift), (byte)(value >> SecondByteShift),
+                (byte)(value >> ThirdByteShift), (byte)value
+            };
         }
     }
 }

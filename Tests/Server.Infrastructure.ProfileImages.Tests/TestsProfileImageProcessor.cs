@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -11,9 +12,15 @@ namespace Server.Infrastructure.ProfileImages.Tests
     [TestFixture]
     public sealed class TestsProfileImageProcessor
     {
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2097153)]
+        private const int EmptyInputSize = 0;
+        private const int TooSmallInputSize = 1;
+        private const int OversizedInputBytes = 2097153;
+        private const int LongImageSide = 80;
+        private const int ShortImageSide = 40;
+
+        [TestCase(EmptyInputSize)]
+        [TestCase(TooSmallInputSize)]
+        [TestCase(OversizedInputBytes)]
         public void NormalizeProfileImage_InvalidInput_ReturnsControlledFailure(int inputSize)
         {
             var processor = new ProfileImageProcessor();
@@ -34,25 +41,65 @@ namespace Server.Infrastructure.ProfileImages.Tests
             Assert.That(normalizeImage, Throws.TypeOf<ProfileImageException>());
         }
 
-        [TestCase(80, 40)]
-        [TestCase(40, 80)]
-        public void NormalizeProfileImage_ValidOrientation_ProducesBoundedSquarePng(int width, int height)
+        [TestCase(LongImageSide, ShortImageSide)]
+        [TestCase(ShortImageSide, LongImageSide)]
+        public void NormalizeProfileImage_ValidOrientation_ProducesOutputWidth(int width, int height)
         {
             byte[] selectedImage = CreatePng(width, height);
 
             byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
 
-            using (var normalizedStream = new MemoryStream(normalizedBytes))
-            using (Image normalizedImage = Image.FromStream(normalizedStream))
+            Assert.That(ReadImageSize(normalizedBytes).Width, Is.EqualTo(ProfileImageLimitPolicy.OutputPixelSize));
+        }
+
+        [TestCase(LongImageSide, ShortImageSide)]
+        [TestCase(ShortImageSide, LongImageSide)]
+        public void NormalizeProfileImage_ValidOrientation_ProducesOutputHeight(int width, int height)
+        {
+            byte[] selectedImage = CreatePng(width, height);
+
+            byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
+
+            Assert.That(ReadImageSize(normalizedBytes).Height, Is.EqualTo(ProfileImageLimitPolicy.OutputPixelSize));
+        }
+
+        [TestCase(LongImageSide, ShortImageSide)]
+        [TestCase(ShortImageSide, LongImageSide)]
+        public void NormalizeProfileImage_ValidOrientation_ProducesPngFormat(int width, int height)
+        {
+            byte[] selectedImage = CreatePng(width, height);
+
+            byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
+
+            Assert.That(ReadImageFormat(normalizedBytes), Is.EqualTo(ImageFormat.Png.Guid));
+        }
+
+        [TestCase(LongImageSide, ShortImageSide)]
+        [TestCase(ShortImageSide, LongImageSide)]
+        public void NormalizeProfileImage_ValidOrientation_RespectsStoredSizeLimit(int width, int height)
+        {
+            byte[] selectedImage = CreatePng(width, height);
+
+            byte[] normalizedBytes = new ProfileImageProcessor().NormalizeProfileImage(selectedImage);
+
+            Assert.That(normalizedBytes.Length, Is.LessThanOrEqualTo(ProfileImageLimitPolicy.MaximumStoredImageBytes));
+        }
+
+        private static Size ReadImageSize(byte[] imageBytes)
+        {
+            using (var imageStream = new MemoryStream(imageBytes))
+            using (Image image = Image.FromStream(imageStream))
             {
-                Assert.Multiple(() =>
-                {
-                    Assert.That(normalizedImage.Width, Is.EqualTo(ProfileImageLimitPolicy.OutputPixelSize));
-                    Assert.That(normalizedImage.Height, Is.EqualTo(ProfileImageLimitPolicy.OutputPixelSize));
-                    Assert.That(normalizedImage.RawFormat.Guid, Is.EqualTo(ImageFormat.Png.Guid));
-                    Assert.That(normalizedBytes.Length,
-                        Is.LessThanOrEqualTo(ProfileImageLimitPolicy.MaximumStoredImageBytes));
-                });
+                return image.Size;
+            }
+        }
+
+        private static Guid ReadImageFormat(byte[] imageBytes)
+        {
+            using (var imageStream = new MemoryStream(imageBytes))
+            using (Image image = Image.FromStream(imageStream))
+            {
+                return image.RawFormat.Guid;
             }
         }
 

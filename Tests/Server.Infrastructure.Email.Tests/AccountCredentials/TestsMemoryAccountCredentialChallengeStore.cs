@@ -17,6 +17,29 @@ namespace Server.Infrastructure.Email.Tests
     [TestFixture]
     public sealed class TestsMemoryAccountCredentialChallengeStore
     {
+        private const string DefaultRecipient = "recipient";
+        private const string RecipientPrefix = "recipient-";
+        private const string AdditionalRecipient = "additional";
+        private const string DefaultRequester = "origin";
+        private const string ValidVerificationCode = "verification-code";
+        private const string WrongVerificationCode = "wrong";
+        private const string IncorrectVerificationCode = "incorrect-code";
+        private const string ResetPermissionToken = "reset-permission";
+
+        private const int PrimaryAccountUserId = 1;
+        private const int SecondaryAccountUserId = 7;
+        private const int AdditionalAccountUserId = 100;
+        private const int ExpectedSingleWriteCount = 1;
+        private const byte DigestMutationMask = 1;
+
+        private const int ExpiredOffsetMinutes = 11;
+        private const int ExpiredAgeMinutes = -11;
+        private const int WithinCooldownOffsetSeconds = 1;
+        private const int ReplacementCooldownOffsetSeconds = 61;
+        private const int ConfirmationAfterReplacementSeconds = 62;
+        private const int WithinRateWindowMinutes = 6;
+        private const int ExpiredRateWindowHours = 2;
+
         private static AccountCredentialChallengePolicy CreatePolicy()
         {
             ISystemClock systemClock = Substitute.For<ISystemClock>();
@@ -24,7 +47,7 @@ namespace Server.Infrastructure.Email.Tests
             return new AccountCredentialChallengePolicy(new MemoryAccountCredentialChallengeStore(), systemClock);
         }
 
-        private static byte[] Digest(string value)
+        private static byte[] ComputeDigest(string value)
         {
             byte[] digest;
             using (SHA256 hash = SHA256.Create())
@@ -35,31 +58,38 @@ namespace Server.Infrastructure.Email.Tests
             return digest;
         }
 
-        private static AccountEmailChallengeIssue CreateIssue(DateTime now, string recipient = "recipient",
+        private static AccountEmailChallengeIssue CreateIssue(DateTime now, string recipient = DefaultRecipient,
             byte purpose = AccountCredentialRules.RegistrationVerificationPurpose)
         {
             return new AccountEmailChallengeIssue
-
             {
                 ChallengeId = Guid.NewGuid(),
-                RecipientEmailDigest = Digest(recipient),
-                RequesterDigest = Digest("origin"),
-                VerificationCodeDigest = Digest("verification-code"),
+                RecipientEmailDigest = ComputeDigest(recipient),
+                RequesterDigest = ComputeDigest(DefaultRequester),
+                VerificationCodeDigest = ComputeDigest(ValidVerificationCode),
                 Purpose = purpose,
                 RequestedAtUtc = now
             };
         }
 
-        private static AccountEmailChallengeConfirmation Confirmation(AccountEmailChallengeIssue issue, DateTime now)
+        private static AccountEmailChallengeConfirmation CreateConfirmation(AccountEmailChallengeIssue issue,
+            DateTime now)
         {
             return new AccountEmailChallengeConfirmation
-
             {
                 ChallengeId = issue.ChallengeId,
                 Purpose = issue.Purpose,
-                VerificationCodeDigest = Digest("verification-code"),
-                ResetAuthorizationDigest = Digest("reset-permission"),
+                VerificationCodeDigest = ComputeDigest(ValidVerificationCode),
+                ResetAuthorizationDigest = ComputeDigest(ResetPermissionToken),
                 EvaluatedAtUtc = now
+            };
+        }
+
+        private static AccountPasswordReplacement CreatePasswordReplacement()
+        {
+            return new AccountPasswordReplacement
+            {
+                PasswordResetAuthorizationDigest = ComputeDigest(ResetPermissionToken)
             };
         }
 
@@ -77,10 +107,10 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, hasAccount ? 1 : (int?)null);
-            AccountEmailChallengeConfirmation confirmation = Confirmation(issue, now);
-            confirmation.VerificationCodeDigest = Digest("wrong");
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, hasAccount ? PrimaryAccountUserId : (int?)null);
+            AccountEmailChallengeConfirmation confirmation = CreateConfirmation(issue, now);
+            confirmation.VerificationCodeDigest = ComputeDigest(WrongVerificationCode);
             for (int attempt = 1; attempt < evaluatedAttempt; attempt++)
             {
                 store.ConfirmChallenge(confirmation, _ => true);
@@ -100,12 +130,12 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            int? accountUserId = hasAccount ? 1 : (int?)null;
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            int? accountUserId = hasAccount ? PrimaryAccountUserId : (int?)null;
             store.IssueChallenge(issue, accountUserId);
 
-            EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue,
-                now.AddMinutes(11)), _ => true);
+            EmailChallengeConfirmationResult result = store.ConfirmChallenge(CreateConfirmation(issue,
+                now.AddMinutes(ExpiredOffsetMinutes)), _ => true);
 
             Assert.That(result, Is.EqualTo(EmailChallengeConfirmationResult.Expired));
         }
@@ -116,14 +146,14 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            int? accountUserId = hasAccount ? 1 : (int?)null;
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            int? accountUserId = hasAccount ? PrimaryAccountUserId : (int?)null;
             store.IssueChallenge(issue, accountUserId);
-            AccountEmailChallengeIssue replacement = CreateIssue(now.AddSeconds(61));
+            AccountEmailChallengeIssue replacement = CreateIssue(now.AddSeconds(ReplacementCooldownOffsetSeconds));
             store.IssueChallenge(replacement, accountUserId);
 
-            EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue,
-                now.AddSeconds(62)), _ => true);
+            EmailChallengeConfirmationResult result = store.ConfirmChallenge(CreateConfirmation(issue,
+                now.AddSeconds(ConfirmationAfterReplacementSeconds)), _ => true);
 
             Assert.That(result, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
         }
@@ -133,10 +163,11 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
 
-            EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue, now), _ => false);
+            EmailChallengeConfirmationResult result = store.ConfirmChallenge(CreateConfirmation(issue, now),
+                _ => false);
 
             Assert.That(result, Is.EqualTo(EmailChallengeConfirmationResult.Unavailable));
         }
@@ -146,11 +177,11 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
-            store.ConfirmChallenge(Confirmation(issue, now), _ => false);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
+            store.ConfirmChallenge(CreateConfirmation(issue, now), _ => false);
 
-            EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            EmailChallengeConfirmationResult result = store.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
 
             Assert.That(result, Is.EqualTo(EmailChallengeConfirmationResult.Confirmed));
         }
@@ -158,13 +189,13 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_CancelledChallenge_RejectsCode()
         {
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            store.IssueChallenge(issue, 7);
+            store.IssueChallenge(issue, SecondaryAccountUserId);
             store.CancelChallenge(issue.ChallengeId);
 
-            EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            EmailChallengeConfirmationResult result = store.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
 
             Assert.That(result, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
         }
@@ -172,14 +203,14 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_CancelledChallenge_DoesNotPersistVerification()
         {
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            store.IssueChallenge(issue, 7);
+            store.IssueChallenge(issue, SecondaryAccountUserId);
             store.CancelChallenge(issue.ChallengeId);
             bool hasPersisted = false;
 
-            store.ConfirmChallenge(Confirmation(issue, now), _ => hasPersisted = true);
+            store.ConfirmChallenge(CreateConfirmation(issue, now), _ => hasPersisted = true);
 
             Assert.That(hasPersisted, Is.False);
         }
@@ -187,13 +218,14 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void IssueChallenge_CancelledPreviousChallenge_PreservesCooldown()
         {
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            store.IssueChallenge(issue, 7);
+            store.IssueChallenge(issue, SecondaryAccountUserId);
             store.CancelChallenge(issue.ChallengeId);
 
-            AccountEmailChallengeState result = store.IssueChallenge(CreateIssue(now.AddSeconds(1)), 7);
+            AccountEmailChallengeState result = store.IssueChallenge(CreateIssue(now.AddSeconds(
+                WithinCooldownOffsetSeconds)), SecondaryAccountUserId);
 
             Assert.That(result, Is.Null);
         }
@@ -203,11 +235,11 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var originalStore = CreatePolicy();
-            originalStore.IssueChallenge(issue, 1);
-            var restartedStore = CreatePolicy();
+            AccountCredentialChallengePolicy originalStore = CreatePolicy();
+            originalStore.IssueChallenge(issue, PrimaryAccountUserId);
+            AccountCredentialChallengePolicy restartedStore = CreatePolicy();
 
-            EmailChallengeConfirmationResult confirmed = restartedStore.ConfirmChallenge(Confirmation(issue, now),
+            EmailChallengeConfirmationResult confirmed = restartedStore.ConfirmChallenge(CreateConfirmation(issue, now),
                 _ => true);
 
             Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
@@ -217,11 +249,12 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_AfterServerRestart_AllowsNewCodeForSameAccount()
         {
             DateTime now = DateTime.UtcNow;
-            var originalStore = CreatePolicy();
-            originalStore.IssueChallenge(CreateIssue(now), 1);
-            var restartedStore = CreatePolicy();
+            AccountCredentialChallengePolicy originalStore = CreatePolicy();
+            originalStore.IssueChallenge(CreateIssue(now), PrimaryAccountUserId);
+            AccountCredentialChallengePolicy restartedStore = CreatePolicy();
 
-            AccountEmailChallengeState replacement = restartedStore.IssueChallenge(CreateIssue(now), 1);
+            AccountEmailChallengeState replacement = restartedStore.IssueChallenge(CreateIssue(now),
+                PrimaryAccountUserId);
 
             Assert.That(replacement, Is.Not.Null);
         }
@@ -231,12 +264,13 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            AccountEmailChallengeState snapshot = store.IssueChallenge(issue, 1);
-            issue.VerificationCodeDigest[0] ^= 1;
-            snapshot.VerificationCodeDigest[0] ^= 1;
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            AccountEmailChallengeState snapshot = store.IssueChallenge(issue, PrimaryAccountUserId);
+            issue.VerificationCodeDigest[0] ^= DigestMutationMask;
+            snapshot.VerificationCodeDigest[0] ^= DigestMutationMask;
 
-            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(CreateConfirmation(issue, now),
+                _ => true);
 
             Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.Confirmed));
         }
@@ -246,11 +280,11 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
-            store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
+            store.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
 
-            EmailChallengeConfirmationResult confirmedAgain = store.ConfirmChallenge(Confirmation(issue, now),
+            EmailChallengeConfirmationResult confirmedAgain = store.ConfirmChallenge(CreateConfirmation(issue, now),
                 _ => true);
 
             Assert.That(confirmedAgain, Is.EqualTo(EmailChallengeConfirmationResult.UnavailableCode));
@@ -260,11 +294,12 @@ namespace Server.Infrastructure.Email.Tests
         public void ConfirmChallenge_ExpiredCode_RejectsConfirmation()
         {
             DateTime now = DateTime.UtcNow;
-            AccountEmailChallengeIssue issue = CreateIssue(now.AddMinutes(-11));
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
+            AccountEmailChallengeIssue issue = CreateIssue(now.AddMinutes(ExpiredAgeMinutes));
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
 
-            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(CreateConfirmation(issue, now),
+                _ => true);
 
             Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.Expired));
         }
@@ -274,9 +309,9 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
-            AccountEmailChallengeConfirmation confirmation = Confirmation(issue, now);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
+            AccountEmailChallengeConfirmation confirmation = CreateConfirmation(issue, now);
             confirmation.Purpose = AccountCredentialRules.PasswordRecoveryPurpose;
 
             EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(confirmation, _ => true);
@@ -289,16 +324,17 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
-            AccountEmailChallengeConfirmation wrongCode = Confirmation(issue, now);
-            wrongCode.VerificationCodeDigest = Digest("incorrect-code");
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
+            AccountEmailChallengeConfirmation wrongCode = CreateConfirmation(issue, now);
+            wrongCode.VerificationCodeDigest = ComputeDigest(IncorrectVerificationCode);
             for (int attempt = 0; attempt < AccountCredentialRules.MaximumVerificationAttempts; attempt++)
             {
                 store.ConfirmChallenge(wrongCode, _ => true);
             }
 
-            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            EmailChallengeConfirmationResult confirmed = store.ConfirmChallenge(CreateConfirmation(issue, now),
+                _ => true);
 
             Assert.That(confirmed, Is.EqualTo(EmailChallengeConfirmationResult.AttemptsExceeded));
         }
@@ -306,12 +342,12 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_PersistenceFailure_PropagatesStorageException()
         {
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            store.IssueChallenge(issue, 1);
+            store.IssueChallenge(issue, PrimaryAccountUserId);
 
-            TestDelegate confirmCode = () => store.ConfirmChallenge(Confirmation(issue, now),
+            TestDelegate confirmCode = () => store.ConfirmChallenge(CreateConfirmation(issue, now),
                 _ => throw new AccountCredentialStorageException());
 
             Assert.That(confirmCode, Throws.TypeOf<AccountCredentialStorageException>());
@@ -320,14 +356,14 @@ namespace Server.Infrastructure.Email.Tests
         [Test]
         public void ConfirmChallenge_PreviousPersistenceFailure_AllowsRetry()
         {
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            store.IssueChallenge(issue, 1);
+            store.IssueChallenge(issue, PrimaryAccountUserId);
             ExceptionCapture.Capture<AccountCredentialStorageException>(() => store
-                .ConfirmChallenge(Confirmation(issue, now), _ => throw new AccountCredentialStorageException()));
+                .ConfirmChallenge(CreateConfirmation(issue, now), _ => throw new AccountCredentialStorageException()));
 
-            EmailChallengeConfirmationResult result = store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            EmailChallengeConfirmationResult result = store.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
 
             Assert.That(result, Is.EqualTo(EmailChallengeConfirmationResult.Confirmed));
         }
@@ -337,28 +373,28 @@ namespace Server.Infrastructure.Email.Tests
         {
             DateTime now = DateTime.UtcNow;
             AccountEmailChallengeIssue issue = CreateIssue(now);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
             int writes = 0;
             Func<int, bool> persist = _ => Interlocked.Increment(ref writes) > 0;
 
-            Parallel.Invoke(() => store.ConfirmChallenge(Confirmation(issue, now), persist),
-                () => store.ConfirmChallenge(Confirmation(issue, now), persist));
+            Parallel.Invoke(() => store.ConfirmChallenge(CreateConfirmation(issue, now), persist),
+                () => store.ConfirmChallenge(CreateConfirmation(issue, now), persist));
 
-            Assert.That(writes, Is.EqualTo(1));
+            Assert.That(writes, Is.EqualTo(ExpectedSingleWriteCount));
         }
 
         [Test]
         public void ConfirmChallenge_RecoveryCode_DoesNotWriteVerificationFlag()
         {
             DateTime now = DateTime.UtcNow;
-            AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
+            AccountEmailChallengeIssue issue = CreateIssue(now, DefaultRecipient,
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
             int writes = 0;
 
-            store.ConfirmChallenge(Confirmation(issue, now), _ => Interlocked.Increment(ref writes) > 0);
+            store.ConfirmChallenge(CreateConfirmation(issue, now), _ => Interlocked.Increment(ref writes) > 0);
 
             Assert.That(writes, Is.Zero);
         }
@@ -367,49 +403,33 @@ namespace Server.Infrastructure.Email.Tests
         public void ReplacePassword_ConcurrentResetRequests_PersistsPasswordOnce()
         {
             DateTime now = DateTime.UtcNow;
-            AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
+            AccountEmailChallengeIssue issue = CreateIssue(now, DefaultRecipient,
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
-            store.ConfirmChallenge(Confirmation(issue, now), _ => true);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
+            store.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
             int writes = 0;
             Func<AccountPasswordReplacement, bool> persist = _ => Interlocked.Increment(ref writes) > 0;
 
-            Parallel.Invoke(() => store.HasReplacedPassword(new AccountPasswordReplacement
-            {
-                PasswordResetAuthorizationDigest = Digest("reset-permission")
-            }, persist), () => store.HasReplacedPassword(new AccountPasswordReplacement
-            {
-                PasswordResetAuthorizationDigest = Digest("reset-permission")
-            }, persist));
+            Parallel.Invoke(() => store.HasReplacedPassword(CreatePasswordReplacement(), persist),
+                () => store.HasReplacedPassword(CreatePasswordReplacement(), persist));
 
-            Assert.That(writes, Is.EqualTo(1));
+            Assert.That(writes, Is.EqualTo(ExpectedSingleWriteCount));
         }
 
         [Test]
         public void ReplacePassword_PersistenceReplyLost_DoesNotReuseResetPermission()
         {
             DateTime now = DateTime.UtcNow;
-            AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
+            AccountEmailChallengeIssue issue = CreateIssue(now, DefaultRecipient,
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var store = CreatePolicy();
-            store.IssueChallenge(issue, 1);
-            store.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            try
-            {
-                store.HasReplacedPassword(new AccountPasswordReplacement
-                {
-                    PasswordResetAuthorizationDigest = Digest("reset-permission")
-                }, _ => throw new AccountCredentialStorageException());
-            }
-            catch (AccountCredentialStorageException)
-            {
-            }
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(issue, PrimaryAccountUserId);
+            store.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
+            ExceptionCapture.Capture<AccountCredentialStorageException>(() => store.HasReplacedPassword(
+                CreatePasswordReplacement(), _ => throw new AccountCredentialStorageException()));
 
-            bool hasReusedPermission = store.HasReplacedPassword(new AccountPasswordReplacement
-            {
-                PasswordResetAuthorizationDigest = Digest("reset-permission")
-            }, _ => true);
+            bool hasReusedPermission = store.HasReplacedPassword(CreatePasswordReplacement(), _ => true);
 
             Assert.That(hasReusedPermission, Is.False);
         }
@@ -418,17 +438,14 @@ namespace Server.Infrastructure.Email.Tests
         public void ReplacePassword_AfterServerRestart_RejectsOldResetPermission()
         {
             DateTime now = DateTime.UtcNow;
-            AccountEmailChallengeIssue issue = CreateIssue(now, "recipient",
+            AccountEmailChallengeIssue issue = CreateIssue(now, DefaultRecipient,
                 AccountCredentialRules.PasswordRecoveryPurpose);
-            var originalStore = CreatePolicy();
-            originalStore.IssueChallenge(issue, 1);
-            originalStore.ConfirmChallenge(Confirmation(issue, now), _ => true);
-            var restartedStore = CreatePolicy();
+            AccountCredentialChallengePolicy originalStore = CreatePolicy();
+            originalStore.IssueChallenge(issue, PrimaryAccountUserId);
+            originalStore.ConfirmChallenge(CreateConfirmation(issue, now), _ => true);
+            AccountCredentialChallengePolicy restartedStore = CreatePolicy();
 
-            bool hasReplacedPassword = restartedStore.HasReplacedPassword(new AccountPasswordReplacement
-            {
-                PasswordResetAuthorizationDigest = Digest("reset-permission")
-            }, _ => true);
+            bool hasReplacedPassword = restartedStore.HasReplacedPassword(CreatePasswordReplacement(), _ => true);
 
             Assert.That(hasReplacedPassword, Is.False);
         }
@@ -437,10 +454,10 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_DuringResendCooldown_RejectsAdditionalCode()
         {
             DateTime now = DateTime.UtcNow;
-            var store = CreatePolicy();
-            store.IssueChallenge(CreateIssue(now), 1);
+            AccountCredentialChallengePolicy store = CreatePolicy();
+            store.IssueChallenge(CreateIssue(now), PrimaryAccountUserId);
 
-            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now), 1);
+            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now), PrimaryAccountUserId);
 
             Assert.That(additional, Is.Null);
         }
@@ -449,13 +466,14 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_EmailHourlyBudgetExceeded_RejectsAdditionalCode()
         {
             DateTime now = DateTime.UtcNow;
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             for (int request = 0; request < AccountCredentialRules.MaximumRequestsPerEmailHour; request++)
             {
-                store.IssueChallenge(CreateIssue(now.AddMinutes(request)), 1);
+                store.IssueChallenge(CreateIssue(now.AddMinutes(request)), PrimaryAccountUserId);
             }
 
-            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now.AddMinutes(6)), 1);
+            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now.AddMinutes(
+                WithinRateWindowMinutes)), PrimaryAccountUserId);
 
             Assert.That(additional, Is.Null);
         }
@@ -464,13 +482,14 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_OriginBudgetExceeded_RejectsAdditionalRecipient()
         {
             DateTime now = DateTime.UtcNow;
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             for (int request = 0; request < AccountCredentialRules.MaximumRequestsPerOriginTenMinutes; request++)
             {
-                store.IssueChallenge(CreateIssue(now, "recipient-" + request), request + 1);
+                store.IssueChallenge(CreateIssue(now, RecipientPrefix + request), request + 1);
             }
 
-            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now, "additional"), 100);
+            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now, AdditionalRecipient),
+                AdditionalAccountUserId);
 
             Assert.That(additional, Is.Null);
         }
@@ -479,13 +498,14 @@ namespace Server.Infrastructure.Email.Tests
         public void IssueChallenge_RateWindowExpired_AllowsFreshRequest()
         {
             DateTime now = DateTime.UtcNow;
-            var store = CreatePolicy();
+            AccountCredentialChallengePolicy store = CreatePolicy();
             for (int request = 0; request < AccountCredentialRules.MaximumRequestsPerEmailHour; request++)
             {
-                store.IssueChallenge(CreateIssue(now.AddMinutes(request)), 1);
+                store.IssueChallenge(CreateIssue(now.AddMinutes(request)), PrimaryAccountUserId);
             }
 
-            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now.AddHours(2)), 1);
+            AccountEmailChallengeState additional = store.IssueChallenge(CreateIssue(now.AddHours(
+                ExpiredRateWindowHours)), PrimaryAccountUserId);
 
             Assert.That(additional, Is.Not.Null);
         }

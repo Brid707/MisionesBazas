@@ -22,6 +22,8 @@ namespace Server.Host.Tests.Infrastructure
         private const int SingleInvocationCount = 1;
         private const int TwoMatchesCount = 2;
 
+        private int _factoryCallCount;
+
         [Test]
         public void GetOrCreateMatch_NewLobbyCode_CreatesAndReturnsMatchState()
         {
@@ -37,20 +39,13 @@ namespace Server.Host.Tests.Infrastructure
         public void GetOrCreateMatch_ExistingLobbyCodeDifferentCasing_ReusesMatchWithoutInvokingFactory()
         {
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
-            int factoryCalls = ZeroIndex;
-            MatchState initialMatch = store.GetOrCreateMatch(PrimaryLobbyCode, () =>
-            {
-                factoryCalls++;
-                return new MatchState();
-            });
+            _factoryCallCount = ZeroIndex;
+            MatchState initialMatch = store.GetOrCreateMatch(PrimaryLobbyCode, CreateTrackedMatch);
 
-            MatchState reusedMatch = store.GetOrCreateMatch(LowercaseLobbyCode, () =>
-            {
-                factoryCalls++;
-                return new MatchState();
-            });
+            MatchState reusedMatch = store.GetOrCreateMatch(LowercaseLobbyCode, CreateTrackedMatch);
 
-            Assert.That(ReferenceEquals(initialMatch, reusedMatch) && factoryCalls == SingleInvocationCount, Is.True);
+            Assert.That(ReferenceEquals(initialMatch, reusedMatch) && _factoryCallCount == SingleInvocationCount,
+                Is.True);
         }
 
         [Test]
@@ -106,9 +101,9 @@ namespace Server.Host.Tests.Infrastructure
             store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
             store.GetOrCreateMatch(OverflowLobbyCode, () => new MatchState());
 
-            IReadOnlyList<KeyValuePair<string, MatchState>> snapshot = store.GetMatches();
+            IReadOnlyList<KeyValuePair<string, MatchState>> storedMatches = store.GetMatches();
 
-            Assert.That(snapshot.Count, Is.EqualTo(TwoMatchesCount));
+            Assert.That(storedMatches.Count, Is.EqualTo(TwoMatchesCount));
         }
 
         [Test]
@@ -141,6 +136,12 @@ namespace Server.Host.Tests.Infrastructure
             bool isRemoved = store.HasRemovedMatch(LowercaseLobbyCode);
 
             Assert.That(isRemoved && store.FindMatch(PrimaryLobbyCode) == null, Is.True);
+        }
+
+        private MatchState CreateTrackedMatch()
+        {
+            _factoryCallCount++;
+            return new MatchState();
         }
 
         private static void FillStoreToCapacity(InMemoryMatchStateStore store)

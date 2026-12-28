@@ -375,14 +375,14 @@ namespace Server.Infrastructure.Moderation.Tests
 
             IReadOnlyCollection<ProhibitedChatExpression> expressions = catalog.GetAllSupportedLanguageExpressions();
 
-            Assert.That(expressions.Any(e => e.ExpressionText == SpanishProfanityToken &&
-                e.ExpressionCultureName == SpanishCulture &&
-                e.InfractionCategory == ChatInfractionCategory.Profanity) &&
-                expressions.Any(e => e.ExpressionText == EnglishProfanityToken &&
-                    e.ExpressionCultureName == EnglishCulture) &&
-                expressions.Any(e => e.ExpressionText == EnglishThreatToken &&
-                    e.InfractionCategory == ChatInfractionCategory.Threat) &&
-                !expressions.Any(e => e.ExpressionCultureName == UnsupportedCulture), Is.True);
+            Assert.That(expressions.Any(expression => expression.ExpressionText == SpanishProfanityToken &&
+                expression.ExpressionCultureName == SpanishCulture &&
+                expression.InfractionCategory == ChatInfractionCategory.Profanity) &&
+                expressions.Any(expression => expression.ExpressionText == EnglishProfanityToken &&
+                    expression.ExpressionCultureName == EnglishCulture) &&
+                expressions.Any(expression => expression.ExpressionText == EnglishThreatToken &&
+                    expression.InfractionCategory == ChatInfractionCategory.Threat) &&
+                !expressions.Any(expression => expression.ExpressionCultureName == UnsupportedCulture), Is.True);
         }
 
         private void WriteCatalogFiles(string spanishXml, string englishXml)
