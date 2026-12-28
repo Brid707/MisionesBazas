@@ -26,7 +26,7 @@ namespace ViewModel.ViewModels
         private const string StatusConnectionFailed = "ConnectionFailed";
         private const string StatusConnectionTimeout = "ConnectionTimeout";
         private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
-        private const string InvalidLoginResponseKey = "Credential_LoginResponseInvalid";
+        private const string InvalidLoginResponseKey = "Credential_Error_LoginResponseInvalid";
         private const string LogInvalidLoginResponse = "Login response did not contain a complete authenticated user.";
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
         private const string LogLoginRejectedWithBan = "Login rejected because account is banned ({BanType}).";

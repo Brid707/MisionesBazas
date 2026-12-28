@@ -39,8 +39,8 @@ namespace ViewModel.ViewModels
         private const string MatchDealCompletedKey = "Match_Status_DealCompleted";
         private const string MissionDraftSelectOrPassKey = "MissionDraft_Label_SelectOrPass";
         private const string MatchCommunicationActiveKey = "Match_Notice_CommunicationActive";
-        private const string MatchDepartureVotingKey = "Match_Departure_VotingFeedback";
-        private const string MatchReconnectionWaitingKey = "Match_Reconnection_WaitingFeedback";
+        private const string MatchDepartureVotingKey = "MatchDeparture_Status_VotingFeedback";
+        private const string MatchReconnectionWaitingKey = "MatchReconnection_Status_WaitingFeedback";
         private const string FaultMatchUnavailable = "MatchUnavailable";
         private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
         private const string LogMatchSynchronizationFailed = "Match synchronization failed for LobbyCode={LobbyCode} " +

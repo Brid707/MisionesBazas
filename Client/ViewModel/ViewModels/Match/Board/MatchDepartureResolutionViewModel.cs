@@ -14,7 +14,7 @@ namespace ViewModel.ViewModels
     public sealed class MatchDepartureResolutionViewModel : ViewModelBase
     {
         private const string DepartureVotesFormat = "{0} / {1}";
-        private const string DepartureErrorPrefix = "Match_DepartureError_";
+        private const string DepartureErrorPrefix = "MatchDeparture_Error_";
 
         private readonly MatchDepartureResolutionContext _context;
 

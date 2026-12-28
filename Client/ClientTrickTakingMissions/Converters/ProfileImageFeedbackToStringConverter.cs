@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Data;
 using ViewModel.Constants;
@@ -10,7 +11,16 @@ namespace View.Converters
     /// </summary>
     public sealed class ProfileImageFeedbackToStringConverter : IValueConverter
     {
-        private const string ProfileImageResourcePrefix = "Profile_Image_";
+        private const string ProfileErrorResourcePrefix = "Profile_Error_";
+
+        private static readonly IReadOnlyDictionary<ProfileImageFeedback, string> SpecificResourceKeys =
+            new Dictionary<ProfileImageFeedback, string>
+            {
+                [ProfileImageFeedback.Uploading] = "Profile_Status_ImageUploading",
+                [ProfileImageFeedback.UploadSucceeded] = "Profile_Message_ImageUploadSucceeded",
+                [ProfileImageFeedback.AuthenticationRequired] = "Profile_Error_ImageAuthenticationRequired",
+                [ProfileImageFeedback.OperationFailed] = "Profile_Error_ImageOperationFailed"
+            };
 
         // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -18,9 +28,12 @@ namespace View.Converters
             string feedback = string.Empty;
             if (value is ProfileImageFeedback profileImageFeedback && profileImageFeedback != ProfileImageFeedback.None)
             {
-                string resourceKey = ProfileImageResourcePrefix + profileImageFeedback;
+                string resourceKey = SpecificResourceKeys.TryGetValue(profileImageFeedback, out string specificKey)
+                    ? specificKey
+                    : ProfileErrorResourcePrefix + profileImageFeedback;
                 feedback = Properties.Langs.Resources.ResourceManager.GetString(resourceKey,
-                    Properties.Langs.Resources.Culture) ?? Properties.Langs.Resources.Profile_Image_OperationFailed;
+                    Properties.Langs.Resources.Culture) ??
+                    Properties.Langs.Resources.Profile_Error_ImageOperationFailed;
             }
             return feedback;
         }

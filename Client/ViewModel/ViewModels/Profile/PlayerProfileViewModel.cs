@@ -21,9 +21,9 @@ namespace ViewModel.ViewModels
         private const string ProfileGuestHasNoPublicProfileKey = "Profile_Message_GuestHasNoPublicProfile";
         private const string ProfileLoadingKey = "Profile_Status_Loading";
         private const string ProfilePublicReadOnlyKey = "Profile_Message_PublicReadOnly";
-        private const string ProfileConnectionFailedKey = "Profile_ConnectionFailed";
-        private const string ProfileConnectionTimeoutKey = "Profile_ConnectionTimeout";
-        private const string ProfileClientConfigurationInvalidKey = "Profile_ClientConfigurationInvalid";
+        private const string ProfileConnectionFailedKey = "Profile_Error_ConnectionFailed";
+        private const string ProfileConnectionTimeoutKey = "Profile_Error_ConnectionTimeout";
+        private const string ProfileClientConfigurationInvalidKey = "Profile_Error_ClientConfigurationInvalid";
         private const string ProfileUnavailableReason = "ProfileUnavailable";
         private readonly IPlayerProfileClient _profileClient;
         private readonly IProfileImageCache _profileImageCache;

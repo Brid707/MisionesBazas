@@ -91,9 +91,10 @@ namespace Client.ViewModel.Tests
             Assert.That(_navigation.ReceivedCalls().Single().GetArguments().Single(), Is.SameAs(profile));
         }
 
-        [TestCase(PlayerProfileTransportErrorKind.ConnectionFailed, "Profile_ConnectionFailed")]
-        [TestCase(PlayerProfileTransportErrorKind.ConnectionTimeout, "Profile_ConnectionTimeout")]
-        [TestCase(PlayerProfileTransportErrorKind.ClientConfigurationInvalid, "Profile_ClientConfigurationInvalid")]
+        [TestCase(PlayerProfileTransportErrorKind.ConnectionFailed, "Profile_Error_ConnectionFailed")]
+        [TestCase(PlayerProfileTransportErrorKind.ConnectionTimeout, "Profile_Error_ConnectionTimeout")]
+        [TestCase(PlayerProfileTransportErrorKind.ClientConfigurationInvalid,
+            "Profile_Error_ClientConfigurationInvalid")]
         public async Task OpenByUsernameAsync_TransportFailure_ShowsConnectionFeedbackAsync(
             PlayerProfileTransportErrorKind failureKind, string expectedKey)
         {

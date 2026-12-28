@@ -7,6 +7,7 @@ using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -190,7 +191,8 @@ namespace ViewModel.ViewModels
                     MatchClientFailureKind.MissionPreparationRejected && ex.Detail.PreparationFailureReason.HasValue)
                 {
                     MissionPreparationFailureReason reason = ex.Detail.PreparationFailureReason.Value;
-                    feedback = MissionPreparationErrorPrefix + reason;
+                    feedback = MatchFailureFeedback.CreateResourceKey(MissionPreparationErrorPrefix,
+                        reason.ToString());
                     if (reason != MissionPreparationFailureReason.OperationUnavailable)
                     {
                         ClearPendingPreparation();

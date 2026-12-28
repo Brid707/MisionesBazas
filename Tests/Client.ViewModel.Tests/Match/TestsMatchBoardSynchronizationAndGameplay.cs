@@ -30,15 +30,15 @@ namespace Client.ViewModel.Tests.Match
         private const string ExpectedDealCompletedKey = "Match_Status_DealCompleted";
         private const string ExpectedDraftFeedbackKey = "MissionDraft_Label_SelectOrPass";
         private const string ExpectedCommunicationActiveKey = "Match_Notice_CommunicationActive";
-        private const string ExpectedDepartureVotingKey = "Match_Departure_VotingFeedback";
-        private const string ExpectedReconnectionWaitingKey = "Match_Reconnection_WaitingFeedback";
+        private const string ExpectedDepartureVotingKey = "MatchDeparture_Status_VotingFeedback";
+        private const string ExpectedReconnectionWaitingKey = "MatchReconnection_Status_WaitingFeedback";
         private const string ExpectedConnectionLostKey = "Match_Error_ConnectionLost";
         private const string ExpectedAccessUnavailableKey = "Match_Error_AccessUnavailable";
         private const string ExpectedRejectedPlayKey = "Match_Error_NotPlayerTurn";
         private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
         private const string FaultMatchUnavailable = "MatchUnavailable";
         private const string TimeoutMessage = "Synchronization timed out";
-        private const string ExpectedObjectiveCompletedKey = "MissionEvaluation_Objective_Completed";
+        private const string ExpectedObjectiveCompletedKey = "MissionEvaluation_Status_ObjectiveCompleted";
 
         private const int LocalUserId = 101;
         private const int LeftUserId = 102;

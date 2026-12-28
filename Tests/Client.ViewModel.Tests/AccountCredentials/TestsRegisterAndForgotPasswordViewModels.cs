@@ -23,8 +23,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
         private const string CultureName = "es-MX";
         private const string ChallengeIssuedStatus = "ChallengeIssued";
         private const string DuplicateEmailStatus = "EmailAlreadyRegistered";
-        private const string ExpectedChallengeFeedbackKey = "Credential_ChallengeIssued";
-        private const string ExpectedDuplicateFeedbackKey = "Credential_EmailAlreadyRegistered";
+        private const string ExpectedChallengeFeedbackKey = "Credential_Message_ChallengeIssued";
+        private const string ExpectedDuplicateFeedbackKey = "Credential_Error_EmailAlreadyRegistered";
 
         private INavigationService _navigationService;
         private IAccountCredentialClient _credentialClient;

@@ -33,8 +33,11 @@
   <ItemGroup>
     <Compile Include="Startup\TestsClientStartup.cs" />
     <Compile Include="Authentication\TestsLoginResources.cs" />
+    <Compile Include="Localization\TestsFeedbackResources.cs" />
     <Compile Include="Localization\TestsResourceParity.cs" />
     <ProjectReference Include="..\..\Client\ClientTrickTakingMissions\View.csproj" />
+    <ProjectReference Include="..\..\Client\Model\Model.csproj" />
+    <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

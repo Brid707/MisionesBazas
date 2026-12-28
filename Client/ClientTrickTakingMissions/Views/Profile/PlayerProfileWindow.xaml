@@ -16,7 +16,7 @@
             <DockPanel Margin="0,0,0,20">
                 <Button x:Name="ClosePlayerProfileButton" DockPanel.Dock="Right"
                         Style="{StaticResource ProfileActionButtonStyle}"
-                        Content="{x:Static language:PlayerProfileResources.Profile_Button_ClosePublicProfile}"
+                        Content="{x:Static language:Resources.Common_Button_CloseText}"
                         Command="{Binding CloseCommand, Mode=OneWay}" />
                 <TextBlock Text="{x:Static language:PlayerProfileResources.Profile_Window_Title}"
                            Style="{StaticResource ProfileLabelStyle}" FontWeight="Bold" />

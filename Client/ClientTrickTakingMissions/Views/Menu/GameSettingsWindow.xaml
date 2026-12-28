@@ -103,7 +103,7 @@
                         </StackPanel>
 
                         <Button x:Name="ConfirmButton"
-                                Content="{x:Static language:Resources.GameSettings_Button_Confirm}"
+                                Content="{x:Static language:Resources.Common_Button_Confirm}"
                                 Width="200" Height="48"
                                 Background="{StaticResource BrushSuccess}"
                                 Foreground="{StaticResource BrushTextDark}"

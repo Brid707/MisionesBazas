@@ -32,7 +32,7 @@ namespace Client.ViewModel.Tests
 
                 Assert.Multiple(() =>
                 {
-                    Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_" + status));
+                    Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_Error_" + status));
                     Assert.That(viewModel.ConfirmCodeCommand.CanExecute(null), Is.EqualTo(canRetry));
                     Assert.That(viewModel.HasEmailBeenVerified, Is.False);
                 });
@@ -61,7 +61,7 @@ namespace Client.ViewModel.Tests
                 Assert.Multiple(() =>
                 {
                     Assert.That(viewModel.ConfirmCodeCommand.CanExecute(null), Is.True);
-                    Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_ResendRequested"));
+                    Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo("Credential_Message_ResendRequested"));
                 });
             }
         }

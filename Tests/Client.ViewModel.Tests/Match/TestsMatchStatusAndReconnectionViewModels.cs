@@ -33,12 +33,12 @@ namespace Client.ViewModel.Tests.Match
         private const string AdvanceCountingDownKey = "MissionTransition_Status_AdvanceCountingDown";
         private const string AwaitingServerKey = "MissionTransition_Status_AwaitingServer";
         private const string ConnectionUnavailableKey = "MissionTransition_Status_ConnectionUnavailable";
-        private const string MissionFiveInstructionKey = "MissionInstruction_MissionFive_Description";
-        private const string MissionFiftyInstructionKey = "MissionInstruction_MissionFifty_Description";
+        private const string MissionFiveInstructionKey = "MissionInstruction_Label_MissionFive";
+        private const string MissionFiftyInstructionKey = "MissionInstruction_Label_MissionFifty";
         private const string ExpectedGraceDisplay = "45 s";
         private const string ExpectedDisconnectedDisplay = "pilot_two, 103";
         private const string ExpectedVotesProgress = "1 / 3";
-        private const string ExpectedDepartureErrorKey = "Match_DepartureError_AlreadyVoted";
+        private const string ExpectedDepartureErrorKey = "MatchDeparture_Error_AlreadyVoted";
 
         private const int FirstUserId = 101;
         private const int SecondUserId = 102;

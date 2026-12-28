@@ -9,7 +9,7 @@
     mc:Ignorable="d"
     d:DesignHeight="768"
     d:DesignWidth="1365"
-    Title="{x:Static language:Resources.HomeScreen_Page_Title}">
+    Title="{x:Static language:Resources.Common_Title_Application}">
     <Grid Background="{StaticResource BrushTextDark}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
@@ -30,7 +30,7 @@
                             Margin="36,0,90,0"
                             Width="480">
                             <ContentControl
-                                Content="{x:Static language:Resources.Common_GameTitle_Title}"
+                                Content="{x:Static language:Resources.Common_Title_Game}"
                                 ContentTemplate="{StaticResource GameTitleTemplate}"
                                 Height="230"/>
                             <Grid Margin="0,0,0,16"/>

@@ -14,7 +14,7 @@ namespace Client.View.Tests.Authentication
         {
             CultureInfo culture = CultureInfo.GetCultureInfo(cultureName);
 
-            string message = Resources.ResourceManager.GetString("Credential_LoginResponseInvalid", culture);
+            string message = Resources.ResourceManager.GetString("Credential_Error_LoginResponseInvalid", culture);
 
             Assert.That(message, Does.StartWith(expectedStart));
         }

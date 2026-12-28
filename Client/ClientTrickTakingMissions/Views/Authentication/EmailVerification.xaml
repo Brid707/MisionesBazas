@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:View.Controls"
     xmlns:language="clr-namespace:View.Properties.Langs"
-    Title="{x:Static language:CredentialResources.Credential_VerifyEmailTitle}"
+    Title="{x:Static language:CredentialResources.Credential_Title_VerifyEmail}"
     Width="650" Height="680" MinWidth="520" MinHeight="480"
     WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBurgundySurface}">
     <controls:EmailChallengeView />

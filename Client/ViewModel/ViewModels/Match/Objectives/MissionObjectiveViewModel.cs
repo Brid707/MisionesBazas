@@ -7,7 +7,7 @@ namespace ViewModel.ViewModels
 {
     public sealed class MissionObjectiveViewModel
     {
-        private const string ObjectiveStatusPrefix = "MissionEvaluation_Objective_";
+        private const string ObjectiveStatusPrefix = "MissionEvaluation_Status_Objective";
 
         private static readonly IReadOnlyDictionary<MissionObjectiveToken, MissionObjectiveTokenKind>
             TokenKindsByToken = new Dictionary<MissionObjectiveToken, MissionObjectiveTokenKind>

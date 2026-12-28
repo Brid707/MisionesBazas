@@ -9,6 +9,7 @@ namespace View.Services
     public static class ChatModerationTextFormatter
     {
         private const string ChatResourcePrefix = "Chat_Error_";
+        private const string AccountBannedResourceKey = "Chat_Error_AccountBanned";
         private const string PermanentAccountBanResourceKey = "Chat_Message_PermanentAccountBan";
         private const string TemporaryBanExpiredResourceKey = "Chat_Message_TemporaryBanExpired";
         private const string GeneralShortDateTimeFormat = "g";
@@ -21,7 +22,7 @@ namespace View.Services
                 if (chatMessageSubmissionOutcome.ChatMessageRejectionReason != ChatMessageRejectionReason.None)
                 {
                     localizedChatFeedback = GetChatResource(
-                        ChatResourcePrefix + chatMessageSubmissionOutcome.ChatMessageRejectionReason);
+                        CreateRejectionResourceKey(chatMessageSubmissionOutcome.ChatMessageRejectionReason));
                 }
                 else if (chatMessageSubmissionOutcome.ChatInfractionNotice?.CurrentMessageInfractionPoints > 0)
                 {
@@ -47,6 +48,13 @@ namespace View.Services
             }
 
             return localizedAccountBanNotice;
+        }
+
+        private static string CreateRejectionResourceKey(ChatMessageRejectionReason rejectionReason)
+        {
+            return rejectionReason == ChatMessageRejectionReason.ChatAccountBanned
+                ? AccountBannedResourceKey
+                : ChatResourcePrefix + rejectionReason;
         }
 
         private static string FormatRemainingBanDuration(TimeSpan remainingBanDuration)

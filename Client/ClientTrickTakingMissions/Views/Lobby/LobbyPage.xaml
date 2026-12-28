@@ -76,13 +76,13 @@
             <Viewbox Grid.Row="0" MaxWidth="600" MaxHeight="190" HorizontalAlignment="Center"
                      VerticalAlignment="Top">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="{x:Static language:Resources.Lobby_BannerFirst_Title}"
+                    <TextBlock Text="{x:Static language:Resources.Lobby_Title_BannerFirst}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.HeroTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
                                HorizontalAlignment="Center"
                                TextAlignment="Center" />
-                    <TextBlock Text="{x:Static language:Resources.Lobby_BannerSecond_Title}"
+                    <TextBlock Text="{x:Static language:Resources.Lobby_Title_BannerSecond}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
                                FontSize="{x:Static styles:FontTypography.DisplayTitleFontSize}"
                                Foreground="{StaticResource BrushSecondaryTitleText}"

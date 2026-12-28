@@ -117,10 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="MainWindow_Window_Title" xml:space="preserve">
-    <value>Trick-Taking Missions</value>
-  </data>
-  <data name="HomeScreen_Page_Title" xml:space="preserve">
+  <data name="Common_Title_Application" xml:space="preserve">
     <value>Trick-Taking Missions</value>
   </data>
   <data name="HomeScreen_Button_Language" xml:space="preserve">
@@ -152,14 +149,11 @@
 * The password must contain at least one special character
 * The password must contain at least one number</value>
   </data>
-  <data name="Register_Label_Email" xml:space="preserve">
+  <data name="Common_Label_Email" xml:space="preserve">
     <value>Email</value>
   </data>
   <data name="Register_Label_Username" xml:space="preserve">
     <value>Username</value>
-  </data>
-  <data name="Register_Label_Password" xml:space="preserve">
-    <value>Password</value>
   </data>
   <data name="Register_Label_ConfirmPassword" xml:space="preserve">
     <value>Confirm Password</value>
@@ -203,17 +197,8 @@
   <data name="Register_Error_PasswordRuleNumber" xml:space="preserve">
     <value>* The password must contain at least one number</value>
   </data>
-  <data name="Login_Page_Title" xml:space="preserve">
-    <value>Trick-Taking Missions</value>
-  </data>
   <data name="Login_Section_Title" xml:space="preserve">
     <value>Login</value>
-  </data>
-  <data name="Login_Label_Email" xml:space="preserve">
-    <value>Email</value>
-  </data>
-  <data name="Login_Label_Password" xml:space="preserve">
-    <value>Password</value>
   </data>
   <data name="Login_Button_Enter" xml:space="preserve">
     <value>Login</value>
@@ -229,9 +214,6 @@
   </data>
   <data name="Login_Error_InvalidCredentials" xml:space="preserve">
     <value>* The password and/or the email do not match</value>
-  </data>
-  <data name="GameMenu_Page_Title" xml:space="preserve">
-    <value>Trick-Taking Missions</value>
   </data>
   <data name="GameMenu_Button_CreateRoom" xml:space="preserve">
     <value>Create lobby</value>
@@ -305,7 +287,7 @@
   <data name="RecoverPassword_Label_Information" xml:space="preserve">
     <value>Enter the code sent to your email:</value>
   </data>
-  <data name="RecoverPassword_Button_Confirm" xml:space="preserve">
+  <data name="Common_Button_Confirm" xml:space="preserve">
     <value>Confirm</value>
   </data>
   <data name="ChangePassword_Window_Title" xml:space="preserve">
@@ -314,14 +296,11 @@
   <data name="ChangePassword_Label_Information" xml:space="preserve">
     <value>Enter your new password:</value>
   </data>
-  <data name="ChangePassword_Label_PasswordField" xml:space="preserve">
+  <data name="Common_Label_Password" xml:space="preserve">
     <value>Password</value>
   </data>
   <data name="ChangePassword_Label_ConfirmPasswordField" xml:space="preserve">
     <value>Type again your password</value>
-  </data>
-  <data name="ChangePassword_Button_Confirm" xml:space="preserve">
-    <value>Confirm</value>
   </data>
   <data name="ScoreBoard_Window_Title" xml:space="preserve">
     <value>Score board: Highest number of experience</value>
@@ -374,10 +353,7 @@
   <data name="GameSettings_RadioButton_Public" xml:space="preserve">
     <value>Public (friends can join)</value>
   </data>
-  <data name="GameSettings_Button_Confirm" xml:space="preserve">
-    <value>Confirm</value>
-  </data>
-  <data name="Lobby_BannerFirst_Title" xml:space="preserve">
+  <data name="Lobby_Title_BannerFirst" xml:space="preserve">
     <value>Trick-Taking</value>
   </data>
   <data name="Lobby_Label_Missions" xml:space="preserve">
@@ -392,7 +368,7 @@
   <data name="Lobby_Button_NotReady" xml:space="preserve">
     <value>Not Ready</value>
   </data>
-  <data name="Lobby_BannerSecond_Title" xml:space="preserve">
+  <data name="Lobby_Title_BannerSecond" xml:space="preserve">
     <value>Missions</value>
   </data>
   <data name="Lobby_Button_Ready" xml:space="preserve">
@@ -416,37 +392,37 @@
   <data name="HowToPlay_Window_Title" xml:space="preserve">
     <value>How to play</value>
   </data>
-  <data name="HowToPlay_RuleA_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleA" xml:space="preserve">
     <value>The captain will start the first turn by selecting a card from their hand.</value>
   </data>
-  <data name="HowToPlay_RuleB_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleB" xml:space="preserve">
     <value>Then, the next player in clockwise order must play a card of the same suit (if they have one), a card of another suit if they do not have the lead suit, or a king card at any time.</value>
   </data>
-  <data name="HowToPlay_RuleC_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleC" xml:space="preserve">
     <value>Step b will be repeated until the last player is reached.</value>
   </data>
-  <data name="HowToPlay_RuleD_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleD" xml:space="preserve">
     <value>The player who played the highest numbered card of the lead suit will win the trick.</value>
   </data>
-  <data name="HowToPlay_RuleD_Sub1" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleDSub1" xml:space="preserve">
     <value>King cards beat any non-king card. They will only lose to another king card according to hierarchy (spades -&gt; hearts -&gt; clubs -&gt; diamonds).</value>
   </data>
-  <data name="HowToPlay_RuleE_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleE" xml:space="preserve">
     <value>The cards won by the player will be moved to their side and cannot be played again.</value>
   </data>
-  <data name="HowToPlay_RuleF_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleF" xml:space="preserve">
     <value>The number of tricks played equals the number of cards each player holds (for 3 players, 13 tricks are played). Unless all objectives are completed or one fails; if this happens, the game proceeds to the next mission or restarts it, respectively.</value>
   </data>
-  <data name="HowToPlay_RuleG_Label" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleG" xml:space="preserve">
     <value>Communication tokens allow players to reveal a card from their hand by placing the token on their card. Tokens cannot be placed unless one of the conditions described below is met. Depending on where it is placed, it means:</value>
   </data>
-  <data name="HowToPlay_RuleG_Sub1" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleGSub1" xml:space="preserve">
     <value>If the token is placed at the top of the card, it means it is the player's highest card of that suit.</value>
   </data>
-  <data name="HowToPlay_RuleG_Sub2" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleGSub2" xml:space="preserve">
     <value>If the token is placed in the center of the card, it means it is the player's only card of that suit.</value>
   </data>
-  <data name="HowToPlay_RuleG_Sub3" xml:space="preserve">
+  <data name="HowToPlay_Label_RuleGSub3" xml:space="preserve">
     <value>If the token is placed at the bottom of the card, it means it is the player's lowest card of that suit.</value>
   </data>
   <data name="Common_Error_ConnectionFailed" xml:space="preserve">
@@ -502,7 +478,6 @@
   <data name="Chat_Error_ChatModerationUnavailable" xml:space="preserve"><value>Chat is unavailable right now. You can keep playing.</value></data>
   <data name="Chat_Error_ChatDeliveryUnknown" xml:space="preserve"><value>Submission could not be confirmed. Retrying the same text will not duplicate infraction points.</value></data>
   <data name="Chat_Error_ConflictingChatMessageIdentifier" xml:space="preserve"><value>The submission identifier already belongs to another message.</value></data>
-  <data name="Chat_Error_ChatAccountBanned" xml:space="preserve"><value>Your account is banned for chat infractions.</value></data>
   <data name="Lobby_Error_HostRequired" xml:space="preserve"><value>Only the current host can change the configuration.</value></data>
   <data name="Lobby_Error_ConfigurationInvalid" xml:space="preserve"><value>Invalid configuration. Capacity must accommodate the current participants.</value></data>
   <data name="Lobby_Error_MatchInProgress" xml:space="preserve"><value>The match has started; configuration cannot be changed.</value></data>
@@ -541,37 +516,37 @@
   <data name="Profile_Filter_ImageFile" xml:space="preserve">
     <value>PNG or JPEG images|*.png;*.jpg;*.jpeg</value>
   </data>
-  <data name="Profile_Image_Uploading" xml:space="preserve">
+  <data name="Profile_Status_ImageUploading" xml:space="preserve">
     <value>Uploading profile photo…</value>
   </data>
-  <data name="Profile_Image_UploadSucceeded" xml:space="preserve">
+  <data name="Profile_Message_ImageUploadSucceeded" xml:space="preserve">
     <value>Your profile photo was updated.</value>
   </data>
-  <data name="Profile_Image_ImageSizeExceeded" xml:space="preserve">
+  <data name="Profile_Error_ImageSizeExceeded" xml:space="preserve">
     <value>Select an image up to 2 MB.</value>
   </data>
-  <data name="Profile_Image_InvalidImageFormat" xml:space="preserve">
+  <data name="Profile_Error_InvalidImageFormat" xml:space="preserve">
     <value>Select a valid PNG or JPEG image.</value>
   </data>
-  <data name="Profile_Image_ImageDimensionsExceeded" xml:space="preserve">
+  <data name="Profile_Error_ImageDimensionsExceeded" xml:space="preserve">
     <value>The image exceeds 4096 pixels per side or 4 megapixels.</value>
   </data>
-  <data name="Profile_Image_AuthenticationRequired" xml:space="preserve">
+  <data name="Profile_Error_ImageAuthenticationRequired" xml:space="preserve">
     <value>Sign in with an account to change your photo.</value>
   </data>
-  <data name="Profile_Image_ImageServiceBusy" xml:space="preserve">
+  <data name="Profile_Error_ImageServiceBusy" xml:space="preserve">
     <value>The photo service is busy. Please try again.</value>
   </data>
-  <data name="Profile_Image_ImageFileUnavailable" xml:space="preserve">
+  <data name="Profile_Error_ImageFileUnavailable" xml:space="preserve">
     <value>The selected image could not be read.</value>
   </data>
-  <data name="Profile_Image_ImageStorageUnavailable" xml:space="preserve">
+  <data name="Profile_Error_ImageStorageUnavailable" xml:space="preserve">
     <value>We could not save your photo right now. Please try again.</value>
   </data>
-  <data name="Profile_Image_ImageConnectionUnavailable" xml:space="preserve">
+  <data name="Profile_Error_ImageConnectionUnavailable" xml:space="preserve">
     <value>Could not connect to the photo service. You can keep playing.</value>
   </data>
-  <data name="Profile_Image_OperationFailed" xml:space="preserve">
+  <data name="Profile_Error_ImageOperationFailed" xml:space="preserve">
     <value>We could not process the photo. Please try again.</value>
   </data>
   <data name="Match_Status_Connecting" xml:space="preserve"><value>Connecting to the match…</value></data>
@@ -606,7 +581,7 @@
   <data name="MissionDraft_Label_SelectionFreeCycle" xml:space="preserve"><value>Everyone passed. Objective selection continues in turn order.</value></data>
   <data name="Match_Error_MissionPreparationRequired" xml:space="preserve"><value>Assign the objectives before playing cards.</value></data>
   <data name="MissionDraft_Error_None" xml:space="preserve"><value>The action was not confirmed.</value></data>
-  <data name="MissionDraft_Error_MatchUnavailable" xml:space="preserve"><value>The match is unavailable.</value></data>
+  <data name="Common_Error_MatchUnavailable" xml:space="preserve"><value>The match is unavailable.</value></data>
   <data name="MissionDraft_Error_ParticipantNotAllowed" xml:space="preserve"><value>You cannot access this match.</value></data>
   <data name="MissionDraft_Error_InvalidSubmission" xml:space="preserve"><value>The selection request is invalid.</value></data>
   <data name="MissionDraft_Error_SubmissionIdentityReused" xml:space="preserve"><value>The request does not match the original.</value></data>
@@ -617,9 +592,9 @@
   <data name="MissionDraft_Error_RequestLimitReached" xml:space="preserve"><value>Too many selection requests. Wait before trying again.</value></data>
   <data name="MissionDraft_Error_UnsupportedDraftMode" xml:space="preserve"><value>This mode requires a different preparation.</value></data>
   <data name="MissionDraft_Error_SubmissionExpired" xml:space="preserve"><value>The request is too old. Review the current selection and choose again.</value></data>
-  <data name="MissionEvaluation_Objective_Pending" xml:space="preserve"><value>Pending</value></data>
-  <data name="MissionEvaluation_Objective_Completed" xml:space="preserve"><value>Completed</value></data>
-  <data name="MissionEvaluation_Objective_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="MissionEvaluation_Status_ObjectivePending" xml:space="preserve"><value>Pending</value></data>
+  <data name="MissionEvaluation_Status_ObjectiveCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="MissionEvaluation_Status_ObjectiveFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="MissionEvaluation_Label_InProgress" xml:space="preserve"><value>Mission in progress.</value></data>
   <data name="MissionEvaluation_Label_Succeeded" xml:space="preserve"><value>Mission completed! All objectives and their tokens were satisfied.</value></data>
   <data name="MissionEvaluation_Error_ObjectiveCapturedByWrongSeat" xml:space="preserve"><value>Mission failed: another player captured an assigned objective.</value></data>
@@ -639,7 +614,6 @@
   <data name="MissionRetry_Button_WaitingParticipants" xml:space="preserve"><value>Waiting for everyone</value></data>
   <data name="MissionRetry_Label_ReadyParticipants" xml:space="preserve"><value>Ready players:</value></data>
   <data name="MissionRetry_Label_Attempt" xml:space="preserve"><value>Attempt:</value></data>
-  <data name="MissionRetry_Error_MatchUnavailable" xml:space="preserve"><value>The match is unavailable.</value></data>
   <data name="MissionRetry_Error_ParticipantNotAllowed" xml:space="preserve"><value>You cannot confirm this attempt.</value></data>
   <data name="MissionRetry_Error_InvalidSubmission" xml:space="preserve"><value>The confirmation is invalid. Refresh the table.</value></data>
   <data name="MissionRetry_Error_SubmissionIdentityReused" xml:space="preserve"><value>The confirmation does not match its original request.</value></data>
@@ -671,11 +645,11 @@
   <data name="MissionTransition_Status_MissionUnavailable" xml:space="preserve"><value>The next mission is not available yet. Your victory is preserved.</value></data>
   <data name="MissionTransition_Status_AwaitingServer" xml:space="preserve"><value>Waiting for server confirmation.</value></data>
   <data name="MissionTransition_Status_ConnectionUnavailable" xml:space="preserve"><value>Disconnected. The server will check the state when you return.</value></data>
-  <data name="MissionInstruction_MissionFive_Description" xml:space="preserve"><value>Mission 5: at the end of the deal, at least one player must have won no tricks. If everyone wins a trick, the mission fails.</value></data>
+  <data name="MissionInstruction_Label_MissionFive" xml:space="preserve"><value>Mission 5: at the end of the deal, at least one player must have won no tricks. If everyone wins a trick, the mission fails.</value></data>
   <data name="MissionEvaluation_Error_AllParticipantsWonAtLeastOneTrick" xml:space="preserve"><value>Mission failed: every player won at least one trick.</value></data>
-  <data name="MissionInstruction_MissionSix_Description" xml:space="preserve"><value>Mission 6: complete &gt; before &gt;&gt;; the other objective is unordered. Interference lets you reveal an eligible card without showing highest, lowest or only.</value></data>
-  <data name="MissionInstruction_MissionSeven_Description" xml:space="preserve"><value>Mission 7: complete both unmarked objectives before the Ω objective. It need not be the final trick.</value></data>
-  <data name="MissionInstruction_MissionEight_Description" xml:space="preserve"><value>Mission 8: complete objectives 1, 2 and 3 in that order, in different tricks.</value></data>
+  <data name="MissionInstruction_Label_MissionSix" xml:space="preserve"><value>Mission 6: complete &gt; before &gt;&gt;; the other objective is unordered. Interference lets you reveal an eligible card without showing highest, lowest or only.</value></data>
+  <data name="MissionInstruction_Label_MissionSeven" xml:space="preserve"><value>Mission 7: complete both unmarked objectives before the Ω objective. It need not be the final trick.</value></data>
+  <data name="MissionInstruction_Label_MissionEight" xml:space="preserve"><value>Mission 8: complete objectives 1, 2 and 3 in that order, in different tricks.</value></data>
   <data name="Radio_Label_Communicate" xml:space="preserve"><value>Radio — reveal a card</value></data>
   <data name="Radio_Label_Help" xml:space="preserve"><value>Once per attempt, before a trick starts. Choose a normal highest, lowest or only card of its suit; interference hides its position.</value></data>
   <data name="Radio_Label_Reveal" xml:space="preserve"><value>Reveal</value></data>
@@ -686,7 +660,6 @@
   <data name="Radio_Marker_Lowest" xml:space="preserve"><value>Lowest of its suit</value></data>
   <data name="Radio_Marker_Hidden" xml:space="preserve"><value>Position hidden</value></data>
   <data name="Radio_Error_InvalidSubmission" xml:space="preserve"><value>The radio request is invalid.</value></data>
-  <data name="Radio_Error_MatchUnavailable" xml:space="preserve"><value>The match is unavailable.</value></data>
   <data name="Radio_Error_ParticipantNotAllowed" xml:space="preserve"><value>You cannot communicate in this match.</value></data>
   <data name="Radio_Error_WrongMissionAttempt" xml:space="preserve"><value>The attempt changed. Review your hand before communicating.</value></data>
   <data name="Radio_Error_SubmissionIdentityReused" xml:space="preserve"><value>The radio identifier does not match the original request.</value></data>
@@ -700,18 +673,18 @@
   <data name="Radio_Error_InvalidTokenPositionForCard" xml:space="preserve"><value>The card or position does not meet the communication rules.</value></data>
   <data name="Radio_Error_RequestLimitReached" xml:space="preserve"><value>Too many requests. Please wait a moment.</value></data>
   <data name="Radio_Error_OperationUnavailable" xml:space="preserve"><value>The communication could not be confirmed. You can check the pending request.</value></data>
-  <data name="MissionInstruction_MissionNine_Description" xml:space="preserve"><value>Win a trick with a normal 1; capturing it does not count.</value></data>
-  <data name="MissionInstruction_MissionTen_Description" xml:space="preserve"><value>Complete all four assigned objectives.</value></data>
-  <data name="MissionInstruction_MissionEleven_Description" xml:space="preserve"><value>The captain silences one player. Complete four objectives, with token 1 first.</value></data>
-  <data name="MissionInstruction_MissionTwelve_Description" xml:space="preserve"><value>Complete four objectives; Omega must be the last objective.</value></data>
-  <data name="MissionInstruction_MissionThirteen_Description" xml:space="preserve"><value>Each K must win its own trick. A losing K fails the mission.</value></data>
-  <data name="MissionInstruction_MissionFourteen_Description" xml:space="preserve"><value>Complete four objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order; radio token positions remain hidden.</value></data>
-  <data name="MissionInstruction_MissionFifteen_Description" xml:space="preserve"><value>Complete the four objectives in numeric order: 1, 2, 3 and 4.</value></data>
-  <data name="MissionInstruction_MissionSixteen_Description" xml:space="preserve"><value>Finish the deal without a normal 9 winning a trick.</value></data>
-  <data name="MissionInstruction_MissionSeventeen_Description" xml:space="preserve"><value>Complete both objectives without a normal 9 winning a trick before completion.</value></data>
-  <data name="MissionInstruction_MissionEighteen_Description" xml:space="preserve"><value>Complete five objectives. Radio is available from trick two.</value></data>
-  <data name="MissionInstruction_MissionNineteen_Description" xml:space="preserve"><value>Complete five objectives, with token 1 first. Radio opens from trick three.</value></data>
-  <data name="MissionInstruction_MissionTwenty_Description" xml:space="preserve"><value>Answer yes or no without seeing the objectives. The captain assigns both to another player, then reveals them.</value></data>
+  <data name="MissionInstruction_Label_MissionNine" xml:space="preserve"><value>Win a trick with a normal 1; capturing it does not count.</value></data>
+  <data name="MissionInstruction_Label_MissionTen" xml:space="preserve"><value>Complete all four assigned objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionEleven" xml:space="preserve"><value>The captain silences one player. Complete four objectives, with token 1 first.</value></data>
+  <data name="MissionInstruction_Label_MissionTwelve" xml:space="preserve"><value>Complete four objectives; Omega must be the last objective.</value></data>
+  <data name="MissionInstruction_Label_MissionThirteen" xml:space="preserve"><value>Each K must win its own trick. A losing K fails the mission.</value></data>
+  <data name="MissionInstruction_Label_MissionFourteen" xml:space="preserve"><value>Complete four objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order; radio token positions remain hidden.</value></data>
+  <data name="MissionInstruction_Label_MissionFifteen" xml:space="preserve"><value>Complete the four objectives in numeric order: 1, 2, 3 and 4.</value></data>
+  <data name="MissionInstruction_Label_MissionSixteen" xml:space="preserve"><value>Finish the deal without a normal 9 winning a trick.</value></data>
+  <data name="MissionInstruction_Label_MissionSeventeen" xml:space="preserve"><value>Complete both objectives without a normal 9 winning a trick before completion.</value></data>
+  <data name="MissionInstruction_Label_MissionEighteen" xml:space="preserve"><value>Complete five objectives. Radio is available from trick two.</value></data>
+  <data name="MissionInstruction_Label_MissionNineteen" xml:space="preserve"><value>Complete five objectives, with token 1 first. Radio opens from trick three.</value></data>
+  <data name="MissionInstruction_Label_MissionTwenty" xml:space="preserve"><value>Answer yes or no without seeing the objectives. The captain assigns both to another player, then reveals them.</value></data>
   <data name="MissionPreparation_Stage_RoleSelection" xml:space="preserve"><value>The captain must choose the participant who cannot use radio.</value></data>
   <data name="MissionPreparation_Stage_BlindResponses" xml:space="preserve"><value>Can you win all objectives without seeing them? Each participant except the captain must answer.</value></data>
   <data name="MissionPreparation_Stage_AssigneeSelection" xml:space="preserve"><value>The captain must choose another participant to receive all objectives. Responses are advisory.</value></data>
@@ -719,7 +692,6 @@
   <data name="MissionPreparation_Response_Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="MissionPreparation_Response_No" xml:space="preserve"><value>No</value></data>
   <data name="MissionPreparation_Error_InvalidSubmission" xml:space="preserve"><value>The request is invalid.</value></data>
-  <data name="MissionPreparation_Error_MatchUnavailable" xml:space="preserve"><value>The match is unavailable.</value></data>
   <data name="MissionPreparation_Error_ParticipantNotAllowed" xml:space="preserve"><value>You cannot access this match.</value></data>
   <data name="MissionPreparation_Error_WrongMissionAttempt" xml:space="preserve"><value>The attempt changed; check the current preparation.</value></data>
   <data name="MissionPreparation_Error_SubmissionIdentityReused" xml:space="preserve"><value>The identifier does not match the original request.</value></data>
@@ -737,21 +709,21 @@
   <data name="MissionEvaluation_Error_SpecialCardLostTrick" xml:space="preserve"><value>A K lost its trick.</value></data>
   <data name="MissionEvaluation_Error_SpecialCardsDidNotWinAllRequiredTricks" xml:space="preserve"><value>Not every K won its own trick.</value></data>
   <data name="MissionEvaluation_Error_NormalNineWonTrick" xml:space="preserve"><value>A normal 9 won a trick.</value></data>
-  <data name="MissionInstruction_MissionTwentyOne_Description" xml:space="preserve"><value>Complete five objectives: tokens 1 and 2 first and second, then the others.</value></data>
-  <data name="MissionInstruction_MissionTwentyTwo_Description" xml:space="preserve"><value>Complete five objectives in &gt;, &gt;&gt;, &gt;&gt;&gt; and &gt;&gt;&gt;&gt; order. The unmarked objective has no fixed position.</value></data>
-  <data name="MissionInstruction_MissionTwentyThree_Description" xml:space="preserve"><value>Complete all five objectives in order 1, 2, 3, 4 and 5, in separate tricks.</value></data>
-  <data name="MissionInstruction_MissionTwentyFour_Description" xml:space="preserve"><value>Complete all six assigned objectives.</value></data>
-  <data name="MissionInstruction_MissionTwentyFive_Description" xml:space="preserve"><value>Complete six objectives, with &gt; before &gt;&gt;. Radio token positions remain hidden.</value></data>
-  <data name="MissionInstruction_MissionTwentySix_Description" xml:space="preserve"><value>Win two tricks with two normal 1 cards. Capturing a losing 1 does not count.</value></data>
-  <data name="MissionInstruction_MissionTwentySeven_Description" xml:space="preserve"><value>Answer yes or no without seeing the three objectives. The captain assigns all to another player, then reveals them.</value></data>
-  <data name="MissionInstruction_MissionTwentyEight_Description" xml:space="preserve"><value>Complete six objectives: token 1 first and Omega last. Radio opens from trick three.</value></data>
-  <data name="MissionInstruction_MissionTwentyNine_Description" xml:space="preserve"><value>Finish the deal without a difference greater than two tricks between any players. Radio has interference.</value></data>
-  <data name="MissionInstruction_MissionThirty_Description" xml:space="preserve"><value>Complete six objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order; the others have no fixed position.</value></data>
-  <data name="MissionInstruction_MissionThirtyOne_Description" xml:space="preserve"><value>Complete six objectives: tokens 1, 2 and 3 first, second and third, then the others.</value></data>
-  <data name="MissionInstruction_MissionThirtyTwo_Description" xml:space="preserve"><value>Complete all seven assigned objectives.</value></data>
-  <data name="MissionInstruction_MissionThirtyThree_Description" xml:space="preserve"><value>The selected player must win exactly one trick with a normal card. The mission ends after the full deal.</value></data>
-  <data name="MissionInstruction_MissionThirtyFour_Description" xml:space="preserve"><value>The captain must win the first and last trick. Never exceed a difference of two tricks between players.</value></data>
-  <data name="MissionInstruction_MissionThirtyFive_Description" xml:space="preserve"><value>Complete seven objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order; the others have no fixed position.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyOne" xml:space="preserve"><value>Complete five objectives: tokens 1 and 2 first and second, then the others.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyTwo" xml:space="preserve"><value>Complete five objectives in &gt;, &gt;&gt;, &gt;&gt;&gt; and &gt;&gt;&gt;&gt; order. The unmarked objective has no fixed position.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyThree" xml:space="preserve"><value>Complete all five objectives in order 1, 2, 3, 4 and 5, in separate tricks.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyFour" xml:space="preserve"><value>Complete all six assigned objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyFive" xml:space="preserve"><value>Complete six objectives, with &gt; before &gt;&gt;. Radio token positions remain hidden.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentySix" xml:space="preserve"><value>Win two tricks with two normal 1 cards. Capturing a losing 1 does not count.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentySeven" xml:space="preserve"><value>Answer yes or no without seeing the three objectives. The captain assigns all to another player, then reveals them.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyEight" xml:space="preserve"><value>Complete six objectives: token 1 first and Omega last. Radio opens from trick three.</value></data>
+  <data name="MissionInstruction_Label_MissionTwentyNine" xml:space="preserve"><value>Finish the deal without a difference greater than two tricks between any players. Radio has interference.</value></data>
+  <data name="MissionInstruction_Label_MissionThirty" xml:space="preserve"><value>Complete six objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order; the others have no fixed position.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyOne" xml:space="preserve"><value>Complete six objectives: tokens 1, 2 and 3 first, second and third, then the others.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyTwo" xml:space="preserve"><value>Complete all seven assigned objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyThree" xml:space="preserve"><value>The selected player must win exactly one trick with a normal card. The mission ends after the full deal.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyFour" xml:space="preserve"><value>The captain must win the first and last trick. Never exceed a difference of two tricks between players.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyFive" xml:space="preserve"><value>Complete seven objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order; the others have no fixed position.</value></data>
   <data name="MissionPreparation_Label_SelectSingleTrickWinner" xml:space="preserve"><value>The captain selects who must win exactly one trick with a normal card. The captain may select themselves.</value></data>
   <data name="MissionPreparation_Label_SingleTrickWinner" xml:space="preserve"><value>Must win exactly one trick:</value></data>
   <data name="MissionEvaluation_Error_InsufficientNormalOneWinningTricks" xml:space="preserve"><value>Two tricks were not won with normal 1 cards.</value></data>
@@ -762,21 +734,21 @@
   <data name="MissionEvaluation_Error_SelectedParticipantDidNotWinExactlyOneTrick" xml:space="preserve"><value>The selected participant did not finish with exactly one trick won.</value></data>
   <data name="MissionEvaluation_Error_CaptainDidNotWinFirstTrick" xml:space="preserve"><value>The captain did not win the first trick.</value></data>
   <data name="MissionEvaluation_Error_CaptainDidNotWinLastTrick" xml:space="preserve"><value>The captain did not win the last trick.</value></data>
-  <data name="MissionInstruction_MissionThirtySix_Description" xml:space="preserve"><value>Complete seven objectives: token 1 first and token 2 second.</value></data>
-  <data name="MissionInstruction_MissionThirtySeven_Description" xml:space="preserve"><value>Complete four objectives.</value></data>
-  <data name="MissionInstruction_MissionThirtyEight_Description" xml:space="preserve"><value>Complete eight objectives.</value></data>
-  <data name="MissionInstruction_MissionThirtyNine_Description" xml:space="preserve"><value>Complete eight objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order.</value></data>
-  <data name="MissionInstruction_MissionForty_Description" xml:space="preserve"><value>Complete eight objectives: tokens 1, 2 and 3 first, second and third.</value></data>
-  <data name="MissionInstruction_MissionFortyOne_Description" xml:space="preserve"><value>The selected player wins only the first and last trick, both with normal cards.</value></data>
-  <data name="MissionInstruction_MissionFortyTwo_Description" xml:space="preserve"><value>Complete nine objectives.</value></data>
-  <data name="MissionInstruction_MissionFortyThree_Description" xml:space="preserve"><value>Complete nine objectives.</value></data>
-  <data name="MissionInstruction_MissionFortyFour_Description" xml:space="preserve"><value>Each K wins its trick in order: Diamond, Club, Heart and Spade.</value></data>
-  <data name="MissionInstruction_MissionFortyFive_Description" xml:space="preserve"><value>Complete nine objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order.</value></data>
-  <data name="MissionInstruction_MissionFortySix_Description" xml:space="preserve"><value>The Heart 9 holder identifies themselves; their left neighbour must capture all nine Heart cards.</value></data>
-  <data name="MissionInstruction_MissionFortySeven_Description" xml:space="preserve"><value>Complete ten objectives.</value></data>
-  <data name="MissionInstruction_MissionFortyEight_Description" xml:space="preserve"><value>Complete three objectives; capture Omega after the other two and in the final trick of the deal.</value></data>
-  <data name="MissionInstruction_MissionFortyNine_Description" xml:space="preserve"><value>Complete ten objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order.</value></data>
-  <data name="MissionInstruction_MissionFifty_Description" xml:space="preserve"><value>One player wins the first four tricks, another only the last; the others win the middle tricks and at least one each.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtySix" xml:space="preserve"><value>Complete seven objectives: token 1 first and token 2 second.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtySeven" xml:space="preserve"><value>Complete four objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyEight" xml:space="preserve"><value>Complete eight objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionThirtyNine" xml:space="preserve"><value>Complete eight objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order.</value></data>
+  <data name="MissionInstruction_Label_MissionForty" xml:space="preserve"><value>Complete eight objectives: tokens 1, 2 and 3 first, second and third.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyOne" xml:space="preserve"><value>The selected player wins only the first and last trick, both with normal cards.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyTwo" xml:space="preserve"><value>Complete nine objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyThree" xml:space="preserve"><value>Complete nine objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyFour" xml:space="preserve"><value>Each K wins its trick in order: Diamond, Club, Heart and Spade.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyFive" xml:space="preserve"><value>Complete nine objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order.</value></data>
+  <data name="MissionInstruction_Label_MissionFortySix" xml:space="preserve"><value>The Heart 9 holder identifies themselves; their left neighbour must capture all nine Heart cards.</value></data>
+  <data name="MissionInstruction_Label_MissionFortySeven" xml:space="preserve"><value>Complete ten objectives.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyEight" xml:space="preserve"><value>Complete three objectives; capture Omega after the other two and in the final trick of the deal.</value></data>
+  <data name="MissionInstruction_Label_MissionFortyNine" xml:space="preserve"><value>Complete ten objectives in &gt;, &gt;&gt; and &gt;&gt;&gt; order.</value></data>
+  <data name="MissionInstruction_Label_MissionFifty" xml:space="preserve"><value>One player wins the first four tricks, another only the last; the others win the middle tricks and at least one each.</value></data>
   <data name="MissionPreparation_Label_SelectFirstAndLastWinner" xml:space="preserve"><value>The captain selects who wins only the first and last trick with normal cards.</value></data>
   <data name="MissionPreparation_Stage_HeartNineIdentification" xml:space="preserve"><value>The Heart 9 holder must identify themselves before play.</value></data>
   <data name="MissionPreparation_Stage_TrickDistributionSelection" xml:space="preserve"><value>The captain assigns the first four and last trick to two different participants.</value></data>
@@ -807,51 +779,50 @@
   <data name="Match_Tooltip_CommunicationToken" xml:space="preserve"><value>Radio communication token. Click to activate communication mode and select a card.</value></data>
   <data name="Match_Notice_CommunicationActive" xml:space="preserve"><value>Communication mode active: Click a highlighted card to reveal it to the crew.</value></data>
   <data name="Match_Button_DistressSignal" xml:space="preserve"><value>Distress signal: exchange one card. Available before the first trick and before anyone communicates a card; once per attempt only.</value></data>
-  <data name="Match_Distress_Title" xml:space="preserve"><value>Send Distress Signal</value></data>
-  <data name="Match_Distress_Notice" xml:space="preserve"><value>Each crew member will pass one card to their neighbor. Penalty: +1 mission attempt.</value></data>
-  <data name="Match_Distress_SelectDirection" xml:space="preserve"><value>Pass direction:</value></data>
-  <data name="Match_Distress_Direction_Left" xml:space="preserve"><value>← Pass Left</value></data>
-  <data name="Match_Distress_Direction_Right" xml:space="preserve"><value>Pass Right →</value></data>
-  <data name="Match_Distress_SelectCard" xml:space="preserve"><value>Select the card to pass (except special suit):</value></data>
-  <data name="Match_Distress_WaitingVotes" xml:space="preserve"><value>Waiting for crew</value></data>
+  <data name="Distress_Title_Signal" xml:space="preserve"><value>Send Distress Signal</value></data>
+  <data name="Distress_Message_Notice" xml:space="preserve"><value>Each crew member will pass one card to their neighbor. Penalty: +1 mission attempt.</value></data>
+  <data name="Distress_Label_SelectDirection" xml:space="preserve"><value>Pass direction:</value></data>
+  <data name="Distress_Button_DirectionLeft" xml:space="preserve"><value>← Pass Left</value></data>
+  <data name="Distress_Button_DirectionRight" xml:space="preserve"><value>Pass Right →</value></data>
+  <data name="Distress_Label_SelectCard" xml:space="preserve"><value>Select the card to pass (except special suit):</value></data>
+  <data name="Distress_Status_WaitingVotes" xml:space="preserve"><value>Waiting for crew</value></data>
   <data name="Match_Button_Confirm" xml:space="preserve"><value>Confirm Pass</value></data>
-  <data name="Match_Button_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Match_Distress_Vote_Accept" xml:space="preserve"><value>Accept exchange</value></data>
-  <data name="Match_Distress_Vote_Reject" xml:space="preserve"><value>Reject exchange</value></data>
-  <data name="Match_Distress_Cancel_Proposal" xml:space="preserve"><value>Cancel Proposal</value></data>
-  <data name="Match_Distress_Proposed_By" xml:space="preserve"><value>has proposed using the Distress Signal.</value></data>
-  <data name="Match_Distress_Waiting_Progress" xml:space="preserve"><value>Players who completed this step:</value></data>
-  <data name="Match_Distress_Vote_Registered" xml:space="preserve"><value>Your vote has been recorded.</value></data>
-  <data name="Match_Distress_RejectedNotice" xml:space="preserve"><value>The distress signal was rejected or cancelled. No cards were exchanged.</value></data>
-  <data name="Match_Distress_ConfirmInitiate" xml:space="preserve"><value>Propose exchanging one card with the adjacent player. First, everyone votes on using the signal; then they choose a direction. Using it adds 1 mission attempt.</value></data>
-  <data name="Match_Distress_Button_Initiate" xml:space="preserve"><value>Start Vote</value></data>
-  <data name="Match_Distress_UsageQuestion" xml:space="preserve"><value>Do you accept the exchange? If everyone accepts, you will vote left or right and each player will choose one normal card to pass. Using the signal adds 1 mission attempt.</value></data>
-  <data name="Match_Distress_DirectionQuestion" xml:space="preserve"><value>Everyone accepted. Vote on which direction to pass the cards. Every player will pass one card in the agreed direction.</value></data>
-  <data name="Match_Distress_CardSelectPrompt" xml:space="preserve"><value>Select one normal card from the list. Special K cards cannot be passed. Check your selected card, then press “Confirm card pass”.</value></data>
-  <data name="Match_Distress_SelectedCard" xml:space="preserve"><value>Selected card:</value></data>
-  <data name="Match_Distress_Button_ConfirmPass" xml:space="preserve"><value>Confirm Card Pass</value></data>
-  <data name="Match_Distress_WaitingUsage" xml:space="preserve"><value>Your vote was recorded. Wait for the other players to vote on the exchange.</value></data>
-  <data name="Match_Distress_WaitingDirection" xml:space="preserve"><value>Your direction was recorded. Wait for the other players to vote left or right.</value></data>
-  <data name="Match_Distress_WaitingCards" xml:space="preserve"><value>Your card is confirmed. The exchange will take place when everyone has confirmed their card.</value></data>
-  <data name="Common_GameTitle_FirstLinePrefix_Label" xml:space="preserve">
+  <data name="Distress_Button_VoteAccept" xml:space="preserve"><value>Accept exchange</value></data>
+  <data name="Distress_Button_VoteReject" xml:space="preserve"><value>Reject exchange</value></data>
+  <data name="Distress_Button_CancelProposal" xml:space="preserve"><value>Cancel Proposal</value></data>
+  <data name="Distress_Message_ProposedBy" xml:space="preserve"><value>has proposed using the Distress Signal.</value></data>
+  <data name="Distress_Label_WaitingProgress" xml:space="preserve"><value>Players who completed this step:</value></data>
+  <data name="Distress_Message_VoteRegistered" xml:space="preserve"><value>Your vote has been recorded.</value></data>
+  <data name="Distress_Message_RejectedNotice" xml:space="preserve"><value>The distress signal was rejected or cancelled. No cards were exchanged.</value></data>
+  <data name="Distress_Label_ConfirmInitiate" xml:space="preserve"><value>Propose exchanging one card with the adjacent player. First, everyone votes on using the signal; then they choose a direction. Using it adds 1 mission attempt.</value></data>
+  <data name="Distress_Button_Initiate" xml:space="preserve"><value>Start Vote</value></data>
+  <data name="Distress_Label_UsageQuestion" xml:space="preserve"><value>Do you accept the exchange? If everyone accepts, you will vote left or right and each player will choose one normal card to pass. Using the signal adds 1 mission attempt.</value></data>
+  <data name="Distress_Label_DirectionQuestion" xml:space="preserve"><value>Everyone accepted. Vote on which direction to pass the cards. Every player will pass one card in the agreed direction.</value></data>
+  <data name="Distress_Label_CardSelectPrompt" xml:space="preserve"><value>Select one normal card from the list. Special K cards cannot be passed. Check your selected card, then press “Confirm card pass”.</value></data>
+  <data name="Distress_Label_SelectedCard" xml:space="preserve"><value>Selected card:</value></data>
+  <data name="Distress_Button_ConfirmPass" xml:space="preserve"><value>Confirm Card Pass</value></data>
+  <data name="Distress_Status_WaitingUsage" xml:space="preserve"><value>Your vote was recorded. Wait for the other players to vote on the exchange.</value></data>
+  <data name="Distress_Status_WaitingDirection" xml:space="preserve"><value>Your direction was recorded. Wait for the other players to vote left or right.</value></data>
+  <data name="Distress_Status_WaitingCards" xml:space="preserve"><value>Your card is confirmed. The exchange will take place when everyone has confirmed their card.</value></data>
+  <data name="Common_Label_GameTitleFirstLinePrefix" xml:space="preserve">
     <value>Trick-Taking</value>
   </data>
-  <data name="Common_GameTitle_FirstLineCardLetter_Label" xml:space="preserve">
+  <data name="Common_Label_GameTitleFirstLineCardLetter" xml:space="preserve">
     <value></value>
   </data>
-  <data name="Common_GameTitle_FirstLineSuffix_Label" xml:space="preserve">
+  <data name="Common_Label_GameTitleFirstLineSuffix" xml:space="preserve">
     <value></value>
   </data>
-  <data name="Common_GameTitle_SecondLinePrefix_Label" xml:space="preserve">
+  <data name="Common_Label_GameTitleSecondLinePrefix" xml:space="preserve">
     <value>Missi</value>
   </data>
-  <data name="Common_GameTitle_SecondLineCardLetter_Label" xml:space="preserve">
+  <data name="Common_Label_GameTitleSecondLineCardLetter" xml:space="preserve">
     <value>o</value>
   </data>
-  <data name="Common_GameTitle_SecondLineSuffix_Label" xml:space="preserve">
+  <data name="Common_Label_GameTitleSecondLineSuffix" xml:space="preserve">
     <value>ns</value>
   </data>
-  <data name="Common_GameTitle_Title" xml:space="preserve">
+  <data name="Common_Title_Game" xml:space="preserve">
     <value>Trick-Taking Missions</value>
   </data>
   <data name="Profile_Label_Unavailable" xml:space="preserve"><value>Unavailable</value></data>
@@ -867,10 +838,8 @@
   <data name="Profile_Error_SaveUnconfirmed" xml:space="preserve"><value>The save could not be confirmed. Select Refresh profile before saving again.</value></data>
   <data name="Profile_Message_DraftPreserved" xml:space="preserve"><value>Profile refreshed. Your draft was kept for review before saving.</value></data>
   <data name="Profile_Button_SaveChanges" xml:space="preserve"><value>Save changes</value></data>
-  <data name="Profile_Button_CancelEditing" xml:space="preserve"><value>Cancel</value></data>
   <data name="Profile_Button_RetryLoad" xml:space="preserve"><value>Refresh profile</value></data>
   <data name="Profile_Window_Title" xml:space="preserve"><value>Player profile</value></data>
-  <data name="Profile_Button_ClosePublicProfile" xml:space="preserve"><value>Close</value></data>
   <data name="Profile_Button_ViewPublicProfile" xml:space="preserve"><value>View profile</value></data>
   <data name="Profile_Message_PublicReadOnly" xml:space="preserve"><value>This profile is read-only.</value></data>
   <data name="Profile_Message_GuestHasNoPublicProfile" xml:space="preserve"><value>Guests do not have a permanent profile.</value></data>
@@ -878,103 +847,83 @@
   <data name="Match_Dialog_ConfirmExit" xml:space="preserve"><value>Are you sure you want to leave the ongoing match? You will also leave the lobby.</value></data>
   <data name="Match_Message_ReturnedToLobbyByDeparture" xml:space="preserve"><value>The match ended because a player left and there are not enough crew members remaining to continue. Returned to lobby.</value></data>
   <data name="Match_Message_ReturnedToLobbyByVote" xml:space="preserve"><value>It was decided to return to the lobby after a player left.</value></data>
-  <data name="Match_Departure_VotingFeedback" xml:space="preserve"><value>A player left the match. A vote is required to continue.</value></data>
-  <data name="Match_Departure_Title" xml:space="preserve"><value>Player left the match</value></data>
-  <data name="Match_Departure_PlayerLeftPrompt" xml:space="preserve"><value>left the match. Do you want to restart the current mission with 3 players or return to the lobby?</value></data>
-  <data name="Match_Departure_Button_ContinueThree" xml:space="preserve"><value>Continue with 3 players</value></data>
-  <data name="Match_Departure_Button_ReturnLobby" xml:space="preserve"><value>Return to lobby</value></data>
-  <data name="Match_Departure_WaitingVotes" xml:space="preserve"><value>Your vote has been recorded. Waiting for the other players:</value></data>
-  <data name="Match_DepartureError_InvalidSubmission" xml:space="preserve"><value>The submitted vote is invalid.</value></data>
-  <data name="Match_DepartureError_MatchUnavailable" xml:space="preserve"><value>The match is no longer available.</value></data>
-  <data name="Match_DepartureError_ParticipantNotAllowed" xml:space="preserve"><value>You are not allowed to vote in this match.</value></data>
-  <data name="Match_DepartureError_WrongMissionAttempt" xml:space="preserve"><value>The vote no longer matches the current attempt.</value></data>
-  <data name="Match_DepartureError_VotingNotActive" xml:space="preserve"><value>There is no active departure vote.</value></data>
-  <data name="Match_DepartureError_AlreadyVoted" xml:space="preserve"><value>You have already submitted your vote.</value></data>
-  <data name="Match_DepartureError_StaleMatchState" xml:space="preserve"><value>The match state changed; synchronizing.</value></data>
-  <data name="Match_DepartureError_OperationUnavailable" xml:space="preserve"><value>Could not submit the vote right now.</value></data>
+  <data name="MatchDeparture_Status_VotingFeedback" xml:space="preserve"><value>A player left the match. A vote is required to continue.</value></data>
+  <data name="MatchDeparture_Title_Main" xml:space="preserve"><value>Player left the match</value></data>
+  <data name="MatchDeparture_Message_PlayerLeftPrompt" xml:space="preserve"><value>left the match. Do you want to restart the current mission with 3 players or return to the lobby?</value></data>
+  <data name="MatchDeparture_Button_ContinueThree" xml:space="preserve"><value>Continue with 3 players</value></data>
+  <data name="MatchDeparture_Button_ReturnLobby" xml:space="preserve"><value>Return to lobby</value></data>
+  <data name="MatchDeparture_Status_WaitingVotes" xml:space="preserve"><value>Your vote has been recorded. Waiting for the other players:</value></data>
+  <data name="MatchDeparture_Error_InvalidSubmission" xml:space="preserve"><value>The submitted vote is invalid.</value></data>
+  <data name="MatchDeparture_Error_MatchUnavailable" xml:space="preserve"><value>The match is no longer available.</value></data>
+  <data name="MatchDeparture_Error_ParticipantNotAllowed" xml:space="preserve"><value>You are not allowed to vote in this match.</value></data>
+  <data name="MatchDeparture_Error_WrongMissionAttempt" xml:space="preserve"><value>The vote no longer matches the current attempt.</value></data>
+  <data name="MatchDeparture_Error_VotingNotActive" xml:space="preserve"><value>There is no active departure vote.</value></data>
+  <data name="MatchDeparture_Error_AlreadyVoted" xml:space="preserve"><value>You have already submitted your vote.</value></data>
+  <data name="MatchDeparture_Error_StaleMatchState" xml:space="preserve"><value>The match state changed; synchronizing.</value></data>
+  <data name="MatchDeparture_Error_OperationUnavailable" xml:space="preserve"><value>Could not submit the vote right now.</value></data>
   <data name="Lobby_Page_Title" xml:space="preserve"><value>Lobby</value></data>
   <data name="GameMatch_Page_Title" xml:space="preserve"><value>Game Match</value></data>
-  <data name="HowToPlay_SubitemOne_Label" xml:space="preserve"><value>i.</value></data>
-  <data name="HowToPlay_SubitemTwo_Label" xml:space="preserve"><value>ii.</value></data>
-  <data name="HowToPlay_SubitemThree_Label" xml:space="preserve"><value>iii.</value></data>
+  <data name="HowToPlay_Label_SubitemOne" xml:space="preserve"><value>i.</value></data>
+  <data name="HowToPlay_Label_SubitemTwo" xml:space="preserve"><value>ii.</value></data>
+  <data name="HowToPlay_Label_SubitemThree" xml:space="preserve"><value>iii.</value></data>
   <data name="ScoreBoard_Label_Level" xml:space="preserve"><value>Level</value></data>
   <data name="Profile_Label_Level" xml:space="preserve"><value>Level:</value></data>
   <data name="Profile_Label_Experience" xml:space="preserve"><value>Total experience:</value></data>
   <data name="MissionEvaluation_Label_EarnedXp" xml:space="preserve"><value>Experience earned:</value></data>
-  <data name="Profile_Unavailable" xml:space="preserve"><value>Unavailable</value></data>
-  <data name="Profile_NotLoaded" xml:space="preserve"><value>Load your profile details.</value></data>
-  <data name="Profile_GuestReadOnly" xml:space="preserve"><value>Guests cannot save or edit a biography.</value></data>
-  <data name="Profile_Loading" xml:space="preserve"><value>Loading profile…</value></data>
-  <data name="Profile_Saving" xml:space="preserve"><value>Saving biography…</value></data>
-  <data name="Profile_ProfileUnavailable" xml:space="preserve"><value>We could not load or save your profile details. Please try again.</value></data>
-  <data name="Profile_AccessDenied" xml:space="preserve"><value>Your session does not allow this operation. Please sign in again.</value></data>
-  <data name="Profile_InvalidBiography" xml:space="preserve"><value>The biography contains unsupported characters or exceeds the allowed length.</value></data>
-  <data name="Profile_ProfileNotFound" xml:space="preserve"><value>The requested profile could not be found.</value></data>
-  <data name="Profile_StatisticsPending" xml:space="preserve"><value>The completed mission count is unavailable.</value></data>
-  <data name="Profile_SaveSucceeded" xml:space="preserve"><value>Biography saved.</value></data>
-  <data name="Profile_SaveUnconfirmed" xml:space="preserve"><value>The save could not be confirmed. Select Refresh profile before saving again.</value></data>
-  <data name="Profile_DraftPreserved" xml:space="preserve"><value>Profile refreshed. Your draft was kept for review before saving.</value></data>
-  <data name="Profile_SaveChanges" xml:space="preserve"><value>Save changes</value></data>
-  <data name="Profile_CancelEditing" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Profile_RetryLoad" xml:space="preserve"><value>Refresh profile</value></data>
-  <data name="Profile_PublicTitle" xml:space="preserve"><value>Player profile</value></data>
-  <data name="Profile_ClosePublicProfile" xml:space="preserve"><value>Close</value></data>
-  <data name="Profile_ViewPublicProfile" xml:space="preserve"><value>View profile</value></data>
-  <data name="Profile_PublicReadOnly" xml:space="preserve"><value>This profile is read-only.</value></data>
-  <data name="Profile_GuestHasNoPublicProfile" xml:space="preserve"><value>Guests do not have a permanent profile.</value></data>
+  <data name="Profile_Message_StatisticsPending" xml:space="preserve"><value>The completed mission count is unavailable.</value></data>
 
-  <data name="Credential_VerifyEmailTitle" xml:space="preserve"><value>Verify your email</value></data>
-  <data name="Credential_RecoveryCodeTitle" xml:space="preserve"><value>Check your email</value></data>
-  <data name="Credential_ForgotTitle" xml:space="preserve"><value>Recover password</value></data>
-  <data name="Credential_ChangeTitle" xml:space="preserve"><value>Change password</value></data>
-  <data name="Credential_EmailLabel" xml:space="preserve"><value>Email address</value></data>
-  <data name="Credential_VerificationCodeLabel" xml:space="preserve"><value>Verification code</value></data>
-  <data name="Credential_ConfirmCode" xml:space="preserve"><value>Confirm code</value></data>
-  <data name="Credential_ResendCode" xml:space="preserve"><value>Resend code</value></data>
-  <data name="Credential_ResendWaitLabel" xml:space="preserve"><value>Resend wait (seconds):</value></data>
-  <data name="Credential_SendEmail" xml:space="preserve"><value>Request code</value></data>
-  <data name="Credential_CurrentPassword" xml:space="preserve"><value>Current password</value></data>
-  <data name="Credential_NewPassword" xml:space="preserve"><value>New password</value></data>
-  <data name="Credential_ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
-  <data name="Credential_SavePassword" xml:space="preserve"><value>Save password</value></data>
-  <data name="Credential_Close" xml:space="preserve"><value>Close</value></data>
-  <data name="Credential_BackToLogin" xml:space="preserve"><value>Sign in again</value></data>
-  <data name="Credential_ChangeOwnPassword" xml:space="preserve"><value>Change my password</value></data>
-  <data name="Credential_RegistrationInstructions" xml:space="preserve"><value>The account will remain pending until its email is verified.</value></data>
-  <data name="Credential_RegistrationPending" xml:space="preserve"><value>Account pending verification. Enter the requested code.</value></data>
-  <data name="Credential_RecoveryInstructions" xml:space="preserve"><value>If the email matches an account, you will receive recovery instructions.</value></data>
-  <data name="Credential_RecoveryRequested" xml:space="preserve"><value>Request received. If the email matches an eligible account, we will attempt to send a code. If it does not arrive, request another after the waiting period.</value></data>
-  <data name="Credential_ResendRequested" xml:space="preserve"><value>Request received. If eligible, we will attempt to send a new code. Use the most recent one.</value></data>
-  <data name="Credential_PasswordInstructions" xml:space="preserve"><value>Use at least 8 characters, a number and a special character. Passwords must match.</value></data>
-  <data name="Credential_ChallengeIssued" xml:space="preserve"><value>Request received. This does not confirm email delivery.</value></data>
-  <data name="Credential_EmailVerified" xml:space="preserve"><value>Email verified. You can sign in now.</value></data>
-  <data name="Credential_CodeConfirmed" xml:space="preserve"><value>Code verified. Choose a new password.</value></data>
-  <data name="Credential_PasswordUpdated" xml:space="preserve"><value>Password updated. Sign in again with your new password.</value></data>
-  <data name="Credential_InvalidInput" xml:space="preserve"><value>Check the entered details and selected language.</value></data>
-  <data name="Credential_InvalidCode" xml:space="preserve"><value>The code is incorrect. Check it and try again.</value></data>
-  <data name="Credential_RetryLater" xml:space="preserve"><value>Wait before requesting another code. A request limit was reached.</value></data>
-  <data name="Credential_Unavailable" xml:space="preserve"><value>The operation could not be confirmed. Try later. If you were saving a password, try signing in with the new one.</value></data>
-  <data name="Credential_AccountUnavailable" xml:space="preserve"><value>The account could not be registered. Check the details or try signing in.</value></data>
-  <data name="Credential_NotAllowed" xml:space="preserve"><value>The change was not authorized. Check your session, current password or request a new code.</value></data>
-  <data name="Credential_CodeExpired" xml:space="preserve"><value>The code expired. Request a new one.</value></data>
-  <data name="Credential_CodeUnavailable" xml:space="preserve"><value>This code is no longer available. Use the most recent code or request another.</value></data>
-  <data name="Credential_AttemptsExceeded" xml:space="preserve"><value>The attempt limit for this code was reached. Request a new one after the waiting period.</value></data>
-  <data name="Credential_PasswordUpdateUnconfirmed" xml:space="preserve"><value>We could not confirm the change. Try signing in with the new password. If that does not work, recover your password.</value></data>
-  <data name="Credential_ConnectionFailed" xml:space="preserve"><value>We could not connect to the server or the connection was interrupted. Check your connection and try again.</value></data>
-  <data name="Credential_ConnectionTimeout" xml:space="preserve"><value>The server took too long to respond. Try again.</value></data>
-  <data name="Credential_ClientConfigurationInvalid" xml:space="preserve"><value>The connection could not start because of a client configuration problem.</value></data>
-  <data name="Profile_ConnectionFailed" xml:space="preserve"><value>We could not connect to load this profile. Check your connection and try again.</value></data>
-  <data name="Profile_ConnectionTimeout" xml:space="preserve"><value>The server took too long to load the profile. Try again.</value></data>
-  <data name="Profile_ClientConfigurationInvalid" xml:space="preserve"><value>The profile connection could not start because of a client configuration problem.</value></data>
+  <data name="Credential_Title_VerifyEmail" xml:space="preserve"><value>Verify your email</value></data>
+  <data name="Credential_Title_RecoveryCode" xml:space="preserve"><value>Check your email</value></data>
+  <data name="Credential_Title_Forgot" xml:space="preserve"><value>Recover password</value></data>
+  <data name="Credential_Title_Change" xml:space="preserve"><value>Change password</value></data>
+  <data name="Credential_Label_Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Credential_Label_VerificationCode" xml:space="preserve"><value>Verification code</value></data>
+  <data name="Credential_Button_ConfirmCode" xml:space="preserve"><value>Confirm code</value></data>
+  <data name="Credential_Button_ResendCode" xml:space="preserve"><value>Resend code</value></data>
+  <data name="Credential_Label_ResendWait" xml:space="preserve"><value>Resend wait (seconds):</value></data>
+  <data name="Credential_Button_SendEmail" xml:space="preserve"><value>Request code</value></data>
+  <data name="Credential_Label_CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="Credential_Label_NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="Credential_Label_ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Credential_Button_SavePassword" xml:space="preserve"><value>Save password</value></data>
+  <data name="Common_Button_CloseText" xml:space="preserve"><value>Close</value></data>
+  <data name="Credential_Button_BackToLogin" xml:space="preserve"><value>Sign in again</value></data>
+  <data name="Credential_Button_ChangeOwnPassword" xml:space="preserve"><value>Change my password</value></data>
+  <data name="Credential_Label_RegistrationInstructions" xml:space="preserve"><value>The account will remain pending until its email is verified.</value></data>
+  <data name="Credential_Message_RegistrationPending" xml:space="preserve"><value>Account pending verification. Enter the requested code.</value></data>
+  <data name="Credential_Label_RecoveryInstructions" xml:space="preserve"><value>If the email matches an account, you will receive recovery instructions.</value></data>
+  <data name="Credential_Message_RecoveryRequested" xml:space="preserve"><value>Request received. If the email matches an eligible account, we will attempt to send a code. If it does not arrive, request another after the waiting period.</value></data>
+  <data name="Credential_Message_ResendRequested" xml:space="preserve"><value>Request received. If eligible, we will attempt to send a new code. Use the most recent one.</value></data>
+  <data name="Credential_Label_PasswordInstructions" xml:space="preserve"><value>Use at least 8 characters, a number and a special character. Passwords must match.</value></data>
+  <data name="Credential_Message_ChallengeIssued" xml:space="preserve"><value>Request received. This does not confirm email delivery.</value></data>
+  <data name="Credential_Message_EmailVerified" xml:space="preserve"><value>Email verified. You can sign in now.</value></data>
+  <data name="Credential_Message_CodeConfirmed" xml:space="preserve"><value>Code verified. Choose a new password.</value></data>
+  <data name="Credential_Message_PasswordUpdated" xml:space="preserve"><value>Password updated. Sign in again with your new password.</value></data>
+  <data name="Credential_Error_InvalidInput" xml:space="preserve"><value>Check the entered details and selected language.</value></data>
+  <data name="Credential_Error_InvalidCode" xml:space="preserve"><value>The code is incorrect. Check it and try again.</value></data>
+  <data name="Credential_Error_RetryLater" xml:space="preserve"><value>Wait before requesting another code. A request limit was reached.</value></data>
+  <data name="Credential_Error_Unavailable" xml:space="preserve"><value>The operation could not be confirmed. Try later. If you were saving a password, try signing in with the new one.</value></data>
+  <data name="Credential_Error_AccountUnavailable" xml:space="preserve"><value>The account could not be registered. Check the details or try signing in.</value></data>
+  <data name="Credential_Error_NotAllowed" xml:space="preserve"><value>The change was not authorized. Check your session, current password or request a new code.</value></data>
+  <data name="Credential_Error_CodeExpired" xml:space="preserve"><value>The code expired. Request a new one.</value></data>
+  <data name="Credential_Error_CodeUnavailable" xml:space="preserve"><value>This code is no longer available. Use the most recent code or request another.</value></data>
+  <data name="Credential_Error_AttemptsExceeded" xml:space="preserve"><value>The attempt limit for this code was reached. Request a new one after the waiting period.</value></data>
+  <data name="Credential_Error_PasswordUpdateUnconfirmed" xml:space="preserve"><value>We could not confirm the change. Try signing in with the new password. If that does not work, recover your password.</value></data>
+  <data name="Credential_Error_ConnectionFailed" xml:space="preserve"><value>We could not connect to the server or the connection was interrupted. Check your connection and try again.</value></data>
+  <data name="Credential_Error_ConnectionTimeout" xml:space="preserve"><value>The server took too long to respond. Try again.</value></data>
+  <data name="Credential_Error_ClientConfigurationInvalid" xml:space="preserve"><value>The connection could not start because of a client configuration problem.</value></data>
+  <data name="Profile_Error_ConnectionFailed" xml:space="preserve"><value>We could not connect to load this profile. Check your connection and try again.</value></data>
+  <data name="Profile_Error_ConnectionTimeout" xml:space="preserve"><value>The server took too long to load the profile. Try again.</value></data>
+  <data name="Profile_Error_ClientConfigurationInvalid" xml:space="preserve"><value>The profile connection could not start because of a client configuration problem.</value></data>
   <data name="Match_Message_DisconnectedTimeout" xml:space="preserve"><value>Your reconnection grace period expired or the match continued without you. Returning to the main menu.</value></data>
   <data name="Lobby_Error_ConnectionLostReturnedToMenu" xml:space="preserve"><value>Connection to the server was lost while in the lobby. Returning to the main menu.</value></data>
-  <data name="Match_Reconnection_WaitingFeedback" xml:space="preserve"><value>Match paused while waiting for player reconnection.</value></data>
-  <data name="Match_Reconnection_PeerTitle" xml:space="preserve"><value>Waiting for reconnection</value></data>
-  <data name="Match_Reconnection_PeerPrompt" xml:space="preserve"><value>lost connection. The match will resume automatically if they reconnect.</value></data>
-  <data name="Match_Reconnection_TimeRemainingLabel" xml:space="preserve"><value>Grace time remaining:</value></data>
-  <data name="Match_Reconnection_LocalTitle" xml:space="preserve"><value>Connection lost</value></data>
-  <data name="Match_Reconnection_LocalPrompt" xml:space="preserve"><value>Internet connection lost. Automatically attempting to reconnect to the match...</value></data>
-  <data name="Match_Reconnection_Button_Retry" xml:space="preserve"><value>Retry now</value></data>
+  <data name="MatchReconnection_Status_WaitingFeedback" xml:space="preserve"><value>Match paused while waiting for player reconnection.</value></data>
+  <data name="MatchReconnection_Title_Peer" xml:space="preserve"><value>Waiting for reconnection</value></data>
+  <data name="MatchReconnection_Message_PeerPrompt" xml:space="preserve"><value>lost connection. The match will resume automatically if they reconnect.</value></data>
+  <data name="MatchReconnection_Label_TimeRemaining" xml:space="preserve"><value>Grace time remaining:</value></data>
+  <data name="MatchReconnection_Title_Local" xml:space="preserve"><value>Connection lost</value></data>
+  <data name="MatchReconnection_Message_LocalPrompt" xml:space="preserve"><value>Internet connection lost. Automatically attempting to reconnect to the match...</value></data>
+  <data name="MatchReconnection_Button_Retry" xml:space="preserve"><value>Retry now</value></data>
   <data name="GameMenu_Banner_Offline" xml:space="preserve"><value>No internet connection — Waiting to reconnect...</value></data>
   <data name="Distress_Error_InvalidSubmission" xml:space="preserve"><value>We could not process the distress request. Refresh the match and try again.</value></data>
   <data name="Distress_Error_MatchUnavailable" xml:space="preserve"><value>The match is no longer available. Return to the lobby.</value></data>
@@ -1021,7 +970,7 @@
   <data name="ClientStartup_Error_Resources" xml:space="preserve">
     <value>The interface resources could not be loaded. Check that the client files are complete and reopen the game.</value>
   </data>
-  <data name="Credential_LoginResponseInvalid" xml:space="preserve">
+  <data name="Credential_Error_LoginResponseInvalid" xml:space="preserve">
     <value>The server response could not confirm your session. Please try signing in again.</value>
   </data>
 </root>

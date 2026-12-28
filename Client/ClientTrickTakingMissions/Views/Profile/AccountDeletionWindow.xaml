@@ -34,7 +34,7 @@
                         </Style>
                     </StackPanel.Style>
                     <TextBlock Style="{StaticResource CredentialLabelStyle}"
-                               Text="{x:Static language:CredentialResources.Credential_CurrentPassword}" />
+                               Text="{x:Static language:CredentialResources.Credential_Label_CurrentPassword}" />
                     <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="OnCurrentPasswordChanged">
                         <PasswordBox.Style>
                             <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">

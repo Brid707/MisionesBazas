@@ -29,9 +29,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         private const string InvalidCredentialsReason = "Invalid credentials";
         private const string ChallengeIssuedStatus = "ChallengeIssued";
         private const string VerificationRateLimitedStatus = "RateLimited";
-        private const string ExpectedVerifiedKey = "Credential_EmailVerified";
-        private const string ExpectedPendingKey = "Credential_RegistrationPending";
-        private const string ExpectedRateLimitedKey = "Credential_RateLimited";
+        private const string ExpectedVerifiedKey = "Credential_Message_EmailVerified";
+        private const string ExpectedPendingKey = "Credential_Message_RegistrationPending";
+        private const string ExpectedRateLimitedKey = "Credential_Error_RateLimited";
         private const string FormattedBanMessage = "Account temporarily suspended";
         private const string DialogFailureMessage = "Forgot password dialog failed";
 
@@ -417,7 +417,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
             {
                 viewModel.ProcessLoginResult(true, string.Empty, null);
 
-                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo("Credential_LoginResponseInvalid"));
+                Assert.That(viewModel.EmailVerificationFeedbackKey,
+                    Is.EqualTo("Credential_Error_LoginResponseInvalid"));
             }
         }
 

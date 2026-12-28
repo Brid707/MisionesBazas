@@ -12,14 +12,15 @@ namespace Client.ViewModel.Tests
     [TestFixture]
     public sealed class TestsAccountPasswordEntryViewModel
     {
-        [TestCase("PasswordUpdated", true)]
-        [TestCase("NotAllowed", false)]
-        [TestCase("Unavailable", false)]
-        [TestCase("ConnectionFailed", false)]
-        [TestCase("ConnectionTimeout", false)]
-        [TestCase("ClientConfigurationInvalid", false)]
+        [TestCase("PasswordUpdated", "Credential_Message_PasswordUpdated", true)]
+        [TestCase("NotAllowed", "Credential_Error_NotAllowed", false)]
+        [TestCase("Unavailable", "Credential_Error_Unavailable", false)]
+        [TestCase("ConnectionFailed", "Credential_Error_ConnectionFailed", false)]
+        [TestCase("ConnectionTimeout", "Credential_Error_ConnectionTimeout", false)]
+        [TestCase("ClientConfigurationInvalid", "Credential_Error_ClientConfigurationInvalid", false)]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_UpdatesStateAndFeedback(string status, bool hasSucceeded)
+        public void ConfirmCommand_DefiniteOutcome_UpdatesStateAndFeedback(
+            string status, string expectedFeedbackKey, bool hasSucceeded)
         {
             IAccountCredentialClient client = CreateClient(status);
             using (AccountPasswordEntryViewModel model = CreateModel(client, true))
@@ -31,7 +32,7 @@ namespace Client.ViewModel.Tests
                     Assert.That(model.HasPasswordBeenUpdated, Is.EqualTo(hasSucceeded));
                     Assert.That(model.IsSignInRequired, Is.EqualTo(hasSucceeded));
                     Assert.That(model.IsPasswordUpdateUnconfirmed, Is.False);
-                    Assert.That(model.FeedbackResourceKey, Is.EqualTo("Credential_" + status));
+                    Assert.That(model.FeedbackResourceKey, Is.EqualTo(expectedFeedbackKey));
                 });
             }
         }

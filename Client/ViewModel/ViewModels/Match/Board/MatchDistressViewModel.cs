@@ -21,14 +21,14 @@ namespace ViewModel.ViewModels
         private const int DefaultDistressPlayerCount = 4;
         private const int FirstTrickNumber = 1;
         private const string DistressWaitingProgressFormat = "{0} / {1}";
-        private const string WaitingVotesResourceKey = "Match_Distress_WaitingVotes";
-        private const string WaitingUsageResourceKey = "Match_Distress_WaitingUsage";
-        private const string WaitingDirectionResourceKey = "Match_Distress_WaitingDirection";
-        private const string WaitingCardsResourceKey = "Match_Distress_WaitingCards";
-        private const string DirectionRightResourceKey = "Match_Distress_Direction_Right";
-        private const string DirectionLeftResourceKey = "Match_Distress_Direction_Left";
+        private const string WaitingVotesResourceKey = "Distress_Status_WaitingVotes";
+        private const string WaitingUsageResourceKey = "Distress_Status_WaitingUsage";
+        private const string WaitingDirectionResourceKey = "Distress_Status_WaitingDirection";
+        private const string WaitingCardsResourceKey = "Distress_Status_WaitingCards";
+        private const string DirectionRightResourceKey = "Distress_Button_DirectionRight";
+        private const string DirectionLeftResourceKey = "Distress_Button_DirectionLeft";
         private const string DistressErrorPrefix = "Distress_Error_";
-        private const string DistressRejectedNoticeResourceKey = "Match_Distress_RejectedNotice";
+        private const string DistressRejectedNoticeResourceKey = "Distress_Message_RejectedNotice";
 
         private readonly string _lobbyCode;
         private readonly int _participantUserId;

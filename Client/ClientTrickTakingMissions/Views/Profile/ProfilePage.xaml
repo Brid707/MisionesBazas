@@ -183,7 +183,7 @@
                                 <Button x:Name="CancelBiographyButton"
                                         Style="{StaticResource ProfileActionButtonStyle}"
                                         Command="{Binding BiographyEditor.CancelBiographyCommand, Mode=OneWay}"
-                                        Content="{x:Static language:PlayerProfileResources.Profile_Button_CancelEditing}" />
+                                        Content="{x:Static language:CommonResources.Common_Button_Cancel}" />
                             </WrapPanel>
                         </StackPanel>
                         </StackPanel>
@@ -206,7 +206,7 @@
                             Command="{Binding ChangeOwnPasswordCommand, Mode=OneWay}"
                             Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
                                          Converter={StaticResource ProfileBooleanVisibilityConverter}}"
-                            Content="{x:Static language:CredentialResources.Credential_ChangeTitle}" />
+                            Content="{x:Static language:CredentialResources.Credential_Title_Change}" />
                     <Button Margin="0,0,0,16" HorizontalAlignment="Left"
                             Style="{StaticResource ProfileActionButtonStyle}"
                             Command="{Binding DeleteOwnAccountCommand, Mode=OneWay}"

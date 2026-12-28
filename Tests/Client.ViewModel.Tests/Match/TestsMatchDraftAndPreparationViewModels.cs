@@ -21,6 +21,7 @@ namespace Client.ViewModel.Tests.Match
         private const string ThirdPlayerName = "pilot_three";
         private const string SelectionFreeCycleKey = "MissionDraft_Label_SelectionFreeCycle";
         private const string ExpectedDraftErrorKey = "MissionDraft_Error_NotDraftTurn";
+        private const string SharedMatchUnavailableKey = "Common_Error_MatchUnavailable";
         private const string SelectSingleTrickWinnerKey = "MissionPreparation_Label_SelectSingleTrickWinner";
         private const string SelectFirstAndLastWinnerKey = "MissionPreparation_Label_SelectFirstAndLastWinner";
         private const string ExpectedPreparationErrorKey = "MissionPreparation_Error_CaptainRequired";
@@ -131,8 +132,10 @@ namespace Client.ViewModel.Tests.Match
             Assert.That(feedback == SelectionFreeCycleKey && !viewModel.HasPendingSubmission, Is.True);
         }
 
-        [Test]
-        public async Task ConfirmPendingObjectiveDraftAsync_RejectedDecision_ReturnsPrefixedErrorKeyAsync()
+        [TestCase(MissionObjectiveDraftRejectionReason.NotDraftTurn, ExpectedDraftErrorKey)]
+        [TestCase(MissionObjectiveDraftRejectionReason.MatchUnavailable, SharedMatchUnavailableKey)]
+        public async Task ConfirmPendingObjectiveDraftAsync_RejectedDecision_ReturnsErrorKeyAsync(
+            MissionObjectiveDraftRejectionReason failureReason, string expectedFeedbackKey)
         {
             Guid draftSubmissionId = _snapshot.MissionPreparation.AvailableObjectiveDraftSubmissionId.Value;
             _matchClient.ProcessObjectiveDraftActionAsync(Arg.Any<MissionObjectiveDraftSubmission>(), FirstUserId)
@@ -140,14 +143,14 @@ namespace Client.ViewModel.Tests.Match
                 {
                     ObjectiveDraftSubmissionId = draftSubmissionId,
                     IsAccepted = false,
-                    RejectionReason = MissionObjectiveDraftRejectionReason.NotDraftTurn
+                    RejectionReason = failureReason
                 }));
             MatchObjectiveDraftViewModel viewModel = CreateObjectiveDraftViewModel(false);
             viewModel.PassObjectiveDraftCommand.Execute(null);
 
             string feedback = await viewModel.ConfirmPendingObjectiveDraftAsync();
 
-            Assert.That(feedback == ExpectedDraftErrorKey && !viewModel.HasPendingSubmission, Is.True);
+            Assert.That(feedback == expectedFeedbackKey && !viewModel.HasPendingSubmission, Is.True);
         }
 
         [TestCase(MissionThirtyThreeNumber, SelectSingleTrickWinnerKey)]
@@ -212,8 +215,10 @@ namespace Client.ViewModel.Tests.Match
             Assert.That(feedback == null && !specialViewModel.HasPendingPreparation, Is.True);
         }
 
-        [Test]
-        public async Task RespondCapableCommand_RejectedByServer_ReturnsErrorKeyAndClearsPendingAsync()
+        [TestCase(MissionPreparationFailureReason.CaptainRequired, ExpectedPreparationErrorKey)]
+        [TestCase(MissionPreparationFailureReason.MatchUnavailable, SharedMatchUnavailableKey)]
+        public async Task RespondCapableCommand_RejectedByServer_ReturnsErrorKeyAndClearsPendingAsync(
+            MissionPreparationFailureReason failureReason, string expectedFeedbackKey)
         {
             _snapshot.MissionPreparation.Stage = MissionPreparationStage.BlindResponses;
             _snapshot.MissionPreparation.CanRespondToBlindObjectives = true;
@@ -222,7 +227,7 @@ namespace Client.ViewModel.Tests.Match
                     new MatchClientFailureDetail
                     {
                         FailureKind = MatchClientFailureKind.MissionPreparationRejected,
-                        PreparationFailureReason = MissionPreparationFailureReason.CaptainRequired
+                        PreparationFailureReason = failureReason
                     })));
             (MatchSpecialPreparationViewModel specialViewModel, MatchFinalPreparationViewModel _) =
                 CreatePreparationViewModels();
@@ -230,7 +235,7 @@ namespace Client.ViewModel.Tests.Match
 
             string feedback = await specialViewModel.ConfirmPendingPreparationAsync();
 
-            Assert.That(feedback == ExpectedPreparationErrorKey && !specialViewModel.HasPendingPreparation, Is.True);
+            Assert.That(feedback == expectedFeedbackKey && !specialViewModel.HasPendingPreparation, Is.True);
         }
 
         [Test]

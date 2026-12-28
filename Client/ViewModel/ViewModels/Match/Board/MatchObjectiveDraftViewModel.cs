@@ -7,6 +7,7 @@ using System.Windows.Input;
 using Model.GameServices;
 using Model.Services;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -141,7 +142,8 @@ namespace ViewModel.ViewModels
             string feedbackResourceKey = null;
             if (!decision.IsAccepted)
             {
-                feedbackResourceKey = MissionDraftErrorPrefix + decision.RejectionReason;
+                feedbackResourceKey = MatchFailureFeedback.CreateResourceKey(MissionDraftErrorPrefix,
+                    decision.RejectionReason.ToString());
             }
             else if (decision.HasCompletedSelectionFreeCycle &&
                 _lastSelectionFreeCycleSubmissionId != decision.ObjectiveDraftSubmissionId)

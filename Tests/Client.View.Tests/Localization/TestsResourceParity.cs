@@ -16,6 +16,8 @@ namespace Client.View.Tests.Localization
         private const string GameInformationKey = "FriendsBar_Label_GameInformation";
         private const string ConnectionLostKey = "Lobby_Error_ConnectionLost";
         private const string ConnectionLostReturnedToMenuKey = "Lobby_Error_ConnectionLostReturnedToMenu";
+        private const char KeySeparator = '_';
+        private const int KeySegmentCount = 3;
 
         [TestCase(SpanishCultureName)]
         [TestCase(EnglishCultureName)]
@@ -36,6 +38,17 @@ namespace Client.View.Tests.Localization
             Dictionary<string, string> neutralTexts = ReadTexts(CultureInfo.InvariantCulture);
 
             Assert.That(neutralTexts, Is.EquivalentTo(spanishTexts));
+        }
+
+        [Test]
+        public void ResourceKeys_NeutralCulture_FollowModuleCategoryDescriptorFormat()
+        {
+            Dictionary<string, string> neutralTexts = ReadTexts(CultureInfo.InvariantCulture);
+
+            IEnumerable<string> invalidKeys = neutralTexts.Keys.Where(
+                key => key.Split(KeySeparator).Length != KeySegmentCount);
+
+            Assert.That(invalidKeys, Is.Empty);
         }
 
         [TestCase(SpanishCultureName, "Misiones: 5 Jugadores 3/4")]

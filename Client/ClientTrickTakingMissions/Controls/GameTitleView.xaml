@@ -4,7 +4,7 @@
     xmlns:language="clr-namespace:View.Properties.Langs"
     x:Class="View.Controls.GameTitleView">
     <Viewbox Stretch="Uniform">
-        <Grid Width="640" Height="190" AutomationProperties.Name="{x:Static language:Resources.Common_GameTitle_Title}">
+        <Grid Width="640" Height="190" AutomationProperties.Name="{x:Static language:Resources.Common_Title_Game}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="95"/>
                 <RowDefinition Height="95"/>
@@ -12,24 +12,24 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock
                     Style="{StaticResource GameTitleTextStyle}"
-                    Text="{x:Static language:Resources.Common_GameTitle_FirstLinePrefix_Label}"/>
+                    Text="{x:Static language:Resources.Common_Label_GameTitleFirstLinePrefix}"/>
                 <ContentControl
                     Style="{StaticResource GameTitleCardLetterStyle}"
-                    Content="{x:Static language:Resources.Common_GameTitle_FirstLineCardLetter_Label}"/>
+                    Content="{x:Static language:Resources.Common_Label_GameTitleFirstLineCardLetter}"/>
                 <TextBlock
                     Style="{StaticResource GameTitleTextStyle}"
-                    Text="{x:Static language:Resources.Common_GameTitle_FirstLineSuffix_Label}"/>
+                    Text="{x:Static language:Resources.Common_Label_GameTitleFirstLineSuffix}"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock
                     Style="{StaticResource GameTitleTextStyle}"
-                    Text="{x:Static language:Resources.Common_GameTitle_SecondLinePrefix_Label}"/>
+                    Text="{x:Static language:Resources.Common_Label_GameTitleSecondLinePrefix}"/>
                 <ContentControl
                     Style="{StaticResource GameTitleCardLetterStyle}"
-                    Content="{x:Static language:Resources.Common_GameTitle_SecondLineCardLetter_Label}"/>
+                    Content="{x:Static language:Resources.Common_Label_GameTitleSecondLineCardLetter}"/>
                 <TextBlock
                     Style="{StaticResource GameTitleTextStyle}"
-                    Text="{x:Static language:Resources.Common_GameTitle_SecondLineSuffix_Label}"/>
+                    Text="{x:Static language:Resources.Common_Label_GameTitleSecondLineSuffix}"/>
             </StackPanel>
         </Grid>
     </Viewbox>

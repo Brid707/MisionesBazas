@@ -34,7 +34,7 @@
                             Margin="36,0,90,0"
                             Width="480">
                             <ContentControl
-                                Content="{x:Static language:Resources.Common_GameTitle_Title}"
+                                Content="{x:Static language:Resources.Common_Title_Game}"
                                 ContentTemplate="{StaticResource GameTitleTemplate}"
                                 Height="230"/>
                             <TextBlock
@@ -75,7 +75,7 @@
                             FontFamily="{x:Static styles:FontTypography.AuthenticationHeadingFontFamily}"
                             FontSize="{x:Static styles:FontTypography.AuthenticationHeadingFontSize}"/>
                         <TextBlock
-                            Text="{x:Static language:Resources.Register_Label_Email}"
+                            Text="{x:Static language:Resources.Common_Label_Email}"
                             Foreground="{StaticResource BrushGoldAccent}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
@@ -105,7 +105,7 @@
                             Padding="8"
                             Margin="0,0,0,12"/>
                         <TextBlock
-                            Text="{x:Static language:Resources.Register_Label_Password}"
+                            Text="{x:Static language:Resources.Common_Label_Password}"
                             Foreground="{StaticResource BrushGoldAccent}"
                             FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                             FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"

@@ -62,7 +62,7 @@
                                LineHeight="34" />
 
                     <Button x:Name="CloseButton"
-                            AutomationProperties.Name="{x:Static language:PlayerProfileResources.Profile_Button_ClosePublicProfile}"
+                            AutomationProperties.Name="{x:Static language:Resources.Common_Button_CloseText}"
                             Grid.Column="2"
                             Width="38" Height="38"
                             HorizontalAlignment="Right"

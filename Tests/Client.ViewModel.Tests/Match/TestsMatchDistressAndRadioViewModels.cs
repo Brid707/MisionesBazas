@@ -20,11 +20,12 @@ namespace Client.ViewModel.Tests.Match
         private const string FirstPlayerName = "pilot_one";
         private const string SecondPlayerName = "pilot_two";
         private const string ExpectedWaitingProgress = "1 / 3";
-        private const string WaitingUsageKey = "Match_Distress_WaitingUsage";
-        private const string DirectionRightKey = "Match_Distress_Direction_Right";
-        private const string DistressRejectedNoticeKey = "Match_Distress_RejectedNotice";
+        private const string WaitingUsageKey = "Distress_Status_WaitingUsage";
+        private const string DirectionRightKey = "Distress_Button_DirectionRight";
+        private const string DistressRejectedNoticeKey = "Distress_Message_RejectedNotice";
         private const string ExpectedDistressErrorKey = "Distress_Error_TrickAlreadyStarted";
         private const string ExpectedRadioErrorKey = "Radio_Error_SilencedByCaptain";
+        private const string SharedMatchUnavailableKey = "Common_Error_MatchUnavailable";
         private const string ExpectedRadioUnavailableErrorKey = "Radio_Error_OperationUnavailable";
 
         private const int FirstUserId = 101;
@@ -331,22 +332,24 @@ namespace Client.ViewModel.Tests.Match
             Assert.That(feedback == null && !viewModel.HasPendingRadio, Is.True);
         }
 
-        [Test]
-        public async Task ConfirmPendingRadioAsync_SilencedRejection_ReturnsErrorKeyAndClearsPendingAsync()
+        [TestCase(RadioCommunicationFailureReason.SilencedByCaptain, ExpectedRadioErrorKey)]
+        [TestCase(RadioCommunicationFailureReason.MatchUnavailable, SharedMatchUnavailableKey)]
+        public async Task ConfirmPendingRadioAsync_RejectedByServer_ReturnsErrorKeyAndClearsPendingAsync(
+            RadioCommunicationFailureReason failureReason, string expectedFeedbackKey)
         {
             _matchClient.SubmitRadioCommunicationAsync(Arg.Any<RadioCommunicationSubmission>(), FirstUserId)
                 .Returns(_ => Task.FromException<RadioCommunicationConfirmation>(new MatchClientException(
                     new MatchClientFailureDetail
                     {
                         FailureKind = MatchClientFailureKind.RadioCommunicationRejected,
-                        RadioFailureReason = RadioCommunicationFailureReason.SilencedByCaptain
+                        RadioFailureReason = failureReason
                     })));
             MatchRadioCommunicationViewModel viewModel = CreateRadioViewModel(() => { });
             await viewModel.ExecuteCardCommunicationFromHandAsync(DiamondFiveCardId);
 
             string feedback = await viewModel.ConfirmPendingRadioAsync();
 
-            Assert.That(feedback == ExpectedRadioErrorKey && !viewModel.HasPendingRadio, Is.True);
+            Assert.That(feedback == expectedFeedbackKey && !viewModel.HasPendingRadio, Is.True);
         }
 
         [Test]

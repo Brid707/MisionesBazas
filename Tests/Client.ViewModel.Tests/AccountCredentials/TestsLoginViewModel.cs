@@ -13,7 +13,7 @@ namespace Client.ViewModel.Tests
     [TestFixture]
     public sealed class TestsLoginViewModel
     {
-        private const string CredentialFeedbackPrefix = "Credential_";
+        private const string CredentialFeedbackPrefix = "Credential_Error_";
         private const string SampleEmail = "player@example.com";
         private const string SamplePassword = "fixture-password";
 

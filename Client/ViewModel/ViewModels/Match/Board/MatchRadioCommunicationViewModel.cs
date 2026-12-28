@@ -10,6 +10,7 @@ using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -260,7 +261,7 @@ namespace ViewModel.ViewModels
                     MatchClientFailureKind.RadioCommunicationRejected && ex.Detail.RadioFailureReason.HasValue)
                 {
                     RadioCommunicationFailureReason reason = ex.Detail.RadioFailureReason.Value;
-                    feedback = RadioErrorPrefix + reason;
+                    feedback = MatchFailureFeedback.CreateResourceKey(RadioErrorPrefix, reason.ToString());
                     if (reason != RadioCommunicationFailureReason.OperationUnavailable)
                     {
                         _pendingRadioSubmission = null;

@@ -113,7 +113,7 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 MessageBox.Show(message,
-                    View.Properties.Langs.Resources.MainWindow_Window_Title,
+                    View.Properties.Langs.Resources.Common_Title_Application,
                     MessageBoxButton.OK, MessageBoxImage.Information);
             });
         }
@@ -128,7 +128,7 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 MessageBox.Show(message,
-                    View.Properties.Langs.Resources.MainWindow_Window_Title,
+                    View.Properties.Langs.Resources.Common_Title_Application,
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             });
         }
@@ -143,7 +143,7 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 MessageBox.Show(message,
-                    View.Properties.Langs.Resources.MainWindow_Window_Title,
+                    View.Properties.Langs.Resources.Common_Title_Application,
                     MessageBoxButton.OK, MessageBoxImage.Error);
             });
         }
@@ -164,7 +164,7 @@ namespace View.Services
             {
                 isConfirmed = Application.Current.Dispatcher.Invoke(() =>
                     MessageBox.Show(message,
-                        View.Properties.Langs.Resources.MainWindow_Window_Title,
+                        View.Properties.Langs.Resources.Common_Title_Application,
                         MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
             }
 
