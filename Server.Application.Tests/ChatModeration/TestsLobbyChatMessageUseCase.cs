@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Application;
 using Application.Models;
@@ -18,6 +19,8 @@ namespace Server.Application.Tests.ChatModeration
         private const int AccountUserId = 31;
         private const int LengthOverflowDelta = 1;
         private const int OneHourOffset = 1;
+        private const int FirstDigestIndex = 0;
+        private const int SecondDigestIndex = 1;
         private const int OnePointBelowThreshold =
             ChatInfractionRules.ChatInfractionPointThreshold - ChatInfractionRules.ProfaneChatMessageInfractionPoints;
         private const int ExpectedRemainingAfterOneProfanity =
@@ -111,8 +114,8 @@ namespace Server.Application.Tests.ChatModeration
         [TestCase(NegativeUserId)]
         public void ProcessChatMessage_NonPositiveAccountUserId_ReturnsInvalidChatMessageReason(int invalidUserId)
         {
-            AuthenticatedChatMessageSubmission submission = CreateSubmission(CleanMessage,
-                accountUserId: invalidUserId);
+            AuthenticatedChatMessageSubmission submission = CreateSubmission(CleanMessage);
+            submission.AccountUserId = invalidUserId;
 
             LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(submission);
 
@@ -123,7 +126,8 @@ namespace Server.Application.Tests.ChatModeration
         [Test]
         public void ProcessChatMessage_EmptySubmissionGuid_ReturnsInvalidChatMessageReason()
         {
-            AuthenticatedChatMessageSubmission submission = CreateSubmission(CleanMessage, submissionId: Guid.Empty);
+            AuthenticatedChatMessageSubmission submission = CreateSubmission(CleanMessage);
+            submission.ChatMessageSubmissionId = Guid.Empty;
 
             LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(submission);
 
@@ -325,26 +329,14 @@ namespace Server.Application.Tests.ChatModeration
         [Test]
         public void ProcessChatMessage_NormalizedLobbyCodeVariants_ProduceIdenticalContentDigest()
         {
-            string firstDigest = null;
-            string secondDigest = null;
+            var digests = new List<string>();
             _transactionContext.When(context => context.FindPreviousSubmission(Arg.Any<ChatInfractionSubmission>()))
-                .Do(callInfo =>
-                {
-                    string digest = callInfo.Arg<ChatInfractionSubmission>().ChatMessageContentDigest;
-                    if (firstDigest == null)
-                    {
-                        firstDigest = digest;
-                    }
-                    else
-                    {
-                        secondDigest = digest;
-                    }
-                });
+                .Do(callInfo => digests.Add(callInfo.Arg<ChatInfractionSubmission>().ChatMessageContentDigest));
 
-            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage, lobbyCode: LobbyCode));
-            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage, lobbyCode: LowercasePaddedLobbyCode));
+            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage, LobbyCode));
+            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage, LowercasePaddedLobbyCode));
 
-            Assert.That(secondDigest, Is.EqualTo(firstDigest));
+            Assert.That(digests[SecondDigestIndex], Is.EqualTo(digests[FirstDigestIndex]));
         }
 
         [Test]
@@ -426,12 +418,12 @@ namespace Server.Application.Tests.ChatModeration
         }
 
         private static AuthenticatedChatMessageSubmission CreateSubmission(string messageText,
-            int accountUserId = AccountUserId, Guid? submissionId = null, string lobbyCode = LobbyCode)
+            string lobbyCode = LobbyCode)
         {
             return new AuthenticatedChatMessageSubmission
             {
-                AccountUserId = accountUserId,
-                ChatMessageSubmissionId = submissionId ?? SubmissionId,
+                AccountUserId = AccountUserId,
+                ChatMessageSubmissionId = SubmissionId,
                 LobbyCode = lobbyCode,
                 OriginalChatMessageText = messageText
             };

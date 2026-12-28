@@ -208,7 +208,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         {
             ConfigureTargetAccount(ReceiverUserId, TargetUsername);
             _friendshipRepository.GetFriendshipAsync(SenderUserId, ReceiverUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, true, PendingFriendshipStatus));
+                .Returns(CreateRecord(true, PendingFriendshipStatus));
 
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(SenderUserId,
                 TargetUsername);
@@ -232,7 +232,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         public async Task AcceptFriendRequestAsync_PendingRequestFromLowUser_ReturnsSuccessAsync()
         {
             _friendshipRepository.GetFriendshipAsync(ReceiverUserId, SenderUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, true, PendingFriendshipStatus));
+                .Returns(CreateRecord(true, PendingFriendshipStatus));
 
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
@@ -245,7 +245,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         {
             byte updatedStatus = ZeroUserId;
             _friendshipRepository.GetFriendshipAsync(SenderUserId, ReceiverUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, false, PendingFriendshipStatus));
+                .Returns(CreateRecord(false, PendingFriendshipStatus));
             _friendshipRepository.When(repository => repository.UpdateFriendshipStatusAsync(SenderUserId,
                 ReceiverUserId, Arg.Any<byte>())).Do(callInfo => updatedStatus = callInfo.Arg<byte>());
 
@@ -272,7 +272,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         public async Task AcceptFriendRequestAsync_SenderAttemptsToAcceptOwnRequest_ReturnsInvalidStateErrorCodeAsync()
         {
             _friendshipRepository.GetFriendshipAsync(SenderUserId, ReceiverUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, true, PendingFriendshipStatus));
+                .Returns(CreateRecord(true, PendingFriendshipStatus));
 
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(SenderUserId,
                 ReceiverUserId);
@@ -284,7 +284,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         public async Task AcceptFriendRequestAsync_AlreadyAcceptedRecord_ReturnsInvalidStateErrorCodeAsync()
         {
             _friendshipRepository.GetFriendshipAsync(ReceiverUserId, SenderUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, true, AcceptedFriendshipStatus));
+                .Returns(CreateRecord(true, AcceptedFriendshipStatus));
 
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
@@ -308,7 +308,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         public async Task RejectFriendRequestAsync_PendingRequestForReceiver_ReturnsSuccessAsync()
         {
             _friendshipRepository.GetFriendshipAsync(ReceiverUserId, SenderUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, true, PendingFriendshipStatus));
+                .Returns(CreateRecord(true, PendingFriendshipStatus));
 
             FriendshipActionOutcome outcome = await _friendshipUseCase.RejectFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
@@ -354,7 +354,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         {
             bool hasDeletedRequest = false;
             _friendshipRepository.GetFriendshipAsync(ReceiverUserId, SenderUserId)
-                .Returns(CreateRecord(SenderUserId, ReceiverUserId, true, PendingFriendshipStatus));
+                .Returns(CreateRecord(true, PendingFriendshipStatus));
             _friendshipRepository.When(repository => repository.DeleteFriendshipAsync(ReceiverUserId, SenderUserId))
                 .Do(_ => hasDeletedRequest = true);
 
@@ -588,13 +588,12 @@ namespace Server.Application.Tests.UseCases.Friendship
             });
         }
 
-        private static FriendshipRecordData CreateRecord(int lowUserId, int highUserId, bool isRequestedByLow,
-            byte status)
+        private static FriendshipRecordData CreateRecord(bool isRequestedByLow, byte status)
         {
             return new FriendshipRecordData
             {
-                IdUserLow = lowUserId,
-                IdUserHigh = highUserId,
+                IdUserLow = SenderUserId,
+                IdUserHigh = ReceiverUserId,
                 IsRequestedByLow = isRequestedByLow,
                 Status = status
             };

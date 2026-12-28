@@ -15,35 +15,59 @@ namespace Server.Application.Tests
     public sealed class TestsMatchUseCase
     {
         private const string TestLobbyCode = "TEST1";
+        private const int ThreePlayers = 3;
+        private const int FourPlayers = 4;
+        private const int TotalDeckCards = 40;
+        private const int FirstSeatIndex = 0;
+        private const int FirstCardIndex = 0;
+        private const int SecondCardIndex = 1;
+        private const int SecondArgIndex = 1;
+        private const int TamperedSentinelId = -999;
+        private const int UnknownUserId = 9999;
+        private const int InvalidCardId = -1;
+        private const int FirstUserId = 101;
+        private const int DefaultTargetMissions = 5;
+        private const int DeterministicSeed = 173;
+        private const int ExpectedSingleDealCount = 1;
+        private const int SingleStepDelta = 1;
+        private const int SinglePlayedCardCount = 1;
+
         private MatchUseCase _matchUseCase;
         private MatchState _matchState;
         private IMissionDeckDealer _deckDealer;
         private MatchStartContext _startContext;
         private ObjectiveDraftDecision _draftDecision;
-        [TestCase(3)]
-        [TestCase(4)]
-        public void GetPlayerMatch_AllParticipants_IncludesFortyDistinctCardsAcrossHands(int participantCount)
+
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
+        public void GetPlayerMatch_AllParticipants_DealsFullDeckAcrossHands(int participantCount)
         {
             StartTestMatch(participantCount);
 
-            PlayerMatchSnapshot[] snapshots = _startContext.ParticipantUserIds.Select(id => _matchUseCase
-                .GetPlayerMatch(TestLobbyCode, id)).ToArray();
+            int[] dealtCardIds = GetAllHandCardIds();
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(snapshots.SelectMany(snapshot => snapshot.OwnHandCardIds).Distinct().Count(), Is.EqualTo(40));
-                Assert.That(snapshots.SelectMany(snapshot => snapshot.OwnHandCardIds).Count(), Is.EqualTo(40));
-            });
+            Assert.That(dealtCardIds.Length, Is.EqualTo(TotalDeckCards));
         }
 
-        [TestCase(3, 0)]
-        [TestCase(3, 1)]
-        [TestCase(3, 2)]
-        [TestCase(4, 0)]
-        [TestCase(4, 1)]
-        [TestCase(4, 2)]
-        [TestCase(4, 3)]
-        public void GetPlayerMatch_ValidParticipant_ExposesOwnHandAndOpponentsCounts(int participantCount,
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
+        public void GetPlayerMatch_AllParticipants_DealsDistinctCardsAcrossHands(int participantCount)
+        {
+            StartTestMatch(participantCount);
+
+            int[] dealtCardIds = GetAllHandCardIds();
+
+            Assert.That(dealtCardIds, Is.Unique);
+        }
+
+        [TestCase(ThreePlayers, 0)]
+        [TestCase(ThreePlayers, 1)]
+        [TestCase(ThreePlayers, 2)]
+        [TestCase(FourPlayers, 0)]
+        [TestCase(FourPlayers, 1)]
+        [TestCase(FourPlayers, 2)]
+        [TestCase(FourPlayers, 3)]
+        public void GetPlayerMatch_ValidParticipant_ExposesOwnHand(int participantCount,
             int participantSeat)
         {
             StartTestMatch(participantCount);
@@ -51,72 +75,104 @@ namespace Server.Application.Tests
 
             PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(snapshot.OwnHandCardIds,
-                    Is.EquivalentTo(_matchState.PlayerHandCardIdsBySeat[participantSeat]));
-                Assert.That(snapshot.RemainingHandCardCounts,
-                    Is.EqualTo(_matchState.PlayerHandCardIdsBySeat.Select(hand => hand.Count)));
-            });
+            Assert.That(snapshot.OwnHandCardIds, Is.EquivalentTo(_matchState.PlayerHandCardIdsBySeat[participantSeat]));
         }
 
-        [TestCase(3)]
-        [TestCase(4)]
-        public void GetPlayerMatch_ModifiedSnapshot_DoesNotMutateAuthoritativeMatchState(int participantCount)
+        [TestCase(ThreePlayers, 0)]
+        [TestCase(ThreePlayers, 1)]
+        [TestCase(ThreePlayers, 2)]
+        [TestCase(FourPlayers, 0)]
+        [TestCase(FourPlayers, 1)]
+        [TestCase(FourPlayers, 2)]
+        [TestCase(FourPlayers, 3)]
+        public void GetPlayerMatch_ValidParticipant_ExposesRemainingHandCounts(int participantCount,
+            int participantSeat)
         {
             StartTestMatch(participantCount);
-            int participantId = _startContext.ParticipantUserIds[0];
+            int participantId = _startContext.ParticipantUserIds[participantSeat];
+
             PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
 
-            snapshot.OwnHandCardIds[0] = -999;
-            snapshot.ParticipantUserIds[0] = -999;
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, participantId).OwnHandCardIds,
-                    Does.Not.Contain(-999));
-                Assert.That(_matchState.ParticipantUserIds, Does.Not.Contain(-999));
-            });
+            Assert.That(snapshot.RemainingHandCardCounts,
+                Is.EqualTo(_matchState.PlayerHandCardIdsBySeat.Select(hand => hand.Count)));
         }
 
-        [TestCase(3)]
-        [TestCase(4)]
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
+        public void GetPlayerMatch_ModifiedSnapshotHand_DoesNotMutateAuthoritativeHand(int participantCount)
+        {
+            StartTestMatch(participantCount);
+            int participantId = _startContext.ParticipantUserIds[FirstSeatIndex];
+            PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
+
+            snapshot.OwnHandCardIds[FirstCardIndex] = TamperedSentinelId;
+
+            Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, participantId).OwnHandCardIds,
+                Does.Not.Contain(TamperedSentinelId));
+        }
+
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
+        public void GetPlayerMatch_ModifiedSnapshotParticipants_DoesNotMutateMatchParticipants(int participantCount)
+        {
+            StartTestMatch(participantCount);
+            int participantId = _startContext.ParticipantUserIds[FirstSeatIndex];
+            PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, participantId);
+
+            snapshot.ParticipantUserIds[FirstSeatIndex] = TamperedSentinelId;
+
+            Assert.That(_matchState.ParticipantUserIds, Does.Not.Contain(TamperedSentinelId));
+        }
+
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
         public void GetPlayerMatch_UnknownParticipant_ReturnsNoSnapshot(int participantCount)
         {
             StartTestMatch(participantCount);
 
-            PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, 9999);
+            PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, UnknownUserId);
 
             Assert.That(snapshot, Is.Null);
         }
 
-        [TestCase(3)]
-        [TestCase(4)]
-        public void StartMatch_RepeatedRequest_PreservesIdentityWithoutRedeal(int participantCount)
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
+        public void StartMatch_RepeatedRequest_PreservesMatchIdentity(int participantCount)
         {
             StartTestMatch(participantCount);
             Guid originalMatchId = _matchState.MatchId;
 
             Guid repeatedMatchId = _matchUseCase.StartMatch(_startContext);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(repeatedMatchId, Is.EqualTo(originalMatchId));
-                Assert.That(_deckDealer.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                    == nameof(IMissionDeckDealer.CreateMissionDeal)), Is.EqualTo(1));
-            });
+            Assert.That(repeatedMatchId, Is.EqualTo(originalMatchId));
+        }
+
+        [TestCase(ThreePlayers)]
+        [TestCase(FourPlayers)]
+        public void StartMatch_RepeatedRequest_DoesNotRedeal(int participantCount)
+        {
+            StartTestMatch(participantCount);
+
+            _matchUseCase.StartMatch(_startContext);
+
+            Assert.That(_deckDealer.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                == nameof(IMissionDeckDealer.CreateMissionDeal)), Is.EqualTo(ExpectedSingleDealCount));
         }
 
         [Test]
-        public void ProcessObjectiveDraftAction_InitialObjective_AcceptsAndStartsPlayingPhase()
+        public void ProcessObjectiveDraftAction_InitialObjective_AcceptsSelection()
         {
             PrepareFirstTurn();
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(_draftDecision.IsAccepted, Is.True);
-                Assert.That(_matchState.MissionAttempt.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
-            });
+            Assert.That(_draftDecision.IsAccepted, Is.True);
+        }
+
+        [Test]
+        public void ProcessObjectiveDraftAction_InitialObjective_StartsPlayingPhase()
+        {
+            PrepareFirstTurn();
+
+            Assert.That(_matchState.MissionAttempt.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
         }
 
         [Test]
@@ -131,22 +187,56 @@ namespace Server.Application.Tests
         }
 
         [Test]
-        public void PlayCard_RepeatedSubmission_IsIdempotentAcrossStateAndHand()
+        public void PlayCard_RepeatedSubmission_IsAccepted()
         {
             CommittedPlayScenario scenario = CreateCommittedPlay();
 
             CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(repeatedDecision.IsAccepted, Is.True);
-                Assert.That(repeatedDecision.CommittedMatchStateVersion,
-                    Is.EqualTo(scenario.FirstDecision.CommittedMatchStateVersion));
-                Assert.That(_matchState.MatchStateVersion, Is.EqualTo(scenario.Snapshot.MatchStateVersion + 1));
-                Assert.That(_matchState.CurrentTrickCardPlays.Count, Is.EqualTo(1));
-                Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, scenario.PlayerId).OwnHandCardIds.Length,
-                    Is.EqualTo(scenario.Snapshot.OwnHandCardIds.Length - 1));
-            });
+            Assert.That(repeatedDecision.IsAccepted, Is.True);
+        }
+
+        [Test]
+        public void PlayCard_RepeatedSubmission_ReturnsOriginalCommittedVersion()
+        {
+            CommittedPlayScenario scenario = CreateCommittedPlay();
+
+            CardPlayDecision repeatedDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
+
+            Assert.That(repeatedDecision.CommittedMatchStateVersion,
+                Is.EqualTo(scenario.FirstDecision.CommittedMatchStateVersion));
+        }
+
+        [Test]
+        public void PlayCard_RepeatedSubmission_AdvancesStateVersionOnce()
+        {
+            CommittedPlayScenario scenario = CreateCommittedPlay();
+
+            _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
+
+            Assert.That(_matchState.MatchStateVersion,
+                Is.EqualTo(scenario.Snapshot.MatchStateVersion + SingleStepDelta));
+        }
+
+        [Test]
+        public void PlayCard_RepeatedSubmission_KeepsSingleCardOnTable()
+        {
+            CommittedPlayScenario scenario = CreateCommittedPlay();
+
+            _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
+
+            Assert.That(_matchState.CurrentTrickCardPlays.Count, Is.EqualTo(SinglePlayedCardCount));
+        }
+
+        [Test]
+        public void PlayCard_RepeatedSubmission_RemovesSingleCardFromHand()
+        {
+            CommittedPlayScenario scenario = CreateCommittedPlay();
+
+            _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
+
+            Assert.That(_matchUseCase.GetPlayerMatch(TestLobbyCode, scenario.PlayerId).OwnHandCardIds.Length,
+                Is.EqualTo(scenario.Snapshot.OwnHandCardIds.Length - SingleStepDelta));
         }
 
         [Test]
@@ -154,7 +244,7 @@ namespace Server.Application.Tests
         {
             CommittedPlayScenario scenario = CreateCommittedPlay();
             _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
-            scenario.Submission.CardId = scenario.Snapshot.OwnHandCardIds[1];
+            scenario.Submission.CardId = scenario.Snapshot.OwnHandCardIds[SecondCardIndex];
 
             CardPlayDecision alteredDecision = _matchUseCase.PlayCard(scenario.Submission, scenario.PlayerId);
 
@@ -162,33 +252,52 @@ namespace Server.Application.Tests
         }
 
         [Test]
-        public void PlayCard_ForgedCard_RejectsWithoutMutatingStateOrTable()
+        public void PlayCard_ForgedCard_RejectsCardNotInHand()
         {
             PlayerMatchSnapshot snapshot = PrepareFirstTurn();
             CardPlaySubmission submission = CreateSubmission(snapshot);
-            submission.CardId = -1;
+            submission.CardId = InvalidCardId;
 
             CardPlayDecision decision = _matchUseCase.PlayCard(submission, snapshot.CurrentTurnPlayerUserId);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(decision.RejectionReason, Is.EqualTo(MatchRejectionReason.CardNotInHand));
-                Assert.That(_matchState.MatchStateVersion, Is.EqualTo(snapshot.MatchStateVersion));
-                Assert.That(_matchState.CurrentTrickCardPlays, Is.Empty);
-            });
+            Assert.That(decision.RejectionReason, Is.EqualTo(MatchRejectionReason.CardNotInHand));
+        }
+
+        [Test]
+        public void PlayCard_ForgedCard_PreservesStateVersion()
+        {
+            PlayerMatchSnapshot snapshot = PrepareFirstTurn();
+            CardPlaySubmission submission = CreateSubmission(snapshot);
+            submission.CardId = InvalidCardId;
+
+            _matchUseCase.PlayCard(submission, snapshot.CurrentTurnPlayerUserId);
+
+            Assert.That(_matchState.MatchStateVersion, Is.EqualTo(snapshot.MatchStateVersion));
+        }
+
+        [Test]
+        public void PlayCard_ForgedCard_LeavesTableEmpty()
+        {
+            PlayerMatchSnapshot snapshot = PrepareFirstTurn();
+            CardPlaySubmission submission = CreateSubmission(snapshot);
+            submission.CardId = InvalidCardId;
+
+            _matchUseCase.PlayCard(submission, snapshot.CurrentTurnPlayerUserId);
+
+            Assert.That(_matchState.CurrentTrickCardPlays, Is.Empty);
         }
 
         private void StartTestMatch(int participantCount)
         {
             _matchState = null;
             IMatchStateStore stateStore = Substitute.For<IMatchStateStore>();
-            stateStore.GetOrCreateMatch(TestLobbyCode,
-                Arg.Any<Func<MatchState>>()).Returns(call => _matchState ?? (_matchState = call
-                .ArgAt<Func<MatchState>>(1)()));
+            stateStore.GetOrCreateMatch(TestLobbyCode, Arg.Any<Func<MatchState>>())
+                .Returns(call => _matchState ?? (_matchState = call.ArgAt<Func<MatchState>>(SecondArgIndex)()));
             stateStore.FindMatch(TestLobbyCode).Returns(_ => _matchState);
             _deckDealer = Substitute.For<IMissionDeckDealer>();
             _deckDealer.CreateMissionObjectives(Arg.Any<MissionDefinition>()).Returns(call
-                => MissionObjectiveDealRuleSet.DrawObjectives(call.Arg<MissionDefinition>(), new Random(173)));
+                => MissionObjectiveDealRuleSet.DrawObjectives(call.Arg<MissionDefinition>(),
+                    new Random(DeterministicSeed)));
             _deckDealer.CreateMissionDeal(participantCount).Returns(_ => DeckDealRuleSet.DealCards(DeckRuleSet
                 .CreateStandardDeck(), participantCount));
             _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencyContext
@@ -198,19 +307,24 @@ namespace Server.Application.Tests
                 Logger = NullLoggerService.Instance
             });
             _startContext = new MatchStartContext
-
             {
                 LobbyCode = TestLobbyCode,
                 LobbyInstanceId = Guid.NewGuid(),
-                TargetMissionCount = 5,
-                ParticipantUserIds = Enumerable.Range(101, participantCount).ToArray()
+                TargetMissionCount = DefaultTargetMissions,
+                ParticipantUserIds = Enumerable.Range(FirstUserId, participantCount).ToArray()
             };
             _matchUseCase.StartMatch(_startContext);
         }
 
+        private int[] GetAllHandCardIds()
+        {
+            return _startContext.ParticipantUserIds
+                .SelectMany(id => _matchUseCase.GetPlayerMatch(TestLobbyCode, id).OwnHandCardIds).ToArray();
+        }
+
         private PlayerMatchSnapshot PrepareFirstTurn()
         {
-            StartTestMatch(3);
+            StartTestMatch(ThreePlayers);
             int draftingPlayerId = _matchState.ParticipantUserIds[_matchState.MissionCaptainSeat];
             PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, draftingPlayerId);
             _draftDecision = _matchUseCase.ProcessObjectiveDraftAction(new ObjectiveDraftSubmission
@@ -230,14 +344,13 @@ namespace Server.Application.Tests
         private static CardPlaySubmission CreateSubmission(PlayerMatchSnapshot snapshot)
         {
             return new CardPlaySubmission
-
             {
                 LobbyCode = TestLobbyCode,
                 MatchId = snapshot.MatchId,
                 MissionAttemptId = snapshot.MissionPreparation.MissionAttemptId,
                 CardPlaySubmissionId = Guid.NewGuid(),
                 ExpectedMatchStateVersion = snapshot.MatchStateVersion,
-                CardId = snapshot.OwnHandCardIds[0]
+                CardId = snapshot.OwnHandCardIds[FirstCardIndex]
             };
         }
 
@@ -248,7 +361,6 @@ namespace Server.Application.Tests
             int playerId = snapshot.CurrentTurnPlayerUserId;
             CardPlayDecision firstDecision = _matchUseCase.PlayCard(submission, playerId);
             return new CommittedPlayScenario
-
             {
                 Snapshot = snapshot,
                 Submission = submission,

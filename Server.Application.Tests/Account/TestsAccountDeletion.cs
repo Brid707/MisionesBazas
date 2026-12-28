@@ -16,6 +16,13 @@ namespace Server.Application.Tests
     {
         private const int AccountUserId = 7;
         private const int OtherAccountUserId = 9;
+        private const int UnauthenticatedUserId = 0;
+        private const int ResetAuthorizationLifetimeMinutes = 5;
+        private const int ChallengeLifetimeMinutes = 10;
+        private const int DefaultTargetMissionCount = 1;
+        private const int ExpectedSingleCallCount = 1;
+        private const byte ActiveAccountStatus = 1;
+        private const string ResetAuthorizationToken = "fixture-reset";
         private static readonly string PasswordHash = new string('A', 64);
         private AccountDeletionDependencyContext _dependencies;
         private AccountDeletionUseCase _useCase;
@@ -43,10 +50,7 @@ namespace Server.Application.Tests
             _dependencies.AccountAccess.IsAccountOperationAllowed(AccountUserId, _request.AccountSessionToken)
                 .Returns(true);
             _dependencies.Repository.AnonymizeAccount(AccountUserId, PasswordHash).Returns(
-                AccountAnonymizationOutcome.CreateDeleted(Guid.Empty, new[]
-            {
-                OtherAccountUserId
-            }));
+                AccountAnonymizationOutcome.CreateDeleted(Guid.Empty, new[] { OtherAccountUserId }));
             _useCase = new AccountDeletionUseCase(_dependencies, Substitute.For<ILoggerService>());
         }
 
@@ -75,7 +79,8 @@ namespace Server.Application.Tests
         [Test]
         public void DeleteOwnAccount_GuestSession_RejectsWithoutPersistence()
         {
-            _dependencies.AccountAccess.ResolveAllowedAccountUserId(_request.AccountSessionToken).Returns(0);
+            _dependencies.AccountAccess.ResolveAllowedAccountUserId(_request.AccountSessionToken)
+                .Returns(UnauthenticatedUserId);
 
             _useCase.DeleteOwnAccount(_request);
 
@@ -115,35 +120,54 @@ namespace Server.Application.Tests
         }
 
         [Test]
-        public void DeleteOwnAccount_CommittedDeletion_CleansUpSessionsChallengesTokensAndPublishes()
+        public void DeleteOwnAccount_CommittedDeletion_RevokesAccountSessionsOnce()
+        {
+            _useCase.DeleteOwnAccount(_request);
+
+            Assert.That(_dependencies.AccountAccess.ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(IAccountAccessPolicy.RevokeAccountSessions) &&
+                (int)call.GetArguments()[0] == AccountUserId), Is.EqualTo(ExpectedSingleCallCount));
+        }
+
+        [Test]
+        public void DeleteOwnAccount_CommittedDeletion_ConsumesOwnChallenge()
         {
             AccountEmailChallengeState ownChallenge = AddChallenge(AccountUserId);
-            AccountEmailChallengeState otherChallenge = AddChallenge(OtherAccountUserId);
-            _dependencies.Challenges.ExecuteUnderStateLock(() =>
-                _dependencies.Challenges.AddResetAuthorization("fixture-reset",
-                    new AccountPasswordResetAuthorizationState
-                {
-                    AccountUserId = AccountUserId,
-                    ExpiresAtUtc = DateTime.UtcNow.AddMinutes(5)
-                }));
-            int[] expectedAffectedAccounts =
-            {
-                OtherAccountUserId
-            };
 
             _useCase.DeleteOwnAccount(_request);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(_dependencies.AccountAccess.ReceivedCalls().Count(call =>
-                    call.GetMethodInfo().Name == nameof(IAccountAccessPolicy.RevokeAccountSessions) &&
-                    (int)call.GetArguments()[0] == AccountUserId), Is.EqualTo(1));
-                Assert.That(ownChallenge.IsConsumed, Is.True);
-                Assert.That(otherChallenge.IsConsumed, Is.False);
-                Assert.That(_dependencies.Challenges.FindResetAuthorization("fixture-reset"), Is.Null);
-                Assert.That(_dependencies.Publisher.ReceivedCalls().Single().GetArguments()[1],
-                    Is.EqualTo(expectedAffectedAccounts));
-            });
+            Assert.That(ownChallenge.IsConsumed, Is.True);
+        }
+
+        [Test]
+        public void DeleteOwnAccount_CommittedDeletion_PreservesOtherAccountChallenge()
+        {
+            AccountEmailChallengeState otherChallenge = AddChallenge(OtherAccountUserId);
+
+            _useCase.DeleteOwnAccount(_request);
+
+            Assert.That(otherChallenge.IsConsumed, Is.False);
+        }
+
+        [Test]
+        public void DeleteOwnAccount_CommittedDeletion_RemovesResetAuthorization()
+        {
+            AddResetAuthorization();
+
+            _useCase.DeleteOwnAccount(_request);
+
+            Assert.That(_dependencies.Challenges.FindResetAuthorization(ResetAuthorizationToken), Is.Null);
+        }
+
+        [Test]
+        public void DeleteOwnAccount_CommittedDeletion_PublishesAffectedAccounts()
+        {
+            int[] expectedAffectedAccounts = { OtherAccountUserId };
+
+            _useCase.DeleteOwnAccount(_request);
+
+            Assert.That(_dependencies.Publisher.ReceivedCalls().Single().GetArguments()[1],
+                Is.EqualTo(expectedAffectedAccounts));
         }
 
         [TestCase(false, AccountDeletionStatus.Unavailable)]
@@ -195,7 +219,7 @@ namespace Server.Application.Tests
             {
                 IdUser = AccountUserId,
                 Username = "FixtureOwner",
-                Status = 1
+                Status = ActiveAccountStatus
             });
             ILobbyCodeGenerator codes = Substitute.For<ILobbyCodeGenerator>();
             codes.GenerateCode().Returns("ABCDE");
@@ -209,7 +233,7 @@ namespace Server.Application.Tests
             lobby.CreateLobby(AccountUserId, new LobbyConfiguration
             {
                 PlayerLimit = participantLimit,
-                TargetMissionCount = 1,
+                TargetMissionCount = DefaultTargetMissionCount,
                 IsPrivate = true
             });
             _dependencies.Participation = lobby;
@@ -315,13 +339,24 @@ namespace Server.Application.Tests
             Assert.That(session, Is.Null);
         }
 
+        private void AddResetAuthorization()
+        {
+            var authorization = new AccountPasswordResetAuthorizationState
+            {
+                AccountUserId = AccountUserId,
+                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(ResetAuthorizationLifetimeMinutes)
+            };
+            _dependencies.Challenges.ExecuteUnderStateLock(() =>
+                _dependencies.Challenges.AddResetAuthorization(ResetAuthorizationToken, authorization));
+        }
+
         private AccountEmailChallengeState AddChallenge(int accountUserId)
         {
             var challenge = new AccountEmailChallengeState
             {
                 ChallengeId = Guid.NewGuid(),
                 AccountUserId = accountUserId,
-                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(10)
+                ExpiresAtUtc = DateTime.UtcNow.AddMinutes(ChallengeLifetimeMinutes)
             };
             _dependencies.Challenges.ExecuteUnderStateLock(() => _dependencies.Challenges.AddChallenge(challenge));
             return challenge;

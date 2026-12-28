@@ -108,28 +108,93 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
-        public void LeaveMatch_ThreePlayerActiveMatch_ReturnsToLobbyAndRemovesMatch()
+        public void LeaveMatch_ThreePlayerActiveMatch_ReturnsProcessedOutcome()
         {
             StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId });
 
             MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
 
-            Assert.That(outcome.IsProcessed &&
-                outcome.ResolutionStatus == MatchDepartureResolutionStatus.ReturnedToLobby &&
-                outcome.ShouldRemoveMatch && _hasRemovedMatch, Is.True);
+            Assert.That(outcome.IsProcessed, Is.True);
         }
 
         [Test]
-        public void LeaveMatch_FourPlayerActiveMatch_StartsVotingAndPausesByDisconnection()
+        public void LeaveMatch_ThreePlayerActiveMatch_ReturnsToLobby()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId });
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(outcome.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.ReturnedToLobby));
+        }
+
+        [Test]
+        public void LeaveMatch_ThreePlayerActiveMatch_RequestsMatchRemoval()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId });
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(outcome.ShouldRemoveMatch, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_ThreePlayerActiveMatch_RemovesStoredMatch()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId });
+
+            _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(_hasRemovedMatch, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_FourPlayerActiveMatch_ReturnsProcessedOutcome()
         {
             StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
 
             MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
 
-            Assert.That(outcome.IsProcessed &&
-                outcome.ResolutionStatus == MatchDepartureResolutionStatus.VotingResolution &&
-                !outcome.ShouldRemoveMatch && _matchState.DepartureState.IsVotingActive &&
-                _matchState.MissionAttempt.Phase == MissionAttemptPhase.PausedByDisconnection, Is.True);
+            Assert.That(outcome.IsProcessed, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_FourPlayerActiveMatch_ReturnsVotingResolution()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
+
+            Assert.That(outcome.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.VotingResolution));
+        }
+
+        [Test]
+        public void LeaveMatch_FourPlayerActiveMatch_DoesNotRequestMatchRemoval()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
+
+            Assert.That(outcome.ShouldRemoveMatch, Is.False);
+        }
+
+        [Test]
+        public void LeaveMatch_FourPlayerActiveMatch_ActivatesVoting()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
+
+            _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
+
+            Assert.That(_matchState.DepartureState.IsVotingActive, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_FourPlayerActiveMatch_PausesByDisconnection()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
+
+            _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
+
+            Assert.That(_matchState.MissionAttempt.Phase, Is.EqualTo(MissionAttemptPhase.PausedByDisconnection));
         }
 
         [Test]
@@ -144,16 +209,43 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
-        public void LeaveMatch_SecondPlayerLeavesFourPlayerMatch_ReturnsToLobbyAndRemovesMatch()
+        public void LeaveMatch_SecondPlayerLeavesFourPlayerMatch_ReturnsProcessedOutcome()
         {
-            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
-            _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
+            StartVotingMatch();
 
             MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
 
-            Assert.That(outcome.IsProcessed &&
-                outcome.ResolutionStatus == MatchDepartureResolutionStatus.ReturnedToLobby &&
-                outcome.ShouldRemoveMatch && _hasRemovedMatch, Is.True);
+            Assert.That(outcome.IsProcessed, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_SecondPlayerLeavesFourPlayerMatch_ReturnsToLobby()
+        {
+            StartVotingMatch();
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(outcome.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.ReturnedToLobby));
+        }
+
+        [Test]
+        public void LeaveMatch_SecondPlayerLeavesFourPlayerMatch_RequestsMatchRemoval()
+        {
+            StartVotingMatch();
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(outcome.ShouldRemoveMatch, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_SecondPlayerLeavesFourPlayerMatch_RemovesStoredMatch()
+        {
+            StartVotingMatch();
+
+            _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(_hasRemovedMatch, Is.True);
         }
 
         [Test]
@@ -177,41 +269,91 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
-        public void LeaveMatch_TerminatedCampaignCompletedWithRemainingPlayers_DoesNotRemoveMatch()
+        public void LeaveMatch_TerminatedCampaignWithRemainingPlayers_ReturnsProcessedOutcome()
         {
-            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId },
-                targetMissionCount: MissionCatalog.MinimumMissionNumber);
-            _matchState.CommitMissionAttemptUpdate(_matchState.MissionAttempt with
-            {
-                Phase = MissionAttemptPhase.Finished,
-                Status = MissionAttemptStatus.Succeeded
-            });
+            StartCompletedCampaign();
 
             MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
 
-            Assert.That(outcome.IsProcessed &&
-                outcome.ResolutionStatus == MatchDepartureResolutionStatus.TerminatedMatchExit &&
-                !outcome.ShouldRemoveMatch && !_hasRemovedMatch, Is.True);
+            Assert.That(outcome.IsProcessed, Is.True);
         }
 
         [Test]
-        public void LeaveMatch_TerminatedCampaignCompletedLastPlayer_RemovesMatch()
+        public void LeaveMatch_TerminatedCampaignWithRemainingPlayers_ReturnsTerminatedMatchExit()
         {
-            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId },
-                targetMissionCount: MissionCatalog.MinimumMissionNumber);
-            _matchState.CommitMissionAttemptUpdate(_matchState.MissionAttempt with
-            {
-                Phase = MissionAttemptPhase.Finished,
-                Status = MissionAttemptStatus.Succeeded
-            });
+            StartCompletedCampaign();
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
+
+            Assert.That(outcome.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.TerminatedMatchExit));
+        }
+
+        [Test]
+        public void LeaveMatch_TerminatedCampaignWithRemainingPlayers_DoesNotRequestMatchRemoval()
+        {
+            StartCompletedCampaign();
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
+
+            Assert.That(outcome.ShouldRemoveMatch, Is.False);
+        }
+
+        [Test]
+        public void LeaveMatch_TerminatedCampaignWithRemainingPlayers_KeepsStoredMatch()
+        {
+            StartCompletedCampaign();
+
+            _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
+
+            Assert.That(_hasRemovedMatch, Is.False);
+        }
+
+        [Test]
+        public void LeaveMatch_TerminatedCampaignLastPlayer_ReturnsProcessedOutcome()
+        {
+            StartCompletedCampaign();
             _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
             _matchUseCase.LeaveMatch(LobbyCode, SecondUserId);
 
             MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
 
-            Assert.That(outcome.IsProcessed &&
-                outcome.ResolutionStatus == MatchDepartureResolutionStatus.TerminatedMatchExit &&
-                outcome.ShouldRemoveMatch && _hasRemovedMatch, Is.True);
+            Assert.That(outcome.IsProcessed, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_TerminatedCampaignLastPlayer_ReturnsTerminatedMatchExit()
+        {
+            StartCompletedCampaign();
+            _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
+            _matchUseCase.LeaveMatch(LobbyCode, SecondUserId);
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(outcome.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.TerminatedMatchExit));
+        }
+
+        [Test]
+        public void LeaveMatch_TerminatedCampaignLastPlayer_RequestsMatchRemoval()
+        {
+            StartCompletedCampaign();
+            _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
+            _matchUseCase.LeaveMatch(LobbyCode, SecondUserId);
+
+            MatchDepartureOutcome outcome = _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(outcome.ShouldRemoveMatch, Is.True);
+        }
+
+        [Test]
+        public void LeaveMatch_TerminatedCampaignLastPlayer_RemovesStoredMatch()
+        {
+            StartCompletedCampaign();
+            _matchUseCase.LeaveMatch(LobbyCode, FirstUserId);
+            _matchUseCase.LeaveMatch(LobbyCode, SecondUserId);
+
+            _matchUseCase.LeaveMatch(LobbyCode, ThirdUserId);
+
+            Assert.That(_hasRemovedMatch, Is.True);
         }
 
         [Test]
@@ -378,6 +520,18 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
+        public void SubmitDepartureResolutionVote_FirstRestartVote_ChangesState()
+        {
+            StartVotingMatch();
+            DepartureResolutionRequest request =
+                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers);
+
+            DepartureResolutionCommit commit = _matchUseCase.SubmitDepartureResolutionVote(request, FirstUserId);
+
+            Assert.That(commit.HasStateChanged, Is.True);
+        }
+
+        [Test]
         public void SubmitDepartureResolutionVote_FirstRestartVote_KeepsVotingResolutionActive()
         {
             StartVotingMatch();
@@ -386,55 +540,101 @@ namespace Server.Application.Tests.Match
 
             DepartureResolutionCommit commit = _matchUseCase.SubmitDepartureResolutionVote(request, FirstUserId);
 
-            Assert.That(commit.HasStateChanged &&
-                commit.ResolutionStatus == MatchDepartureResolutionStatus.VotingResolution, Is.True);
+            Assert.That(commit.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.VotingResolution));
         }
 
         [Test]
-        public void SubmitDepartureResolutionVote_ReturnToLobbyVote_ReturnsToLobbyAndRemovesMatch()
+        public void SubmitDepartureResolutionVote_ReturnToLobbyVote_ChangesState()
         {
             StartVotingMatch();
             DepartureResolutionRequest request = CreateVoteRequest(DisconnectionResolutionOption.ReturnToLobby);
 
             DepartureResolutionCommit commit = _matchUseCase.SubmitDepartureResolutionVote(request, FirstUserId);
 
-            Assert.That(commit.HasStateChanged &&
-                commit.ResolutionStatus == MatchDepartureResolutionStatus.ReturnedToLobby &&
-                _hasRemovedMatch, Is.True);
+            Assert.That(commit.HasStateChanged, Is.True);
+        }
+
+        [Test]
+        public void SubmitDepartureResolutionVote_ReturnToLobbyVote_ReturnsToLobby()
+        {
+            StartVotingMatch();
+            DepartureResolutionRequest request = CreateVoteRequest(DisconnectionResolutionOption.ReturnToLobby);
+
+            DepartureResolutionCommit commit = _matchUseCase.SubmitDepartureResolutionVote(request, FirstUserId);
+
+            Assert.That(commit.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.ReturnedToLobby));
+        }
+
+        [Test]
+        public void SubmitDepartureResolutionVote_ReturnToLobbyVote_RemovesStoredMatch()
+        {
+            StartVotingMatch();
+            DepartureResolutionRequest request = CreateVoteRequest(DisconnectionResolutionOption.ReturnToLobby);
+
+            _matchUseCase.SubmitDepartureResolutionVote(request, FirstUserId);
+
+            Assert.That(_hasRemovedMatch, Is.True);
+        }
+
+        [Test]
+        public void SubmitDepartureResolutionVote_UnanimousRestartVotes_ChangesState()
+        {
+            StartVotingMatch();
+            SubmitFirstTwoRestartVotes();
+
+            DepartureResolutionCommit commit = _matchUseCase.SubmitDepartureResolutionVote(
+                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), ThirdUserId);
+
+            Assert.That(commit.HasStateChanged, Is.True);
         }
 
         [Test]
         public void SubmitDepartureResolutionVote_UnanimousRestartVotes_RestartsMissionWithThreePlayers()
         {
             StartVotingMatch();
-            _matchUseCase.SubmitDepartureResolutionVote(
-                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), FirstUserId);
-            _matchUseCase.SubmitDepartureResolutionVote(
-                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), SecondUserId);
+            SubmitFirstTwoRestartVotes();
 
-            DepartureResolutionCommit finalCommit = _matchUseCase.SubmitDepartureResolutionVote(
+            DepartureResolutionCommit commit = _matchUseCase.SubmitDepartureResolutionVote(
                 CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), ThirdUserId);
 
-            Assert.That(finalCommit.HasStateChanged &&
-                finalCommit.ResolutionStatus == MatchDepartureResolutionStatus.RestartedWithThreePlayers &&
-                !_matchState.DepartureState.IsVotingActive, Is.True);
+            Assert.That(commit.ResolutionStatus, Is.EqualTo(MatchDepartureResolutionStatus.RestartedWithThreePlayers));
         }
 
         [Test]
-        public void SubmitDepartureResolutionVote_UnanimousRestartVotes_UpdatesParticipantsAndIncrementsAttempt()
+        public void SubmitDepartureResolutionVote_UnanimousRestartVotes_ClosesVoting()
         {
             StartVotingMatch();
-            int[] expectedParticipants = new[] { FirstUserId, SecondUserId, ThirdUserId };
-            _matchUseCase.SubmitDepartureResolutionVote(
-                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), FirstUserId);
-            _matchUseCase.SubmitDepartureResolutionVote(
-                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), SecondUserId);
+            SubmitFirstTwoRestartVotes();
 
             _matchUseCase.SubmitDepartureResolutionVote(
                 CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), ThirdUserId);
 
-            Assert.That(_matchState.ParticipantUserIds.SequenceEqual(expectedParticipants) &&
-                _matchState.MissionAttempt.AttemptNumber == SecondAttemptNumber, Is.True);
+            Assert.That(_matchState.DepartureState.IsVotingActive, Is.False);
+        }
+
+        [Test]
+        public void SubmitDepartureResolutionVote_UnanimousRestartVotes_UpdatesParticipants()
+        {
+            StartVotingMatch();
+            int[] expectedParticipants = { FirstUserId, SecondUserId, ThirdUserId };
+            SubmitFirstTwoRestartVotes();
+
+            _matchUseCase.SubmitDepartureResolutionVote(
+                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), ThirdUserId);
+
+            Assert.That(_matchState.ParticipantUserIds, Is.EqualTo(expectedParticipants));
+        }
+
+        [Test]
+        public void SubmitDepartureResolutionVote_UnanimousRestartVotes_IncrementsAttemptNumber()
+        {
+            StartVotingMatch();
+            SubmitFirstTwoRestartVotes();
+
+            _matchUseCase.SubmitDepartureResolutionVote(
+                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), ThirdUserId);
+
+            Assert.That(_matchState.MissionAttempt.AttemptNumber, Is.EqualTo(SecondAttemptNumber));
         }
 
         [Test]
@@ -446,10 +646,7 @@ namespace Server.Application.Tests.Match
                 AttemptNumber = int.MaxValue
             });
             _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
-            _matchUseCase.SubmitDepartureResolutionVote(
-                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), FirstUserId);
-            _matchUseCase.SubmitDepartureResolutionVote(
-                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), SecondUserId);
+            SubmitFirstTwoRestartVotes();
 
             _matchUseCase.SubmitDepartureResolutionVote(
                 CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), ThirdUserId);
@@ -465,11 +662,8 @@ namespace Server.Application.Tests.Match
             _stateStore.GetOrCreateMatch(LobbyCode, Arg.Any<Func<MatchState>>())
                 .Returns(callInfo => _matchState ?? (_matchState = callInfo.ArgAt<Func<MatchState>>(SecondArgIndex)()));
             _stateStore.FindMatch(LobbyCode).Returns(_ => _matchState);
-            _stateStore.HasRemovedMatch(LobbyCode).Returns(_ =>
-            {
-                _hasRemovedMatch = true;
-                return true;
-            });
+            _stateStore.HasRemovedMatch(LobbyCode).Returns(true);
+            _stateStore.When(store => store.HasRemovedMatch(LobbyCode)).Do(_ => _hasRemovedMatch = true);
             IMissionDeckDealer deckDealer = Substitute.For<IMissionDeckDealer>();
             deckDealer.CreateMissionDeal(ThreePlayers).Returns(_ => new MissionDeal
             {
@@ -520,6 +714,25 @@ namespace Server.Application.Tests.Match
         {
             StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId, FourthUserId });
             _matchUseCase.LeaveMatch(LobbyCode, FourthUserId);
+        }
+
+        private void StartCompletedCampaign()
+        {
+            StartControlledMatch(new[] { FirstUserId, SecondUserId, ThirdUserId },
+                targetMissionCount: MissionCatalog.MinimumMissionNumber);
+            _matchState.CommitMissionAttemptUpdate(_matchState.MissionAttempt with
+            {
+                Phase = MissionAttemptPhase.Finished,
+                Status = MissionAttemptStatus.Succeeded
+            });
+        }
+
+        private void SubmitFirstTwoRestartVotes()
+        {
+            _matchUseCase.SubmitDepartureResolutionVote(
+                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), FirstUserId);
+            _matchUseCase.SubmitDepartureResolutionVote(
+                CreateVoteRequest(DisconnectionResolutionOption.RestartMissionWithThreePlayers), SecondUserId);
         }
 
         private DepartureResolutionRequest CreateVoteRequest(DisconnectionResolutionOption selectedOption)

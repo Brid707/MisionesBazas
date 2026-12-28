@@ -14,6 +14,17 @@ namespace Server.Application.Tests
     public sealed class TestsProfileImageUseCase
     {
         private const int RegisteredAccountId = 42;
+        private const int GuestAccountId = 0;
+        private const int NegativeAccountId = -1;
+        private const int ImageIdArgumentIndex = 0;
+        private const int ExpectedDeleteCallCount = 1;
+        private const string DatabaseFailureMessage = "Simulated database unavailable";
+        private const string SaveOperation = "save";
+        private const string ReplaceOperation = "replace";
+        private const string DeleteOperation = "delete";
+        private static readonly byte[] SelectedImage = { 1 };
+        private static readonly byte[] NormalizedImage = { 7, 8 };
+        private static readonly string[] ExpectedOperations = { SaveOperation, ReplaceOperation, DeleteOperation };
         private IProfileImageProcessor _processor;
         private IProfileImageStorage _storage;
         private IPlayerProfileRepository _repository;
@@ -36,78 +47,131 @@ namespace Server.Application.Tests
             });
         }
 
-        [TestCase(0)]
-        [TestCase(-1)]
-        public void ChangeOwnProfileImage_Guest_RejectsWithoutProcessingOrPersisting(int guestId)
+        [TestCase(GuestAccountId)]
+        [TestCase(NegativeAccountId)]
+        public void ChangeOwnProfileImage_Guest_ThrowsProfileImageException(int guestId)
         {
-            byte[] selectedImage = { 1 };
-
             ProfileImageException failure = ExceptionCapture.Capture<ProfileImageException>(()
-                => _imageUseCase.ChangeOwnProfileImage(guestId, selectedImage));
+                => _imageUseCase.ChangeOwnProfileImage(guestId, SelectedImage));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(failure, Is.TypeOf<ProfileImageException>());
-                Assert.That(_processor.ReceivedCalls(), Is.Empty);
-                Assert.That(_storage.ReceivedCalls(), Is.Empty);
-                Assert.That(_repository.ReceivedCalls(), Is.Empty);
-            });
+            Assert.That(failure, Is.TypeOf<ProfileImageException>());
+        }
+
+        [TestCase(GuestAccountId)]
+        [TestCase(NegativeAccountId)]
+        public void ChangeOwnProfileImage_Guest_DoesNotProcessImage(int guestId)
+        {
+            ExceptionCapture.Capture<ProfileImageException>(()
+                => _imageUseCase.ChangeOwnProfileImage(guestId, SelectedImage));
+
+            Assert.That(_processor.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase(GuestAccountId)]
+        [TestCase(NegativeAccountId)]
+        public void ChangeOwnProfileImage_Guest_DoesNotStoreImage(int guestId)
+        {
+            ExceptionCapture.Capture<ProfileImageException>(()
+                => _imageUseCase.ChangeOwnProfileImage(guestId, SelectedImage));
+
+            Assert.That(_storage.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase(GuestAccountId)]
+        [TestCase(NegativeAccountId)]
+        public void ChangeOwnProfileImage_Guest_DoesNotPersistReference(int guestId)
+        {
+            ExceptionCapture.Capture<ProfileImageException>(()
+                => _imageUseCase.ChangeOwnProfileImage(guestId, SelectedImage));
+
+            Assert.That(_repository.ReceivedCalls(), Is.Empty);
         }
 
         [Test]
-        public void ChangeOwnProfileImage_DatabaseFailure_PropagatesFailureAndDeletesOrphanImage()
+        public void ChangeOwnProfileImage_DatabaseFailure_PropagatesFailure()
         {
-            _processor.NormalizeProfileImage(Arg.Any<byte[]>()).Returns(new byte[] { 7, 8 });
-            _repository.ReplaceProfileImage(RegisteredAccountId, Arg.Any<Guid>())
-                .Returns(_ => throw new InvalidOperationException("Simulated database unavailable"));
+            ConfigureDatabaseFailure();
 
             InvalidOperationException failure = ExceptionCapture.Capture<InvalidOperationException>(()
-                => _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, new byte[] { 1 }));
+                => _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, SelectedImage));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(failure, Is.TypeOf<InvalidOperationException>());
-                Assert.That(_storage.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                    == nameof(IProfileImageStorage.DeleteProfileImage)
-                    && (Guid)call.GetArguments()[0] == GetSavedImageId()), Is.EqualTo(1));
-            });
+            Assert.That(failure, Is.TypeOf<InvalidOperationException>());
         }
 
         [Test]
-        public void ChangeOwnProfileImage_ValidImage_PersistsBeforeRemovingPreviousAndReturnsMetadata()
+        public void ChangeOwnProfileImage_DatabaseFailure_DeletesOrphanImage()
+        {
+            ConfigureDatabaseFailure();
+
+            ExceptionCapture.Capture<InvalidOperationException>(()
+                => _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, SelectedImage));
+
+            Assert.That(_storage.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                == nameof(IProfileImageStorage.DeleteProfileImage)
+                && (Guid)call.GetArguments()[ImageIdArgumentIndex] == GetSavedImageId()),
+                Is.EqualTo(ExpectedDeleteCallCount));
+        }
+
+        [Test]
+        public void ChangeOwnProfileImage_ValidImage_ReturnsOwnerUserId()
+        {
+            ConfigureSuccessfulImageReplacement(new List<string>());
+
+            PlayerProfileImageData result = _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, SelectedImage);
+
+            Assert.That(result.ProfileOwnerUserId, Is.EqualTo(RegisteredAccountId));
+        }
+
+        [Test]
+        public void ChangeOwnProfileImage_ValidImage_ReturnsNewImageId()
+        {
+            ConfigureSuccessfulImageReplacement(new List<string>());
+
+            PlayerProfileImageData result = _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, SelectedImage);
+
+            Assert.That(result.ProfileImageId, Is.Not.EqualTo(Guid.Empty));
+        }
+
+        [Test]
+        public void ChangeOwnProfileImage_ValidImage_PersistsBeforeRemovingPrevious()
         {
             var recordedOperations = new List<string>();
             ConfigureSuccessfulImageReplacement(recordedOperations);
 
-            PlayerProfileImageData result = _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, new byte[] { 1 });
+            _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, SelectedImage);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.ProfileOwnerUserId, Is.EqualTo(RegisteredAccountId));
-                Assert.That(result.ProfileImageId, Is.Not.EqualTo(Guid.Empty));
-                Assert.That(recordedOperations, Is.EqualTo(new[] { "save", "replace", "delete" }));
-            });
+            Assert.That(recordedOperations, Is.EqualTo(ExpectedOperations));
         }
 
         private Guid GetSavedImageId()
         {
             return (Guid)_storage.ReceivedCalls().Single(call => call.GetMethodInfo().Name
-                == nameof(IProfileImageStorage.SaveProfileImage)).GetArguments()[0];
+                == nameof(IProfileImageStorage.SaveProfileImage)).GetArguments()[ImageIdArgumentIndex];
+        }
+
+        private void ConfigureDatabaseFailure()
+        {
+            _processor.NormalizeProfileImage(Arg.Any<byte[]>()).Returns(NormalizedImage);
+            _repository.ReplaceProfileImage(RegisteredAccountId, Arg.Any<Guid>())
+                .Returns(_ => throw new InvalidOperationException(DatabaseFailureMessage));
+        }
+
+        private static Guid RecordReplaceOperation(List<string> recordedOperations, Guid previousImageId)
+        {
+            recordedOperations.Add(ReplaceOperation);
+            return previousImageId;
         }
 
         private void ConfigureSuccessfulImageReplacement(List<string> recordedOperations)
         {
             Guid previousImageId = Guid.NewGuid();
-            _processor.NormalizeProfileImage(Arg.Any<byte[]>()).Returns(new byte[] { 7, 8 });
+            _processor.NormalizeProfileImage(Arg.Any<byte[]>()).Returns(NormalizedImage);
             _storage.When(storage => storage.SaveProfileImage(Arg.Any<Guid>(), Arg.Any<byte[]>()))
-                .Do(_ => recordedOperations.Add("save"));
-            _repository.ReplaceProfileImage(RegisteredAccountId, Arg.Any<Guid>()).Returns(_ =>
-            {
-                recordedOperations.Add("replace");
-                return previousImageId;
-            });
+                .Do(_ => recordedOperations.Add(SaveOperation));
+            _repository.ReplaceProfileImage(RegisteredAccountId, Arg.Any<Guid>())
+                .Returns(_ => RecordReplaceOperation(recordedOperations, previousImageId));
             _storage.When(storage => storage.DeleteProfileImage(previousImageId))
-                .Do(_ => recordedOperations.Add("delete"));
+                .Do(_ => recordedOperations.Add(DeleteOperation));
         }
     }
 }

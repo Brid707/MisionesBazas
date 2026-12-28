@@ -20,7 +20,17 @@ namespace Server.Application.Tests
         private const int ActiveOffsetMinutes = 10;
         private const byte MatchingDigestByte = 1;
         private const byte DifferentDigestByte = 2;
+        private const int ExpectedSingleCallCount = 1;
         private const string TestVerificationCode = "123456";
+        private const string TestEmail = "player@example.com";
+        private const string EnglishCultureName = "en-US";
+        private const string TestRequestOrigin = "origin";
+        private const string ChallengeIssuedStatus = "ChallengeIssued";
+        private const string InvalidCodeStatus = "InvalidCode";
+        private const string CodeExpiredStatus = "CodeExpired";
+        private const string CodeUnavailableStatus = "CodeUnavailable";
+        private const string AttemptsExceededStatus = "AttemptsExceeded";
+        private const string UnavailableStatus = "Unavailable";
         private ITransactionalEmailSender _sender;
 
         [SetUp]
@@ -29,66 +39,99 @@ namespace Server.Application.Tests
             _sender = Substitute.For<ITransactionalEmailSender>();
         }
 
-        [TestCase(true, true, true)]
-        [TestCase(true, false, true)]
-        [TestCase(false, true, true)]
-        [TestCase(false, false, true)]
-        [TestCase(true, true, false)]
-        [TestCase(true, false, false)]
-        [TestCase(false, true, false)]
-        [TestCase(false, false, false)]
-        public void RequestCode_QueueAdmission_ReturnsExpectedStatusDeliveryAndChallenge(bool isAccepted,
-            bool hasAccount, bool isRegistration)
+        [Test]
+        public void RequestCode_QueueAdmission_ReturnsExpectedStatus([Values] bool isAccepted,
+            [Values] bool hasAccount, [Values] bool isRegistration)
         {
             AccountCredentialUseCase coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
                 isRegistration);
-            var request = new AccountCredentialRequest { Email = "player@example.com", EmailCultureName = "en-US" };
 
-            AccountCredentialOutcome outcome = isRegistration
-                ? coordinator.RequestRegistrationVerification(request, "origin")
-                : coordinator.RequestRecovery(request, "origin");
+            AccountCredentialOutcome outcome = RequestCode(coordinator, isRegistration);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(outcome.Status, Is.EqualTo(isAccepted ? "ChallengeIssued" : "Unavailable"));
-                Assert.That(_sender.ReceivedCalls().Count(call => call.GetMethodInfo().Name
-                    == nameof(ITransactionalEmailSender.HasEnqueued)
-                    && ((TransactionalEmailMessage)call.GetArguments()[0]).ShouldSuppressDelivery == !hasAccount),
-                    Is.EqualTo(1));
-                Assert.That(outcome.ChallengeId == Guid.Empty, Is.EqualTo(!isAccepted));
-            });
+            Assert.That(outcome.Status, Is.EqualTo(isAccepted ? ChallengeIssuedStatus : UnavailableStatus));
         }
 
-        [TestCase(EmailChallengeConfirmationResult.InvalidCode, "InvalidCode")]
-        [TestCase(EmailChallengeConfirmationResult.Expired, "CodeExpired")]
-        [TestCase(EmailChallengeConfirmationResult.UnavailableCode, "CodeUnavailable")]
-        [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded, "AttemptsExceeded")]
-        [TestCase(EmailChallengeConfirmationResult.Unavailable, "Unavailable")]
-        public void ConfirmCode_InternalRejection_MapsToPublicStatusWithoutIssuingToken(
-            EmailChallengeConfirmationResult result, string expectedStatus)
+        [Test]
+        public void RequestCode_QueueAdmission_SuppressesDeliveryOnlyWithoutAccount([Values] bool isAccepted,
+            [Values] bool hasAccount, [Values] bool isRegistration)
         {
-            Guid challengeId = Guid.NewGuid();
-            AccountCredentialUseCase coordinator = CreateCoordinatorForRejection(challengeId, result);
+            AccountCredentialUseCase coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
+                isRegistration);
 
-            AccountCredentialOutcome outcome = coordinator.ConfirmCode(new AccountCredentialRequest
+            RequestCode(coordinator, isRegistration);
+
+            Assert.That(_sender.ReceivedCalls().Count(call => call.GetMethodInfo().Name
+                == nameof(ITransactionalEmailSender.HasEnqueued)
+                && ((TransactionalEmailMessage)call.GetArguments()[0]).ShouldSuppressDelivery == !hasAccount),
+                Is.EqualTo(ExpectedSingleCallCount));
+        }
+
+        [Test]
+        public void RequestCode_QueueAdmission_ReturnsChallengeOnlyWhenAccepted([Values] bool isAccepted,
+            [Values] bool hasAccount, [Values] bool isRegistration)
+        {
+            AccountCredentialUseCase coordinator = CreateCoordinatorForRequest(isAccepted, hasAccount,
+                isRegistration);
+
+            AccountCredentialOutcome outcome = RequestCode(coordinator, isRegistration);
+
+            Assert.That(outcome.ChallengeId == Guid.Empty, Is.EqualTo(!isAccepted));
+        }
+
+        [TestCase(EmailChallengeConfirmationResult.InvalidCode, InvalidCodeStatus)]
+        [TestCase(EmailChallengeConfirmationResult.Expired, CodeExpiredStatus)]
+        [TestCase(EmailChallengeConfirmationResult.UnavailableCode, CodeUnavailableStatus)]
+        [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded, AttemptsExceededStatus)]
+        [TestCase(EmailChallengeConfirmationResult.Unavailable, UnavailableStatus)]
+        public void ConfirmCode_InternalRejection_MapsToPublicStatus(EmailChallengeConfirmationResult result,
+            string expectedStatus)
+        {
+            AccountCredentialRequest request = CreateConfirmationRequest();
+            AccountCredentialUseCase coordinator = CreateCoordinatorForRejection(request.ChallengeId, result);
+
+            AccountCredentialOutcome outcome = coordinator.ConfirmCode(request, true);
+
+            Assert.That(outcome.Status, Is.EqualTo(expectedStatus));
+        }
+
+        [TestCase(EmailChallengeConfirmationResult.InvalidCode)]
+        [TestCase(EmailChallengeConfirmationResult.Expired)]
+        [TestCase(EmailChallengeConfirmationResult.UnavailableCode)]
+        [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded)]
+        [TestCase(EmailChallengeConfirmationResult.Unavailable)]
+        public void ConfirmCode_InternalRejection_DoesNotIssueToken(EmailChallengeConfirmationResult result)
+        {
+            AccountCredentialRequest request = CreateConfirmationRequest();
+            AccountCredentialUseCase coordinator = CreateCoordinatorForRejection(request.ChallengeId, result);
+
+            AccountCredentialOutcome outcome = coordinator.ConfirmCode(request, true);
+
+            Assert.That(outcome.PasswordResetAuthorizationToken, Is.Null);
+        }
+
+        private static AccountCredentialRequest CreateConfirmationRequest()
+        {
+            return new AccountCredentialRequest
             {
-                ChallengeId = challengeId,
+                ChallengeId = Guid.NewGuid(),
                 VerificationCode = TestVerificationCode
-            }, true);
+            };
+        }
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(outcome.Status, Is.EqualTo(expectedStatus));
-                Assert.That(outcome.PasswordResetAuthorizationToken, Is.Null);
-            });
+        private static AccountCredentialOutcome RequestCode(AccountCredentialUseCase coordinator, bool isRegistration)
+        {
+            var request = new AccountCredentialRequest { Email = TestEmail, EmailCultureName = EnglishCultureName };
+            return isRegistration
+                ? coordinator.RequestRegistrationVerification(request, TestRequestOrigin)
+                : coordinator.RequestRecovery(request, TestRequestOrigin);
         }
 
         private AccountCredentialUseCase CreateCoordinatorForRequest(bool isAccepted, bool hasAccount,
             bool isRegistration)
         {
             IAccountCredentialRepository repository = Substitute.For<IAccountCredentialRepository>();
-            repository.FindEligibleAccountUserId("player@example.com", isRegistration)
-                .Returns(hasAccount ? 7 : (int?)null);
+            repository.FindEligibleAccountUserId(TestEmail, isRegistration)
+                .Returns(hasAccount ? TestAccountUserId : (int?)null);
             IAccountCredentialCryptography cryptography = Substitute.For<IAccountCredentialCryptography>();
             cryptography.GenerateVerificationCode().Returns(TestVerificationCode);
             cryptography.ComputeDigest(Arg.Any<string>()).Returns(new[] { MatchingDigestByte });
