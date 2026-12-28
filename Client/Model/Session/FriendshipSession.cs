@@ -10,14 +10,15 @@ namespace Model.Session
     /// </summary>
     public sealed class FriendshipSession : IFriendshipSession, IAccountAvailability
     {
-        private const string LoggingNotConfiguredMessage =
-            "FriendshipSession logging must be configured during App.OnStartup before creating social clients.";
+        private const string ClientsNotConfiguredMessage =
+            "FriendshipSession clients must be configured during App.OnStartup before being used.";
         private const string SocialSessionClearedTemplate = "Friendship session state cleared.";
 
         private static readonly object SyncRoot = new object();
         private static FriendshipSession _instance;
 
-        private ILoggerFactory _loggerFactory;
+        private Func<IFriendshipClient> _createFriendshipClient;
+        private Func<IFriendsRequestClient> _createRequestClient;
         private ILoggerService _sessionLogger;
         private readonly HashSet<int> _deletedAccountUserIds = new HashSet<int>();
         private IFriendshipClient _client;
@@ -54,8 +55,8 @@ namespace Model.Session
                 {
                     if (_client == null)
                     {
-                        EnsureLoggingConfigured();
-                        _client = new FriendshipClient(_loggerFactory.CreateLogger<FriendshipClient>());
+                        EnsureClientsConfigured();
+                        _client = _createFriendshipClient();
                         if (_client is IAccountDeletionNotifications notifications)
                         {
                             notifications.AccountDeleted += OnAccountDeleted;
@@ -75,9 +76,8 @@ namespace Model.Session
                 {
                     if (_requestClient == null)
                     {
-                        EnsureLoggingConfigured();
-                        _requestClient = new FriendsRequestClient(
-                            _loggerFactory.CreateLogger<FriendsRequestClient>());
+                        EnsureClientsConfigured();
+                        _requestClient = _createRequestClient();
                     }
 
                     return _requestClient;
@@ -122,8 +122,20 @@ namespace Model.Session
         {
             lock (SyncRoot)
             {
-                _loggerFactory = loggerFactory;
                 _sessionLogger = loggerFactory.CreateLogger<FriendshipSession>();
+            }
+        }
+
+        /// <summary>Sets how the social clients are created when they are first needed.</summary>
+        /// <param name="createFriendshipClient">Creates the duplex client for friends and invitations.</param>
+        /// <param name="createRequestClient">Creates the client for friend requests.</param>
+        public void ConfigureClients(Func<IFriendshipClient> createFriendshipClient,
+            Func<IFriendsRequestClient> createRequestClient)
+        {
+            lock (SyncRoot)
+            {
+                _createFriendshipClient = createFriendshipClient;
+                _createRequestClient = createRequestClient;
             }
         }
 
@@ -156,11 +168,11 @@ namespace Model.Session
             }
         }
 
-        private void EnsureLoggingConfigured()
+        private void EnsureClientsConfigured()
         {
-            if (_loggerFactory == null)
+            if (_createFriendshipClient == null || _createRequestClient == null)
             {
-                throw new InvalidOperationException(LoggingNotConfiguredMessage);
+                throw new InvalidOperationException(ClientsNotConfiguredMessage);
             }
         }
     }

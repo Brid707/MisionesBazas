@@ -34,170 +34,60 @@ namespace Model.Services
 
         public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
-        public async Task<IList<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId)
+        public Task<IList<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId)
         {
-            IList<FriendRequest> requests = new List<FriendRequest>();
-
-            try
-            {
-                EnsureClientIsOpen();
-                FriendRequest[] serverRequests = await _client.GetPendingFriendRequestByUserIdAsync(userId);
-
-                if (serverRequests != null)
-                {
-                    requests = new List<FriendRequest>(serverRequests);
-                }
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetPendingOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetPendingOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetPendingOperationName, _client);
-            }
-
-            return requests;
+            return GetFriendRequestsAsync(() => _client.GetPendingFriendRequestByUserIdAsync(userId),
+                GetPendingOperationName);
         }
 
-        public async Task<IList<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId)
+        public Task<IList<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId)
         {
-            IList<FriendRequest> requests = new List<FriendRequest>();
-
-            try
-            {
-                EnsureClientIsOpen();
-                FriendRequest[] serverRequests = await _client.GetSentFriendRequestByUserIdAsync(userId);
-
-                if (serverRequests != null)
-                {
-                    requests = new List<FriendRequest>(serverRequests);
-                }
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetSentOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetSentOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetSentOperationName, _client);
-            }
-
-            return requests;
+            return GetFriendRequestsAsync(() => _client.GetSentFriendRequestByUserIdAsync(userId),
+                GetSentOperationName);
         }
 
-        public async Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName)
+        public Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.SendFriendRequestAsync(senderUserId, targetUserName);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SendRequestOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SendRequestOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SendRequestOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.SendFriendRequestAsync(senderUserId, targetUserName),
+                SendRequestOperationName);
         }
 
-        public async Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.AcceptFriendRequestAsync(receiverUserId, senderUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, AcceptRequestOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, AcceptRequestOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, AcceptRequestOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.AcceptFriendRequestAsync(receiverUserId, senderUserId),
+                AcceptRequestOperationName);
         }
 
-        public async Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.RejectFriendRequestAsync(receiverUserId, senderUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, RejectRequestOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, RejectRequestOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, RejectRequestOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.RejectFriendRequestAsync(receiverUserId, senderUserId),
+                RejectRequestOperationName);
         }
 
-        public async Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
+        public Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.CancelFriendRequestAsync(senderUserId, receiverUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, CancelRequestOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, CancelRequestOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, CancelRequestOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.CancelFriendRequestAsync(senderUserId, receiverUserId),
+                CancelRequestOperationName);
         }
 
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
+        }
+
+        private async Task<IList<FriendRequest>> GetFriendRequestsAsync(Func<Task<FriendRequest[]>> request,
+            string operationName)
+        {
+            FriendRequest[] serverRequests = await ExecuteRequestAsync(request, operationName);
+
+            return new List<FriendRequest>(serverRequests ?? Array.Empty<FriendRequest>());
+        }
+
+        private Task<TResult> ExecuteRequestAsync<TResult>(Func<Task<TResult>> request, string operationName)
+        {
+            return _faultHandler.ExecuteAndCloseOnFaultAsync(
+                () => WcfRequestRunner.RunAsync(EnsureClientIsOpen, request), operationName, () => _client);
         }
 
         private void InitializeClient()

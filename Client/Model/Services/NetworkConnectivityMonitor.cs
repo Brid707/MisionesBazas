@@ -3,7 +3,9 @@ using System.Net.NetworkInformation;
 
 namespace Model.Services
 {
-    /// <summary>Default implementation backed by <see cref="NetworkChange"/> and <see cref="NetworkInterface"/>.</summary>
+    /// <summary>
+    /// Default implementation backed by <see cref="NetworkChange"/> and <see cref="NetworkInterface"/>.
+    /// </summary>
     public sealed class NetworkConnectivityMonitor : INetworkConnectivityMonitor
     {
         private static readonly Lazy<NetworkConnectivityMonitor> LazyInstance =

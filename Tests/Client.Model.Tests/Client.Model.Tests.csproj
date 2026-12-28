@@ -33,6 +33,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Authentication\TestsAuthenticationClient.cs" />
+    <Compile Include="Account\TestsAccountManagementContract.cs" />
+    <Compile Include="Lobby\TestsLobbyClient.cs" />
+    <Compile Include="Lobby\TestsMatchClientException.cs" />
+    <Compile Include="ProfileImages\TestsProfileImageCache.cs" />
+    <Compile Include="Session\TestsClientSessions.cs" />
+    <Compile Include="Wcf\TestsWcfFaultHandler.cs" />
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>

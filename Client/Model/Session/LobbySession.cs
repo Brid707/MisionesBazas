@@ -11,8 +11,8 @@ namespace Model.Session
     /// </summary>
     public sealed class LobbySession : ILobbySession
     {
-        private const string LoggingNotConfiguredMessage =
-            "LobbySession logging must be configured during App.OnStartup before creating a lobby client.";
+        private const string ClientNotConfiguredMessage =
+            "LobbySession client must be configured during App.OnStartup before being used.";
         private const string StaleLobbyStateIgnoredTemplate =
             "Ignored stale lobby snapshot with StateVersion {IncomingVersion} (current {CurrentVersion}).";
         private const string LobbySessionClearedTemplate = "Lobby session state cleared.";
@@ -20,7 +20,7 @@ namespace Model.Session
         private static readonly object SyncRoot = new object();
         private static LobbySession _instance;
 
-        private ILoggerFactory _loggerFactory;
+        private Func<ILobbyClient> _createClient;
         private ILoggerService _sessionLogger;
         private ILobbyClient _client;
         private Lobby _currentLobby;
@@ -60,8 +60,8 @@ namespace Model.Session
                 {
                     if (_client == null)
                     {
-                        EnsureLoggingConfigured();
-                        _client = new LobbyClient(_loggerFactory.CreateLogger<LobbyClient>());
+                        EnsureClientConfigured();
+                        _client = _createClient();
                     }
 
                     return _client;
@@ -73,8 +73,17 @@ namespace Model.Session
         {
             lock (SyncRoot)
             {
-                _loggerFactory = loggerFactory;
                 _sessionLogger = loggerFactory.CreateLogger<LobbySession>();
+            }
+        }
+
+        /// <summary>Sets how the lobby client is created when it is first needed.</summary>
+        /// <param name="createClient">Creates the duplex lobby client.</param>
+        public void ConfigureClient(Func<ILobbyClient> createClient)
+        {
+            lock (SyncRoot)
+            {
+                _createClient = createClient;
             }
         }
 
@@ -111,11 +120,11 @@ namespace Model.Session
             }
         }
 
-        private void EnsureLoggingConfigured()
+        private void EnsureClientConfigured()
         {
-            if (_loggerFactory == null)
+            if (_createClient == null)
             {
-                throw new InvalidOperationException(LoggingNotConfiguredMessage);
+                throw new InvalidOperationException(ClientNotConfiguredMessage);
             }
         }
     }

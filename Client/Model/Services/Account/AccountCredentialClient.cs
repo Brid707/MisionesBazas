@@ -11,7 +11,20 @@ namespace Model.Services
     public sealed class AccountCredentialClient : IAccountCredentialClient
     {
         private const string EndpointConfigurationName = "AccountCredentialEndpoint";
+        private const string RequestFailureTemplate =
+            "Account credential request failed: {FailureCategory}, {Operation}, {Stage}.";
+        private const string StageConfiguration = "Configuration";
+        private const string StageChannelOpening = "ChannelOpening";
+        private const string StageSubmitted = "Submitted";
+        private const string StatusUnavailable = "Unavailable";
+        private const string StatusConnectionFailed = "ConnectionFailed";
+        private const string StatusConnectionTimeout = "ConnectionTimeout";
+        private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
+        private const string StatusPasswordUpdateUnconfirmed = "PasswordUpdateUnconfirmed";
+        private const string StatusInvalidInput = "InvalidInput";
+
         private readonly ILoggerService _logger;
+
         public AccountCredentialClient(ILoggerService logger)
         {
             _logger = logger;
@@ -30,9 +43,9 @@ namespace Model.Services
             IClientChannel channel = null;
             AccountCredentialNotice notice = new AccountCredentialNotice
             {
-                Status = "Unavailable"
+                Status = StatusUnavailable
             };
-            string stage = "Configuration";
+            string stage = StageConfiguration;
             try
             {
                 EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
@@ -40,7 +53,7 @@ namespace Model.Services
                 factory = new ChannelFactory<IAccountCredentialService>(EndpointConfigurationName, endpointAddress);
                 IAccountCredentialService service = factory.CreateChannel();
                 channel = (IClientChannel)service;
-                stage = "ChannelOpening";
+                stage = StageChannelOpening;
                 channel.Open();
                 notice = ExecuteSubmittedRequest(service, operation, submission);
             }
@@ -70,7 +83,7 @@ namespace Model.Services
             }
             catch (InvalidOperationException)
             {
-                AccountCredentialClientFailure failure = stage == "Configuration"
+                AccountCredentialClientFailure failure = stage == StageConfiguration
                     ? AccountCredentialClientFailure.Configuration : AccountCredentialClientFailure.Connection;
                 notice = CreateFailure(failure, operation, stage);
             }
@@ -86,26 +99,26 @@ namespace Model.Services
         internal AccountCredentialNotice ExecuteSubmittedRequest(IAccountCredentialService service,
             AccountCredentialOperation operation, AccountCredentialSubmission submission)
         {
-            var notice = new AccountCredentialNotice { Status = "Unavailable" };
+            var notice = new AccountCredentialNotice { Status = StatusUnavailable };
             try
             {
                 notice = Invoke(service, operation, submission);
             }
             catch (System.ServiceModel.Security.SecurityNegotiationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Security, operation, "Submitted");
+                notice = CreateFailure(AccountCredentialClientFailure.Security, operation, StageSubmitted);
             }
             catch (CommunicationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, "Submitted");
+                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, StageSubmitted);
             }
             catch (TimeoutException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Timeout, operation, "Submitted");
+                notice = CreateFailure(AccountCredentialClientFailure.Timeout, operation, StageSubmitted);
             }
             catch (InvalidOperationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, "Submitted");
+                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, StageSubmitted);
             }
 
             return notice;
@@ -114,24 +127,23 @@ namespace Model.Services
         private AccountCredentialNotice CreateFailure(AccountCredentialClientFailure failure,
             AccountCredentialOperation operation, string stage)
         {
-            _logger.Warning("Account credential request failed: {FailureCategory}, {Operation}, {Stage}.",
-                failure, operation, stage);
-            bool isUnconfirmedPasswordUpdate = stage == "Submitted" &&
+            _logger.Warning(RequestFailureTemplate, failure, operation, stage);
+            bool isUnconfirmedPasswordUpdate = stage == StageSubmitted &&
                 (operation == AccountCredentialOperation.ResetPassword ||
                 operation == AccountCredentialOperation.ChangeOwnPassword);
-            string status = "ConnectionFailed";
+            string status = StatusConnectionFailed;
             if (failure == AccountCredentialClientFailure.Timeout)
             {
-                status = "ConnectionTimeout";
+                status = StatusConnectionTimeout;
             }
             else if (failure == AccountCredentialClientFailure.Configuration)
             {
-                status = "ClientConfigurationInvalid";
+                status = StatusClientConfigurationInvalid;
             }
 
             return new AccountCredentialNotice
             {
-                Status = isUnconfirmedPasswordUpdate ? "PasswordUpdateUnconfirmed" : status
+                Status = isUnconfirmedPasswordUpdate ? StatusPasswordUpdateUnconfirmed : status
             };
         }
 
@@ -171,13 +183,12 @@ namespace Model.Services
                 default:
                     notice = new AccountCredentialNotice
                     {
-                        Status = "InvalidInput"
+                        Status = StatusInvalidInput
                     };
                     break;
             }
 
             return notice;
         }
-
     }
 }

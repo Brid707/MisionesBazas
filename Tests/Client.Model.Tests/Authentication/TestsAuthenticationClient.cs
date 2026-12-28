@@ -44,11 +44,11 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_CallbackArrives_ReturnsResponseAsync()
+        public async Task IsLoginAnsweredAsync_CallbackArrives_ReturnsResponseAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _callback.LoginResult(true, string.Empty, CreateUser());
@@ -59,13 +59,13 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_CallbackNeverArrives_ReportsTimeoutAsync()
+        public async Task IsLoginAnsweredAsync_CallbackNeverArrives_ReportsTimeoutAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 AuthenticationErrorType? failure = null;
                 client.ConnectionErrorOccurred += (sender, eventArgs) => failure = eventArgs.ErrorType;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _deadline.TrySetResult(true);
@@ -76,13 +76,13 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_DeadlineExpires_AbortsChannelAsync()
+        public async Task IsLoginAnsweredAsync_DeadlineExpires_AbortsChannelAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 int abortCount = 0;
                 _channel.When(channel => channel.Abort()).Do(callInfo => abortCount++);
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _deadline.TrySetResult(true);
@@ -93,13 +93,13 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_ChannelFaults_ReportsConnectionFailureAsync()
+        public async Task IsLoginAnsweredAsync_ChannelFaults_ReportsConnectionFailureAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 AuthenticationErrorType? failure = null;
                 client.ConnectionErrorOccurred += (sender, eventArgs) => failure = eventArgs.ErrorType;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _channel.Faulted += Raise.Event<EventHandler>(_channel, EventArgs.Empty);
@@ -110,13 +110,13 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_ChannelCloses_ReportsConnectionFailureAsync()
+        public async Task IsLoginAnsweredAsync_ChannelCloses_ReportsConnectionFailureAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 AuthenticationErrorType? failure = null;
                 client.ConnectionErrorOccurred += (sender, eventArgs) => failure = eventArgs.ErrorType;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _channel.Closed += Raise.Event<EventHandler>(_channel, EventArgs.Empty);
@@ -127,12 +127,12 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_ClientDisposed_DiscardsPendingResponseAsync()
+        public async Task IsLoginAnsweredAsync_ClientDisposed_DiscardsPendingResponseAsync()
         {
             AuthenticationClient client = CreateClient();
             int responseCount = 0;
             client.LoginCompleted += (sender, eventArgs) => responseCount++;
-            Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+            Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
             await _sent.Task;
 
             client.Dispose();
@@ -143,13 +143,13 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_CallbackRepeats_PublishesOnceAsync()
+        public async Task IsLoginAnsweredAsync_CallbackRepeats_PublishesOnceAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 int responseCount = 0;
                 client.LoginCompleted += (sender, eventArgs) => responseCount++;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _callback.LoginResult(true, string.Empty, CreateUser());
@@ -161,7 +161,7 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_AnotherAttemptIsPending_DoesNotCreateSecondChannelAsync()
+        public async Task IsLoginAnsweredAsync_AnotherAttemptIsPending_DoesNotCreateSecondChannelAsync()
         {
             int channelCount = 0;
             using (var client = new AuthenticationClient(_logger, callback =>
@@ -171,10 +171,10 @@ namespace Client.Model.Tests.Authentication
                 return _channel;
             }, DelayAsync))
             {
-                Task<bool> firstLogin = client.SubmitLoginAsync(Email, Password);
+                Task<bool> firstLogin = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
-                await client.SubmitLoginAsync(Email, Password);
+                await client.IsLoginAnsweredAsync(Email, Password);
                 _callback.LoginResult(true, string.Empty, CreateUser());
                 await firstLogin;
 
@@ -183,20 +183,20 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_OldCallbackArrivesDuringNewAttempt_IgnoresOldCallbackAsync()
+        public async Task IsLoginAnsweredAsync_OldCallbackArrivesDuringNewAttempt_IgnoresOldCallbackAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 int responseCount = 0;
                 client.LoginCompleted += (sender, eventArgs) => responseCount++;
-                Task<bool> firstLogin = client.SubmitLoginAsync(Email, Password);
+                Task<bool> firstLogin = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
                 IUserLoginCallback oldCallback = _callback;
                 _deadline.TrySetResult(true);
                 await firstLogin;
                 _sent = CreateSignal();
                 _deadline = CreateSignal();
-                Task<bool> secondLogin = client.SubmitLoginAsync(Email, Password);
+                Task<bool> secondLogin = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 oldCallback.LoginResult(true, string.Empty, CreateUser());
@@ -215,7 +215,7 @@ namespace Client.Model.Tests.Authentication
         [TestCase("Timeout", AuthenticationErrorType.Timeout)]
         [TestCase("Communication", AuthenticationErrorType.CommunicationError)]
         [TestCase("Endpoint", AuthenticationErrorType.ConnectionFailed)]
-        public async Task SubmitLoginAsync_ChannelCreationFails_ReportsSpecificFailureAsync(string failureName,
+        public async Task IsLoginAnsweredAsync_ChannelCreationFails_ReportsSpecificFailureAsync(string failureName,
             AuthenticationErrorType expectedFailure)
         {
             using (var client = new AuthenticationClient(_logger, callback => FailChannelCreation(failureName),
@@ -224,20 +224,20 @@ namespace Client.Model.Tests.Authentication
                 AuthenticationErrorType? failure = null;
                 client.ConnectionErrorOccurred += (sender, eventArgs) => failure = eventArgs.ErrorType;
 
-                await client.SubmitLoginAsync(Email, Password);
+                await client.IsLoginAnsweredAsync(Email, Password);
 
                 Assert.That(failure, Is.EqualTo(expectedFailure));
             }
         }
 
         [Test]
-        public async Task SubmitLoginAsync_ServiceRejectsCredentials_PreservesRejectionAsync()
+        public async Task IsLoginAnsweredAsync_ServiceRejectsCredentials_PreservesRejectionAsync()
         {
             using (AuthenticationClient client = CreateClient())
             {
                 string responseMessage = null;
                 client.LoginCompleted += (sender, eventArgs) => responseMessage = eventArgs.Message;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _callback.LoginResult(false, "Invalid email or password.", null);
@@ -248,7 +248,7 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_OpeningStalls_DeadlineEndsAttemptAsync()
+        public async Task IsLoginAnsweredAsync_OpeningStalls_DeadlineEndsAttemptAsync()
         {
             var opening = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var openingStarted = CreateSignal();
@@ -263,7 +263,7 @@ namespace Client.Model.Tests.Authentication
             {
                 AuthenticationErrorType? failure = null;
                 client.ConnectionErrorOccurred += (sender, eventArgs) => failure = eventArgs.ErrorType;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await openingStarted.Task;
 
                 _deadline.TrySetResult(true);
@@ -274,7 +274,7 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public async Task SubmitLoginAsync_SendingStalls_DeadlineEndsAttemptAsync()
+        public async Task IsLoginAnsweredAsync_SendingStalls_DeadlineEndsAttemptAsync()
         {
             var sending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             _channel.LoginAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
@@ -288,7 +288,7 @@ namespace Client.Model.Tests.Authentication
             {
                 AuthenticationErrorType? failure = null;
                 client.ConnectionErrorOccurred += (sender, eventArgs) => failure = eventArgs.ErrorType;
-                Task<bool> loginTask = client.SubmitLoginAsync(Email, Password);
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
                 await _sent.Task;
 
                 _deadline.TrySetResult(true);
@@ -299,12 +299,12 @@ namespace Client.Model.Tests.Authentication
         }
 
         [Test]
-        public void SubmitLoginAsync_ProgrammingDefect_PropagatesDefect()
+        public void IsLoginAnsweredAsync_ProgrammingDefect_PropagatesDefect()
         {
             using (var client = new AuthenticationClient(_logger, callback => throw new NullReferenceException(),
                 DelayAsync))
             {
-                AsyncTestDelegate operation = async () => await client.SubmitLoginAsync(Email, Password);
+                AsyncTestDelegate operation = async () => await client.IsLoginAnsweredAsync(Email, Password);
 
                 AsyncTestDelegate executeAsync = operation;
 

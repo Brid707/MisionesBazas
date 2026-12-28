@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
@@ -8,7 +9,7 @@ namespace Model.Services
     /// <summary>
     /// Centralizes structured WCF fault logging, channel cleanup, and connection error notification.
     /// </summary>
-    internal sealed class WcfFaultHandler
+    internal sealed class WcfFaultHandler : IWcfFaultHandler
     {
         private const string EndpointNotFoundLogTemplate = "WCF endpoint not found during {OperationName}.";
         private const string TimeoutLogTemplate = "WCF request timed out during {OperationName}.";
@@ -29,6 +30,33 @@ namespace Model.Services
         {
             _logger = logger;
             _connectionErrorNotifier = connectionErrorNotifier;
+        }
+
+        /// <inheritdoc />
+        public Task<TResult> ExecuteAsync<TResult>(Func<Task<TResult>> operation, string operationName)
+        {
+            return ExecuteAndCloseOnFaultAsync(operation, operationName, () => null);
+        }
+
+        /// <inheritdoc />
+        public async Task<TResult> ExecuteAndCloseOnFaultAsync<TResult>(Func<Task<TResult>> operation,
+            string operationName, Func<ICommunicationObject> channelAccessor)
+        {
+            TResult result = default(TResult);
+            try
+            {
+                result = await operation();
+            }
+            catch (TimeoutException ex)
+            {
+                ReportFaultAndClose(ex, operationName, channelAccessor());
+            }
+            catch (CommunicationException ex)
+            {
+                ReportFaultAndClose(ex, operationName, channelAccessor());
+            }
+
+            return result;
         }
 
         public void ReportFault(CommunicationException exception, string operationName)

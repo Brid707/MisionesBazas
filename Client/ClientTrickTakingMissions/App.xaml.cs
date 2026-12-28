@@ -191,6 +191,7 @@ namespace View
             ClientLoggingRuntime.Initialize(loggerFactory);
             LobbySession.Current.ConfigureLogging(loggerFactory);
             FriendshipSession.Current.ConfigureLogging(loggerFactory);
+            ConfigureSessionClients(loggerFactory);
 
             _applicationLogger = loggerFactory.CreateLogger<App>();
 
@@ -199,6 +200,20 @@ namespace View
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
             return loggerFactory;
+        }
+
+        private static void ConfigureSessionClients(ILoggerFactory loggerFactory)
+        {
+            LobbySession.Current.ConfigureClient(() => CreateLobbyClient(loggerFactory));
+            FriendshipSession.Current.ConfigureClients(
+                () => new FriendshipClient(loggerFactory.CreateLogger<FriendshipClient>()),
+                () => new FriendsRequestClient(loggerFactory.CreateLogger<FriendsRequestClient>()));
+        }
+
+        private static ILobbyClient CreateLobbyClient(ILoggerFactory loggerFactory)
+        {
+            ILoggerService logger = loggerFactory.CreateLogger<LobbyClient>();
+            return new LobbyClient(logger, new LobbyClientDependencyFactory(logger));
         }
 
         private void InitializeProfileImageCache(ILoggerFactory loggerFactory)
@@ -211,7 +226,8 @@ namespace View
             ProfileImageClient profileImageClient = new ProfileImageClient(
                 profileImageEndpoint.AbsoluteUri,
                 loggerFactory.CreateLogger<ProfileImageClient>());
-            ProfileImages = new ProfileImageCache(profileImageClient);
+            ProfileImages = new ProfileImageCache(profileImageClient,
+                loggerFactory.CreateLogger<ProfileImageCache>());
         }
 
         internal static Uri ValidateProfileImageEndpoint(string endpointAddress)

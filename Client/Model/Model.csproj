@@ -92,6 +92,7 @@
     <Compile Include="Services\Account\AuthenticationErrorType.cs" />
     <Compile Include="Services\Account\ConnectionErrorEventArgs.cs" />
     <Compile Include="Services\Account\IAccountManagementClient.cs" />
+    <Compile Include="Services\Account\IAccountManagementService.cs" />
     <Compile Include="Services\Account\IAccountManagementServiceChannel.cs" />
     <Compile Include="Services\Account\LoginCompletedEventArgs.cs" />
     <Compile Include="Services\Account\OperationResultContract.cs" />
@@ -125,6 +126,8 @@
     <Compile Include="Services\INetworkConnectivityMonitor.cs" />
     <Compile Include="Services\NetworkConnectivityMonitor.cs" />
     <Compile Include="Services\Wcf\WcfFaultHandler.cs" />
+    <Compile Include="Services\Wcf\WcfRequestRunner.cs" />
+    <Compile Include="Services\Wcf\IWcfFaultHandler.cs" />
     <Compile Include="Session\IFriendshipSession.cs" />
     <Compile Include="Session\FriendshipSession.cs" />
     <Compile Include="Session\ILobbySession.cs" />
@@ -274,6 +277,9 @@
   <ItemGroup>
     <Compile Include="Services\LobbyAndMatch\IMatchClient.cs" />
     <Compile Include="Services\LobbyAndMatch\LobbyMatchClient.cs" />
+    <Compile Include="Services\LobbyAndMatch\ILobbyMatchClient.cs" />
+    <Compile Include="Services\LobbyAndMatch\ILobbyClientDependencyFactory.cs" />
+    <Compile Include="Services\LobbyAndMatch\LobbyClientDependencyFactory.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Services\PlayerProfiles\PlayerProfileClientResult.cs" />
@@ -284,6 +290,8 @@
     <Compile Include="Services\ProfileImages\LocalProfileImageReader.cs" />
     <Compile Include="Services\PlayerProfiles\IPlayerProfileClient.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileClient.cs" />
+    <Compile Include="Services\PlayerProfiles\IPlayerProfileChannelFactory.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerProfileChannelFactory.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>

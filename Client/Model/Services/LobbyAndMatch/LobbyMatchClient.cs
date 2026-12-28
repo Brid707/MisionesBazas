@@ -8,7 +8,10 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
 {
-    public sealed class LobbyMatchClient : IMatchClient, IDisposable
+    /// <summary>
+    /// Sends match requests one at a time over the lobby channel and restores the participant after a reconnection.
+    /// </summary>
+    public sealed class LobbyMatchClient : ILobbyMatchClient
     {
         private const int MaximumConcurrentMatchRequests = 1;
         private const byte LobbyStatusInGame = 2;
@@ -130,8 +133,7 @@ namespace Model.Services
         public Task<DistressSignalConfirmation> SubmitDistressSignalAsync(
             DistressSignalSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(
-                channel => channel.SubmitDistressSignal(submission, participantUserId),
+            return ExecuteMatchOperationAsync(channel => channel.SubmitDistressSignal(submission, participantUserId),
                 submission.LobbyCode, participantUserId);
         }
 
@@ -261,7 +263,7 @@ namespace Model.Services
             if (isChannelReplaced || _registeredMatchLobbyCode != lobbyCode)
             {
                 LobbyResult entryDecision = client.JoinLobbyByCode(lobbyCode, participantUserId);
-                PreserveGuestCredential(entryDecision);
+                UserSession.Current.PreserveGuestSessionToken(entryDecision.GuestSessionToken);
                 if (!entryDecision.IsSuccess)
                 {
                     throw CreateMatchUnavailableException();
@@ -328,8 +330,7 @@ namespace Model.Services
             }, ex);
         }
 
-        private static MatchClientException CreateDepartureFailureException(
-            FaultException<DepartureResolutionFault> ex)
+        private static MatchClientException CreateDepartureFailureException(FaultException<DepartureResolutionFault> ex)
         {
             return new MatchClientException(new MatchClientFailureDetail
             {
@@ -353,15 +354,6 @@ namespace Model.Services
             catch (TimeoutException)
             {
                 // Ignore cleanup timeouts when abandoning a lobby that already returned to waiting state.
-            }
-        }
-
-        private static void PreserveGuestCredential(LobbyResult entryDecision)
-        {
-            if (entryDecision != null && !string.IsNullOrEmpty(entryDecision.GuestSessionToken) &&
-                UserSession.Current.CurrentUser != null)
-            {
-                UserSession.Current.CurrentUser.GuestSessionToken = entryDecision.GuestSessionToken;
             }
         }
 

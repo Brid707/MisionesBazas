@@ -68,13 +68,18 @@ namespace View.Services
             };
         }
 
+        public static IPlayerProfileClient CreatePlayerProfileClient()
+        {
+            return new PlayerProfileClient(CreateLogger<PlayerProfileClient>(), new PlayerProfileChannelFactory());
+        }
+
         public static PlayerProfileCommands CreatePlayerProfileCommands(bool canGuestsAccessLobby)
         {
             return new PlayerProfileCommands(new PlayerProfileCommandDependencies
             {
                 ProfileNavigation = new WpfPlayerProfileNavigation(),
                 DialogService = new WpfDialogService(CreateLogger<WpfDialogService>()),
-                ProfileClient = new PlayerProfileClient(CreateLogger<PlayerProfileClient>()),
+                ProfileClient = CreatePlayerProfileClient(),
                 UserSession = UserSession.Current,
                 LobbySession = LobbySession.Current,
                 AccountAvailability = FriendshipSession.Current,

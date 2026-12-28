@@ -101,8 +101,7 @@ namespace View.Composition
             profileLookup.GuestViewerUserId = viewer?.IdUser ?? DefaultGuestViewerUserId;
             profileLookup.GuestSessionToken = viewer?.GuestSessionToken;
             profileLookup.LobbyCode = LobbySession.Current.CurrentLobby?.LobbyCode;
-            PlayerProfileClient profileClient = new PlayerProfileClient(
-                _loggerFactory.CreateLogger<PlayerProfileClient>());
+            IPlayerProfileClient profileClient = ClientLoggingRuntime.CreatePlayerProfileClient();
             PlayerProfileViewModel viewModel = new PlayerProfileViewModel(
                 profileClient, _profileImageCache, profileLookup);
             viewModel.ObserveAccountAvailability(FriendshipSession.Current);
@@ -196,8 +195,7 @@ namespace View.Composition
             {
                 AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
                 ProfileImages = _profileImageCache,
-                PlayerProfileClient = new PlayerProfileClient(
-                    _loggerFactory.CreateLogger<PlayerProfileClient>())
+                PlayerProfileClient = ClientLoggingRuntime.CreatePlayerProfileClient()
             };
             ProfileViewModel viewModel = new ProfileViewModel(
                 CreateNavigationLogging<ProfileViewModel>(),
@@ -284,7 +282,7 @@ namespace View.Composition
         private Window CreateScoreBoardWindow()
         {
             ScoreBoardViewModel viewModel = new ScoreBoardViewModel(
-                new PlayerProfileClient(_loggerFactory.CreateLogger<PlayerProfileClient>()), _profileImageCache);
+                ClientLoggingRuntime.CreatePlayerProfileClient(), _profileImageCache);
             return new ScoreBoardWindow(viewModel);
         }
 

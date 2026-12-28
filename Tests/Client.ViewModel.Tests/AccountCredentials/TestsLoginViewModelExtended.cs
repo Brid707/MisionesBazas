@@ -124,7 +124,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Apartment(ApartmentState.STA)]
         public void LoginCommand_ValidPaddedEmail_SubmitsTrimmedCredentials()
         {
-            _authenticationClient.SubmitLoginAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
+            _authenticationClient.IsLoginAnsweredAsync(Arg.Any<string>(), Arg.Any<string>()).Returns(callInfo =>
             {
                 _submittedEmail = callInfo.ArgAt<string>(ZeroValue);
                 return Task.FromResult(true);
@@ -145,7 +145,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Apartment(ApartmentState.STA)]
         public void LoginCommand_SubmitLoginReturnsFalse_ResetsLoadingState()
         {
-            _authenticationClient.SubmitLoginAsync(ValidEmail, ValidPassword).Returns(Task.FromResult(false));
+            _authenticationClient.IsLoginAnsweredAsync(ValidEmail, ValidPassword).Returns(Task.FromResult(false));
 
             using (LoginViewModel viewModel = CreateViewModel())
             {
@@ -426,7 +426,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void LoginCommand_RequestIsPending_DisablesLogin()
         {
             var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _authenticationClient.SubmitLoginAsync(ValidEmail, ValidPassword).Returns(completion.Task);
+            _authenticationClient.IsLoginAnsweredAsync(ValidEmail, ValidPassword).Returns(completion.Task);
             using (LoginViewModel viewModel = CreateViewModel())
             {
                 viewModel.Email = ValidEmail;

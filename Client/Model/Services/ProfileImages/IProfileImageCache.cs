@@ -9,9 +9,13 @@ namespace Model.Services
     public interface IProfileImageCache : IDisposable
     {
         event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
+
         void RegisterPlayer(int profileOwnerUserId);
+
         void UnregisterPlayer(int profileOwnerUserId);
+
         Task<byte[]> LoadProfileImageAsync(int profileOwnerUserId);
+
         Task ChangeOwnProfileImageAsync(byte[] selectedProfileImageBytes);
     }
 }

@@ -49,177 +49,46 @@ namespace Model.Services
 
         public event EventHandler<Model.Session.AccountDeletedEventArgs> AccountDeleted;
 
-        public async Task SubscribeSocialEventsAsync(int userId)
+        public Task SubscribeSocialEventsAsync(int userId)
         {
-            try
-            {
-                EnsureClientIsOpen();
-                if (_subscribedUserId != userId || _client.State != CommunicationState.Opened)
-                {
-                    await _client.SubscribeSocialEventsAsync(userId);
-                    _subscribedUserId = userId;
-                }
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SubscribeOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SubscribeOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SubscribeOperationName, _client);
-            }
+            return ExecuteCommandAsync(() => RegisterSubscriptionAsync(userId), SubscribeOperationName);
         }
 
-        public async Task UnsubscribeSocialEventsAsync(int userId)
+        public Task UnsubscribeSocialEventsAsync(int userId)
         {
-            try
-            {
-                EnsureClientIsOpen();
-                await _client.UnsubscribeSocialEventsAsync(userId);
-                _subscribedUserId = 0;
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, UnsubscribeOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, UnsubscribeOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, UnsubscribeOperationName, _client);
-            }
+            return ExecuteCommandAsync(() => RemoveSubscriptionAsync(userId), UnsubscribeOperationName);
         }
 
         public async Task<IList<Friend>> GetFriendsListByUserIdAsync(int userId)
         {
-            IList<Friend> friendsList = new List<Friend>();
+            IList<Friend> friends = await ExecuteRequestAsync(() => _client.GetFriendsListByUserIdAsync(userId),
+                GetFriendsOperationName);
 
-            try
-            {
-                EnsureClientIsOpen();
-                Friend[] serverFriends = await _client.GetFriendsListByUserIdAsync(userId);
-
-                if (serverFriends != null)
-                {
-                    friendsList = new List<Friend>(serverFriends);
-                }
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetFriendsOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetFriendsOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, GetFriendsOperationName, _client);
-            }
-
-            return friendsList;
+            return new List<Friend>(friends ?? Array.Empty<Friend>());
         }
 
-        public async Task<OperationResult> RemoveFriendAsync(int userId, int friendUserId)
+        public Task<OperationResult> RemoveFriendAsync(int userId, int friendUserId)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.RemoveFriendAsync(userId, friendUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, RemoveFriendOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, RemoveFriendOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, RemoveFriendOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.RemoveFriendAsync(userId, friendUserId),
+                RemoveFriendOperationName);
         }
 
-        public async Task<OperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId)
+        public Task<OperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.BlockPlayerAsync(blockerUserId, targetUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, BlockPlayerOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, BlockPlayerOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, BlockPlayerOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.BlockPlayerAsync(blockerUserId, targetUserId),
+                BlockPlayerOperationName);
         }
 
-        public async Task<OperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId)
+        public Task<OperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId)
         {
-            OperationResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.UnblockPlayerAsync(blockerUserId, targetUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, UnblockPlayerOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, UnblockPlayerOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, UnblockPlayerOperationName, _client);
-            }
-
-            return result;
+            return ExecuteRequestAsync(() => _client.UnblockPlayerAsync(blockerUserId, targetUserId),
+                UnblockPlayerOperationName);
         }
 
-        public async Task SendGameInvitationAsync(GameInvitation gameInvitation)
+        public Task SendGameInvitationAsync(GameInvitation gameInvitation)
         {
-            try
-            {
-                EnsureClientIsOpen();
-                await _client.SendGameInvitationAsync(gameInvitation);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SendInvitationOperationName, _client);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SendInvitationOperationName, _client);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFaultAndClose(ex, SendInvitationOperationName, _client);
-            }
+            return ExecuteCommandAsync(() => _client.SendGameInvitationAsync(gameInvitation),
+                SendInvitationOperationName);
         }
 
         public void OnReceiveFriendRequest(FriendRequest friendRequest)
@@ -253,6 +122,32 @@ namespace Model.Services
             GC.SuppressFinalize(this);
         }
 
+        private async Task RegisterSubscriptionAsync(int userId)
+        {
+            if (_subscribedUserId != userId || _client.State != CommunicationState.Opened)
+            {
+                await _client.SubscribeSocialEventsAsync(userId);
+                _subscribedUserId = userId;
+            }
+        }
+
+        private async Task RemoveSubscriptionAsync(int userId)
+        {
+            await _client.UnsubscribeSocialEventsAsync(userId);
+            _subscribedUserId = 0;
+        }
+
+        private Task ExecuteCommandAsync(Func<Task> command, string operationName)
+        {
+            return ExecuteRequestAsync(() => WcfRequestRunner.IsCompletedAsync(command), operationName);
+        }
+
+        private Task<TResult> ExecuteRequestAsync<TResult>(Func<Task<TResult>> request, string operationName)
+        {
+            return _faultHandler.ExecuteAndCloseOnFaultAsync(
+                () => WcfRequestRunner.RunAsync(EnsureClientIsOpen, request), operationName, () => _client);
+        }
+
         private void InitializeClient()
         {
             InstanceContext instanceContext = new InstanceContext(this);
@@ -261,11 +156,11 @@ namespace Model.Services
             _subscribedUserId = 0;
             _client = new FriendshipServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
             _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
-            _client.InnerChannel.Faulted += OnFriendshipChannelDisconnected;
-            _client.InnerChannel.Closed += OnFriendshipChannelDisconnected;
+            _client.InnerChannel.Faulted += HandleFriendshipChannelDisconnected;
+            _client.InnerChannel.Closed += HandleFriendshipChannelDisconnected;
         }
 
-        private void OnFriendshipChannelDisconnected(object sender, EventArgs e)
+        private void HandleFriendshipChannelDisconnected(object sender, EventArgs e)
         {
             if (!_isDisposed)
             {

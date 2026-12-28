@@ -324,7 +324,7 @@ namespace ViewModel.ViewModels
                 AccountBanFeedbackText = string.Empty;
                 try
                 {
-                    await _authenticationClient.SubmitLoginAsync(email, password);
+                    await _authenticationClient.IsLoginAnsweredAsync(email, password);
                 }
                 finally
                 {

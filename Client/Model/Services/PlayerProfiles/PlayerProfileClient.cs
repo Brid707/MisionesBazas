@@ -10,13 +10,14 @@ namespace Model.Services
     /// <summary>Uses bounded protected WCF calls and reports uncertain writes without automatic resubmission.</summary>
     public sealed class PlayerProfileClient : IPlayerProfileClient
     {
-        private const string EndpointConfigurationName = "PlayerProfileEndpoint";
         private const string ConnectionFailureTemplate = "Profile connection failed with {ExceptionType}.";
         private readonly ILoggerService _logger;
+        private readonly IPlayerProfileChannelFactory _profileChannelFactory;
 
-        public PlayerProfileClient(ILoggerService logger)
+        public PlayerProfileClient(ILoggerService logger, IPlayerProfileChannelFactory profileChannelFactory)
         {
             _logger = logger;
+            _profileChannelFactory = profileChannelFactory;
         }
 
         public Task<PlayerProfileClientResult> GetPublicProfileAsync(PublicPlayerProfileLookup profileLookup)
@@ -59,10 +60,7 @@ namespace Model.Services
             bool hasRequestStarted = false;
             try
             {
-                EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
-                    ServerEndpointConfig.PlayerProfileServicePath);
-                channelFactory = new ChannelFactory<IPlayerProfileService>(
-                    EndpointConfigurationName, endpointAddress);
+                channelFactory = _profileChannelFactory.CreateChannelFactory();
                 IPlayerProfileService service = channelFactory.CreateChannel();
                 channel = (IClientChannel)service;
                 hasRequestStarted = true;

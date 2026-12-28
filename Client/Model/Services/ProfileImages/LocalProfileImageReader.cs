@@ -31,24 +31,34 @@ namespace Model.Services
 
         private static LocalProfileImageReadResult ReadImageFromStream(string selectedImagePath)
         {
-            LocalProfileImageReadResult readResult = new LocalProfileImageReadResult();
-            using (FileStream imageStream = new FileStream(selectedImagePath, FileMode.Open,
-                FileAccess.Read, FileShare.Read))
-            using (BinaryReader reader = new BinaryReader(imageStream))
+            LocalProfileImageReadResult readResult;
+            using (FileStream imageStream = new FileStream(selectedImagePath, FileMode.Open, FileAccess.Read,
+                FileShare.Read))
             {
-                LocalProfileImageReadStatus status = ResolveLengthStatus(imageStream.Length);
-                if (status == LocalProfileImageReadStatus.Succeeded)
+                using (BinaryReader reader = new BinaryReader(imageStream))
                 {
-                    byte[] selectedBytes = reader.ReadBytes(
-                        ProfileImageLimitPolicy.MaximumUploadBytes + OverflowProbeBytes);
-                    status = ResolveLengthStatus(selectedBytes.Length);
-                    if (status == LocalProfileImageReadStatus.Succeeded)
-                    {
-                        readResult.ImageBytes = selectedBytes;
-                    }
+                    readResult = ReadImageContent(reader, imageStream.Length);
                 }
+            }
 
-                readResult.Status = status;
+            return readResult;
+        }
+
+        private static LocalProfileImageReadResult ReadImageContent(BinaryReader reader, long imageLength)
+        {
+            LocalProfileImageReadResult readResult = new LocalProfileImageReadResult
+            {
+                Status = ResolveLengthStatus(imageLength)
+            };
+            if (readResult.Status == LocalProfileImageReadStatus.Succeeded)
+            {
+                byte[] selectedBytes = reader.ReadBytes(
+                    ProfileImageLimitPolicy.MaximumUploadBytes + OverflowProbeBytes);
+                readResult.Status = ResolveLengthStatus(selectedBytes.Length);
+                if (readResult.Status == LocalProfileImageReadStatus.Succeeded)
+                {
+                    readResult.ImageBytes = selectedBytes;
+                }
             }
 
             return readResult;

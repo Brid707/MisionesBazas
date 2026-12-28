@@ -1,18 +1,9 @@
 using System.ServiceModel;
-using System.Threading.Tasks;
 
 namespace Model.Services
 {
-    [ServiceContract(Name = "IAccountManagementService")]
-    internal interface IAccountManagementServiceChannel : IClientChannel
+    /// <summary>Combines the account management contract with the lifecycle of its client channel.</summary>
+    internal interface IAccountManagementServiceChannel : IAccountManagementService, IClientChannel
     {
-        [OperationContract(Name = "DeleteOwnAccount")]
-        Task<AccountDeletionStatusContract> DeleteOwnAccountAsync(AccountDeletionRequestContract request);
-
-        [OperationContract(Name = "RegisterUser")]
-        OperationResultContract RegisterUser(UserRegisterContract user);
-
-        [OperationContract(Name = "RegisterUser")]
-        Task<OperationResultContract> RegisterUserAsync(UserRegisterContract user);
     }
 }

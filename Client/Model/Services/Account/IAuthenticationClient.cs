@@ -10,6 +10,10 @@ namespace Model.Services
 
         event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
-        Task<bool> SubmitLoginAsync(string email, string plainPassword);
+        /// <summary>Submits one login attempt and tells whether the server answered it.</summary>
+        /// <param name="email">The account email address.</param>
+        /// <param name="plainPassword">The password as typed; it is hashed before being sent.</param>
+        /// <returns>True when a server response was published; false when it failed or was discarded.</returns>
+        Task<bool> IsLoginAnsweredAsync(string email, string plainPassword);
     }
 }

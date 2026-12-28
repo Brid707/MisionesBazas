@@ -62,6 +62,19 @@ namespace Model.Session
         }
 
         /// <summary>
+        /// Keeps the guest credential issued by the server so later requests can prove the same identity.
+        /// </summary>
+        /// <param name="guestSessionToken">The issued credential; an empty value leaves the session unchanged.</param>
+        public void PreserveGuestSessionToken(string guestSessionToken)
+        {
+            UserSessionData currentUser = _currentUser;
+            if (currentUser != null && !string.IsNullOrEmpty(guestSessionToken))
+            {
+                currentUser.GuestSessionToken = guestSessionToken;
+            }
+        }
+
+        /// <summary>
         /// Clears the active user data, effectively terminating the session.
         /// </summary>
         public void ClearSession()

@@ -2,7 +2,6 @@ using System;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.GameServices;
-using Model.Security;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
@@ -14,12 +13,7 @@ namespace Model.Services
     [CallbackBehavior(ConcurrencyMode = ConcurrencyMode.Multiple, UseSynchronizationContext = false)]
     public sealed class LobbyClient : ILobbyClient, ILobbyServiceCallback
     {
-        private const string EndpointConfigurationName = "NetTcpBinding_ILobbyService";
         private const string ChannelDisconnectedTemplate = "Lobby duplex channel disconnected unexpectedly.";
-        private const string CloseFaultTemplate =
-            "Communication fault ({ExceptionType}) while closing lobby channel; aborting.";
-        private const string CloseTimeoutTemplate =
-            "Timed out ({ExceptionType}) while closing lobby channel; aborting.";
         private const string MatchStartRejectedTemplate = "Match start rejected with {ExceptionType}.";
         private const string CreateLobbyOperationName = "CreateLobbyAsync";
         private const string UpdateLobbySettingsOperationName = "UpdateLobbySettingsAsync";
@@ -32,17 +26,19 @@ namespace Model.Services
         private const string StartGameOperationName = "StartGameFromLobbyAsync";
 
         private readonly ILoggerService _logger;
-        private readonly WcfFaultHandler _faultHandler;
-        private readonly LobbyMatchClient _matchClient;
+        private readonly ILobbyClientDependencyFactory _dependencyFactory;
+        private readonly IWcfFaultHandler _faultHandler;
+        private readonly ILobbyMatchClient _matchClient;
         private LobbyServiceClient _client;
         private bool _isLobbyClientDisposed;
 
-        public LobbyClient(ILoggerService logger)
+        public LobbyClient(ILoggerService logger, ILobbyClientDependencyFactory dependencyFactory)
         {
             _logger = logger;
-            _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
-            _matchClient = new LobbyMatchClient(() => _client, EnsureClientIsOpen, _logger);
-            _matchClient.MatchStateChanged += (sender, e) => MatchStateChanged?.Invoke(this, e);
+            _dependencyFactory = dependencyFactory;
+            _faultHandler = _dependencyFactory.CreateFaultHandler(RaiseConnectionError);
+            _matchClient = _dependencyFactory.CreateMatchClient(() => _client, EnsureClientIsOpen);
+            _matchClient.MatchStateChanged += (_, e) => MatchStateChanged?.Invoke(this, e);
             InitializeClient();
         }
 
@@ -76,80 +72,28 @@ namespace Model.Services
         /// <returns>The <see cref="LobbyResult"/> from the server, or null if a network fault occurred.</returns>
         public async Task<LobbyResult> CreateLobbyAsync(int hostUserId, LobbySettings lobbySettings)
         {
-            LobbyResult result = null;
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.CreateLobbyAsync(hostUserId, lobbySettings);
-                PreserveGuestCredential(result);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, CreateLobbyOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, CreateLobbyOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, CreateLobbyOperationName);
-            }
+            LobbyResult result = await ExecuteLobbyOperationAsync(
+                () => _client.CreateLobbyAsync(hostUserId, lobbySettings), CreateLobbyOperationName);
+            UserSession.Current.PreserveGuestSessionToken(result?.GuestSessionToken);
 
             return result;
         }
 
         /// <inheritdoc />
-        public async Task<LobbyResult> UpdateLobbySettingsAsync(string lobbyCode, int requesterUserId,
+        public Task<LobbyResult> UpdateLobbySettingsAsync(string lobbyCode, int requesterUserId,
             LobbySettings lobbySettings)
         {
-            LobbyResult configurationUpdate = null;
-            try
-            {
-                EnsureClientIsOpen();
-                configurationUpdate = await _client.UpdateLobbySettingsAsync(lobbyCode, requesterUserId, lobbySettings);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, UpdateLobbySettingsOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, UpdateLobbySettingsOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, UpdateLobbySettingsOperationName);
-            }
-
-            return configurationUpdate;
+            return ExecuteLobbyOperationAsync(
+                () => _client.UpdateLobbySettingsAsync(lobbyCode, requesterUserId, lobbySettings),
+                UpdateLobbySettingsOperationName);
         }
 
         /// <inheritdoc />
-        public async Task<LobbyResult> AuthorizeKickedPlayerReentryAsync(
-            string lobbyCode, int hostUserId, int targetUserId)
+        public Task<LobbyResult> AuthorizeKickedPlayerReentryAsync(string lobbyCode, int hostUserId, int targetUserId)
         {
-            LobbyResult reentryAuthorization = null;
-            try
-            {
-                EnsureClientIsOpen();
-                reentryAuthorization = await _client.AuthorizeKickedPlayerReentryAsync(
-                    lobbyCode, hostUserId, targetUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, AuthorizeReentryOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, AuthorizeReentryOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, AuthorizeReentryOperationName);
-            }
-
-            return reentryAuthorization;
+            return ExecuteLobbyOperationAsync(
+                () => _client.AuthorizeKickedPlayerReentryAsync(lobbyCode, hostUserId, targetUserId),
+                AuthorizeReentryOperationName);
         }
 
         /// <summary>Raises the local event for a server-confirmed room snapshot.</summary>
@@ -166,26 +110,9 @@ namespace Model.Services
         /// <returns>The <see cref="LobbyResult"/> from the server, or null if a network fault occurred.</returns>
         public async Task<LobbyResult> JoinLobbyByCodeAsync(string lobbyCode, int userId)
         {
-            LobbyResult result = null;
-
-            try
-            {
-                EnsureClientIsOpen();
-                result = await _client.JoinLobbyByCodeAsync(lobbyCode, userId);
-                PreserveGuestCredential(result);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, JoinLobbyOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, JoinLobbyOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, JoinLobbyOperationName);
-            }
+            LobbyResult result = await ExecuteLobbyOperationAsync(
+                () => _client.JoinLobbyByCodeAsync(lobbyCode, userId), JoinLobbyOperationName);
+            UserSession.Current.PreserveGuestSessionToken(result?.GuestSessionToken);
 
             return result;
         }
@@ -195,47 +122,16 @@ namespace Model.Services
         /// </summary>
         /// <param name="lobbyCode">The alphanumeric invitation code of the room.</param>
         /// <param name="userId">The unique identifier of the user leaving the room.</param>
-        public async Task LeaveLobbyAsync(string lobbyCode, int userId)
+        public Task LeaveLobbyAsync(string lobbyCode, int userId)
         {
-            try
-            {
-                EnsureClientIsOpen();
-                await _client.LeaveLobbyAsync(lobbyCode, userId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, LeaveLobbyOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, LeaveLobbyOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, LeaveLobbyOperationName);
-            }
+            return ExecuteLobbyCommandAsync(() => _client.LeaveLobbyAsync(lobbyCode, userId), LeaveLobbyOperationName);
         }
 
         /// <summary>Requests removal through the existing authenticated lobby operation.</summary>
-        public async Task KickPlayerAsync(string lobbyCode, int hostUserId, int targetUserId)
+        public Task KickPlayerAsync(string lobbyCode, int hostUserId, int targetUserId)
         {
-            try
-            {
-                EnsureClientIsOpen();
-                await _client.KickPlayerByUserIdAsync(lobbyCode, hostUserId, targetUserId);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, KickPlayerOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, KickPlayerOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, KickPlayerOperationName);
-            }
+            return ExecuteLobbyCommandAsync(() => _client.KickPlayerByUserIdAsync(lobbyCode, hostUserId, targetUserId),
+                KickPlayerOperationName);
         }
 
         /// <summary>
@@ -244,79 +140,24 @@ namespace Model.Services
         /// <param name="lobbyCode">The alphanumeric invitation code of the room.</param>
         /// <param name="userId">The unique identifier of the user.</param>
         /// <param name="isReady">Indicates whether the user is marked as ready.</param>
-        public async Task SetPlayerReadyStatusAsync(string lobbyCode, int userId, bool isReady)
+        public Task SetPlayerReadyStatusAsync(string lobbyCode, int userId, bool isReady)
         {
-            try
-            {
-                EnsureClientIsOpen();
-                await _client.SetPlayerReadyStatusAsync(lobbyCode, userId, isReady);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, SetPlayerReadyOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, SetPlayerReadyOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, SetPlayerReadyOperationName);
-            }
+            return ExecuteLobbyCommandAsync(() => _client.SetPlayerReadyStatusAsync(lobbyCode, userId, isReady),
+                SetPlayerReadyOperationName);
         }
 
         /// <summary>Returns processing confirmation; retries must reuse the same submission identifier.</summary>
-        public async Task<LobbyChatMessageSubmissionOutcome> SendLobbyChatMessageAsync(
+        public Task<LobbyChatMessageSubmissionOutcome> SendLobbyChatMessageAsync(
             LobbyChatMessageSubmission chatMessageSubmission)
         {
-            LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome = null;
-            try
-            {
-                EnsureClientIsOpen();
-                chatMessageSubmissionOutcome = await _client.SendLobbyChatMessageAsync(chatMessageSubmission);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, SendChatMessageOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, SendChatMessageOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, SendChatMessageOperationName);
-            }
-
-            return chatMessageSubmissionOutcome;
+            return ExecuteLobbyOperationAsync(() => _client.SendLobbyChatMessageAsync(chatMessageSubmission),
+                SendChatMessageOperationName);
         }
 
-        public async Task<bool> IsGameStartedFromLobbyAsync(string lobbyCode, int hostUserId)
+        public Task<bool> IsGameStartedFromLobbyAsync(string lobbyCode, int hostUserId)
         {
-            bool isStartConfirmed = false;
-            try
-            {
-                EnsureClientIsOpen();
-                await _client.StartGameFromLobbyAsync(lobbyCode, hostUserId);
-                isStartConfirmed = true;
-            }
-            catch (FaultException ex)
-            {
-                _logger.Warning(MatchStartRejectedTemplate, ex.GetType().Name);
-            }
-            catch (EndpointNotFoundException ex)
-            {
-                _faultHandler.ReportFault(ex, StartGameOperationName);
-            }
-            catch (TimeoutException ex)
-            {
-                _faultHandler.ReportFault(ex, StartGameOperationName);
-            }
-            catch (CommunicationException ex)
-            {
-                _faultHandler.ReportFault(ex, StartGameOperationName);
-            }
-            return isStartConfirmed;
+            return ExecuteLobbyOperationAsync(() => IsMatchStartAcceptedAsync(lobbyCode, hostUserId),
+                StartGameOperationName);
         }
 
         public void OnChatAccountBanApplied(ChatAccountBanNotice chatAccountBanNotice)
@@ -341,12 +182,10 @@ namespace Model.Services
 
         public void OnReceiveLobbyChatMessage(LobbyMessage message)
         {
-            if (message == null)
+            if (message != null)
             {
-                return;
+                ChatMessageReceived?.Invoke(this, new LobbyMessageEventArgs(message));
             }
-
-            ChatMessageReceived?.Invoke(this, new LobbyMessageEventArgs(message));
         }
 
         public void OnGameStarting(int gameId)
@@ -371,13 +210,36 @@ namespace Model.Services
             GC.SuppressFinalize(this);
         }
 
+        private async Task<bool> IsMatchStartAcceptedAsync(string lobbyCode, int hostUserId)
+        {
+            bool isStartAccepted = false;
+            try
+            {
+                await _client.StartGameFromLobbyAsync(lobbyCode, hostUserId);
+                isStartAccepted = true;
+            }
+            catch (FaultException ex)
+            {
+                _logger.Warning(MatchStartRejectedTemplate, ex.GetType().Name);
+            }
+
+            return isStartAccepted;
+        }
+
+        private Task ExecuteLobbyCommandAsync(Func<Task> command, string operationName)
+        {
+            return ExecuteLobbyOperationAsync(() => WcfRequestRunner.IsCompletedAsync(command), operationName);
+        }
+
+        private Task<TResult> ExecuteLobbyOperationAsync<TResult>(Func<Task<TResult>> operation, string operationName)
+        {
+            return _faultHandler.ExecuteAsync(() => WcfRequestRunner.RunAsync(EnsureClientIsOpen, operation),
+                operationName);
+        }
+
         private void InitializeClient()
         {
-            InstanceContext instanceContext = new InstanceContext(this);
-            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
-                ServerEndpointConfig.LobbyServicePath);
-            _client = new LobbyServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
-            _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
+            _client = _dependencyFactory.CreateServiceClient(this);
             _client.InnerChannel.Faulted += OnLobbyChannelDisconnected;
             _client.InnerChannel.Closed += OnLobbyChannelDisconnected;
         }
@@ -409,41 +271,7 @@ namespace Model.Services
             if (isDisposing)
             {
                 _matchClient?.Dispose();
-                if (_client != null)
-                {
-                    CloseOrAbortClient();
-                }
-            }
-        }
-
-        private void CloseOrAbortClient()
-        {
-            try
-            {
-                bool canCloseGracefully = _client.State != CommunicationState.Closed &&
-                                          _client.State != CommunicationState.Faulted;
-
-                if (canCloseGracefully)
-                {
-                    _client.Close();
-                }
-                else
-                {
-                    _client.Abort();
-                }
-            }
-            catch (CommunicationException ex)
-            {
-                _logger.Warning(CloseFaultTemplate, ex.GetType().Name);
-                _client.Abort();
-            }
-            catch (TimeoutException ex)
-            {
-                _logger.Warning(CloseTimeoutTemplate, ex.GetType().Name);
-                _client.Abort();
-            }
-            finally
-            {
+                GameChannelCloser.CloseChannel(_client, _logger);
                 _client = null;
             }
         }
@@ -475,8 +303,8 @@ namespace Model.Services
             return _matchClient.AssignMissionTrickDistributionAsync(submission, participantUserId);
         }
 
-        public Task<MissionPreparationConfirmation> AssignMissionRoleAsync(
-            MissionRoleAssignmentSubmission submission, int participantUserId)
+        public Task<MissionPreparationConfirmation> AssignMissionRoleAsync(MissionRoleAssignmentSubmission submission,
+            int participantUserId)
         {
             return _matchClient.AssignMissionRoleAsync(submission, participantUserId);
         }
@@ -509,14 +337,14 @@ namespace Model.Services
             return _matchClient.ProcessObjectiveDraftActionAsync(submission, participantUserId);
         }
 
-        public Task<MissionRetryDecision> ConfirmMissionRetryAsync(
-            MissionRetrySubmission submission, int participantUserId)
+        public Task<MissionRetryDecision> ConfirmMissionRetryAsync(MissionRetrySubmission submission,
+            int participantUserId)
         {
             return _matchClient.ConfirmMissionRetryAsync(submission, participantUserId);
         }
 
-        public Task<DistressSignalConfirmation> SubmitDistressSignalAsync(
-            DistressSignalSubmission submission, int participantUserId)
+        public Task<DistressSignalConfirmation> SubmitDistressSignalAsync(DistressSignalSubmission submission,
+            int participantUserId)
         {
             return _matchClient.SubmitDistressSignalAsync(submission, participantUserId);
         }
@@ -530,15 +358,6 @@ namespace Model.Services
             DepartureResolutionVoteSubmission submission, int participantUserId)
         {
             return _matchClient.SubmitDepartureResolutionVoteAsync(submission, participantUserId);
-        }
-
-        private static void PreserveGuestCredential(LobbyResult entryDecision)
-        {
-            if (entryDecision != null && !string.IsNullOrEmpty(entryDecision.GuestSessionToken) &&
-                UserSession.Current.CurrentUser != null)
-            {
-                UserSession.Current.CurrentUser.GuestSessionToken = entryDecision.GuestSessionToken;
-            }
         }
     }
 }

@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Model.ProfileImageService;
 using Model.Session;
 using ProfileImages;
+using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Model.Services
 {
@@ -18,12 +18,15 @@ namespace Model.Services
         private const int MaximumCachedPlayers = ProfileImageLimitPolicy.MaximumRequestedPlayers;
         private const int MaximumConcurrentRefreshes = 1;
         private const int RefreshIntervalSeconds = 30;
+        private const int CacheValidationMinutes = 1;
         private const int AllPlayersRefreshOwnerId = 0;
-        private const string UploadedRefreshDeferredTraceFormat =
-            "Uploaded profile image display refresh deferred: {0}";
-        private const string BackgroundRefreshDeferredTraceFormat = "Profile image refresh deferred: {0}";
+        private const string UploadedRefreshDeferredTemplate =
+            "Uploaded profile image display refresh deferred: {FailureCode}.";
+        private const string BackgroundRefreshDeferredTemplate =
+            "Profile image refresh deferred: {FailureCode}.";
 
         private readonly IProfileImageClient _profileImageClient;
+        private readonly ILoggerService _logger;
         private readonly object _entryLock = new object();
         private readonly SemaphoreSlim _refreshGate =
             new SemaphoreSlim(MaximumConcurrentRefreshes, MaximumConcurrentRefreshes);
@@ -34,12 +37,13 @@ namespace Model.Services
         private int _isRefreshScheduled;
         private bool _isDisposed;
 
-        public ProfileImageCache(IProfileImageClient profileImageClient)
+        public ProfileImageCache(IProfileImageClient profileImageClient, ILoggerService logger)
         {
+            _logger = logger;
             _profileImageClient = profileImageClient;
             _profileImageClient.ProfileImageChanged += OnServerImageChanged;
-            _refreshTimer = new Timer(_ => ScheduleRefresh(), null,
-                TimeSpan.FromSeconds(RefreshIntervalSeconds), TimeSpan.FromSeconds(RefreshIntervalSeconds));
+            _refreshTimer = new Timer(_ => ScheduleRefresh(), null, TimeSpan.FromSeconds(RefreshIntervalSeconds),
+                TimeSpan.FromSeconds(RefreshIntervalSeconds));
         }
 
         public event EventHandler<ProfileImageChangedEventArgs> ProfileImageChanged;
@@ -120,7 +124,7 @@ namespace Model.Services
                     lock (_entryLock)
                     {
                         shouldRefresh = EnsureCacheEntry(profileOwnerUserId).LastValidatedAtUtc <
-                            DateTime.UtcNow.AddMinutes(-1);
+                            DateTime.UtcNow.AddMinutes(-CacheValidationMinutes);
                     }
                     if (shouldRefresh)
                     {
@@ -158,7 +162,7 @@ namespace Model.Services
                 }
                 catch (ProfileImageOperationException ex)
                 {
-                    Trace.TraceWarning(UploadedRefreshDeferredTraceFormat, ex.FailureCode);
+                    _logger.Warning(UploadedRefreshDeferredTemplate, ex.FailureCode);
                 }
             }
             finally
@@ -250,7 +254,7 @@ namespace Model.Services
             }
             catch (ProfileImageOperationException ex)
             {
-                Trace.TraceWarning(BackgroundRefreshDeferredTraceFormat, ex.FailureCode);
+                _logger.Warning(BackgroundRefreshDeferredTemplate, ex.FailureCode);
             }
             finally
             {

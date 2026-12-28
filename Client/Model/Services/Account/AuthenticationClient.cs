@@ -43,7 +43,7 @@ namespace Model.Services
         public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
 
         /// <summary>Awaits one callback or a bounded failure; no request is automatically resent.</summary>
-        public async Task<bool> SubmitLoginAsync(string email, string plainPassword)
+        public async Task<bool> IsLoginAnsweredAsync(string email, string plainPassword)
         {
             LoginAttemptCallback attempt = ReserveAttempt();
             bool hasResponse = false;
