@@ -1,4 +1,4 @@
-using System;
+using Model.GameServices;
 
 namespace Model.Session
 {
@@ -7,11 +7,9 @@ namespace Model.Session
     /// </summary>
     public sealed class UserSession : IUserSession
     {
-        private const int GuestIdMinimum = 1000;
-        private const int GuestIdMaximum = 10000;
+        private const int UnassignedUserId = 0;
 
         private static readonly object SyncRoot = new object();
-        private static readonly Random RandomGenerator = new Random();
         private static UserSession _instance;
 
         private UserSessionData _currentUser;
@@ -62,15 +60,18 @@ namespace Model.Session
         }
 
         /// <summary>
-        /// Keeps the guest credential issued by the server so later requests can prove the same identity.
+        /// Keeps the guest identity issued by the server so later requests can prove it. A signed-in account and a
+        /// response without a guest identity leave the session unchanged.
         /// </summary>
-        /// <param name="guestSessionToken">The issued credential; an empty value leaves the session unchanged.</param>
-        public void PreserveGuestSessionToken(string guestSessionToken)
+        /// <param name="entryDecision">The server response to a request to create or join a room.</param>
+        public void PreserveGuestIdentity(LobbyResult entryDecision)
         {
             UserSessionData currentUser = _currentUser;
-            if (currentUser != null && !string.IsNullOrEmpty(guestSessionToken))
+            bool isGuestSession = currentUser != null && currentUser.IdUser <= UnassignedUserId;
+            if (isGuestSession && !string.IsNullOrEmpty(entryDecision?.GuestSessionToken))
             {
-                currentUser.GuestSessionToken = guestSessionToken;
+                currentUser.IdUser = entryDecision.GuestUserId;
+                currentUser.GuestSessionToken = entryDecision.GuestSessionToken;
             }
         }
 
@@ -83,19 +84,20 @@ namespace Model.Session
         }
 
         /// <summary>
-        /// Gets the identifier of the active user, creating a temporary guest identity when no user is signed in.
+        /// Gets the identifier of the active user, starting a guest session when no user is signed in.
         /// </summary>
-        /// <returns>The identifier of the active user or of the newly created guest.</returns>
+        /// <returns>
+        /// The identifier of the active user, or zero for a guest until the server assigns the identity.
+        /// </returns>
         public int EnsureActiveUserId()
         {
             lock (SyncRoot)
             {
                 if (_currentUser == null)
                 {
-                    int guestSuffix = RandomGenerator.Next(GuestIdMinimum, GuestIdMaximum);
                     _currentUser = new UserSessionData
                     {
-                        IdUser = -guestSuffix,
+                        IdUser = UnassignedUserId,
                         Username = string.Empty,
                         Email = string.Empty
                     };

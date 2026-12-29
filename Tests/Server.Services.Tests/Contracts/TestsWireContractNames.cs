@@ -12,6 +12,7 @@ namespace Server.Services.Tests.Contracts
     public sealed class TestsWireContractNames
     {
         private const string LoginResultOperationName = "LoginResult";
+        private const string StartGuestSessionOperationName = "StartGuestSession";
 
         [TestCase(typeof(UserRegistration), "UserRegister")]
         [TestCase(typeof(LobbyConfigurationRequest), "LobbySettings")]
@@ -29,6 +30,15 @@ namespace Server.Services.Tests.Contracts
 
             Assert.That(loginContract.Operations.Select(operation => operation.Name),
                 Has.Member(LoginResultOperationName));
+        }
+
+        [Test]
+        public void GetContract_UserLoginService_PublishesGuestSessionOperation()
+        {
+            ContractDescription loginContract = ContractDescription.GetContract(typeof(IUserLoginService));
+
+            Assert.That(loginContract.Operations.Select(operation => operation.Name),
+                Has.Member(StartGuestSessionOperationName));
         }
     }
 }

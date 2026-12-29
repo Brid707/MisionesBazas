@@ -5,6 +5,7 @@ using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
 using Services.DataContracts;
+using Services.Security;
 using Services.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
@@ -15,13 +16,19 @@ namespace Server.Services.Tests.Account
     {
         private const string Email = "pilot@example.com";
         private const string PasswordHash = "test-password-hash";
+        private const string GuestToken = "guest-token";
+        private const int GuestUserId = -15;
         private IUserLoginUseCase _loginUseCase;
+        private IGuestParticipantCredentialRegistry _guestCredentialRegistry;
         private ILoggerService _logger;
 
         [SetUp]
         public void SetUp()
         {
             _loginUseCase = Substitute.For<IUserLoginUseCase>();
+            _guestCredentialRegistry = Substitute.For<IGuestParticipantCredentialRegistry>();
+            _guestCredentialRegistry.ResolveOrIssueCredential(Arg.Any<string>())
+                .Returns(new GuestParticipantCredential(GuestUserId, GuestToken, default));
             _logger = Substitute.For<ILoggerService>();
         }
 
@@ -30,9 +37,8 @@ namespace Server.Services.Tests.Account
         {
             string responseMessage = null;
             _loginUseCase.AuthenticateSession(Email, PasswordHash)
-                .Returns(callInfo => throw new UserAccountStorageException());
-            var service = new UserLoginService(_loginUseCase, _logger,
-                (isSuccessful, message, user) => responseMessage = message);
+                .Returns(_ => throw new UserAccountStorageException());
+            UserLoginService service = CreateService((_, message, _) => responseMessage = message);
 
             service.Login(Email, PasswordHash);
 
@@ -44,9 +50,8 @@ namespace Server.Services.Tests.Account
         {
             string responseMessage = null;
             _loginUseCase.AuthenticateSession(Email, PasswordHash)
-                .Returns(callInfo => throw new AccountCredentialStorageException());
-            var service = new UserLoginService(_loginUseCase, _logger,
-                (isSuccessful, message, user) => responseMessage = message);
+                .Returns(_ => throw new AccountCredentialStorageException());
+            UserLoginService service = CreateService((_, message, _) => responseMessage = message);
 
             service.Login(Email, PasswordHash);
 
@@ -58,9 +63,8 @@ namespace Server.Services.Tests.Account
         {
             bool? isAuthenticated = null;
             _loginUseCase.AuthenticateSession(Email, PasswordHash)
-                .Returns(callInfo => throw new UserAccountStorageException());
-            var service = new UserLoginService(_loginUseCase, _logger,
-                (isSuccessful, message, user) => isAuthenticated = isSuccessful);
+                .Returns(_ => throw new UserAccountStorageException());
+            UserLoginService service = CreateService((isSuccessful, _, _) => isAuthenticated = isSuccessful);
 
             service.Login(Email, PasswordHash);
 
@@ -70,9 +74,8 @@ namespace Server.Services.Tests.Account
         [Test]
         public void Login_ProgrammingFailure_IsNotReportedAsDatabaseFailure()
         {
-            _loginUseCase.AuthenticateSession(Email, PasswordHash)
-                .Returns(callInfo => throw new InvalidOperationException());
-            var service = new UserLoginService(_loginUseCase, _logger, IgnoreResponse);
+            _loginUseCase.AuthenticateSession(Email, PasswordHash).Returns(_ => throw new InvalidOperationException());
+            UserLoginService service = CreateService(IgnoreResponse);
 
             TestDelegate operation = () => service.Login(Email, PasswordHash);
 
@@ -84,8 +87,7 @@ namespace Server.Services.Tests.Account
         {
             _loginUseCase.AuthenticateSession(Email, PasswordHash)
                 .Returns(LoginAuthenticationOutcome.CreateInvalidCredentials());
-            var service = new UserLoginService(_loginUseCase, _logger,
-                (isSuccessful, message, user) => throw new CommunicationException());
+            UserLoginService service = CreateService((_, _, _) => throw new CommunicationException());
 
             TestDelegate operation = () => service.Login(Email, PasswordHash);
 
@@ -97,12 +99,42 @@ namespace Server.Services.Tests.Account
         {
             _loginUseCase.AuthenticateSession(Email, PasswordHash)
                 .Returns(LoginAuthenticationOutcome.CreateInvalidCredentials());
-            var service = new UserLoginService(_loginUseCase, _logger,
-                (isSuccessful, message, user) => throw new TimeoutException());
+            UserLoginService service = CreateService((_, _, _) => throw new TimeoutException());
 
             TestDelegate operation = () => service.Login(Email, PasswordHash);
 
             Assert.DoesNotThrow(operation);
+        }
+
+        [Test]
+        public void StartGuestSession_IdentityIssued_ReturnsGuestIdentifier()
+        {
+            UserLoginService service = CreateService(IgnoreResponse);
+
+            User guest = service.StartGuestSession();
+
+            Assert.That(guest.IdUser, Is.EqualTo(GuestUserId));
+        }
+
+        [Test]
+        public void StartGuestSession_IdentityIssued_ReturnsGuestToken()
+        {
+            UserLoginService service = CreateService(IgnoreResponse);
+
+            User guest = service.StartGuestSession();
+
+            Assert.That(guest.AccountSessionToken, Is.EqualTo(GuestToken));
+        }
+
+        private UserLoginService CreateService(Action<bool, string, User> notifyLoginResult)
+        {
+            var dependencies = new UserLoginServiceDependencyContext
+            {
+                UserLoginUseCase = _loginUseCase,
+                GuestCredentialRegistry = _guestCredentialRegistry
+            };
+
+            return new UserLoginService(dependencies, _logger, notifyLoginResult);
         }
 
         private static void IgnoreResponse(bool isSuccessful, string message, User user)

@@ -12,6 +12,9 @@ namespace Services.DataContracts
         public string GuestSessionToken { get; set; }
 
         [DataMember]
+        public int GuestUserId { get; set; }
+
+        [DataMember]
         public Lobby Lobby { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 using Application.Ports;
+using Services.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Host
@@ -7,11 +8,19 @@ namespace Host
     internal sealed class LobbyHostingContext
     {
         public IAccountOperationLock AccountOperations { get; set; }
+
         public IAccountParticipationGuard Participation { get; set; }
+
         public IUserRepository UserRepository { get; set; }
+
         public IExperienceRepository ExperienceRepository { get; set; }
+
         public ILobbyChatMessageUseCase ChatMessageUseCase { get; set; }
+
         public IAccountAccessPolicy AccountAccessPolicy { get; set; }
+
+        public IGuestParticipantCredentialRegistry GuestCredentialRegistry { get; set; }
+
         public ILoggerFactory LoggerFactory { get; set; }
     }
 }

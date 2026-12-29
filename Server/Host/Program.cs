@@ -154,6 +154,7 @@ namespace Host
                 ChatInfractionRepository = chatInfractionRepository,
                 SystemClock = new SystemClock()
             }, loggerFactory.CreateLogger<AccountAccessPolicy>());
+            var guestCredentialRegistry = new GuestParticipantCredentialRegistry(new SystemClock());
             ILobbyChatMessageUseCase lobbyChatMessageUseCase = CreateLobbyChatMessageUseCase(chatInfractionRepository,
                 loggerFactory);
 
@@ -162,15 +163,23 @@ namespace Host
                 AccountAccess = accountAccessPolicy,
                 Challenges = credentialChallenges
             }, loggerFactory));
-            serviceHosts.Add(PlayerProfileHosting.Create(accountAccessPolicy, experienceRepository, loggerFactory));
+            serviceHosts.Add(PlayerProfileHosting.Create(new PlayerProfileHostingContext
+            {
+                AccountAccessPolicy = accountAccessPolicy,
+                ExperienceRepository = experienceRepository,
+                GuestCredentialRegistry = guestCredentialRegistry
+            }, loggerFactory));
             serviceHosts.Add(ProfileImageHosting.Create(accountAccessPolicy, loggerFactory));
-            serviceHosts.Add(CreateUserLoginServiceHost(userRepository, accountAccessPolicy, loggerFactory));
+            IUserLoginUseCase userLoginUseCase = CreateUserLoginUseCase(userRepository, accountAccessPolicy,
+                loggerFactory);
+            serviceHosts.Add(CreateUserLoginServiceHost(userLoginUseCase, guestCredentialRegistry, loggerFactory));
             var lobbyContext = new LobbyHostingContext
             {
                 UserRepository = userRepository,
                 ExperienceRepository = experienceRepository,
                 ChatMessageUseCase = lobbyChatMessageUseCase,
                 AccountAccessPolicy = accountAccessPolicy,
+                GuestCredentialRegistry = guestCredentialRegistry,
                 LoggerFactory = loggerFactory,
                 AccountOperations = credentialChallenges
             };
@@ -232,7 +241,7 @@ namespace Host
             return serviceHost;
         }
 
-        private static ServiceHost CreateUserLoginServiceHost(IUserRepository userRepository,
+        private static IUserLoginUseCase CreateUserLoginUseCase(IUserRepository userRepository,
             IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
             var loginDependencies = new UserLoginDependencyContext
@@ -243,17 +252,25 @@ namespace Host
                 AccountAccessPolicy = accountAccessPolicy,
                 SystemClock = new SystemClock()
             };
-            IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(loginDependencies,
-                loggerFactory.CreateLogger<UserLoginUseCase>());
+            return new UserLoginUseCase(loginDependencies, loggerFactory.CreateLogger<UserLoginUseCase>());
+        }
+
+        private static ServiceHost CreateUserLoginServiceHost(IUserLoginUseCase userLoginUseCase,
+            IGuestParticipantCredentialRegistry guestCredentialRegistry, ILoggerFactory loggerFactory)
+        {
+            var loginServiceDependencies = new UserLoginServiceDependencyContext
+            {
+                UserLoginUseCase = userLoginUseCase,
+                GuestCredentialRegistry = guestCredentialRegistry
+            };
             ILoggerService userLoginServiceLogger = loggerFactory.CreateLogger<UserLoginService>();
-            return CreateInjectedServiceHost(() => new UserLoginService(userLoginUseCase, userLoginServiceLogger));
+            return CreateInjectedServiceHost(() => new UserLoginService(loginServiceDependencies,
+                userLoginServiceLogger));
         }
 
         private static ServiceHost CreateLobbyServiceHost(LobbyHostingContext context)
         {
             IUserRepository userRepository = context.UserRepository;
-            ILobbyChatMessageUseCase lobbyChatMessageUseCase = context.ChatMessageUseCase;
-            IAccountAccessPolicy accountAccessPolicy = context.AccountAccessPolicy;
             ILoggerFactory loggerFactory = context.LoggerFactory;
             var matchUseCase = new MatchUseCase(new InMemoryMatchStateStore(), new SecureMissionDeckDealer(),
                 new MatchExecutionDependencyContext
@@ -276,8 +293,15 @@ namespace Host
                 loggerFactory.CreateLogger<LobbyUseCase>());
             context.Participation = lobbyUseCase;
             ILoggerService lobbyServiceLogger = loggerFactory.CreateLogger<LobbyService>();
-            Func<LobbyService> createLobbyService = () => new LobbyService(lobbyUseCase, lobbyChatMessageUseCase,
-                accountAccessPolicy, lobbyServiceLogger);
+            var lobbyServiceDependencies = new LobbyServiceDependencyContext
+            {
+                LobbyUseCase = lobbyUseCase,
+                ChatMessageUseCase = context.ChatMessageUseCase,
+                AccountAccessPolicy = context.AccountAccessPolicy,
+                GuestCredentialRegistry = context.GuestCredentialRegistry
+            };
+            Func<LobbyService> createLobbyService = () => new LobbyService(lobbyServiceDependencies,
+                lobbyServiceLogger);
             ServiceHost serviceHost = CreateInjectedServiceHost(createLobbyService);
             LobbyService schedulerLobbyService = createLobbyService();
             var scheduler = new MissionTransitionScheduler(matchUseCase, schedulerLobbyService,

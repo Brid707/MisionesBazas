@@ -16,6 +16,8 @@ namespace Client.Model.Tests.Lobby
     public sealed class TestsLobbyClient
     {
         private const int UserId = 7;
+        private const int UnassignedUserId = 0;
+        private const int GuestUserId = -15;
         private const long MatchVersion = 12;
         private const string LobbyCode = "ABC123";
         private const string GuestToken = "guest-token";
@@ -38,7 +40,7 @@ namespace Client.Model.Tests.Lobby
                 new LobbyServiceClient(new InstanceContext(callInfo.Arg<ILobbyServiceCallback>()),
                     new NetTcpBinding(), new EndpointAddress(UnusedEndpointAddress)));
             _client = new LobbyClient(Substitute.For<ILoggerService>(), _dependencyFactory);
-            UserSession.Current.SetUser(new UserSessionData { IdUser = UserId });
+            UserSession.Current.SetUser(new UserSessionData { IdUser = UnassignedUserId });
         }
 
         [TearDown]
@@ -52,9 +54,9 @@ namespace Client.Model.Tests.Lobby
         [Test]
         public async Task JoinLobbyByCodeAsync_GuestCredentialIssued_PreservesCredentialAsync()
         {
-            ConfigureLobbyResponse(new LobbyResult { GuestSessionToken = GuestToken });
+            ConfigureLobbyResponse(new LobbyResult { GuestUserId = GuestUserId, GuestSessionToken = GuestToken });
 
-            await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+            await _client.JoinLobbyByCodeAsync(LobbyCode, UnassignedUserId);
 
             Assert.That(UserSession.Current.CurrentUser.GuestSessionToken, Is.EqualTo(GuestToken));
         }
@@ -62,9 +64,9 @@ namespace Client.Model.Tests.Lobby
         [Test]
         public async Task CreateLobbyAsync_GuestCredentialIssued_PreservesCredentialAsync()
         {
-            ConfigureLobbyResponse(new LobbyResult { GuestSessionToken = GuestToken });
+            ConfigureLobbyResponse(new LobbyResult { GuestUserId = GuestUserId, GuestSessionToken = GuestToken });
 
-            await _client.CreateLobbyAsync(UserId, new LobbySettings());
+            await _client.CreateLobbyAsync(UnassignedUserId, new LobbySettings());
 
             Assert.That(UserSession.Current.CurrentUser.GuestSessionToken, Is.EqualTo(GuestToken));
         }
@@ -74,7 +76,7 @@ namespace Client.Model.Tests.Lobby
         {
             ConfigureLobbyResponse(null);
 
-            LobbyResult result = await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+            LobbyResult result = await _client.JoinLobbyByCodeAsync(LobbyCode, UnassignedUserId);
 
             Assert.That(result, Is.Null);
         }

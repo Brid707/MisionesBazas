@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using Application.Ports;
 
 namespace Services.Security
@@ -9,7 +8,6 @@ namespace Services.Security
     /// <summary>Stores unpredictable account tokens in server memory; server restarts require a new login.</summary>
     public sealed class AuthenticatedAccountSessionRegistry : IAuthenticatedAccountSessionRegistry
     {
-        private const int AccountSessionTokenByteCount = 32;
         private const int AccountSessionLifetimeHours = 12;
         private readonly ConcurrentDictionary<string, AuthenticatedAccountSession> _authenticatedAccountSessions =
             new ConcurrentDictionary<string, AuthenticatedAccountSession>(StringComparer.Ordinal);
@@ -17,13 +15,7 @@ namespace Services.Security
         public string CreateAccountSession(int accountUserId)
         {
             RemoveExpiredAccountSessions();
-            byte[] accountSessionTokenBytes = new byte[AccountSessionTokenByteCount];
-            using (RandomNumberGenerator accountSessionTokenGenerator = RandomNumberGenerator.Create())
-            {
-                accountSessionTokenGenerator.GetBytes(accountSessionTokenBytes);
-            }
-
-            string accountSessionToken = Convert.ToBase64String(accountSessionTokenBytes);
+            string accountSessionToken = SessionTokenGenerator.CreateToken();
             _authenticatedAccountSessions[accountSessionToken] = new AuthenticatedAccountSession
             {
                 AccountUserId = accountUserId,

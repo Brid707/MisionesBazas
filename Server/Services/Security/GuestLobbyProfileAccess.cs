@@ -12,27 +12,40 @@ namespace Services.Security
     public sealed class GuestLobbyProfileAccess : IGuestLobbyProfileAccess
     {
         private readonly ILobbyCallbackRegistry _callbackRegistry;
+        private readonly IGuestParticipantCredentialRegistry _guestCredentialRegistry;
 
-        public GuestLobbyProfileAccess(ILobbyCallbackRegistry callbackRegistry)
+        public GuestLobbyProfileAccess(ILobbyCallbackRegistry callbackRegistry,
+            IGuestParticipantCredentialRegistry guestCredentialRegistry)
         {
             _callbackRegistry = callbackRegistry;
+            _guestCredentialRegistry = guestCredentialRegistry;
         }
 
         public bool CanViewProfile(GuestLobbyProfileAccessRequest accessRequest)
         {
-            bool isAllowed = GuestParticipantCredentialRegistry.IsGuestCredentialValid(accessRequest.GuestViewerUserId,
-                accessRequest.GuestSessionToken);
+            int guestViewerUserId = _guestCredentialRegistry.ResolveGuestUserId(accessRequest.GuestSessionToken);
+            bool isAllowed = guestViewerUserId != GuestParticipantCredential.UnresolvedGuestUserId;
             if (isAllowed)
             {
                 KeyValuePair<int, ILobbyCallback>[] participants =
                     _callbackRegistry.GetRoomCallbacks(accessRequest.LobbyCode);
-                isAllowed = participants.Any(participant => participant.Key == accessRequest.GuestViewerUserId &&
-                    (participant.Value as ICommunicationObject)?.State == CommunicationState.Opened) &&
-                    participants.Any(participant => participant.Key == accessRequest.ProfileOwnerUserId &&
-                    (participant.Value as ICommunicationObject)?.State == CommunicationState.Opened);
+                isAllowed = IsParticipantConnected(participants, guestViewerUserId) &&
+                    IsParticipantConnected(participants, accessRequest.ProfileOwnerUserId);
             }
 
             return isAllowed;
+        }
+
+        private static bool IsParticipantConnected(KeyValuePair<int, ILobbyCallback>[] participants,
+            int participantUserId)
+        {
+            return participants.Where(participant => participant.Key == participantUserId)
+                .Any(participant => IsChannelOpened(participant.Value));
+        }
+
+        private static bool IsChannelOpened(ILobbyCallback callback)
+        {
+            return (callback as ICommunicationObject)?.State == CommunicationState.Opened;
         }
     }
 }

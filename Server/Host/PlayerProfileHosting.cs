@@ -1,7 +1,6 @@
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Description;
-using Application.Ports;
 using Application.UseCases;
 using Host.Security;
 using Persistence.Repository;
@@ -21,13 +20,12 @@ namespace Host
         private const string ProfileEndpointAddress = "net.tcp://localhost:8090/PlayerProfileService";
         private const string MetadataEndpointAddress = "mex";
 
-        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy,
-            IExperienceRepository experienceRepository, ILoggerFactory loggerFactory)
+        internal static ServiceHost Create(PlayerProfileHostingContext context, ILoggerFactory loggerFactory)
         {
             var repository = new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>());
-            var profileUseCase = new PlayerProfileUseCase(repository, experienceRepository);
-            var service = new PlayerProfileService(profileUseCase, accountAccessPolicy,
-                new GuestLobbyProfileAccess(LobbyCallbackRegistry.Shared));
+            var profileUseCase = new PlayerProfileUseCase(repository, context.ExperienceRepository);
+            var service = new PlayerProfileService(profileUseCase, context.AccountAccessPolicy,
+                new GuestLobbyProfileAccess(LobbyCallbackRegistry.Shared, context.GuestCredentialRegistry));
             var profileHost = new ServiceHost(service, new Uri(ProfileEndpointAddress));
             profileHost.AddServiceEndpoint(typeof(IPlayerProfileService), CreateBinding(), string.Empty);
             HostTlsCertificateConfigurator.Configure(profileHost);

@@ -10,7 +10,6 @@ namespace Client.Model.Tests.Session
     [NonParallelizable]
     public sealed class TestsClientSessions
     {
-        private const string GuestToken = "guest-token";
         private IFriendshipClient _friendshipClient;
         private IFriendsRequestClient _requestClient;
         private ILobbyClient _lobbyClient;
@@ -63,27 +62,6 @@ namespace Client.Model.Tests.Session
 
             Assert.That(client.ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(ILobbyClient.Dispose)), Is.EqualTo(1));
-        }
-
-        [TestCase(null)]
-        [TestCase("")]
-        public void PreserveGuestSessionToken_TokenIsEmpty_KeepsPreviousToken(string emptyToken)
-        {
-            UserSession.Current.SetUser(new UserSessionData { GuestSessionToken = GuestToken });
-
-            UserSession.Current.PreserveGuestSessionToken(emptyToken);
-
-            Assert.That(UserSession.Current.CurrentUser.GuestSessionToken, Is.EqualTo(GuestToken));
-        }
-
-        [Test]
-        public void PreserveGuestSessionToken_NoActiveUser_LeavesSessionEmpty()
-        {
-            UserSession.Current.ClearSession();
-
-            UserSession.Current.PreserveGuestSessionToken(GuestToken);
-
-            Assert.That(UserSession.Current.CurrentUser, Is.Null);
         }
     }
 }

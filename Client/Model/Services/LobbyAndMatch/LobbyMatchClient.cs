@@ -263,7 +263,7 @@ namespace Model.Services
             if (isChannelReplaced || _registeredMatchLobbyCode != lobbyCode)
             {
                 LobbyResult entryDecision = client.JoinLobbyByCode(lobbyCode, participantUserId);
-                UserSession.Current.PreserveGuestSessionToken(entryDecision.GuestSessionToken);
+                UserSession.Current.PreserveGuestIdentity(entryDecision);
                 if (!entryDecision.IsSuccess)
                 {
                     throw CreateMatchUnavailableException();
@@ -271,7 +271,7 @@ namespace Model.Services
 
                 if (entryDecision.Lobby == null || entryDecision.Lobby.Status != LobbyStatusInGame)
                 {
-                    LeaveUnexpectedLobbySafely(client, lobbyCode, participantUserId);
+                    LeaveUnexpectedLobbySafely(client, lobbyCode, UserSession.Current.EnsureActiveUserId());
                     throw CreateMatchUnavailableException();
                 }
 

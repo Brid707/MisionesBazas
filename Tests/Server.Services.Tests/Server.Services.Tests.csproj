@@ -38,11 +38,16 @@
     <Compile Include="Friends\TestsFriendshipNotificationDispatcher.cs" />
     <Compile Include="Friends\TestsFriendshipService.cs" />
     <Compile Include="Friends\TestsFriendsRequestService.cs" />
+    <Compile Include="Lobby\TestsLobbyService.cs" />
     <Compile Include="Mapping\TestsContractEnumMappers.cs" />
     <Compile Include="Match\TestsMatchOperationExecutor.cs" />
+    <Compile Include="PlayerProfiles\TestsPlayerProfileService.cs" />
+    <Compile Include="Security\TestsAccountCredentialAdmissionGate.cs" />
     <Compile Include="Security\TestsAuthenticatedAccountSessionRegistry.cs" />
     <Compile Include="Security\TestsFriendshipRequestAuthorizer.cs" />
-    <Compile Include="Security\TestsGuestSecurityAndAdmissionGate.cs" />
+    <Compile Include="Security\TestsGuestLobbyProfileAccess.cs" />
+    <Compile Include="Security\TestsGuestParticipantCredentialRegistry.cs" />
+    <Compile Include="Security\TestsSessionTokenGenerator.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Services\Services.csproj" />

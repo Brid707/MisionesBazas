@@ -2,17 +2,28 @@ using System;
 
 namespace Services.Security
 {
-    /// <summary>Holds the private credential issued to a guest and the last time it was accepted.</summary>
-    internal sealed class GuestParticipantCredential
+    /// <summary>Associates a server-issued token with its guest identity and the last time it was accepted.</summary>
+    public sealed class GuestParticipantCredential
     {
-        public GuestParticipantCredential(string value, DateTime lastUsedAtUtc)
+        /// <summary>Identifier returned when no active token identifies a guest.</summary>
+        public const int UnresolvedGuestUserId = 0;
+
+        public GuestParticipantCredential(int guestUserId, string value, DateTime lastUsedAtUtc)
         {
+            GuestUserId = guestUserId;
             Value = value;
             LastUsedAtUtc = lastUsedAtUtc;
         }
 
+        public int GuestUserId { get; }
+
         public string Value { get; }
 
-        public DateTime LastUsedAtUtc { get; set; }
+        public DateTime LastUsedAtUtc { get; private set; }
+
+        public void RecordUse(DateTime usedAtUtc)
+        {
+            LastUsedAtUtc = usedAtUtc;
+        }
     }
 }

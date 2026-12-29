@@ -1,0 +1,15 @@
+using Application.Ports;
+using Services.Security;
+
+namespace Host
+{
+    /// <summary>Groups the collaborators that the profile service shares with the rest of the server.</summary>
+    internal sealed class PlayerProfileHostingContext
+    {
+        public IAccountAccessPolicy AccountAccessPolicy { get; set; }
+
+        public IExperienceRepository ExperienceRepository { get; set; }
+
+        public IGuestParticipantCredentialRegistry GuestCredentialRegistry { get; set; }
+    }
+}

@@ -4,6 +4,7 @@ using Application.Models;
 using Application.Ports;
 using Services.Contracts;
 using Services.DataContracts;
+using Services.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Services.Services
@@ -28,18 +29,20 @@ namespace Services.Services
             "Login callback timed out for email [redacted].";
 
         private readonly IUserLoginUseCase _userLoginUseCase;
+        private readonly IGuestParticipantCredentialRegistry _guestCredentialRegistry;
         private readonly ILoggerService _logger;
         private readonly Action<bool, string, User> _notifyLoginResult;
 
-        public UserLoginService(IUserLoginUseCase userLoginUseCase, ILoggerService logger)
-            : this(userLoginUseCase, logger, NotifyCurrentCallback)
+        public UserLoginService(UserLoginServiceDependencyContext dependencies, ILoggerService logger)
+            : this(dependencies, logger, NotifyCurrentCallback)
         {
         }
 
-        internal UserLoginService(IUserLoginUseCase userLoginUseCase, ILoggerService logger,
+        internal UserLoginService(UserLoginServiceDependencyContext dependencies, ILoggerService logger,
             Action<bool, string, User> notifyLoginResult)
         {
-            _userLoginUseCase = userLoginUseCase;
+            _userLoginUseCase = dependencies.UserLoginUseCase;
+            _guestCredentialRegistry = dependencies.GuestCredentialRegistry;
             _logger = logger;
             _notifyLoginResult = notifyLoginResult;
         }
@@ -69,6 +72,18 @@ namespace Services.Services
                 _logger.Error(ex, LoginPersistenceFailureTemplate);
                 NotifyLoginStorageFailure();
             }
+        }
+
+        public User StartGuestSession()
+        {
+            GuestParticipantCredential guestCredential = _guestCredentialRegistry.ResolveOrIssueCredential(
+                AccountSessionHeader.ReadCurrentAccountSessionToken());
+
+            return new User
+            {
+                IdUser = guestCredential.GuestUserId,
+                AccountSessionToken = guestCredential.Value
+            };
         }
 
         private void AuthenticateAndNotifyAccount(string email, string password)

@@ -1,5 +1,8 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows.Input;
+using Model.GameServices;
+using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
@@ -14,29 +17,33 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class HomeScreenViewModel : ViewModelBase
     {
+        private const int UnassignedUserId = 0;
         private const string LogOpenLanguageSelectorError = "Error opening language selector dialog.";
 
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
         private readonly IUserSession _userSession;
         private readonly ILoggerService _logger;
+        private readonly IGuestSessionClient _guestSessionClient;
+        private bool _isGuestSessionPending;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="HomeScreenViewModel"/> class with the navigation service.
+        /// Initializes a new instance of the <see cref="HomeScreenViewModel"/> class.
         /// </summary>
-        /// <param name="navigationService">Service for navigating between views using integer view identifiers.</param>
-        /// <param name="userSession">The active client-side user session.</param>
-        /// <param name="logger">Structured logger for recording home screen navigation errors.</param>
-        public HomeScreenViewModel(INavigationService navigationService, IUserSession userSession,
-            ILoggerService logger)
+        /// <param name="uiServices">Navigation, dialog, session and logging collaborators.</param>
+        /// <param name="guestSessionClient">Client that requests guest identities from the server.</param>
+        public HomeScreenViewModel(ViewModelUiContext uiServices, IGuestSessionClient guestSessionClient)
         {
-            _navigationService = navigationService;
-            _userSession = userSession;
-            _logger = logger;
+            _navigationService = uiServices.NavigationService;
+            _dialogService = uiServices.DialogService;
+            _userSession = uiServices.UserSession;
+            _logger = uiServices.Logger;
+            _guestSessionClient = guestSessionClient;
 
-            SignUpCommand = new RelayCommand(ExecuteSignUp);
-            LoginCommand = new RelayCommand(ExecuteLogin);
-            GuestCommand = new RelayCommand(ExecuteGuest);
-            SelectLanguageCommand = new RelayCommand(ExecuteSelectLanguage);
+            SignUpCommand = new RelayCommand(ExecuteSignUp, CanExecuteHomeAction);
+            LoginCommand = new RelayCommand(ExecuteLogin, CanExecuteHomeAction);
+            GuestCommand = new AsyncRelayCommand(ExecuteGuestAsync, CanExecuteHomeAction);
+            SelectLanguageCommand = new RelayCommand(ExecuteSelectLanguage, CanExecuteHomeAction);
         }
 
         public ICommand SignUpCommand { get; }
@@ -46,6 +53,11 @@ namespace ViewModel.ViewModels
         public ICommand GuestCommand { get; }
 
         public ICommand SelectLanguageCommand { get; }
+
+        private bool CanExecuteHomeAction()
+        {
+            return !_isGuestSessionPending;
+        }
 
         private void ExecuteSignUp()
         {
@@ -57,10 +69,49 @@ namespace ViewModel.ViewModels
             _navigationService.NavigateTo(ViewId.LoginPage);
         }
 
-        private void ExecuteGuest()
+        private async Task ExecuteGuestAsync()
         {
-            _userSession.EnsureActiveUserId();
-            _navigationService.NavigateTo(ViewId.GameMenu);
+            UpdateGuestSessionPending(true);
+            try
+            {
+                User guest = await _guestSessionClient.StartGuestSessionAsync();
+                CompleteGuestEntry(guest);
+            }
+            finally
+            {
+                UpdateGuestSessionPending(false);
+            }
+        }
+
+        private void UpdateGuestSessionPending(bool isPending)
+        {
+            _isGuestSessionPending = isPending;
+            NotifyAllCommandsCanExecuteChanged();
+        }
+
+        private void CompleteGuestEntry(User guest)
+        {
+            if (IsGuestIdentityValid(guest))
+            {
+                _userSession.SetUser(new UserSessionData
+                {
+                    IdUser = guest.IdUser,
+                    Username = string.Empty,
+                    Email = string.Empty,
+                    GuestSessionToken = guest.AccountSessionToken
+                });
+                _navigationService.NavigateTo(ViewId.GameMenu);
+            }
+            else
+            {
+                _dialogService.ShowError(MessageCode.ConnectionFailed);
+            }
+        }
+
+        private static bool IsGuestIdentityValid(User guest)
+        {
+            return guest != null && guest.IdUser < UnassignedUserId &&
+                !string.IsNullOrEmpty(guest.AccountSessionToken);
         }
 
         private void ExecuteSelectLanguage()

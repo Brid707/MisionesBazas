@@ -148,6 +148,7 @@
     <Compile Include="DataContracts\Lobby\LobbyConfigurationRequest.cs" />
     <Compile Include="DataContracts\Common\OperationResult.cs" />
     <Compile Include="DataContracts\Account\User.cs" />
+    <Compile Include="DataContracts\Account\GuestSessionFault.cs" />
     <Compile Include="DataContracts\Account\UserRegistration.cs" />
     <Compile Include="Services\ChannelDisconnectObserver.cs" />
     <Compile Include="Services\Friends\FriendStatusNotification.cs" />
@@ -157,8 +158,10 @@
     <Compile Include="Services\Friends\IFriendshipNotificationDispatcher.cs" />
     <Compile Include="Services\Friends\FriendsRequestService.cs" />
     <Compile Include="Services\Lobby\LobbyService.cs" />
+    <Compile Include="Services\Lobby\LobbyServiceDependencyContext.cs" />
     <Compile Include="Services\Account\AccountManagementService.cs" />
     <Compile Include="Services\Account\UserLoginService.cs" />
+    <Compile Include="Services\Account\UserLoginServiceDependencyContext.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -210,6 +213,8 @@
     <Compile Include="Services\Match\LobbyMatchGameplayService.cs" />
     <Compile Include="Security\GuestParticipantCredential.cs" />
     <Compile Include="Security\GuestParticipantCredentialRegistry.cs" />
+    <Compile Include="Security\IGuestParticipantCredentialRegistry.cs" />
+    <Compile Include="Security\SessionTokenGenerator.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Mapping\MissionRetryMapper.cs" />

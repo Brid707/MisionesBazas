@@ -368,22 +368,6 @@ namespace Client.ViewModel.Tests.Menu
         }
 
         [Test]
-        public void GuestCommand_HomeScreenViewModel_EnsuresActiveUserAndNavigatesToGameMenu()
-        {
-            bool hasEnsuredUser = false;
-            int navigatedViewId = ZeroCount;
-            _userSession.EnsureActiveUserId().Returns(ActiveUserId);
-            _userSession.When(session => session.EnsureActiveUserId()).Do(_ => hasEnsuredUser = true);
-            _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
-                .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
-            HomeScreenViewModel viewModel = new HomeScreenViewModel(_navigationService, _userSession, _logger);
-
-            viewModel.GuestCommand.Execute(null);
-
-            Assert.That(hasEnsuredUser && navigatedViewId == ViewId.GameMenu, Is.True);
-        }
-
-        [Test]
         public void SelectSpanishCommand_SelectLanguageViewModel_ChangesLanguageAndClosesDialog()
         {
             ILanguageService languageService = Substitute.For<ILanguageService>();

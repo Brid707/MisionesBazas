@@ -14,6 +14,7 @@ namespace Services.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class PlayerProfileService : IPlayerProfileService
     {
+        private const int UnspecifiedProfileOwnerUserId = 0;
         private const int MaximumProfileLobbyCodeLength = 16;
         private const int MaximumAccountSessionTokenLength = 256;
         private const string ProfileFaultMessage = "Profile operation could not be completed.";
@@ -78,7 +79,7 @@ namespace Services.Services
 
         private void EnsureGuestProfileAllowed(PublicPlayerProfileLookup profileLookup)
         {
-            bool hasGuestContext = profileLookup.GuestViewerUserId < 0 && profileLookup.ProfileOwnerUserId > 0 &&
+            bool hasGuestContext = profileLookup.ProfileOwnerUserId > UnspecifiedProfileOwnerUserId &&
                 string.IsNullOrEmpty(profileLookup.ProfileOwnerUsername) &&
                 !string.IsNullOrEmpty(profileLookup.GuestSessionToken) &&
                 profileLookup.GuestSessionToken.Length <= MaximumAccountSessionTokenLength &&
@@ -86,7 +87,6 @@ namespace Services.Services
                 profileLookup.LobbyCode.Length <= MaximumProfileLobbyCodeLength;
             if (!hasGuestContext || !_guestLobbyProfileAccess.CanViewProfile(new GuestLobbyProfileAccessRequest
             {
-                GuestViewerUserId = profileLookup.GuestViewerUserId,
                 GuestSessionToken = profileLookup.GuestSessionToken,
                 LobbyCode = profileLookup.LobbyCode,
                 ProfileOwnerUserId = profileLookup.ProfileOwnerUserId

@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.ServiceModel;
+using Application.Ports;
+using Services.DataContracts;
 
 namespace Services.Security
 {
-    /// <summary>Requires a private credential to reclaim an existing guest identity on another channel.</summary>
-    internal static class GuestParticipantCredentialRegistry
+    /// <summary>Keeps the guest identities in server memory; a server restart discards all of them.</summary>
+    public sealed class GuestParticipantCredentialRegistry : IGuestParticipantCredentialRegistry
     {
         /// <summary>
         /// Bounds the guest identities remembered by the whole server process, not by room. Each entry keeps one
@@ -22,101 +23,93 @@ namespace Services.Security
         /// still playing never loses the identity.
         /// </summary>
         private const int GuestSessionIdleLifetimeHours = 12;
-        private const int CredentialByteLength = 32;
-        private const string ParticipantNotAllowedFault = "ParticipantNotAllowed";
+
+        /// <summary>
+        /// Bounds each token received from a client before it is searched, for every guest operation of the server
+        /// process. It is the same limit that the profile service applies to the token it receives and leaves room
+        /// above the 44 characters of an issued token. A longer token is treated as unknown: it identifies no guest,
+        /// and a guest session start or room entry that presents it receives a new identity.
+        /// </summary>
+        private const int MaximumGuestTokenLength = 256;
         private const string GuestCapacityReachedFault = "GuestCapacityReached";
 
-        private static readonly Dictionary<int, GuestParticipantCredential> CredentialsByGuestId =
-            new Dictionary<int, GuestParticipantCredential>();
+        private readonly Dictionary<string, GuestParticipantCredential> _credentialsByToken =
+            new Dictionary<string, GuestParticipantCredential>(StringComparer.Ordinal);
+        private readonly ISystemClock _systemClock;
+        private int _lastIssuedGuestUserId = GuestParticipantCredential.UnresolvedGuestUserId;
 
-        internal static void EnsureGuestAllowed(int guestUserId)
+        public GuestParticipantCredentialRegistry(ISystemClock systemClock)
         {
-            string presentedCredential = AccountSessionHeader.ReadCurrentAccountSessionToken();
-            DateTime currentTimeUtc = DateTime.UtcNow;
-            lock (CredentialsByGuestId)
-            {
-                bool isRegistered = CredentialsByGuestId.TryGetValue(guestUserId,
-                    out GuestParticipantCredential credential);
-                if (isRegistered && IsMatchingCredential(credential, presentedCredential))
-                {
-                    credential.LastUsedAtUtc = currentTimeUtc;
-                }
-                else if (isRegistered && !HasExpired(credential, currentTimeUtc))
-                {
-                    throw new FaultException(ParticipantNotAllowedFault);
-                }
-                else
-                {
-                    IssueCredential(guestUserId, currentTimeUtc);
-                }
-            }
+            _systemClock = systemClock;
         }
 
-        internal static bool IsGuestCredentialValid(int guestUserId, string presentedCredential)
+        public GuestParticipantCredential ResolveOrIssueCredential(string presentedToken)
         {
-            bool isValidCredential;
-            lock (CredentialsByGuestId)
+            DateTime currentTimeUtc = _systemClock.UtcNow;
+            GuestParticipantCredential credential;
+            lock (_credentialsByToken)
             {
-                isValidCredential = guestUserId < 0 && !string.IsNullOrEmpty(presentedCredential) &&
-                    CredentialsByGuestId.TryGetValue(guestUserId, out GuestParticipantCredential credential) &&
-                    !HasExpired(credential, DateTime.UtcNow) && IsMatchingCredential(credential, presentedCredential);
+                credential = RenewActiveCredential(presentedToken, currentTimeUtc) ?? IssueCredential(currentTimeUtc);
             }
 
-            return isValidCredential;
+            return credential;
         }
 
-        internal static string GetCredential(int guestUserId)
+        public int ResolveGuestUserId(string presentedToken)
         {
-            string guestCredential;
-            lock (CredentialsByGuestId)
+            GuestParticipantCredential credential;
+            lock (_credentialsByToken)
             {
-                CredentialsByGuestId.TryGetValue(guestUserId, out GuestParticipantCredential credential);
-                guestCredential = credential?.Value;
+                credential = RenewActiveCredential(presentedToken, _systemClock.UtcNow);
             }
 
-            return guestCredential;
+            return credential?.GuestUserId ?? GuestParticipantCredential.UnresolvedGuestUserId;
         }
 
-        private static void IssueCredential(int guestUserId, DateTime currentTimeUtc)
+        private GuestParticipantCredential RenewActiveCredential(string presentedToken, DateTime currentTimeUtc)
+        {
+            GuestParticipantCredential activeCredential = null;
+            if (!string.IsNullOrEmpty(presentedToken) && presentedToken.Length <= MaximumGuestTokenLength &&
+                _credentialsByToken.TryGetValue(presentedToken, out GuestParticipantCredential credential) &&
+                !HasExpired(credential, currentTimeUtc))
+            {
+                credential.RecordUse(currentTimeUtc);
+                activeCredential = credential;
+            }
+
+            return activeCredential;
+        }
+
+        private GuestParticipantCredential IssueCredential(DateTime currentTimeUtc)
         {
             RemoveExpiredCredentials(currentTimeUtc);
-            if (CredentialsByGuestId.Count >= MaximumGuestSessions)
+            if (_credentialsByToken.Count >= MaximumGuestSessions)
             {
-                throw new FaultException(GuestCapacityReachedFault);
+                var capacityFault = new GuestSessionFault { FailureCode = GuestCapacityReachedFault };
+                throw new FaultException<GuestSessionFault>(capacityFault, GuestCapacityReachedFault);
             }
 
-            CredentialsByGuestId.Add(guestUserId, new GuestParticipantCredential(CreateCredential(), currentTimeUtc));
+            _lastIssuedGuestUserId--;
+            var credential = new GuestParticipantCredential(_lastIssuedGuestUserId,
+                SessionTokenGenerator.CreateToken(), currentTimeUtc);
+            _credentialsByToken.Add(credential.Value, credential);
+
+            return credential;
         }
 
-        private static void RemoveExpiredCredentials(DateTime currentTimeUtc)
+        private void RemoveExpiredCredentials(DateTime currentTimeUtc)
         {
-            int[] expiredGuestIds = CredentialsByGuestId.Where(entry => HasExpired(entry.Value, currentTimeUtc))
+            string[] expiredTokens = _credentialsByToken.Where(entry => HasExpired(entry.Value, currentTimeUtc))
                 .Select(entry => entry.Key).ToArray();
-            foreach (int expiredGuestId in expiredGuestIds)
+            foreach (string expiredToken in expiredTokens)
             {
-                CredentialsByGuestId.Remove(expiredGuestId);
+                _credentialsByToken.Remove(expiredToken);
             }
         }
 
         private static bool HasExpired(GuestParticipantCredential credential, DateTime currentTimeUtc)
         {
             return currentTimeUtc - credential.LastUsedAtUtc >= TimeSpan.FromHours(GuestSessionIdleLifetimeHours);
-        }
-
-        private static bool IsMatchingCredential(GuestParticipantCredential credential, string presentedCredential)
-        {
-            return string.Equals(credential.Value, presentedCredential, StringComparison.Ordinal);
-        }
-
-        private static string CreateCredential()
-        {
-            var credentialBytes = new byte[CredentialByteLength];
-            using (RandomNumberGenerator randomGenerator = RandomNumberGenerator.Create())
-            {
-                randomGenerator.GetBytes(credentialBytes);
-            }
-
-            return Convert.ToBase64String(credentialBytes);
         }
     }
 }

@@ -54,11 +54,13 @@ namespace Services.Services
             "Match access rejected for participant {UserId} in room {LobbyCode}.";
 
         private const byte UnspecifiedSettingValue = 0;
+        private const int UnassignedUserId = 0;
         private const int MaximumMatchActionMessagesPerSecond = 8;
 
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly ILobbyChatMessageUseCase _lobbyChatMessageUseCase;
         private readonly IAccountAccessPolicy _accountAccessPolicy;
+        private readonly IGuestParticipantCredentialRegistry _guestCredentialRegistry;
         private readonly ILoggerService _logger;
 
         private readonly LobbyDistressSignalService _distressSignalService;
@@ -72,12 +74,12 @@ namespace Services.Services
         private readonly object _matchActionRequestGate = new object();
         private MatchActionRequestBudget _matchActionSessionBudget;
 
-        public LobbyService(ILobbyUseCase lobbyUseCase, ILobbyChatMessageUseCase lobbyChatMessageUseCase,
-            IAccountAccessPolicy accountAccessPolicy, ILoggerService logger)
+        public LobbyService(LobbyServiceDependencyContext dependencies, ILoggerService logger)
         {
-            _lobbyUseCase = lobbyUseCase;
-            _lobbyChatMessageUseCase = lobbyChatMessageUseCase;
-            _accountAccessPolicy = accountAccessPolicy;
+            _lobbyUseCase = dependencies.LobbyUseCase;
+            _lobbyChatMessageUseCase = dependencies.ChatMessageUseCase;
+            _accountAccessPolicy = dependencies.AccountAccessPolicy;
+            _guestCredentialRegistry = dependencies.GuestCredentialRegistry;
             _logger = logger;
 
             var actionCallbacks = new LobbyMatchActionCallbackSet
@@ -234,41 +236,69 @@ namespace Services.Services
 
         public LobbyResult CreateLobby(int hostUserId, LobbyConfigurationRequest settings)
         {
-            EnsureParticipantOperationAllowed(hostUserId);
-            LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.CreateLobby(hostUserId,
+            GuestParticipantCredential guestCredential = AuthenticateRoomEntry(hostUserId);
+            int participantUserId = guestCredential?.GuestUserId ?? hostUserId;
+            LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.CreateLobby(participantUserId,
                 MapLobbyConfiguration(settings));
 
             if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null)
             {
-                RegisterCurrentCallback(lobbyActionOutcome.Lobby.LobbyCode, hostUserId);
+                RegisterCurrentCallback(lobbyActionOutcome.Lobby.LobbyCode, participantUserId);
             }
 
-            LobbyResult entryDecision = MapToLobbyResult(lobbyActionOutcome);
-
-            if (hostUserId < 0)
-            {
-                entryDecision.GuestSessionToken = GuestParticipantCredentialRegistry.GetCredential(hostUserId);
-            }
-
-            return entryDecision;
+            return MapToEntryDecision(lobbyActionOutcome, guestCredential);
         }
 
         public LobbyResult JoinLobbyByCode(string lobbyCode, int userId)
         {
-            EnsureParticipantOperationAllowed(userId);
-            LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.JoinLobby(lobbyCode, userId);
+            GuestParticipantCredential guestCredential = AuthenticateRoomEntry(userId);
+            int participantUserId = guestCredential?.GuestUserId ?? userId;
+            LobbyActionOutcome lobbyActionOutcome = _lobbyUseCase.JoinLobby(lobbyCode, participantUserId);
 
             if (lobbyActionOutcome.IsSuccess && lobbyActionOutcome.Lobby != null &&
                 lobbyActionOutcome.AffectedPlayer != null)
             {
-                HandlePostJoinNotifications(lobbyActionOutcome, userId);
+                HandlePostJoinNotifications(lobbyActionOutcome, participantUserId);
             }
 
+            return MapToEntryDecision(lobbyActionOutcome, guestCredential);
+        }
+
+        /// <summary>
+        /// Validates an account or identifies a guest only by the session token; the identifier claimed by a guest is
+        /// ignored.
+        /// </summary>
+        /// <param name="requestedUserId">Identifier sent by the client; only accounts have a positive one.</param>
+        /// <returns>The guest credential, or null when the request belongs to an account.</returns>
+        /// <exception cref="FaultException">
+        /// Thrown when the account session is not valid or no more guest identities can be issued.
+        /// </exception>
+        private GuestParticipantCredential AuthenticateRoomEntry(int requestedUserId)
+        {
+            GuestParticipantCredential guestCredential = null;
+
+            if (requestedUserId > UnassignedUserId)
+            {
+                EnsureParticipantOperationAllowed(requestedUserId);
+            }
+            else
+            {
+                guestCredential = _guestCredentialRegistry.ResolveOrIssueCredential(
+                    AccountSessionHeader.ReadCurrentAccountSessionToken());
+            }
+
+            return guestCredential;
+        }
+
+        private LobbyResult MapToEntryDecision(LobbyActionOutcome lobbyActionOutcome,
+            GuestParticipantCredential guestCredential)
+        {
             LobbyResult entryDecision = MapToLobbyResult(lobbyActionOutcome);
 
-            if (userId < 0)
+            if (guestCredential != null)
             {
-                entryDecision.GuestSessionToken = GuestParticipantCredentialRegistry.GetCredential(userId);
+                entryDecision.GuestUserId = guestCredential.GuestUserId;
+                entryDecision.GuestSessionToken = guestCredential.Value;
             }
 
             return entryDecision;
@@ -524,15 +554,16 @@ namespace Services.Services
 
         private void EnsureParticipantOperationAllowed(int participantUserId)
         {
-            if (participantUserId < 0)
+            string sessionToken = AccountSessionHeader.ReadCurrentAccountSessionToken();
+
+            if (participantUserId < UnassignedUserId)
             {
-                GuestParticipantCredentialRegistry.EnsureGuestAllowed(participantUserId);
+                if (_guestCredentialRegistry.ResolveGuestUserId(sessionToken) != participantUserId)
+                {
+                    throw new FaultException(FaultParticipantNotAllowed);
+                }
             }
-
-            bool isRegisteredAccountAllowed = _accountAccessPolicy.IsAccountOperationAllowed(
-                participantUserId, AccountSessionHeader.ReadCurrentAccountSessionToken());
-
-            if (participantUserId >= 0 && !isRegisteredAccountAllowed)
+            else if (!_accountAccessPolicy.IsAccountOperationAllowed(participantUserId, sessionToken))
             {
                 throw new FaultException(ChatMessageRejectionReason.ChatAuthenticationRequired.ToString());
             }

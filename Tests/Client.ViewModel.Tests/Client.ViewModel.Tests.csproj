@@ -50,6 +50,7 @@
     <Compile Include="Match\TestsMatchDraftAndPreparationViewModels.cs" />
     <Compile Include="Match\TestsMatchStatusAndReconnectionViewModels.cs" />
     <Compile Include="Menu\TestsGameMenuViewModel.cs" />
+    <Compile Include="Menu\TestsHomeScreenViewModel.cs" />
     <Compile Include="Menu\TestsMenuAndWindowViewModels.cs" />
     <Compile Include="PlayerProfiles\TestsDeletedAccountViews.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileViewModel.cs" />

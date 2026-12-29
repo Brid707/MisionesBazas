@@ -23,7 +23,11 @@ namespace Services.Contracts
         /// <param name="hostUserId">The unique identifier of the user creating the lobby.</param>
         /// <param name="settings">The initial room configuration settings (limit and missions).</param>
         /// <returns>A <see cref="LobbyResult"/> encapsulating the outcome and generated lobby data.</returns>
+        /// <exception cref="FaultException{GuestSessionFault}">
+        /// Thrown when no more guest identities can be issued.
+        /// </exception>
         [OperationContract]
+        [FaultContract(typeof(GuestSessionFault))]
         LobbyResult CreateLobby(int hostUserId, LobbyConfigurationRequest settings);
 
         /// <summary>
@@ -32,7 +36,11 @@ namespace Services.Contracts
         /// <param name="lobbyCode">The alphanumeric room invitation code.</param>
         /// <param name="userId">The unique identifier of the user attempting to join.</param>
         /// <returns>A <see cref="LobbyResult"/> encapsulating the room state or failure details.</returns>
+        /// <exception cref="FaultException{GuestSessionFault}">
+        /// Thrown when no more guest identities can be issued.
+        /// </exception>
         [OperationContract]
+        [FaultContract(typeof(GuestSessionFault))]
         LobbyResult JoinLobbyByCode(string lobbyCode, int userId);
 
         /// <summary>

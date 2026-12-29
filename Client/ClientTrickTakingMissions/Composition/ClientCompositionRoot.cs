@@ -55,8 +55,8 @@ namespace View.Composition
 
         private Page CreateHomeScreenPage()
         {
-            HomeScreenViewModel viewModel = new HomeScreenViewModel(_navigationService, UserSession.Current,
-                _loggerFactory.CreateLogger<HomeScreenViewModel>());
+            HomeScreenViewModel viewModel = new HomeScreenViewModel(CreateUiServices<HomeScreenViewModel>(false),
+                new GuestSessionClient(_loggerFactory.CreateLogger<GuestSessionClient>()));
             return new HomeScreenPage(viewModel);
         }
 

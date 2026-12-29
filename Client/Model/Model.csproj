@@ -103,6 +103,11 @@
     <Compile Include="Services\Account\LoginRequestChannel.cs" />
     <Compile Include="Services\Account\LoginAttemptCallback.cs" />
     <Compile Include="Services\Account\IAuthenticationClient.cs" />
+    <Compile Include="Services\Account\IGuestSessionService.cs" />
+    <Compile Include="Services\Account\IGuestSessionChannel.cs" />
+    <Compile Include="Services\Account\GuestSessionChannel.cs" />
+    <Compile Include="Services\Account\IGuestSessionClient.cs" />
+    <Compile Include="Services\Account\GuestSessionClient.cs" />
     <Compile Include="Services\Friendship\FriendRemovedEventArgs.cs" />
     <Compile Include="Services\Friendship\FriendRequestReceivedEventArgs.cs" />
     <Compile Include="Services\Friendship\FriendStatusChangedEventArgs.cs" />
@@ -116,6 +121,7 @@
     <Compile Include="Services\LobbyAndMatch\LobbyClient.cs" />
     <Compile Include="Services\LobbyAndMatch\LobbyDisbandedEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\LobbyMessageEventArgs.cs" />
+    <Compile Include="Services\LobbyAndMatch\LobbyResult.cs" />
     <Compile Include="Services\LobbyAndMatch\LobbyPlayerEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\MatchStateChangedEventArgs.cs" />
     <Compile Include="Services\LobbyAndMatch\MatchClientFailureKind.cs" />

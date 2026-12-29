@@ -74,7 +74,7 @@ namespace Model.Services
         {
             LobbyResult result = await ExecuteLobbyOperationAsync(
                 () => _client.CreateLobbyAsync(hostUserId, lobbySettings), CreateLobbyOperationName);
-            UserSession.Current.PreserveGuestSessionToken(result?.GuestSessionToken);
+            UserSession.Current.PreserveGuestIdentity(result);
 
             return result;
         }
@@ -112,7 +112,7 @@ namespace Model.Services
         {
             LobbyResult result = await ExecuteLobbyOperationAsync(
                 () => _client.JoinLobbyByCodeAsync(lobbyCode, userId), JoinLobbyOperationName);
-            UserSession.Current.PreserveGuestSessionToken(result?.GuestSessionToken);
+            UserSession.Current.PreserveGuestIdentity(result);
 
             return result;
         }
