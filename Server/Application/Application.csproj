@@ -83,16 +83,19 @@
     <Compile Include="Models\Account\UserLoginDependencyContext.cs" />
     <Compile Include="Models\Account\UserAccountStorageException.cs" />
     <Compile Include="Models\Lobby\LobbyActionOutcome.cs" />
+    <Compile Include="Models\Lobby\LobbyFailureReason.cs" />
     <Compile Include="Models\Lobby\LobbyMatchStartOutcome.cs" />
     <Compile Include="Models\Lobby\LobbyParticipantData.cs" />
     <Compile Include="Models\Lobby\LobbyRoomData.cs" />
     <Compile Include="Models\Account\UserAccount.cs" />
     <Compile Include="Models\Account\UserAccountLookupResult.cs" />
+    <Compile Include="Models\Account\AccountOperationFailureReason.cs" />
     <Compile Include="Models\Account\UserRegistrationOutcome.cs" />
     <Compile Include="Models\Account\UserDeactivationOutcome.cs" />
     <Compile Include="Models\Friends\FriendRequestData.cs" />
     <Compile Include="Models\Friends\FriendSummaryData.cs" />
     <Compile Include="Models\Friends\FriendshipActionOutcome.cs" />
+    <Compile Include="Models\Friends\FriendshipFailureReason.cs" />
     <Compile Include="Models\Friends\FriendshipRecordData.cs" />
     <Compile Include="Ports\Friends\IFriendshipRepository.cs" />
     <Compile Include="Ports\Friends\IFriendshipUseCase.cs" />
@@ -313,6 +316,7 @@
   <ItemGroup>
     <Compile Include="Models\AccountCredentials\AccountCredentialDependencyContext.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialOutcome.cs" />
+    <Compile Include="Models\AccountCredentials\AccountCredentialStatus.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialRequest.cs" />
     <Compile Include="Models\AccountCredentials\AccountCredentialStorageException.cs" />
     <Compile Include="Models\AccountCredentials\EmailChallengeConfirmationResult.cs" />

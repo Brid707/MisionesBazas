@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -16,12 +17,28 @@ namespace Model.Services
         private const string StageConfiguration = "Configuration";
         private const string StageChannelOpening = "ChannelOpening";
         private const string StageSubmitted = "Submitted";
-        private const string StatusUnavailable = "Unavailable";
-        private const string StatusConnectionFailed = "ConnectionFailed";
-        private const string StatusConnectionTimeout = "ConnectionTimeout";
-        private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
-        private const string StatusPasswordUpdateUnconfirmed = "PasswordUpdateUnconfirmed";
-        private const string StatusInvalidInput = "InvalidInput";
+
+        private static readonly IReadOnlyDictionary<AccountCredentialStatus, AccountCredentialClientStatus>
+            ClientStatusesByWireStatus = new Dictionary<AccountCredentialStatus, AccountCredentialClientStatus>
+            {
+                { AccountCredentialStatus.Unavailable, AccountCredentialClientStatus.Unavailable },
+                { AccountCredentialStatus.ChallengeIssued, AccountCredentialClientStatus.ChallengeIssued },
+                { AccountCredentialStatus.CodeConfirmed, AccountCredentialClientStatus.CodeConfirmed },
+                { AccountCredentialStatus.EmailVerified, AccountCredentialClientStatus.EmailVerified },
+                { AccountCredentialStatus.PasswordUpdated, AccountCredentialClientStatus.PasswordUpdated },
+                { AccountCredentialStatus.InvalidInput, AccountCredentialClientStatus.InvalidInput },
+                { AccountCredentialStatus.AccountUnavailable, AccountCredentialClientStatus.AccountUnavailable },
+                { AccountCredentialStatus.RetryLater, AccountCredentialClientStatus.RetryLater },
+                { AccountCredentialStatus.InvalidCode, AccountCredentialClientStatus.InvalidCode },
+                { AccountCredentialStatus.CodeExpired, AccountCredentialClientStatus.CodeExpired },
+                { AccountCredentialStatus.AttemptsExceeded, AccountCredentialClientStatus.AttemptsExceeded },
+                { AccountCredentialStatus.CodeUnavailable, AccountCredentialClientStatus.CodeUnavailable },
+                { AccountCredentialStatus.NotAllowed, AccountCredentialClientStatus.NotAllowed },
+                {
+                    AccountCredentialStatus.PasswordUpdateUnconfirmed,
+                    AccountCredentialClientStatus.PasswordUpdateUnconfirmed
+                }
+            };
 
         private readonly ILoggerService _logger;
 
@@ -30,20 +47,20 @@ namespace Model.Services
             _logger = logger;
         }
 
-        public Task<AccountCredentialNotice> ExecuteAsync(AccountCredentialOperation operation,
+        public Task<AccountCredentialResult> ExecuteAsync(AccountCredentialOperation operation,
             AccountCredentialSubmission submission)
         {
             return Task.Run(() => Execute(operation, submission));
         }
 
-        private AccountCredentialNotice Execute(AccountCredentialOperation operation,
+        private AccountCredentialResult Execute(AccountCredentialOperation operation,
             AccountCredentialSubmission submission)
         {
             ChannelFactory<IAccountCredentialService> factory = null;
             IClientChannel channel = null;
-            AccountCredentialNotice notice = new AccountCredentialNotice
+            var result = new AccountCredentialResult
             {
-                Status = StatusUnavailable
+                Status = AccountCredentialClientStatus.Unavailable
             };
             string stage = StageConfiguration;
             try
@@ -55,37 +72,37 @@ namespace Model.Services
                 channel = (IClientChannel)service;
                 stage = StageChannelOpening;
                 channel.Open();
-                notice = ExecuteSubmittedRequest(service, operation, submission);
+                result = ExecuteSubmittedRequest(service, operation, submission);
             }
             catch (System.ServiceModel.Security.SecurityNegotiationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Security, operation, stage);
+                result = CreateFailure(AccountCredentialClientFailure.Security, operation, stage);
             }
             catch (EndpointNotFoundException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, stage);
+                result = CreateFailure(AccountCredentialClientFailure.Connection, operation, stage);
             }
             catch (CommunicationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, stage);
+                result = CreateFailure(AccountCredentialClientFailure.Connection, operation, stage);
             }
             catch (TimeoutException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Timeout, operation, stage);
+                result = CreateFailure(AccountCredentialClientFailure.Timeout, operation, stage);
             }
             catch (ConfigurationErrorsException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Configuration, operation, stage);
+                result = CreateFailure(AccountCredentialClientFailure.Configuration, operation, stage);
             }
             catch (ArgumentException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Configuration, operation, stage);
+                result = CreateFailure(AccountCredentialClientFailure.Configuration, operation, stage);
             }
             catch (InvalidOperationException)
             {
                 AccountCredentialClientFailure failure = stage == StageConfiguration
                     ? AccountCredentialClientFailure.Configuration : AccountCredentialClientFailure.Connection;
-                notice = CreateFailure(failure, operation, stage);
+                result = CreateFailure(failure, operation, stage);
             }
             finally
             {
@@ -93,57 +110,99 @@ namespace Model.Services
                 GameChannelCloser.CloseChannel(factory, _logger);
             }
 
-            return notice;
+            return result;
         }
 
-        internal AccountCredentialNotice ExecuteSubmittedRequest(IAccountCredentialService service,
+        internal AccountCredentialResult ExecuteSubmittedRequest(IAccountCredentialService service,
             AccountCredentialOperation operation, AccountCredentialSubmission submission)
         {
-            var notice = new AccountCredentialNotice { Status = StatusUnavailable };
+            var result = new AccountCredentialResult
+            {
+                Status = AccountCredentialClientStatus.Unavailable
+            };
             try
             {
-                notice = Invoke(service, operation, submission);
+                AccountCredentialNotice notice = Invoke(service, operation, submission);
+                result = MapNotice(notice);
             }
             catch (System.ServiceModel.Security.SecurityNegotiationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Security, operation, StageSubmitted);
+                result = CreateFailure(AccountCredentialClientFailure.Security, operation, StageSubmitted);
             }
             catch (CommunicationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, StageSubmitted);
+                result = CreateFailure(AccountCredentialClientFailure.Connection, operation, StageSubmitted);
             }
             catch (TimeoutException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Timeout, operation, StageSubmitted);
+                result = CreateFailure(AccountCredentialClientFailure.Timeout, operation, StageSubmitted);
             }
             catch (InvalidOperationException)
             {
-                notice = CreateFailure(AccountCredentialClientFailure.Connection, operation, StageSubmitted);
+                result = CreateFailure(AccountCredentialClientFailure.Connection, operation, StageSubmitted);
             }
 
-            return notice;
+            return result;
         }
 
-        private AccountCredentialNotice CreateFailure(AccountCredentialClientFailure failure,
+        private AccountCredentialResult CreateFailure(AccountCredentialClientFailure failure,
             AccountCredentialOperation operation, string stage)
         {
             _logger.Warning(RequestFailureTemplate, failure, operation, stage);
             bool isUnconfirmedPasswordUpdate = stage == StageSubmitted &&
                 (operation == AccountCredentialOperation.ResetPassword ||
                 operation == AccountCredentialOperation.ChangeOwnPassword);
-            string status = StatusConnectionFailed;
-            if (failure == AccountCredentialClientFailure.Timeout)
+            AccountCredentialClientStatus status = ResolveClientFailureStatus(failure);
+
+            return new AccountCredentialResult
             {
-                status = StatusConnectionTimeout;
-            }
-            else if (failure == AccountCredentialClientFailure.Configuration)
+                Status = isUnconfirmedPasswordUpdate
+                    ? AccountCredentialClientStatus.PasswordUpdateUnconfirmed
+                    : status
+            };
+        }
+
+        private static AccountCredentialClientStatus ResolveClientFailureStatus(AccountCredentialClientFailure failure)
+        {
+            AccountCredentialClientStatus status;
+            switch (failure)
             {
-                status = StatusClientConfigurationInvalid;
+                case AccountCredentialClientFailure.Timeout:
+                    status = AccountCredentialClientStatus.ConnectionTimeout;
+                    break;
+                case AccountCredentialClientFailure.Configuration:
+                    status = AccountCredentialClientStatus.ClientConfigurationInvalid;
+                    break;
+                default:
+                    status = AccountCredentialClientStatus.ConnectionFailed;
+                    break;
             }
 
-            return new AccountCredentialNotice
+            return status;
+        }
+
+        private static AccountCredentialResult MapNotice(AccountCredentialNotice notice)
+        {
+            if (notice == null)
             {
-                Status = isUnconfirmedPasswordUpdate ? StatusPasswordUpdateUnconfirmed : status
+                return new AccountCredentialResult
+                {
+                    Status = AccountCredentialClientStatus.Unavailable
+                };
+            }
+
+            AccountCredentialClientStatus mappedStatus =
+                ClientStatusesByWireStatus.TryGetValue(notice.Status, out AccountCredentialClientStatus status)
+                    ? status
+                    : AccountCredentialClientStatus.Unavailable;
+
+            return new AccountCredentialResult
+            {
+                Status = mappedStatus,
+                ChallengeId = notice.ChallengeId,
+                MaskedEmail = notice.MaskedEmail,
+                PasswordResetAuthorizationToken = notice.PasswordResetAuthorizationToken,
+                NextResendAllowedAtUtc = notice.NextResendAllowedAtUtc
             };
         }
 
@@ -183,7 +242,7 @@ namespace Model.Services
                 default:
                     notice = new AccountCredentialNotice
                     {
-                        Status = StatusInvalidInput
+                        Status = AccountCredentialStatus.InvalidInput
                     };
                     break;
             }

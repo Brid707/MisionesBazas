@@ -12,17 +12,6 @@ namespace Application.UseCases
         private const int UnassignedAccountUserId = 0;
         private const byte RegistrationPurpose = AccountCredentialRules.RegistrationVerificationPurpose;
         private const byte RecoveryPurpose = AccountCredentialRules.PasswordRecoveryPurpose;
-        private const string InvalidInputStatus = "InvalidInput";
-        private const string UnavailableStatus = "Unavailable";
-        private const string AccountUnavailableStatus = "AccountUnavailable";
-        private const string RetryLaterStatus = "RetryLater";
-        private const string InvalidCodeStatus = "InvalidCode";
-        private const string EmailVerifiedStatus = "EmailVerified";
-        private const string CodeExpiredStatus = "CodeExpired";
-        private const string AttemptsExceededStatus = "AttemptsExceeded";
-        private const string CodeUnavailableStatus = "CodeUnavailable";
-        private const string NotAllowedStatus = "NotAllowed";
-        private const string PasswordUpdatedStatus = "PasswordUpdated";
         private const string OriginDigestPrefix = "origin:";
         private const string EmailDigestPrefix = "email:";
         private const string DigestSeparator = ":";
@@ -41,7 +30,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome RegisterPendingAccount(AccountCredentialRequest request, string origin)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(InvalidInputStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.InvalidInput);
             if (IsEmailRequestValid(request) && UserAccountRules.IsUsernameValid(request.Username) &&
                 AccountCredentialRules.IsPasswordValid(request.NewPassword))
             {
@@ -53,10 +43,11 @@ namespace Application.UseCases
 
         private AccountCredentialOutcome RegisterValidatedAccount(AccountCredentialRequest request, string origin)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(UnavailableStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.Unavailable);
             if (_emailSender.IsConfigured)
             {
-                outcome = AccountCredentialOutcome.CreateRejected(AccountUnavailableStatus);
+                outcome = AccountCredentialOutcome.CreateRejected(AccountCredentialStatus.AccountUnavailable);
                 if (!_dependencies.BlockedEmails.IsAccountEmailPermanentlyBlocked(request.Email))
                 {
                     PendingAccountRegistration pendingRegistration = new PendingAccountRegistration
@@ -78,7 +69,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome RequestRegistrationVerification(AccountCredentialRequest request, string origin)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(InvalidInputStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.InvalidInput);
             if (IsEmailRequestValid(request))
             {
                 outcome = IssueCode(request, origin, RegistrationPurpose);
@@ -89,7 +81,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome RequestRecovery(AccountCredentialRequest request, string origin)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(InvalidInputStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.InvalidInput);
             if (IsEmailRequestValid(request))
             {
                 outcome = IssueCode(request, origin, RecoveryPurpose);
@@ -100,7 +93,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome ResendCode(AccountCredentialRequest request, string origin, bool isRegistration)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(InvalidInputStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.InvalidInput);
             if (IsEmailRequestValid(request))
             {
                 outcome = IssueCode(request, origin, isRegistration ? RegistrationPurpose : RecoveryPurpose);
@@ -111,7 +105,8 @@ namespace Application.UseCases
 
         private AccountCredentialOutcome IssueCode(AccountCredentialRequest request, string origin, byte purpose)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(UnavailableStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.Unavailable);
             if (_emailSender.IsConfigured)
             {
                 Guid challengeId = _dependencies.IdentifierGenerator.GenerateGuid();
@@ -139,7 +134,8 @@ namespace Application.UseCases
         private AccountCredentialOutcome CreateIssuedOutcome(AccountCredentialRequest request, string code,
             AccountEmailChallengeState state)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(RetryLaterStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.RetryLater);
             if (state != null)
             {
                 TransactionalEmailMessage emailMessage = new TransactionalEmailMessage
@@ -159,7 +155,7 @@ namespace Application.UseCases
                 else
                 {
                     _challengePolicy.CancelChallenge(state.ChallengeId);
-                    outcome = AccountCredentialOutcome.CreateRejected(UnavailableStatus);
+                    outcome = AccountCredentialOutcome.CreateRejected(AccountCredentialStatus.Unavailable);
                 }
             }
 
@@ -168,7 +164,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome ConfirmCode(AccountCredentialRequest request, bool isRegistration)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(InvalidCodeStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.InvalidCode);
             if (request != null && request.ChallengeId != Guid.Empty &&
                 AccountCredentialRules.IsVerificationCodeValid(request.VerificationCode))
             {
@@ -189,7 +186,7 @@ namespace Application.UseCases
                 if (confirmation == EmailChallengeConfirmationResult.Confirmed)
                 {
                     outcome = isRegistration
-                        ? AccountCredentialOutcome.CreateCompleted(EmailVerifiedStatus)
+                        ? AccountCredentialOutcome.CreateCompleted(AccountCredentialStatus.EmailVerified)
                         : AccountCredentialOutcome.CreateAuthorized(resetToken);
                 }
             }
@@ -199,23 +196,23 @@ namespace Application.UseCases
 
         private static AccountCredentialOutcome MapConfirmation(EmailChallengeConfirmationResult result)
         {
-            string status;
+            AccountCredentialStatus status;
             switch (result)
             {
                 case EmailChallengeConfirmationResult.InvalidCode:
-                    status = InvalidCodeStatus;
+                    status = AccountCredentialStatus.InvalidCode;
                     break;
                 case EmailChallengeConfirmationResult.Expired:
-                    status = CodeExpiredStatus;
+                    status = AccountCredentialStatus.CodeExpired;
                     break;
                 case EmailChallengeConfirmationResult.AttemptsExceeded:
-                    status = AttemptsExceededStatus;
+                    status = AccountCredentialStatus.AttemptsExceeded;
                     break;
                 case EmailChallengeConfirmationResult.UnavailableCode:
-                    status = CodeUnavailableStatus;
+                    status = AccountCredentialStatus.CodeUnavailable;
                     break;
                 default:
-                    status = UnavailableStatus;
+                    status = AccountCredentialStatus.Unavailable;
                     break;
             }
 
@@ -224,7 +221,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome ResetPassword(AccountCredentialRequest request)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(InvalidInputStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.InvalidInput);
             if (request != null && AccountCredentialRules.IsPasswordValid(request.NewPassword) &&
                 !string.IsNullOrEmpty(request.PasswordResetAuthorizationToken) &&
                 request.PasswordResetAuthorizationToken.Length <=
@@ -244,7 +242,8 @@ namespace Application.UseCases
 
         public AccountCredentialOutcome ChangeOwnPassword(AccountCredentialRequest request)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(NotAllowedStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.NotAllowed);
             if (request != null && AccountCredentialRules.IsPasswordValid(request.NewPassword) &&
                 !string.IsNullOrEmpty(request.CurrentPassword) &&
                 request.CurrentPassword.Length <= AccountCredentialRules.MaximumPasswordLength &&
@@ -269,11 +268,12 @@ namespace Application.UseCases
 
         private AccountCredentialOutcome ReplacePassword(AccountPasswordReplacement replacement)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(NotAllowedStatus);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AccountCredentialStatus.NotAllowed);
             if (_challengePolicy.HasReplacedPassword(replacement, _dependencies.Repository.HasReplacedPassword))
             {
                 _dependencies.AccountAccess.RevokeAccountSessions(replacement.AccountUserId);
-                outcome = AccountCredentialOutcome.CreateCompleted(PasswordUpdatedStatus);
+                outcome = AccountCredentialOutcome.CreateCompleted(AccountCredentialStatus.PasswordUpdated);
             }
 
             return outcome;

@@ -8,7 +8,7 @@ namespace Model.Services
 
         public string Message { get; set; }
 
-        public string FailureCode { get; set; }
+        public MatchAccessFailureReason? AccessFailureReason { get; set; }
 
         public MatchAccessFault AccessFault { get; set; }
 

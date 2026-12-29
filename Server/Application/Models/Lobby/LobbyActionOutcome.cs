@@ -7,42 +7,24 @@ namespace Application.Models
     /// </summary>
     public sealed class LobbyActionOutcome
     {
-        private const int SuccessErrorCode = 0;
-        private const string MissingFailureMessageError =
-            "A failed lobby action outcome requires a non-empty descriptive error message.";
-
-        private LobbyActionOutcome(int errorCode, string message)
+        private LobbyActionOutcome(LobbyFailureReason failureReason)
         {
             IsSuccess = false;
-            ErrorCode = errorCode;
-            Message = message;
+            FailureReason = failureReason;
         }
 
-        private LobbyActionOutcome(string message, LobbyRoomData lobby, LobbyParticipantData affectedPlayer)
+        private LobbyActionOutcome(LobbyRoomData lobby, LobbyParticipantData affectedPlayer, bool isRoomDisbanded)
         {
             IsSuccess = true;
-            ErrorCode = SuccessErrorCode;
-            Message = message;
+            FailureReason = LobbyFailureReason.None;
             Lobby = lobby;
             AffectedPlayer = affectedPlayer;
-            IsRoomDisbanded = false;
-        }
-
-        private LobbyActionOutcome(LobbyRoomData lobby, string message, LobbyParticipantData affectedPlayer)
-        {
-            IsSuccess = true;
-            ErrorCode = SuccessErrorCode;
-            Message = message;
-            Lobby = lobby;
-            AffectedPlayer = affectedPlayer;
-            IsRoomDisbanded = true;
+            IsRoomDisbanded = isRoomDisbanded;
         }
 
         public bool IsSuccess { get; }
 
-        public string Message { get; }
-
-        public int ErrorCode { get; }
+        public LobbyFailureReason FailureReason { get; }
 
         public bool IsRoomDisbanded { get; }
 
@@ -50,7 +32,7 @@ namespace Application.Models
 
         public LobbyParticipantData AffectedPlayer { get; }
 
-        public static LobbyActionOutcome CreateSucceeded(string message, LobbyRoomData lobby,
+        public static LobbyActionOutcome CreateSucceeded(LobbyRoomData lobby,
             LobbyParticipantData affectedPlayer = null)
         {
             if (lobby == null)
@@ -58,10 +40,10 @@ namespace Application.Models
                 throw new ArgumentNullException(nameof(lobby));
             }
 
-            return new LobbyActionOutcome(message, lobby, affectedPlayer);
+            return new LobbyActionOutcome(lobby, affectedPlayer, false);
         }
 
-        public static LobbyActionOutcome CreateDisbanded(string message, LobbyRoomData lobby,
+        public static LobbyActionOutcome CreateDisbanded(LobbyRoomData lobby,
             LobbyParticipantData affectedPlayer = null)
         {
             if (lobby == null)
@@ -69,22 +51,17 @@ namespace Application.Models
                 throw new ArgumentNullException(nameof(lobby));
             }
 
-            return new LobbyActionOutcome(lobby, message, affectedPlayer);
+            return new LobbyActionOutcome(lobby, affectedPlayer, true);
         }
 
-        public static LobbyActionOutcome CreateFailed(int errorCode, string message)
+        public static LobbyActionOutcome CreateFailed(LobbyFailureReason failureReason)
         {
-            if (errorCode <= SuccessErrorCode)
+            if (failureReason == LobbyFailureReason.None)
             {
-                throw new ArgumentOutOfRangeException(nameof(errorCode));
+                throw new ArgumentOutOfRangeException(nameof(failureReason));
             }
 
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                throw new ArgumentException(MissingFailureMessageError, nameof(message));
-            }
-
-            return new LobbyActionOutcome(errorCode, message);
+            return new LobbyActionOutcome(failureReason);
         }
     }
 }

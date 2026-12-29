@@ -26,11 +26,11 @@ namespace Model.Services
 
         Task<IList<Friend>> GetFriendsListByUserIdAsync(int userId);
 
-        Task<OperationResult> RemoveFriendAsync(int userId, int friendUserId);
+        Task<FriendshipOperationResult> RemoveFriendAsync(int userId, int friendUserId);
 
-        Task<OperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId);
+        Task<FriendshipOperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId);
 
-        Task<OperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId);
+        Task<FriendshipOperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId);
 
         Task SendGameInvitationAsync(GameInvitation gameInvitation);
     }

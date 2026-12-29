@@ -28,7 +28,8 @@ namespace ViewModel.ViewModels
         private const string LogFriendRequestDecisionUnavailable =
             "Friend request operation {Operation} for SenderUserId={SenderUserId} failed: service unavailable.";
         private const string LogFriendRequestDecisionRejected =
-            "Friend request operation {Operation} for SenderUserId={SenderUserId} rejected with ErrorCode={ErrorCode}.";
+            "Friend request operation {Operation} for SenderUserId={SenderUserId} " +
+            "rejected with FailureReason={FailureReason}.";
 
         private readonly AccountAvailabilitySubscription _accountAvailability;
         private IFriendshipClient _socialClient;
@@ -219,8 +220,8 @@ namespace ViewModel.ViewModels
 
             if (requestItem != null && currentUserId > 0)
             {
-                OperationResult result = await _friendshipSession.RequestClient.AcceptFriendRequestAsync(currentUserId,
-                    requestItem.SenderUserId);
+                FriendshipOperationResult result = await _friendshipSession.RequestClient.AcceptFriendRequestAsync(
+                    currentUserId, requestItem.SenderUserId);
 
                 ApplyRequestDecision(result, requestItem, OperationAcceptRequest);
                 if (result?.IsSuccess == true)
@@ -237,14 +238,14 @@ namespace ViewModel.ViewModels
 
             if (requestItem != null && currentUserId > 0)
             {
-                OperationResult result = await _friendshipSession.RequestClient.RejectFriendRequestAsync(currentUserId,
-                    requestItem.SenderUserId);
+                FriendshipOperationResult result = await _friendshipSession.RequestClient.RejectFriendRequestAsync(
+                    currentUserId, requestItem.SenderUserId);
 
                 ApplyRequestDecision(result, requestItem, OperationRejectRequest);
             }
         }
 
-        private void ApplyRequestDecision(OperationResult result, FriendRequestItemViewModel requestItem,
+        private void ApplyRequestDecision(FriendshipOperationResult result, FriendRequestItemViewModel requestItem,
             string operationName)
         {
             if (result == null)
@@ -260,7 +261,7 @@ namespace ViewModel.ViewModels
             else
             {
                 _logger.Warning(LogFriendRequestDecisionRejected, operationName,
-                    requestItem.SenderUserId, result.ErrorCode);
+                    requestItem.SenderUserId, result.FailureReason);
                 _dialogService?.ShowWarning(MessageCode.UnexpectedError);
             }
         }

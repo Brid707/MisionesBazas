@@ -8,6 +8,7 @@ using Services.DataContracts;
 using Services.DataContracts.Friendship;
 using Services.Security;
 using Services.Services;
+using ContractData = Services.DataContracts;
 
 namespace Server.Services.Tests.Friends
 {
@@ -17,8 +18,6 @@ namespace Server.Services.Tests.Friends
         private const int CallerUserId = 31;
         private const int FriendUserId = 32;
         private const int InvalidUserId = 0;
-        private const int SessionRequiredErrorCode = 1025;
-        private const int ValidationFailedErrorCode = 101;
         private const string LobbyCode = "AB12C";
         private const string SenderUsername = "pilot";
         private const string OversizedLobbyCode = "ABCDEFGHIJKLMNOPQ";
@@ -62,9 +61,10 @@ namespace Server.Services.Tests.Friends
         [Test]
         public void BlockPlayer_SessionOfAnotherAccount_ReturnsSessionRequired()
         {
-            OperationResult result = _service.BlockPlayer(FriendUserId, CallerUserId);
+            FriendshipOperationResult result = _service.BlockPlayer(FriendUserId, CallerUserId);
 
-            Assert.That(result.ErrorCode, Is.EqualTo(SessionRequiredErrorCode));
+            Assert.That(result.FailureReason,
+                Is.EqualTo(ContractData.FriendshipFailureReason.AccountSessionRequired));
         }
 
         [Test]
@@ -78,9 +78,10 @@ namespace Server.Services.Tests.Friends
         [Test]
         public void UnblockPlayer_InvalidTarget_ReturnsValidationFailure()
         {
-            OperationResult result = _service.UnblockPlayer(CallerUserId, InvalidUserId);
+            FriendshipOperationResult result = _service.UnblockPlayer(CallerUserId, InvalidUserId);
 
-            Assert.That(result.ErrorCode, Is.EqualTo(ValidationFailedErrorCode));
+            Assert.That(result.FailureReason,
+                Is.EqualTo(ContractData.FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]

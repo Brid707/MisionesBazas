@@ -13,6 +13,96 @@ namespace Model.IFriendsRequestService {
     using System;
     
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    public enum FriendshipFailureReason : int {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ValidationFailed = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        UserNotFound = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Duplicate = 3,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerBlocked = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidState = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PersistenceFailure = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountSessionRequired = 7,
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipOperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    [System.SerializableAttribute()]
+    public partial class FriendshipOperationResult : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Model.IFriendsRequestService.FriendshipFailureReason FailureReasonField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsSuccessField;
+
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Model.IFriendsRequestService.FriendshipFailureReason FailureReason {
+            get {
+                return this.FailureReasonField;
+            }
+            set {
+                if ((this.FailureReasonField.Equals(value) != true)) {
+                    this.FailureReasonField = value;
+                    this.RaisePropertyChanged("FailureReason");
+                }
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsSuccess {
+            get {
+                return this.IsSuccessField;
+            }
+            set {
+                if ((this.IsSuccessField.Equals(value) != true)) {
+                    this.IsSuccessField = value;
+                    this.RaisePropertyChanged("IsSuccess");
+                }
+            }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="OperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
@@ -462,28 +552,28 @@ namespace Model.IFriendsRequestService {
     public interface IFriendsRequestService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/SendFriendRequestResponse")]
-        Model.IFriendsRequestService.OperationResult SendFriendRequest(int senderUserId, string targetUserName);
+        Model.IFriendsRequestService.FriendshipOperationResult SendFriendRequest(int senderUserId, string targetUserName);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/SendFriendRequestResponse")]
-        System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName);
+        System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/AcceptFriendRequestResponse")]
-        Model.IFriendsRequestService.OperationResult AcceptFriendRequest(int receiverUserId, int senderUserId);
+        Model.IFriendsRequestService.FriendshipOperationResult AcceptFriendRequest(int receiverUserId, int senderUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/AcceptFriendRequestResponse")]
-        System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId);
+        System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/RejectFriendRequestResponse")]
-        Model.IFriendsRequestService.OperationResult RejectFriendRequest(int receiverUserId, int senderUserId);
+        Model.IFriendsRequestService.FriendshipOperationResult RejectFriendRequest(int receiverUserId, int senderUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/RejectFriendRequestResponse")]
-        System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId);
+        System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/CancelFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/CancelFriendRequestResponse")]
-        Model.IFriendsRequestService.OperationResult CancelFriendRequest(int senderUserId, int receiverUserId);
+        Model.IFriendsRequestService.FriendshipOperationResult CancelFriendRequest(int senderUserId, int receiverUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/CancelFriendRequest", ReplyAction="http://tempuri.org/IFriendsRequestService/CancelFriendRequestResponse")]
-        System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
+        System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendsRequestService/GetPendingFriendRequestByUserId", ReplyAction="http://tempuri.org/IFriendsRequestService/GetPendingFriendRequestByUserIdResponse" +
             "")]
@@ -527,35 +617,35 @@ namespace Model.IFriendsRequestService {
                 base(binding, remoteAddress) {
         }
         
-        public Model.IFriendsRequestService.OperationResult SendFriendRequest(int senderUserId, string targetUserName) {
+        public Model.IFriendsRequestService.FriendshipOperationResult SendFriendRequest(int senderUserId, string targetUserName) {
             return base.Channel.SendFriendRequest(senderUserId, targetUserName);
         }
         
-        public System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName) {
+        public System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName) {
             return base.Channel.SendFriendRequestAsync(senderUserId, targetUserName);
         }
         
-        public Model.IFriendsRequestService.OperationResult AcceptFriendRequest(int receiverUserId, int senderUserId) {
+        public Model.IFriendsRequestService.FriendshipOperationResult AcceptFriendRequest(int receiverUserId, int senderUserId) {
             return base.Channel.AcceptFriendRequest(receiverUserId, senderUserId);
         }
         
-        public System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId) {
+        public System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId) {
             return base.Channel.AcceptFriendRequestAsync(receiverUserId, senderUserId);
         }
         
-        public Model.IFriendsRequestService.OperationResult RejectFriendRequest(int receiverUserId, int senderUserId) {
+        public Model.IFriendsRequestService.FriendshipOperationResult RejectFriendRequest(int receiverUserId, int senderUserId) {
             return base.Channel.RejectFriendRequest(receiverUserId, senderUserId);
         }
         
-        public System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId) {
+        public System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId) {
             return base.Channel.RejectFriendRequestAsync(receiverUserId, senderUserId);
         }
         
-        public Model.IFriendsRequestService.OperationResult CancelFriendRequest(int senderUserId, int receiverUserId) {
+        public Model.IFriendsRequestService.FriendshipOperationResult CancelFriendRequest(int senderUserId, int receiverUserId) {
             return base.Channel.CancelFriendRequest(senderUserId, receiverUserId);
         }
         
-        public System.Threading.Tasks.Task<Model.IFriendsRequestService.OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId) {
+        public System.Threading.Tasks.Task<Model.IFriendsRequestService.FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId) {
             return base.Channel.CancelFriendRequestAsync(senderUserId, receiverUserId);
         }
         

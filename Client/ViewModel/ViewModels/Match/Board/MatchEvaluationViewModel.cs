@@ -11,9 +11,7 @@ namespace ViewModel.ViewModels
         private const string MissionEvaluationErrorPrefix = "MissionEvaluation_Error_";
         private const string MatchAccessUnavailableKey = "Match_Error_AccessUnavailable";
         private const string MissionDraftRequestLimitKey = "MissionDraft_Error_RequestLimitReached";
-        private const string MissionEvaluationUnavailableCode = "MissionEvaluationUnavailable";
         private const string MissionEvaluationUnavailableKey = "MissionEvaluation_Error_Unavailable";
-        private const string MissionRetryPreparationUnavailableCode = "MissionRetryPreparationUnavailable";
         private const string MissionRetryPreparationUnavailableKey = "MissionRetry_Error_PreparationUnavailable";
         private const string RadioErrorPrefix = "Radio_Error_";
         private const string MissionPreparationUnavailableKey = "MissionPreparation_Error_OperationUnavailable";
@@ -73,30 +71,39 @@ namespace ViewModel.ViewModels
         public string GetMatchFaultFeedback(MatchAccessFault matchAccessFault, bool hasPendingRadio,
             bool hasPendingPreparation)
         {
-            string feedbackResourceKey = MatchAccessUnavailableKey;
-            if (matchAccessFault?.FailureCode == nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached))
-            {
-                feedbackResourceKey = MissionDraftRequestLimitKey;
-            }
-            else if (matchAccessFault?.FailureCode == MissionEvaluationUnavailableCode)
-            {
-                feedbackResourceKey = MissionEvaluationUnavailableKey;
-            }
-            if (matchAccessFault?.FailureCode == MissionRetryPreparationUnavailableCode)
-            {
-                feedbackResourceKey = MissionRetryPreparationUnavailableKey;
-            }
-            if (hasPendingRadio &&
-                (matchAccessFault?.FailureCode == nameof(RadioCommunicationFailureReason.OperationUnavailable) ||
-                    matchAccessFault?.FailureCode == nameof(RadioCommunicationFailureReason.RequestLimitReached)))
-            {
-                feedbackResourceKey = RadioErrorPrefix + matchAccessFault.FailureCode;
-            }
             if (hasPendingPreparation)
             {
-                feedbackResourceKey = MissionPreparationUnavailableKey;
+                return MissionPreparationUnavailableKey;
             }
-            return feedbackResourceKey;
+
+            if (matchAccessFault == null)
+            {
+                return MatchAccessUnavailableKey;
+            }
+
+            return ResolveAccessFailureFeedback(matchAccessFault.FailureReason, hasPendingRadio);
+        }
+
+        private static string ResolveAccessFailureFeedback(MatchAccessFailureReason failureReason,
+            bool hasPendingRadio)
+        {
+            if (hasPendingRadio && (failureReason == MatchAccessFailureReason.OperationUnavailable ||
+                failureReason == MatchAccessFailureReason.RequestLimitReached))
+            {
+                return RadioErrorPrefix + failureReason;
+            }
+
+            switch (failureReason)
+            {
+                case MatchAccessFailureReason.RequestLimitReached:
+                    return MissionDraftRequestLimitKey;
+                case MatchAccessFailureReason.MissionEvaluationUnavailable:
+                    return MissionEvaluationUnavailableKey;
+                case MatchAccessFailureReason.MissionRetryPreparationUnavailable:
+                    return MissionRetryPreparationUnavailableKey;
+                default:
+                    return MatchAccessUnavailableKey;
+            }
         }
 
         public void NotifyMissionEvaluationProperties()

@@ -16,10 +16,8 @@ namespace Server.Services.Tests.Lobby
         private const int ForgedGuestUserId = -4321;
         private const int AssignedGuestUserId = -15;
         private const int AccountUserId = 51;
-        private const int RejectionErrorCode = 103;
         private const string LobbyCode = "GST22";
         private const string GuestToken = "guest-token";
-        private const string RejectionMessage = "rejected";
         private const string ParticipantNotAllowedFault = "ParticipantNotAllowed";
 
         private ILobbyUseCase _lobbyUseCase;
@@ -28,7 +26,8 @@ namespace Server.Services.Tests.Lobby
         [SetUp]
         public void SetUp()
         {
-            LobbyActionOutcome rejection = LobbyActionOutcome.CreateFailed(RejectionErrorCode, RejectionMessage);
+            LobbyActionOutcome rejection = LobbyActionOutcome.CreateFailed(
+                Application.Models.LobbyFailureReason.LobbyNotFound);
             _lobbyUseCase = Substitute.For<ILobbyUseCase>();
             _lobbyUseCase.JoinLobby(Arg.Any<string>(), Arg.Any<int>()).Returns(rejection);
             _lobbyUseCase.CreateLobby(Arg.Any<int>(), Arg.Any<LobbyConfiguration>()).Returns(rejection);

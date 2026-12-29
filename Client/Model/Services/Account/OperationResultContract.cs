@@ -2,17 +2,14 @@ using System.Runtime.Serialization;
 
 namespace Model.Services
 {
-    [DataContract(Name = "OperationResult",
+    [DataContract(Name = "AccountOperationResult",
         Namespace = "http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    internal class OperationResultContract
+    internal sealed class OperationResultContract
     {
         [DataMember]
         public bool IsSuccess { get; set; }
 
         [DataMember]
-        public string Message { get; set; }
-
-        [DataMember]
-        public int ErrorCode { get; set; }
+        public AccountOperationFailureReasonContract FailureReason { get; set; }
     }
 }

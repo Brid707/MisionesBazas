@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -17,6 +18,37 @@ namespace Model.Services
             "Configured account management endpoint failed to load ({ExceptionType}); " +
             "refusing to fall back to an unprotected channel.";
         private const string RegisterUserOperationName = "RegisterUserAsync";
+
+        private static readonly IReadOnlyDictionary<AccountOperationFailureReasonContract,
+            AccountOperationFailureReason> RegistrationReasonsByContract =
+            new Dictionary<AccountOperationFailureReasonContract, AccountOperationFailureReason>
+            {
+                { AccountOperationFailureReasonContract.None, AccountOperationFailureReason.None },
+                {
+                    AccountOperationFailureReasonContract.ValidationFailed,
+                    AccountOperationFailureReason.ValidationFailed
+                },
+                {
+                    AccountOperationFailureReasonContract.EmailAlreadyRegistered,
+                    AccountOperationFailureReason.EmailAlreadyRegistered
+                },
+                {
+                    AccountOperationFailureReasonContract.UsernameAlreadyRegistered,
+                    AccountOperationFailureReason.UsernameAlreadyRegistered
+                },
+                {
+                    AccountOperationFailureReasonContract.EmailPermanentlyBlocked,
+                    AccountOperationFailureReason.EmailPermanentlyBlocked
+                },
+                {
+                    AccountOperationFailureReasonContract.PersistenceFailure,
+                    AccountOperationFailureReason.PersistenceFailure
+                },
+                {
+                    AccountOperationFailureReasonContract.AccountCredentialClientRequired,
+                    AccountOperationFailureReason.AccountCredentialClientRequired
+                }
+            };
 
         private readonly ILoggerService _logger;
         private readonly WcfFaultHandler _faultHandler;
@@ -68,8 +100,7 @@ namespace Model.Services
                         registrationResult = new AccountRegistrationResult
                         {
                             IsSuccess = response.IsSuccess,
-                            ErrorCode = response.ErrorCode,
-                            Message = response.Message
+                            FailureReason = MapRegistrationFailureReason(response.FailureReason)
                         };
                     }
 
@@ -233,6 +264,14 @@ namespace Model.Services
                 GameChannelCloser.CloseChannel(_channelFactory, _logger);
                 _channelFactory = null;
             }
+        }
+
+        private static AccountOperationFailureReason MapRegistrationFailureReason(
+            AccountOperationFailureReasonContract contractReason)
+        {
+            return RegistrationReasonsByContract.TryGetValue(contractReason, out AccountOperationFailureReason reason)
+                ? reason
+                : AccountOperationFailureReason.PersistenceFailure;
         }
 
         private void RaiseConnectionError(AuthenticationErrorType errorType)

@@ -22,16 +22,6 @@ namespace Server.Application.Tests.Lobby
         private const int FourthUserId = 40;
         private const int GuestUserId = -7;
 
-        private const int ErrorCodeSuccess = 0;
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodeUserNotFound = 102;
-        private const int ErrorCodeLobbyNotFound = 103;
-        private const int ErrorCodeLobbyFull = 104;
-        private const int ErrorCodeLobbyInProgress = 105;
-        private const int ErrorCodeHostRequired = 106;
-        private const int ErrorCodeKickedParticipantReentryDenied = 107;
-        private const int ErrorCodePersistenceFailure = 201;
-
         private const byte InvalidZeroMissions = 0;
         private const byte InvalidZeroPlayerLimit = 0;
         private const byte UpdatedMissionCount = 12;
@@ -49,7 +39,6 @@ namespace Server.Application.Tests.Lobby
         private const string SecondaryLobbyCode = "CD4M8";
         private const string UnknownLobbyCode = "ZZ9Y8";
         private const string InvalidLobbyCode = "BAD";
-        private const string ExpectedRejoinedMessage = "Rejoined lobby successfully.";
 
         private IUserRepository _userRepository;
         private ILobbyHostSelection _lobbyHostSelection;
@@ -137,7 +126,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.CreateLobby(HostUserId, CreateConfiguration());
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeUserNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
 
         [Test]
@@ -147,7 +136,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.CreateLobby(HostUserId, CreateConfiguration());
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -157,7 +146,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(invalidCode, SecondUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -167,7 +156,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(unknownCode, SecondUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyNotFound));
         }
 
         [Test]
@@ -191,14 +180,14 @@ namespace Server.Application.Tests.Lobby
         }
 
         [Test]
-        public void JoinLobby_ParticipantAlreadyInLobby_ReturnsRejoinedMessage()
+        public void JoinLobby_ParticipantAlreadyInLobby_SucceedsWithoutFailure()
         {
             _useCase.CreateLobby(HostUserId, CreateConfiguration());
             _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(outcome.Message, Is.EqualTo(ExpectedRejoinedMessage));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.None));
         }
 
         [Test]
@@ -210,7 +199,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, FourthUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyFull));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyFull));
         }
 
         [Test]
@@ -220,7 +209,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, FourthUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyInProgress));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyInProgress));
         }
 
         [Test]
@@ -232,7 +221,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -243,7 +232,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeUserNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
 
         [Test]
@@ -253,7 +242,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.LeaveLobby(unknownCode, HostUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyNotFound));
         }
 
         [Test]
@@ -263,7 +252,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.LeaveLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeUserNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
 
         [Test]
@@ -297,7 +286,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome joinAfterDisband = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(joinAfterDisband.ErrorCode, Is.EqualTo(ErrorCodeLobbyNotFound));
+            Assert.That(joinAfterDisband.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyNotFound));
         }
 
         [Test]
@@ -320,7 +309,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome reentry = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(reentry.ErrorCode, Is.EqualTo(ErrorCodeKickedParticipantReentryDenied));
+            Assert.That(reentry.FailureReason, Is.EqualTo(LobbyFailureReason.KickedParticipantReentryDenied));
         }
 
         [Test]
@@ -332,7 +321,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.KickPlayer(PrimaryLobbyCode, SecondUserId, ThirdUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -342,7 +331,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.KickPlayer(PrimaryLobbyCode, HostUserId, HostUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -367,7 +356,7 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.AuthorizeKickedPlayerReentry(PrimaryLobbyCode, SecondUserId,
                 ThirdUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeHostRequired));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.HostRequired));
         }
 
         [Test]
@@ -378,7 +367,7 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.AuthorizeKickedPlayerReentry(PrimaryLobbyCode, HostUserId,
                 ZeroUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -389,7 +378,7 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.AuthorizeKickedPlayerReentry(PrimaryLobbyCode, HostUserId,
                 FourthUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyInProgress));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyInProgress));
         }
 
         [Test]
@@ -410,7 +399,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.UpdatePlayerReadiness(unknownCode, HostUserId, true);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyNotFound));
         }
 
         [Test]
@@ -420,7 +409,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.UpdatePlayerReadiness(PrimaryLobbyCode, SecondUserId, true);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeUserNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
 
         [Test]
@@ -453,7 +442,7 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.UpdateLobbySettings(PrimaryLobbyCode, SecondUserId,
                 CreateConfiguration(targetMissionCount: UpdatedMissionCount));
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeHostRequired));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.HostRequired));
         }
 
         [Test]
@@ -467,7 +456,7 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.UpdateLobbySettings(PrimaryLobbyCode, HostUserId,
                 CreateConfiguration(playerLimit: LobbyRoomRules.MinimumPlayerLimit));
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -478,7 +467,7 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.UpdateLobbySettings(PrimaryLobbyCode, HostUserId,
                 CreateConfiguration(targetMissionCount: UpdatedMissionCount));
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyInProgress));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyInProgress));
         }
 
         [Test]
@@ -541,7 +530,7 @@ namespace Server.Application.Tests.Lobby
         [Test]
         public void CanTransitionLobbyToGame_RepeatedHostRequestWhileAlreadyInGame_DoesNotRestartMatch()
         {
-            int startCallCount = ErrorCodeSuccess;
+            int startCallCount = 0;
             _matchUseCase.When(match => match.StartMatch(Arg.Any<MatchStartContext>())).Do(_ => startCallCount++);
             CreateThreeReadyPlayersWaitingLobby();
             _useCase.CanTransitionLobbyToGame(PrimaryLobbyCode, HostUserId);
@@ -578,7 +567,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.ReturnLobbyToWaitingState(unknownCode);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyNotFound));
         }
 
         [Test]
@@ -599,7 +588,7 @@ namespace Server.Application.Tests.Lobby
 
             LobbyActionOutcome outcome = _useCase.DisconnectLobbyParticipant(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeLobbyInProgress));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyInProgress));
         }
 
         private void RegisterUserAccount(int userId, string username)

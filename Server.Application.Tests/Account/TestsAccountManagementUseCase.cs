@@ -11,13 +11,6 @@ namespace Server.Application.Tests.Account
     [TestFixture]
     public sealed class TestsAccountManagementUseCase
     {
-        private const int ErrorCodeSuccess = 0;
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodePersistenceFailure = 201;
-        private const int ErrorCodeEmailAlreadyRegistered = 1019;
-        private const int ErrorCodeUsernameAlreadyRegistered = 1020;
-        private const int ErrorCodePermanentlyBlockedEmail = 1022;
-
         private const byte ExpectedActiveStatus = 1;
         private const int ZeroUserId = 0;
         private const int NegativeUserId = -5;
@@ -33,7 +26,6 @@ namespace Server.Application.Tests.Account
         private const string PaddedPasswordHash =
             "  0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  ";
         private const string InvalidPasswordHash = "short-hash";
-        private const string BlockedEmailMessage = "AccountEmailPermanentlyBlocked";
 
         private static readonly DateTime ReferenceUtc = new DateTime(2026, 12, 3, 20, 0, 0, DateTimeKind.Utc);
 
@@ -71,7 +63,7 @@ namespace Server.Application.Tests.Account
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(candidateUsername, email, passwordHash);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -93,17 +85,17 @@ namespace Server.Application.Tests.Account
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(ValidUsername, ValidEmail, ValidPasswordHash);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePermanentlyBlockedEmail));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.EmailPermanentlyBlocked));
         }
 
         [Test]
-        public void RegisterUser_PermanentlyBlockedEmail_ReturnsExpectedBlockedMessage()
+        public void RegisterUser_PermanentlyBlockedEmail_ReturnsFailedOutcome()
         {
             _blockedEmailRepository.IsAccountEmailPermanentlyBlocked(ValidEmail).Returns(true);
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(ValidUsername, ValidEmail, ValidPasswordHash);
 
-            Assert.That(outcome.Message, Is.EqualTo(BlockedEmailMessage));
+            Assert.That(outcome.IsSuccess, Is.False);
         }
 
         [Test]
@@ -113,7 +105,7 @@ namespace Server.Application.Tests.Account
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(ValidUsername, ValidEmail, ValidPasswordHash);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeEmailAlreadyRegistered));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.EmailAlreadyRegistered));
         }
 
         [Test]
@@ -123,7 +115,7 @@ namespace Server.Application.Tests.Account
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(ValidUsername, ValidEmail, ValidPasswordHash);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeUsernameAlreadyRegistered));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.UsernameAlreadyRegistered));
         }
 
         [Test]
@@ -143,7 +135,7 @@ namespace Server.Application.Tests.Account
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(PaddedUsername, PaddedEmail, PaddedPasswordHash);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeSuccess));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.None));
         }
 
         [Test]
@@ -188,7 +180,7 @@ namespace Server.Application.Tests.Account
 
             UserRegistrationOutcome outcome = _useCase.RegisterUser(ValidUsername, ValidEmail, ValidPasswordHash);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.PersistenceFailure));
         }
 
         [TestCase(ZeroUserId)]
@@ -199,7 +191,7 @@ namespace Server.Application.Tests.Account
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(userId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -221,7 +213,7 @@ namespace Server.Application.Tests.Account
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -241,7 +233,7 @@ namespace Server.Application.Tests.Account
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeSuccess));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.None));
         }
 
         [Test]
@@ -252,7 +244,7 @@ namespace Server.Application.Tests.Account
 
             UserDeactivationOutcome outcome = _useCase.DeactivateAccount(CreatedUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(AccountOperationFailureReason.PersistenceFailure));
         }
     }
 }

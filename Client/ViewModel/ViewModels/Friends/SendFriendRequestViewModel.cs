@@ -19,17 +19,16 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class SendFriendRequestViewModel : ViewModelBase, IDisposable
     {
-        private const int TargetUserNotFoundErrorCode = 102;
         private const string LogLoadSentRequestsUnavailable =
             "Could not load sent friend requests for UserId={UserId}: server returned null.";
         private const string LogSendFriendRequestUnavailable =
             "Could not send friend request for UserId={UserId}: service unavailable.";
         private const string LogSendFriendRequestRejected =
-            "Send friend request failed for UserId={UserId} with ErrorCode={ErrorCode}.";
+            "Send friend request failed for UserId={UserId} with FailureReason={FailureReason}.";
         private const string LogCancelFriendRequestUnavailable =
             "Could not cancel friend request to ReceiverUserId={ReceiverUserId}: service unavailable.";
         private const string LogCancelFriendRequestRejected =
-            "Cancel friend request to ReceiverUserId={ReceiverUserId} failed with ErrorCode={ErrorCode}.";
+            "Cancel friend request to ReceiverUserId={ReceiverUserId} failed with FailureReason={FailureReason}.";
 
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
@@ -163,7 +162,7 @@ namespace ViewModel.ViewModels
             int currentUserId = _userSession.GetAuthenticatedUserId();
             if (currentUserId > 0)
             {
-                OperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
+                FriendshipOperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
                     currentUserId, targetUsername);
                 await ApplySendResultAsync(result, currentUserId, targetUsername);
             }
@@ -173,7 +172,8 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private async Task ApplySendResultAsync(OperationResult result, int currentUserId, string targetUsername)
+        private async Task ApplySendResultAsync(FriendshipOperationResult result, int currentUserId,
+            string targetUsername)
         {
             if (result == null)
             {
@@ -182,8 +182,8 @@ namespace ViewModel.ViewModels
             }
             else if (!result.IsSuccess)
             {
-                _logger.Warning(LogSendFriendRequestRejected, currentUserId, result.ErrorCode);
-                ShowSendRejection(result.ErrorCode, targetUsername);
+                _logger.Warning(LogSendFriendRequestRejected, currentUserId, result.FailureReason);
+                ShowSendRejection(result.FailureReason, targetUsername);
             }
             else
             {
@@ -195,9 +195,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ShowSendRejection(int errorCode, string targetUsername)
+        private void ShowSendRejection(FriendshipFailureReason failureReason, string targetUsername)
         {
-            if (errorCode == TargetUserNotFoundErrorCode)
+            if (failureReason == FriendshipFailureReason.UserNotFound)
             {
                 if (Username?.Trim() == targetUsername)
                 {
@@ -217,8 +217,8 @@ namespace ViewModel.ViewModels
 
             if (requestItem != null && currentUserId > 0)
             {
-                OperationResult result = await _friendshipSession.RequestClient.CancelFriendRequestAsync(currentUserId,
-                    requestItem.ReceiverUserId);
+                FriendshipOperationResult result = await _friendshipSession.RequestClient.CancelFriendRequestAsync(
+                    currentUserId, requestItem.ReceiverUserId);
 
                 if (result == null)
                 {
@@ -231,7 +231,7 @@ namespace ViewModel.ViewModels
                 }
                 else
                 {
-                    _logger.Warning(LogCancelFriendRequestRejected, requestItem.ReceiverUserId, result.ErrorCode);
+                    _logger.Warning(LogCancelFriendRequestRejected, requestItem.ReceiverUserId, result.FailureReason);
                     _dialogService.ShowWarning(MessageCode.UnexpectedError);
                 }
             }

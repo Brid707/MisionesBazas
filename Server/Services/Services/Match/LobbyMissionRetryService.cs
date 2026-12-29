@@ -9,8 +9,6 @@ namespace Services.Services
     public sealed class LobbyMissionRetryService
     {
         private const int MaximumMatchActionLobbyCodeLength = 16;
-        private const string FaultInvalidSubmission = "InvalidSubmission";
-        private const string MissionRetryPreparationUnavailableCode = "MissionRetryPreparationUnavailable";
 
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly LobbyMatchActionCallbackSet _callbacks;
@@ -31,7 +29,7 @@ namespace Services.Services
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
-                    FailureCode = FaultInvalidSubmission
+                    FailureReason = MatchAccessFailureReason.InvalidSubmission
                 });
             }
 
@@ -50,7 +48,8 @@ namespace Services.Services
         private MissionRetryConfirmation ProcessMissionRetry(MissionRetrySubmission submission, int participantUserId)
         {
             return _operationExecutor.Execute(() => _lobbyUseCase.Match.ConfirmMissionRetry(
-                MissionRetryMapper.MapRequest(submission), participantUserId), MissionRetryPreparationUnavailableCode);
+                MissionRetryMapper.MapRequest(submission), participantUserId),
+                MatchAccessFailureReason.MissionRetryPreparationUnavailable);
         }
     }
 }

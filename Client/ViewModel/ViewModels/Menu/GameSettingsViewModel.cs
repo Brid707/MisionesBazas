@@ -17,15 +17,13 @@ namespace ViewModel.ViewModels
     public sealed class GameSettingsViewModel : ViewModelBase
     {
         private const int MinimumPlayerCount = 3;
-        private const int HostRequiredServerCode = 106;
-        private const int MatchInProgressServerCode = 105;
         private const int MaximumPlayerCount = 4;
         private const int MinimumMissionCount = 1;
         private const int MaximumMissionCount = 50;
         private const int DefaultMissionCount = 5;
         private const string LogLobbyOperationUnavailable = "Lobby operation {Operation} failed: service unavailable.";
         private const string LogLobbyOperationRejected =
-            "Lobby operation {Operation} rejected with ErrorCode={ErrorCode}.";
+            "Lobby operation {Operation} rejected with FailureReason={FailureReason}.";
         private const string OperationCreateLobby = "CreateLobby";
         private const string OperationUpdateLobbySettings = "UpdateLobbySettings";
 
@@ -158,16 +156,9 @@ namespace ViewModel.ViewModels
             int configurationErrorCode = MessageCode.ConnectionFailed;
             if (configurationUpdate != null)
             {
-                _logger.Warning(LogLobbyOperationRejected, OperationUpdateLobbySettings, configurationUpdate.ErrorCode);
-                configurationErrorCode = MessageCode.LobbyConfigurationInvalid;
-                if (configurationUpdate.ErrorCode == HostRequiredServerCode)
-                {
-                    configurationErrorCode = MessageCode.LobbyHostRequired;
-                }
-                else if (configurationUpdate.ErrorCode == MatchInProgressServerCode)
-                {
-                    configurationErrorCode = MessageCode.LobbyMatchInProgress;
-                }
+                _logger.Warning(LogLobbyOperationRejected, OperationUpdateLobbySettings,
+                    configurationUpdate.FailureReason);
+                configurationErrorCode = ResolveConfigurationRejectionMessageCode(configurationUpdate.FailureReason);
             }
             else
             {
@@ -175,6 +166,19 @@ namespace ViewModel.ViewModels
             }
 
             _dialogService.ShowWarning(configurationErrorCode);
+        }
+
+        private static int ResolveConfigurationRejectionMessageCode(LobbyFailureReason failureReason)
+        {
+            switch (failureReason)
+            {
+                case LobbyFailureReason.HostRequired:
+                    return MessageCode.LobbyHostRequired;
+                case LobbyFailureReason.LobbyInProgress:
+                    return MessageCode.LobbyMatchInProgress;
+                default:
+                    return MessageCode.LobbyConfigurationInvalid;
+            }
         }
 
         private async Task CreateNewLobbyAsync()
@@ -191,7 +195,7 @@ namespace ViewModel.ViewModels
             }
             else if (!result.IsSuccess || result.Lobby == null)
             {
-                _logger.Warning(LogLobbyOperationRejected, OperationCreateLobby, result.ErrorCode);
+                _logger.Warning(LogLobbyOperationRejected, OperationCreateLobby, result.FailureReason);
                 _dialogService.ShowWarning(MessageCode.UnexpectedError);
             }
             else

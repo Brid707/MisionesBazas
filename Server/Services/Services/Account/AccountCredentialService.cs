@@ -6,8 +6,10 @@ using Application.Ports;
 using Domain;
 using Services.Contracts;
 using Services.DataContracts;
+using Services.Mapping;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using TrickTakingMissions.Rules.Rules;
+using AppModels = Application.Models;
 
 namespace Services.Services
 {
@@ -15,10 +17,6 @@ namespace Services.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountCredentialService : IAccountCredentialService
     {
-        private const string StatusInvalidInput = "InvalidInput";
-        private const string StatusRetryLater = "RetryLater";
-        private const string StatusPasswordUpdateUnconfirmed = "PasswordUpdateUnconfirmed";
-        private const string StatusUnavailable = "Unavailable";
         private const string DefaultLocalTestOrigin = "local-test";
 
         private readonly IAccountCredentialUseCase _coordinator;
@@ -79,7 +77,8 @@ namespace Services.Services
         private AccountCredentialNotice Execute(AccountCredentialSubmission submission,
             Func<AccountCredentialRequest, AccountCredentialOutcome> operation, bool isPasswordUpdate = false)
         {
-            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(StatusInvalidInput);
+            AccountCredentialOutcome outcome = AccountCredentialOutcome.CreateRejected(
+                AppModels.AccountCredentialStatus.InvalidInput);
             try
             {
                 if (_admission.HasAdmittedRequest())
@@ -91,7 +90,7 @@ namespace Services.Services
                 }
                 else
                 {
-                    outcome = AccountCredentialOutcome.CreateRejected(StatusRetryLater);
+                    outcome = AccountCredentialOutcome.CreateRejected(AppModels.AccountCredentialStatus.RetryLater);
                 }
             }
             catch (AccountCredentialStorageException)
@@ -111,7 +110,7 @@ namespace Services.Services
 
             return new AccountCredentialNotice
             {
-                Status = outcome.Status,
+                Status = AccountCredentialStatusMapper.MapStatus(outcome.Status),
                 ChallengeId = outcome.ChallengeId,
                 MaskedEmail = outcome.MaskedEmail,
                 PasswordResetAuthorizationToken = outcome.PasswordResetAuthorizationToken,
@@ -122,8 +121,8 @@ namespace Services.Services
         private static AccountCredentialOutcome CreateFailureOutcome(bool isPasswordUpdate)
         {
             return AccountCredentialOutcome.CreateRejected(isPasswordUpdate
-                ? StatusPasswordUpdateUnconfirmed
-                : StatusUnavailable);
+                ? AppModels.AccountCredentialStatus.PasswordUpdateUnconfirmed
+                : AppModels.AccountCredentialStatus.Unavailable);
         }
 
         private static bool IsPayloadBounded(AccountCredentialSubmission submission)

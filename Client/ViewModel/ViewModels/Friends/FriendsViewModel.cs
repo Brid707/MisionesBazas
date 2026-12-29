@@ -21,18 +21,17 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class FriendsViewModel : ViewModelBase, IDisposable
     {
-        private const int ServerErrorCodeLobbyFull = 104;
         private const string LogLoadFriendsUnavailable =
             "Could not load friends list for UserId={UserId}: server returned null.";
         private const string LogOpenFriendRequestsDialogError = "Error opening friend requests dialog.";
         private const string LogDeleteFriendUnavailable =
             "Could not remove FriendUserId={FriendUserId}: service unavailable.";
         private const string LogDeleteFriendRejected =
-            "Removing FriendUserId={FriendUserId} failed with ErrorCode={ErrorCode}.";
+            "Removing FriendUserId={FriendUserId} failed with FailureReason={FailureReason}.";
         private const string LogJoinInvitedLobbyUnavailable =
             "Could not join LobbyCode={LobbyCode}: service unavailable.";
         private const string LogJoinInvitedLobbyRejected =
-            "Joining LobbyCode={LobbyCode} failed with ErrorCode={ErrorCode}.";
+            "Joining LobbyCode={LobbyCode} failed with FailureReason={FailureReason}.";
 
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
@@ -401,7 +400,7 @@ namespace ViewModel.ViewModels
 
             if (targetFriend != null && IsValidUserId(currentUserId))
             {
-                OperationResult result = await _friendshipSession.Client.RemoveFriendAsync(currentUserId,
+                FriendshipOperationResult result = await _friendshipSession.Client.RemoveFriendAsync(currentUserId,
                     targetFriend.UserId);
 
                 if (result == null)
@@ -416,7 +415,7 @@ namespace ViewModel.ViewModels
                 }
                 else
                 {
-                    _logger.Warning(LogDeleteFriendRejected, targetFriend.UserId, result.ErrorCode);
+                    _logger.Warning(LogDeleteFriendRejected, targetFriend.UserId, result.FailureReason);
                     _dialogService?.ShowWarning(MessageCode.UnexpectedError);
                 }
             }
@@ -479,8 +478,8 @@ namespace ViewModel.ViewModels
                 }
                 else if (!result.IsSuccess || result.Lobby == null)
                 {
-                    _logger.Warning(LogJoinInvitedLobbyRejected, invitationItem.LobbyCode, result.ErrorCode);
-                    int messageCode = result.ErrorCode == ServerErrorCodeLobbyFull
+                    _logger.Warning(LogJoinInvitedLobbyRejected, invitationItem.LobbyCode, result.FailureReason);
+                    int messageCode = result.FailureReason == Model.GameServices.LobbyFailureReason.LobbyFull
                         ? MessageCode.EnterGameCodeLobbyAlreadyFull
                         : MessageCode.EnterGameCodeInvalidCode;
                     _dialogService?.ShowWarning(messageCode);

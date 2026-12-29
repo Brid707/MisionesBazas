@@ -115,7 +115,7 @@ namespace ViewModel.ViewModels
                     AccountCredentialOperation operation = IsCurrentPasswordRequired
                         ? AccountCredentialOperation.ChangeOwnPassword
                         : AccountCredentialOperation.ResetPassword;
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
+                    AccountCredentialResult notice = await _services.Client.ExecuteAsync(operation,
                         new AccountCredentialSubmission
                         {
                             CurrentPassword = CurrentPassword,
@@ -137,14 +137,14 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ApplyPasswordNotice(AccountCredentialNotice notice)
+        private void ApplyPasswordNotice(AccountCredentialResult notice)
         {
             FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            if (notice.Status == AccountCredentialFeedback.PasswordUpdatedStatus)
+            if (notice.Status == AccountCredentialClientStatus.PasswordUpdated)
             {
                 CompleteUpdate();
             }
-            else if (notice.Status == AccountCredentialFeedback.PasswordUpdateUnconfirmedStatus)
+            else if (notice.Status == AccountCredentialClientStatus.PasswordUpdateUnconfirmed)
             {
                 IsPasswordUpdateUnconfirmed = true;
                 ClearPasswords();

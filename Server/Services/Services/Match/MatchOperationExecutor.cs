@@ -12,7 +12,7 @@ namespace Services.Services
     internal sealed class MatchOperationExecutor
     {
         private const string MatchOperationUnavailableFaultReason = "MatchOperationUnavailable";
-        private const string MatchOperationFailedTemplate = "Match operation failed with code {FailureCode}.";
+        private const string MatchOperationFailedTemplate = "Match operation failed with reason {FailureReason}.";
 
         private readonly ILoggerService _logger;
 
@@ -21,7 +21,7 @@ namespace Services.Services
             _logger = logger;
         }
 
-        internal TResult Execute<TResult>(Func<TResult> matchOperation, string failureCode)
+        internal TResult Execute<TResult>(Func<TResult> matchOperation, MatchAccessFailureReason failureReason)
         {
             TResult operationResult;
             try
@@ -30,24 +30,25 @@ namespace Services.Services
             }
             catch (ArgumentException ex)
             {
-                throw CreateOperationUnavailableFault(ex, failureCode);
+                throw CreateOperationUnavailableFault(ex, failureReason);
             }
             catch (InvalidOperationException ex)
             {
-                throw CreateOperationUnavailableFault(ex, failureCode);
+                throw CreateOperationUnavailableFault(ex, failureReason);
             }
             catch (CryptographicException ex)
             {
-                throw CreateOperationUnavailableFault(ex, failureCode);
+                throw CreateOperationUnavailableFault(ex, failureReason);
             }
 
             return operationResult;
         }
 
-        private FaultException<MatchAccessFault> CreateOperationUnavailableFault(Exception failure, string failureCode)
+        private FaultException<MatchAccessFault> CreateOperationUnavailableFault(Exception failure,
+            MatchAccessFailureReason failureReason)
         {
-            _logger.Error(failure, MatchOperationFailedTemplate, failureCode);
-            return new FaultException<MatchAccessFault>(new MatchAccessFault { FailureCode = failureCode },
+            _logger.Error(failure, MatchOperationFailedTemplate, failureReason);
+            return new FaultException<MatchAccessFault>(new MatchAccessFault { FailureReason = failureReason },
                 new FaultReason(MatchOperationUnavailableFaultReason));
         }
     }

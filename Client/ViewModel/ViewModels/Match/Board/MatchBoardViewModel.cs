@@ -41,8 +41,6 @@ namespace ViewModel.ViewModels
         private const string MatchCommunicationActiveKey = "Match_Notice_CommunicationActive";
         private const string MatchDepartureVotingKey = "MatchDeparture_Status_VotingFeedback";
         private const string MatchReconnectionWaitingKey = "MatchReconnection_Status_WaitingFeedback";
-        private const string FaultMatchUnavailable = "MatchUnavailable";
-        private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
         private const string LogMatchSynchronizationFailed = "Match synchronization failed for LobbyCode={LobbyCode} " +
             "(FeedbackKey={FeedbackKey}, ExceptionType={ExceptionType}).";
 
@@ -977,22 +975,23 @@ namespace ViewModel.ViewModels
 
         private void HandleMatchAccessFault(MatchClientException accessFault)
         {
-            string failureCode = accessFault.Detail.FailureCode;
+            MatchAccessFailureReason? failureReason = accessFault.Detail.AccessFailureReason ??
+                accessFault.Detail.AccessFault?.FailureReason;
             string feedbackKey = Evaluation.GetMatchFaultFeedback(accessFault.Detail.AccessFault, Radio.HasPendingRadio,
                 SpecialPreparation.HasPendingPreparation);
             SetConnectionFailure(feedbackKey, accessFault.Detail.FailureKind.ToString());
 
             bool hasActiveOrLostSession = _confirmedMatchSnapshot != null || Reconnection.IsLocalConnectionLost;
-            if (hasActiveOrLostSession && IsMatchAccessLostFailureCode(failureCode))
+            if (hasActiveOrLostSession && IsMatchAccessLostFailureReason(failureReason))
             {
                 RaiseMatchAccessLost();
             }
         }
 
-        private static bool IsMatchAccessLostFailureCode(string failureCode)
+        private static bool IsMatchAccessLostFailureReason(MatchAccessFailureReason? failureReason)
         {
-            return string.Equals(failureCode, FaultMatchUnavailable, StringComparison.Ordinal) ||
-                string.Equals(failureCode, FaultParticipantNotAllowed, StringComparison.Ordinal);
+            return failureReason == MatchAccessFailureReason.MatchUnavailable ||
+                failureReason == MatchAccessFailureReason.ParticipantNotAllowed;
         }
 
         private void HandleMatchUnavailableFault(MatchClientException fault)

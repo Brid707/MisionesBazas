@@ -178,10 +178,10 @@ namespace ViewModel.ViewModels
                         throw new MatchClientException(new MatchClientFailureDetail
                         {
                             FailureKind = MatchClientFailureKind.AccessDenied,
-                            FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable),
+                            AccessFailureReason = MatchAccessFailureReason.OperationUnavailable,
                             AccessFault = new MatchAccessFault
                             {
-                                FailureCode = nameof(MissionPreparationFailureReason.OperationUnavailable)
+                                FailureReason = MatchAccessFailureReason.OperationUnavailable
                             }
                         });
                     }

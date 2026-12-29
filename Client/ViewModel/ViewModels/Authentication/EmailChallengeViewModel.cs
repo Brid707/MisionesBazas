@@ -108,7 +108,7 @@ namespace ViewModel.ViewModels
                     AccountCredentialOperation operation = _context.IsRegistrationVerification
                         ? AccountCredentialOperation.ConfirmRegistrationEmail
                         : AccountCredentialOperation.ConfirmRecoveryCode;
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
+                    AccountCredentialResult notice = await _services.Client.ExecuteAsync(operation,
                         new AccountCredentialSubmission
                         {
                             ChallengeId = _context.Notice.ChallengeId,
@@ -126,18 +126,18 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ApplyConfirmation(AccountCredentialNotice notice)
+        private void ApplyConfirmation(AccountCredentialResult notice)
         {
             FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            _isNewCodeRequired = notice.Status == AccountCredentialFeedback.CodeExpiredStatus ||
-                notice.Status == AccountCredentialFeedback.CodeUnavailableStatus ||
-                notice.Status == AccountCredentialFeedback.AttemptsExceededStatus;
-            if (notice.Status == AccountCredentialFeedback.EmailVerifiedStatus)
+            _isNewCodeRequired = notice.Status == AccountCredentialClientStatus.CodeExpired ||
+                notice.Status == AccountCredentialClientStatus.CodeUnavailable ||
+                notice.Status == AccountCredentialClientStatus.AttemptsExceeded;
+            if (notice.Status == AccountCredentialClientStatus.EmailVerified)
             {
                 HasEmailBeenVerified = true;
                 OnCloseRequested();
             }
-            else if (notice.Status == AccountCredentialFeedback.CodeConfirmedStatus)
+            else if (notice.Status == AccountCredentialClientStatus.CodeConfirmed)
             {
                 RecoveryAuthorized?.Invoke(this,
                     new RecoveryAuthorizedEventArgs(notice.PasswordResetAuthorizationToken));
@@ -154,7 +154,7 @@ namespace ViewModel.ViewModels
                     AccountCredentialOperation operation = _context.IsRegistrationVerification
                         ? AccountCredentialOperation.ResendRegistrationCode
                         : AccountCredentialOperation.ResendRecoveryCode;
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(operation,
+                    AccountCredentialResult notice = await _services.Client.ExecuteAsync(operation,
                         new AccountCredentialSubmission
                         {
                             ChallengeId = _context.Notice.ChallengeId,
@@ -173,9 +173,9 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ApplyResend(AccountCredentialNotice notice)
+        private void ApplyResend(AccountCredentialResult notice)
         {
-            if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
+            if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
             {
                 _context.Notice = notice;
                 _isNewCodeRequired = false;

@@ -25,11 +25,6 @@ namespace Client.ViewModel.Tests.Menu
         private const string DisconnectFailureMessage = "Simulated disconnect failure";
 
         private const int ActiveUserId = 101;
-        private const int LobbyFullErrorCode = 104;
-        private const int MatchInProgressErrorCode = 105;
-        private const int HostRequiredErrorCode = 106;
-        private const int KickedReentryErrorCode = 107;
-        private const int UnknownServerErrorCode = 999;
         private const int DefaultPlayerCount = 4;
         private const int ThreePlayerCount = 3;
         private const int DefaultMissionCount = 5;
@@ -125,16 +120,16 @@ namespace Client.ViewModel.Tests.Menu
             Assert.That(shownErrorCode, Is.EqualTo(MessageCode.ConnectionFailed));
         }
 
-        [TestCase(LobbyFullErrorCode, MessageCode.EnterGameCodeLobbyAlreadyFull)]
-        [TestCase(KickedReentryErrorCode, MessageCode.LobbyKickedParticipantReentryDenied)]
-        [TestCase(UnknownServerErrorCode, MessageCode.EnterGameCodeInvalidCode)]
-        public void JoinCommand_RejectedWithErrorCode_ShowsExpectedWarning(int serverErrorCode,
+        [TestCase(LobbyFailureReason.LobbyFull, MessageCode.EnterGameCodeLobbyAlreadyFull)]
+        [TestCase(LobbyFailureReason.KickedParticipantReentryDenied, MessageCode.LobbyKickedParticipantReentryDenied)]
+        [TestCase(LobbyFailureReason.LobbyNotFound, MessageCode.EnterGameCodeInvalidCode)]
+        public void JoinCommand_RejectedWithFailureReason_ShowsExpectedWarning(LobbyFailureReason failureReason,
             int expectedMessageCode)
         {
             _lobbyClient.JoinLobbyByCodeAsync(UpperGameCode, ActiveUserId).Returns(Task.FromResult(new LobbyResult
             {
                 IsSuccess = false,
-                ErrorCode = serverErrorCode
+                FailureReason = failureReason
             }));
             int shownWarningCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
@@ -230,10 +225,10 @@ namespace Client.ViewModel.Tests.Menu
             Assert.That(shownErrorCode, Is.EqualTo(MessageCode.ConnectionFailed));
         }
 
-        [TestCase(HostRequiredErrorCode, MessageCode.LobbyHostRequired)]
-        [TestCase(MatchInProgressErrorCode, MessageCode.LobbyMatchInProgress)]
-        [TestCase(UnknownServerErrorCode, MessageCode.LobbyConfigurationInvalid)]
-        public void ConfirmCommand_UpdatingExistingLobbyRejected_ShowsExpectedWarning(int serverErrorCode,
+        [TestCase(LobbyFailureReason.HostRequired, MessageCode.LobbyHostRequired)]
+        [TestCase(LobbyFailureReason.LobbyInProgress, MessageCode.LobbyMatchInProgress)]
+        [TestCase(LobbyFailureReason.ValidationFailed, MessageCode.LobbyConfigurationInvalid)]
+        public void ConfirmCommand_UpdatingExistingLobbyRejected_ShowsExpectedWarning(LobbyFailureReason failureReason,
             int expectedMessageCode)
         {
             _lobbySession.HasActiveLobby.Returns(true);
@@ -244,7 +239,7 @@ namespace Client.ViewModel.Tests.Menu
                 TargetMissionCount = DefaultMissionCount
             });
             _lobbyClient.UpdateLobbySettingsAsync(UpperGameCode, ActiveUserId, Arg.Any<LobbySettings>())
-                .Returns(Task.FromResult(new LobbyResult { IsSuccess = false, ErrorCode = serverErrorCode }));
+                .Returns(Task.FromResult(new LobbyResult { IsSuccess = false, FailureReason = failureReason }));
             int shownWarningCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
                 .Do(callInfo => shownWarningCode = callInfo.Arg<int>());

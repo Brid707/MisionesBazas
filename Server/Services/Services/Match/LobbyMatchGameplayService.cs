@@ -8,9 +8,6 @@ namespace Services.Services
     public sealed class LobbyMatchGameplayService
     {
         private const int MaximumLobbyCodeLength = 16;
-        private const string FaultMatchUnavailable = "MatchUnavailable";
-        private const string FaultInvalidSubmission = "InvalidSubmission";
-        private const string MissionEvaluationUnavailableCode = "MissionEvaluationUnavailable";
 
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly LobbyMatchActionCallbackSet _callbacks;
@@ -34,8 +31,8 @@ namespace Services.Services
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
-                    FailureCode = FaultMatchUnavailable
-                }, new FaultReason(FaultMatchUnavailable));
+                    FailureReason = MatchAccessFailureReason.MatchUnavailable
+                }, new FaultReason(nameof(MatchAccessFailureReason.MatchUnavailable)));
             }
 
             return MatchGameplayMapper.MapSnapshot(participantSnapshot);
@@ -48,8 +45,8 @@ namespace Services.Services
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
-                    FailureCode = FaultInvalidSubmission
-                }, new FaultReason(FaultInvalidSubmission));
+                    FailureReason = MatchAccessFailureReason.InvalidSubmission
+                }, new FaultReason(nameof(MatchAccessFailureReason.InvalidSubmission)));
             }
 
             _callbacks.EnsureParticipantAllowed(cardPlaySubmission.LobbyCode, participantUserId);
@@ -57,7 +54,7 @@ namespace Services.Services
             CardPlayDecision playDecision = _operationExecutor.Execute(
                 () => MatchGameplayMapper.MapCardPlayDecision(_lobbyUseCase.Match.PlayCard(
                     MatchGameplayMapper.MapCardPlaySubmission(cardPlaySubmission), participantUserId)),
-                MissionEvaluationUnavailableCode);
+                MatchAccessFailureReason.MissionEvaluationUnavailable);
 
             if (playDecision.IsAccepted)
             {

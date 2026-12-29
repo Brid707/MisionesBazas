@@ -12,7 +12,6 @@ namespace Server.Services.Tests.Security
     public sealed class TestsGuestParticipantCredentialRegistry
     {
         private const string UnknownToken = "unknown-guest-token";
-        private const string GuestCapacityReachedFault = "GuestCapacityReached";
         private const int ExpectedTokenByteLength = 32;
         private const int GuestSessionIdleLifetimeHours = 12;
         private const int PartialIdleHours = 7;
@@ -95,7 +94,8 @@ namespace Server.Services.Tests.Security
 
             Assert.That(issueBeyondCapacity, Throws.TypeOf<FaultException<GuestSessionFault>>()
                 .With.Property(nameof(FaultException<GuestSessionFault>.Detail))
-                .Property(nameof(GuestSessionFault.FailureCode)).EqualTo(GuestCapacityReachedFault));
+                .Property(nameof(GuestSessionFault.FailureReason))
+                .EqualTo(GuestSessionFailureReason.GuestCapacityReached));
         }
 
         [Test]

@@ -11,7 +11,6 @@ namespace Services.Services
     {
         private const int MaximumLobbyCodeLength = 16;
         private const int NoDepartedUserId = 0;
-        private const string FaultInvalidSubmission = "InvalidSubmission";
 
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly LobbyMatchDepartureCallbackSet _callbacks;
@@ -31,7 +30,7 @@ namespace Services.Services
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
-                    FailureCode = FaultInvalidSubmission
+                    FailureReason = MatchAccessFailureReason.InvalidSubmission
                 });
             }
 
@@ -146,7 +145,7 @@ namespace Services.Services
         {
             return _operationExecutor.Execute(() => _lobbyUseCase.Match.SubmitDepartureResolutionVote(
                 DepartureResolutionMapper.MapSubmission(submission), participantUserId),
-                nameof(DepartureResolutionFailureReason.OperationUnavailable));
+                MatchAccessFailureReason.OperationUnavailable);
         }
 
         private static bool IsSubmissionValid(DepartureResolutionVoteSubmission submission)

@@ -294,7 +294,7 @@ namespace Model.Services
             {
                 FailureKind = MatchClientFailureKind.AccessDenied,
                 Message = ex.Message,
-                FailureCode = ex.Detail?.FailureCode,
+                AccessFailureReason = ex.Detail?.FailureReason,
                 AccessFault = ex.Detail
             }, ex);
         }

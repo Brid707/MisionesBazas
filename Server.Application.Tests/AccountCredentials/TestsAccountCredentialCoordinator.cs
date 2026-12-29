@@ -25,12 +25,6 @@ namespace Server.Application.Tests
         private const string TestEmail = "player@example.com";
         private const string EnglishCultureName = "en-US";
         private const string TestRequestOrigin = "origin";
-        private const string ChallengeIssuedStatus = "ChallengeIssued";
-        private const string InvalidCodeStatus = "InvalidCode";
-        private const string CodeExpiredStatus = "CodeExpired";
-        private const string CodeUnavailableStatus = "CodeUnavailable";
-        private const string AttemptsExceededStatus = "AttemptsExceeded";
-        private const string UnavailableStatus = "Unavailable";
         private ITransactionalEmailSender _sender;
 
         [SetUp]
@@ -48,7 +42,9 @@ namespace Server.Application.Tests
 
             AccountCredentialOutcome outcome = RequestCode(coordinator, isRegistration);
 
-            Assert.That(outcome.Status, Is.EqualTo(isAccepted ? ChallengeIssuedStatus : UnavailableStatus));
+            Assert.That(outcome.Status, Is.EqualTo(isAccepted
+                ? AccountCredentialStatus.ChallengeIssued
+                : AccountCredentialStatus.Unavailable));
         }
 
         [Test]
@@ -78,13 +74,13 @@ namespace Server.Application.Tests
             Assert.That(outcome.ChallengeId == Guid.Empty, Is.EqualTo(!isAccepted));
         }
 
-        [TestCase(EmailChallengeConfirmationResult.InvalidCode, InvalidCodeStatus)]
-        [TestCase(EmailChallengeConfirmationResult.Expired, CodeExpiredStatus)]
-        [TestCase(EmailChallengeConfirmationResult.UnavailableCode, CodeUnavailableStatus)]
-        [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded, AttemptsExceededStatus)]
-        [TestCase(EmailChallengeConfirmationResult.Unavailable, UnavailableStatus)]
+        [TestCase(EmailChallengeConfirmationResult.InvalidCode, AccountCredentialStatus.InvalidCode)]
+        [TestCase(EmailChallengeConfirmationResult.Expired, AccountCredentialStatus.CodeExpired)]
+        [TestCase(EmailChallengeConfirmationResult.UnavailableCode, AccountCredentialStatus.CodeUnavailable)]
+        [TestCase(EmailChallengeConfirmationResult.AttemptsExceeded, AccountCredentialStatus.AttemptsExceeded)]
+        [TestCase(EmailChallengeConfirmationResult.Unavailable, AccountCredentialStatus.Unavailable)]
         public void ConfirmCode_InternalRejection_MapsToPublicStatus(EmailChallengeConfirmationResult result,
-            string expectedStatus)
+            AccountCredentialStatus expectedStatus)
         {
             AccountCredentialRequest request = CreateConfirmationRequest();
             AccountCredentialUseCase coordinator = CreateCoordinatorForRejection(request.ChallengeId, result);

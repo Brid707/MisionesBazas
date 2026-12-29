@@ -90,6 +90,7 @@
     <Compile Include="DataContracts\Match\Evaluation\MissionEvaluationFailureReason.cs" />
     <Compile Include="DataContracts\Match\Evaluation\MissionEvaluationSnapshot.cs" />
     <Compile Include="DataContracts\Match\Evaluation\MissionObjectiveStatus.cs" />
+    <Compile Include="DataContracts\Match\MatchAccessFailureReason.cs" />
     <Compile Include="DataContracts\Match\MatchAccessFault.cs" />
     <Compile Include="DataContracts\Match\PlayerCapturedCardsSnapshot.cs" />
     <Compile Include="DataContracts\Match\Preparation\MissionObjectiveDraftAction.cs" />
@@ -144,10 +145,18 @@
     <Compile Include="DataContracts\Lobby\Lobby.cs" />
     <Compile Include="DataContracts\Lobby\LobbyMessage.cs" />
     <Compile Include="DataContracts\Lobby\LobbyPlayer.cs" />
+    <Compile Include="DataContracts\Lobby\LobbyFailureReason.cs" />
     <Compile Include="DataContracts\Lobby\LobbyResult.cs" />
+    <Compile Include="Mapping\LobbyFailureReasonMapper.cs" />
     <Compile Include="DataContracts\Lobby\LobbyConfigurationRequest.cs" />
-    <Compile Include="DataContracts\Common\OperationResult.cs" />
+    <Compile Include="DataContracts\Account\AccountOperationFailureReason.cs" />
+    <Compile Include="DataContracts\Account\AccountOperationResult.cs" />
+    <Compile Include="DataContracts\Friends\FriendshipFailureReason.cs" />
+    <Compile Include="DataContracts\Friends\FriendshipOperationResult.cs" />
+    <Compile Include="Mapping\AccountOperationFailureReasonMapper.cs" />
+    <Compile Include="Mapping\FriendshipFailureReasonMapper.cs" />
     <Compile Include="DataContracts\Account\User.cs" />
+    <Compile Include="DataContracts\Account\GuestSessionFailureReason.cs" />
     <Compile Include="DataContracts\Account\GuestSessionFault.cs" />
     <Compile Include="DataContracts\Account\UserRegistration.cs" />
     <Compile Include="Services\ChannelDisconnectObserver.cs" />
@@ -270,6 +279,8 @@
   <ItemGroup>
     <Compile Include="Contracts\Account\IAccountCredentialService.cs" />
     <Compile Include="DataContracts\Account\AccountCredentialNotice.cs" />
+    <Compile Include="DataContracts\Account\AccountCredentialStatus.cs" />
+    <Compile Include="Mapping\AccountCredentialStatusMapper.cs" />
     <Compile Include="DataContracts\Account\AccountCredentialSubmission.cs" />
     <Compile Include="Services\Account\AccountCredentialService.cs" />
   </ItemGroup>

@@ -5,45 +5,29 @@ namespace Application.Models.Friendship
     /// <summary>Represents the validated outcome of a social or friendship command in the application layer.</summary>
     public sealed class FriendshipActionOutcome
     {
-        private const int SuccessErrorCode = 0;
-        private const string MissingMessageError = "A friendship outcome requires a non-empty descriptive message.";
-
-        private FriendshipActionOutcome(bool isSuccess, int errorCode, string message)
+        private FriendshipActionOutcome(bool isSuccess, FriendshipFailureReason failureReason)
         {
             IsSuccess = isSuccess;
-            ErrorCode = errorCode;
-            Message = message;
+            FailureReason = failureReason;
         }
 
         public bool IsSuccess { get; }
 
-        public string Message { get; }
+        public FriendshipFailureReason FailureReason { get; }
 
-        public int ErrorCode { get; }
-
-        public static FriendshipActionOutcome CreateSucceeded(string message)
+        public static FriendshipActionOutcome CreateSucceeded()
         {
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                throw new ArgumentException(MissingMessageError, nameof(message));
-            }
-
-            return new FriendshipActionOutcome(true, SuccessErrorCode, message);
+            return new FriendshipActionOutcome(true, FriendshipFailureReason.None);
         }
 
-        public static FriendshipActionOutcome CreateFailed(int errorCode, string message)
+        public static FriendshipActionOutcome CreateFailed(FriendshipFailureReason failureReason)
         {
-            if (errorCode <= SuccessErrorCode)
+            if (failureReason == FriendshipFailureReason.None)
             {
-                throw new ArgumentOutOfRangeException(nameof(errorCode));
+                throw new ArgumentOutOfRangeException(nameof(failureReason));
             }
 
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                throw new ArgumentException(MissingMessageError, nameof(message));
-            }
-
-            return new FriendshipActionOutcome(false, errorCode, message);
+            return new FriendshipActionOutcome(false, failureReason);
         }
     }
 }

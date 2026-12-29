@@ -23,9 +23,6 @@ namespace ViewModel.ViewModels
         private const int AccountBanCountdownIntervalSeconds = 1;
         private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
         private const string EmailVerificationRequiredReason = "EmailVerificationRequired";
-        private const string StatusConnectionFailed = "ConnectionFailed";
-        private const string StatusConnectionTimeout = "ConnectionTimeout";
-        private const string StatusClientConfigurationInvalid = "ClientConfigurationInvalid";
         private const string InvalidLoginResponseKey = "Credential_Error_LoginResponseInvalid";
         private const string LogInvalidLoginResponse = "Login response did not contain a complete authenticated user.";
         private const string LogLoginSucceeded = "Login succeeded for UserId={UserId}.";
@@ -237,7 +234,7 @@ namespace ViewModel.ViewModels
             EmailVerificationFeedbackKey = AccountCredentialFeedback.RegistrationPendingKey;
             try
             {
-                AccountCredentialNotice notice = await _accountCredentials.Client.ExecuteAsync(
+                AccountCredentialResult notice = await _accountCredentials.Client.ExecuteAsync(
                     AccountCredentialOperation.RequestRegistrationVerification, new AccountCredentialSubmission
                     {
                         Email = _submittedLoginEmail ?? Email?.Trim(),
@@ -254,10 +251,10 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ApplyEmailVerificationNotice(AccountCredentialNotice notice)
+        private void ApplyEmailVerificationNotice(AccountCredentialResult notice)
         {
             EmailVerificationFeedbackKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
+            if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
             {
                 bool isVerified = _accountCredentials.Dialogs.IsRegistrationVerified(
                     new AccountEmailChallengeContext(notice, _submittedLoginEmail ?? Email?.Trim(), true));
@@ -346,19 +343,19 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private static string ResolveFailureStatus(AuthenticationErrorType errorType)
+        private static AccountCredentialClientStatus ResolveFailureStatus(AuthenticationErrorType errorType)
         {
-            string status;
+            AccountCredentialClientStatus status;
             switch (errorType)
             {
                 case AuthenticationErrorType.Timeout:
-                    status = StatusConnectionTimeout;
+                    status = AccountCredentialClientStatus.ConnectionTimeout;
                     break;
                 case AuthenticationErrorType.ClientConfigurationInvalid:
-                    status = StatusClientConfigurationInvalid;
+                    status = AccountCredentialClientStatus.ClientConfigurationInvalid;
                     break;
                 default:
-                    status = StatusConnectionFailed;
+                    status = AccountCredentialClientStatus.ConnectionFailed;
                     break;
             }
 

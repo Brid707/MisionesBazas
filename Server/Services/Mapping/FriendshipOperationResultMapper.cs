@@ -4,32 +4,28 @@ using Services.DataContracts;
 
 namespace Services.Mapping
 {
-    /// <summary>Builds the results shared by the social WCF services.</summary>
+    /// <summary>Builds the typed results shared by the social WCF services.</summary>
     internal static class FriendshipOperationResultMapper
     {
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodeAccountSessionRequired = 1025;
-        private const string MessageInvalidParameters = "Invalid user parameters.";
         private const string MessageAccountSessionRequired = "AccountSessionRequired";
 
-        internal static OperationResult MapToOperationResult(FriendshipActionOutcome friendshipActionOutcome)
+        internal static FriendshipOperationResult MapToOperationResult(FriendshipActionOutcome friendshipActionOutcome)
         {
-            return new OperationResult
+            return new FriendshipOperationResult
             {
                 IsSuccess = friendshipActionOutcome.IsSuccess,
-                ErrorCode = friendshipActionOutcome.ErrorCode,
-                Message = friendshipActionOutcome.Message
+                FailureReason = FriendshipFailureReasonMapper.MapFailureReason(friendshipActionOutcome.FailureReason)
             };
         }
 
-        internal static OperationResult CreateSessionRequiredResult()
+        internal static FriendshipOperationResult CreateSessionRequiredResult()
         {
-            return CreateRejection(ErrorCodeAccountSessionRequired, MessageAccountSessionRequired);
+            return CreateRejection(DataContracts.FriendshipFailureReason.AccountSessionRequired);
         }
 
-        internal static OperationResult CreateInvalidParametersResult()
+        internal static FriendshipOperationResult CreateInvalidParametersResult()
         {
-            return CreateRejection(ErrorCodeValidationFailed, MessageInvalidParameters);
+            return CreateRejection(DataContracts.FriendshipFailureReason.ValidationFailed);
         }
 
         /// <summary>Creates the fault for queries, whose contracts have no result code to report a rejection.</summary>
@@ -38,13 +34,12 @@ namespace Services.Mapping
             return new FaultException(MessageAccountSessionRequired);
         }
 
-        private static OperationResult CreateRejection(int errorCode, string message)
+        private static FriendshipOperationResult CreateRejection(DataContracts.FriendshipFailureReason failureReason)
         {
-            return new OperationResult
+            return new FriendshipOperationResult
             {
                 IsSuccess = false,
-                ErrorCode = errorCode,
-                Message = message
+                FailureReason = failureReason
             };
         }
     }

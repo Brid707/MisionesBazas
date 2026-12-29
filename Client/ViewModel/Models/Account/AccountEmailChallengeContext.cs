@@ -1,11 +1,11 @@
-using Model.AccountCredentialService;
+using Model.Services;
 
 namespace ViewModel.Models
 {
     /// <summary>Retains the private email for resends and the opaque server challenge for one dialog.</summary>
     public sealed class AccountEmailChallengeContext
     {
-        public AccountEmailChallengeContext(AccountCredentialNotice notice, string email,
+        public AccountEmailChallengeContext(AccountCredentialResult notice, string email,
             bool isRegistrationVerification)
         {
             Notice = notice;
@@ -13,7 +13,7 @@ namespace ViewModel.Models
             IsRegistrationVerification = isRegistrationVerification;
         }
 
-        public AccountCredentialNotice Notice { get; set; }
+        public AccountCredentialResult Notice { get; set; }
 
         public string Email { get; }
 

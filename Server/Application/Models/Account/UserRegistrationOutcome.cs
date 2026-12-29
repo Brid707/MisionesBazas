@@ -8,60 +8,44 @@ namespace Application.Models
     public sealed class UserRegistrationOutcome
     {
         private const int MinimumCreatedUserId = 1;
-        private const int SuccessErrorCode = 0;
-        private const string MissingMessageError = "A registration outcome requires a non-empty descriptive message.";
 
-        private UserRegistrationOutcome(int createdUserId, string message)
+        private UserRegistrationOutcome(int createdUserId)
         {
             IsSuccess = true;
-            ErrorCode = SuccessErrorCode;
+            FailureReason = AccountOperationFailureReason.None;
             CreatedUserId = createdUserId;
-            Message = message;
         }
 
-        private UserRegistrationOutcome(bool isSuccess, int errorCode, string message)
+        private UserRegistrationOutcome(AccountOperationFailureReason failureReason)
         {
-            IsSuccess = isSuccess;
-            ErrorCode = errorCode;
-            Message = message;
+            IsSuccess = false;
+            FailureReason = failureReason;
         }
 
         public bool IsSuccess { get; }
 
-        public string Message { get; }
-
-        public int ErrorCode { get; }
+        public AccountOperationFailureReason FailureReason { get; }
 
         public int? CreatedUserId { get; }
 
-        public static UserRegistrationOutcome CreateSucceeded(int createdUserId, string message)
+        public static UserRegistrationOutcome CreateSucceeded(int createdUserId)
         {
             if (createdUserId < MinimumCreatedUserId)
             {
                 throw new ArgumentOutOfRangeException(nameof(createdUserId));
             }
 
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                throw new ArgumentException(MissingMessageError, nameof(message));
-            }
-
-            return new UserRegistrationOutcome(createdUserId, message);
+            return new UserRegistrationOutcome(createdUserId);
         }
 
-        public static UserRegistrationOutcome CreateFailed(int errorCode, string message)
+        public static UserRegistrationOutcome CreateFailed(AccountOperationFailureReason failureReason)
         {
-            if (errorCode <= SuccessErrorCode)
+            if (failureReason == AccountOperationFailureReason.None)
             {
-                throw new ArgumentOutOfRangeException(nameof(errorCode));
+                throw new ArgumentOutOfRangeException(nameof(failureReason));
             }
 
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                throw new ArgumentException(MissingMessageError, nameof(message));
-            }
-
-            return new UserRegistrationOutcome(false, errorCode, message);
+            return new UserRegistrationOutcome(failureReason);
         }
     }
 }

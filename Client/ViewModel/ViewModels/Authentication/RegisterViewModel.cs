@@ -125,7 +125,7 @@ namespace ViewModel.ViewModels
             try
             {
                 string email = Email.Trim();
-                AccountCredentialNotice notice = await _credentials.Client.ExecuteAsync(
+                AccountCredentialResult notice = await _credentials.Client.ExecuteAsync(
                     AccountCredentialOperation.RegisterPendingAccount,
                     new AccountCredentialSubmission
                     {
@@ -137,7 +137,7 @@ namespace ViewModel.ViewModels
                 if (!_isDisposed)
                 {
                     FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-                    if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
+                    if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
                     {
                         ShowVerification(notice, email);
                     }
@@ -158,7 +158,7 @@ namespace ViewModel.ViewModels
             PasswordConfirm = string.Empty;
         }
 
-        private void ShowVerification(AccountCredentialNotice notice, string email)
+        private void ShowVerification(AccountCredentialResult notice, string email)
         {
             if (_credentials.Dialogs.IsRegistrationVerified(new AccountEmailChallengeContext(notice, email, true)))
             {

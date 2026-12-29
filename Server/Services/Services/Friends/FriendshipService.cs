@@ -74,9 +74,9 @@ namespace Services.Services
             return friends;
         }
 
-        public OperationResult BlockPlayer(int blockerUserId, int targetUserId)
+        public FriendshipOperationResult BlockPlayer(int blockerUserId, int targetUserId)
         {
-            OperationResult result = ExecuteAuthorizedAction(blockerUserId, targetUserId,
+            FriendshipOperationResult result = ExecuteAuthorizedAction(blockerUserId, targetUserId,
                 _friendshipUseCase.BlockPlayer);
 
             if (result.IsSuccess)
@@ -87,14 +87,15 @@ namespace Services.Services
             return result;
         }
 
-        public OperationResult UnblockPlayer(int blockerUserId, int targetUserId)
+        public FriendshipOperationResult UnblockPlayer(int blockerUserId, int targetUserId)
         {
             return ExecuteAuthorizedAction(blockerUserId, targetUserId, _friendshipUseCase.UnblockPlayer);
         }
 
-        public OperationResult RemoveFriend(int userId, int friendUserId)
+        public FriendshipOperationResult RemoveFriend(int userId, int friendUserId)
         {
-            OperationResult result = ExecuteAuthorizedAction(userId, friendUserId, _friendshipUseCase.RemoveFriend);
+            FriendshipOperationResult result = ExecuteAuthorizedAction(userId, friendUserId,
+                _friendshipUseCase.RemoveFriend);
 
             if (result.IsSuccess)
             {
@@ -124,10 +125,10 @@ namespace Services.Services
             }
         }
 
-        private OperationResult ExecuteAuthorizedAction(int requesterUserId, int targetUserId,
+        private FriendshipOperationResult ExecuteAuthorizedAction(int requesterUserId, int targetUserId,
             Func<int, int, FriendshipActionOutcome> friendshipAction)
         {
-            OperationResult result;
+            FriendshipOperationResult result;
             if (!_requestAuthorizer.IsRequestAllowed(requesterUserId))
             {
                 result = FriendshipOperationResultMapper.CreateSessionRequiredResult();

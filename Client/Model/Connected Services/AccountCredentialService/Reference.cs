@@ -169,6 +169,54 @@ namespace Model.AccountCredentialService
         }
     }
 
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AccountCredentialStatus", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    public enum AccountCredentialStatus : int
+    {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Unavailable = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ChallengeIssued = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeConfirmed = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        EmailVerified = 3,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PasswordUpdated = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidInput = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountUnavailable = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RetryLater = 7,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidCode = 8,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeExpired = 9,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AttemptsExceeded = 10,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeUnavailable = 11,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        NotAllowed = 12,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PasswordUpdateUnconfirmed = 13,
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="AccountCredentialNotice", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
@@ -177,7 +225,7 @@ namespace Model.AccountCredentialService
 
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
 
-        private string StatusField;
+        private Model.AccountCredentialService.AccountCredentialStatus StatusField;
 
         private System.Guid ChallengeIdField;
 
@@ -200,7 +248,7 @@ namespace Model.AccountCredentialService
         }
 
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public string Status
+        public Model.AccountCredentialService.AccountCredentialStatus Status
         {
             get
             {

@@ -31,7 +31,6 @@ namespace Services.Security
         /// and a guest session start or room entry that presents it receives a new identity.
         /// </summary>
         private const int MaximumGuestTokenLength = 256;
-        private const string GuestCapacityReachedFault = "GuestCapacityReached";
 
         private readonly Dictionary<string, GuestParticipantCredential> _credentialsByToken =
             new Dictionary<string, GuestParticipantCredential>(StringComparer.Ordinal);
@@ -85,8 +84,12 @@ namespace Services.Security
             RemoveExpiredCredentials(currentTimeUtc);
             if (_credentialsByToken.Count >= MaximumGuestSessions)
             {
-                var capacityFault = new GuestSessionFault { FailureCode = GuestCapacityReachedFault };
-                throw new FaultException<GuestSessionFault>(capacityFault, GuestCapacityReachedFault);
+                var capacityFault = new GuestSessionFault
+                {
+                    FailureReason = GuestSessionFailureReason.GuestCapacityReached
+                };
+                throw new FaultException<GuestSessionFault>(capacityFault,
+                    nameof(GuestSessionFailureReason.GuestCapacityReached));
             }
 
             _lastIssuedGuestUserId--;

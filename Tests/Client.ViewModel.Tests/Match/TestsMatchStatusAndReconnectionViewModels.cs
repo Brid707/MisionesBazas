@@ -22,9 +22,7 @@ namespace Client.ViewModel.Tests.Match
         private const string ExpectedXpDisplay = "+150 XP";
         private const string AccessUnavailableKey = "Match_Error_AccessUnavailable";
         private const string DraftLimitKey = "MissionDraft_Error_RequestLimitReached";
-        private const string EvaluationUnavailableCode = "MissionEvaluationUnavailable";
         private const string EvaluationUnavailableKey = "MissionEvaluation_Error_Unavailable";
-        private const string RetryUnavailableCode = "MissionRetryPreparationUnavailable";
         private const string RetryUnavailableKey = "MissionRetry_Error_PreparationUnavailable";
         private const string RadioUnavailableKey = "Radio_Error_OperationUnavailable";
         private const string PreparationUnavailableKey = "MissionPreparation_Error_OperationUnavailable";
@@ -122,21 +120,22 @@ namespace Client.ViewModel.Tests.Match
                 viewModel.MissionEvaluationFeedbackResourceKey == ExpectedFailedKey, Is.True);
         }
 
-        [TestCase(nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached), PendingMatchRequest.None,
-            DraftLimitKey)]
-        [TestCase(EvaluationUnavailableCode, PendingMatchRequest.None, EvaluationUnavailableKey)]
-        [TestCase(RetryUnavailableCode, PendingMatchRequest.None, RetryUnavailableKey)]
-        [TestCase(nameof(RadioCommunicationFailureReason.OperationUnavailable), PendingMatchRequest.Radio,
-            RadioUnavailableKey)]
-        [TestCase(EvaluationUnavailableCode, PendingMatchRequest.Preparation, PreparationUnavailableKey)]
+        [TestCase(MatchAccessFailureReason.RequestLimitReached, PendingMatchRequest.None, DraftLimitKey)]
+        [TestCase(MatchAccessFailureReason.MissionEvaluationUnavailable, PendingMatchRequest.None,
+            EvaluationUnavailableKey)]
+        [TestCase(MatchAccessFailureReason.MissionRetryPreparationUnavailable, PendingMatchRequest.None,
+            RetryUnavailableKey)]
+        [TestCase(MatchAccessFailureReason.OperationUnavailable, PendingMatchRequest.Radio, RadioUnavailableKey)]
+        [TestCase(MatchAccessFailureReason.MissionEvaluationUnavailable, PendingMatchRequest.Preparation,
+            PreparationUnavailableKey)]
         [TestCase(null, PendingMatchRequest.None, AccessUnavailableKey)]
-        public void GetMatchFaultFeedback_FaultAndPendingContext_ReturnsExpectedResourceKey(string failureCode,
-            PendingMatchRequest pendingRequest, string expectedKey)
+        public void GetMatchFaultFeedback_FaultAndPendingContext_ReturnsExpectedResourceKey(
+            MatchAccessFailureReason? failureReason, PendingMatchRequest pendingRequest, string expectedKey)
         {
             MatchEvaluationViewModel viewModel = new MatchEvaluationViewModel();
-            MatchAccessFault fault = failureCode == null
-                ? null
-                : new MatchAccessFault { FailureCode = failureCode };
+            MatchAccessFault fault = failureReason.HasValue
+                ? new MatchAccessFault { FailureReason = failureReason.Value }
+                : null;
 
             string feedbackKey = viewModel.GetMatchFaultFeedback(fault,
                 pendingRequest == PendingMatchRequest.Radio, pendingRequest == PendingMatchRequest.Preparation);

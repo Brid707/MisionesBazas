@@ -14,16 +14,6 @@ namespace Client.ViewModel.Tests
     [TestFixture]
     public sealed class TestsEmailChallengeViewModel
     {
-        private const string InvalidCodeStatus = "InvalidCode";
-        private const string CodeExpiredStatus = "CodeExpired";
-        private const string CodeUnavailableStatus = "CodeUnavailable";
-        private const string AttemptsExceededStatus = "AttemptsExceeded";
-        private const string UnavailableStatus = "Unavailable";
-        private const string ConnectionFailedStatus = "ConnectionFailed";
-        private const string ConnectionTimeoutStatus = "ConnectionTimeout";
-        private const string ClientConfigurationInvalidStatus = "ClientConfigurationInvalid";
-        private const string CodeConfirmedStatus = "CodeConfirmed";
-        private const string ChallengeIssuedStatus = "ChallengeIssued";
         private const string CredentialErrorPrefix = "Credential_Error_";
         private const string ExpectedResendRequestedKey = "Credential_Message_ResendRequested";
         private const string InitialVerificationCode = "123456";
@@ -32,21 +22,21 @@ namespace Client.ViewModel.Tests
         private const string CultureName = "en-US";
         private const string PlayerEmail = "player@example.com";
 
-        private static readonly string[] RejectedCodeStatuses =
+        private static readonly AccountCredentialClientStatus[] RejectedCodeStatuses =
         {
-            InvalidCodeStatus,
-            CodeExpiredStatus,
-            CodeUnavailableStatus,
-            AttemptsExceededStatus,
-            UnavailableStatus,
-            ConnectionFailedStatus,
-            ConnectionTimeoutStatus,
-            ClientConfigurationInvalidStatus
+            AccountCredentialClientStatus.InvalidCode,
+            AccountCredentialClientStatus.CodeExpired,
+            AccountCredentialClientStatus.CodeUnavailable,
+            AccountCredentialClientStatus.AttemptsExceeded,
+            AccountCredentialClientStatus.Unavailable,
+            AccountCredentialClientStatus.ConnectionFailed,
+            AccountCredentialClientStatus.ConnectionTimeout,
+            AccountCredentialClientStatus.ClientConfigurationInvalid
         };
 
         [TestCaseSource(nameof(RejectedCodeStatuses))]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCodeCommand_RejectedCode_ShowsFeedback(string status)
+        public void ConfirmCodeCommand_RejectedCode_ShowsFeedback(AccountCredentialClientStatus status)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -58,16 +48,17 @@ namespace Client.ViewModel.Tests
             }
         }
 
-        [TestCase(InvalidCodeStatus, true)]
-        [TestCase(CodeExpiredStatus, false)]
-        [TestCase(CodeUnavailableStatus, false)]
-        [TestCase(AttemptsExceededStatus, false)]
-        [TestCase(UnavailableStatus, true)]
-        [TestCase(ConnectionFailedStatus, true)]
-        [TestCase(ConnectionTimeoutStatus, true)]
-        [TestCase(ClientConfigurationInvalidStatus, true)]
+        [TestCase(AccountCredentialClientStatus.InvalidCode, true)]
+        [TestCase(AccountCredentialClientStatus.CodeExpired, false)]
+        [TestCase(AccountCredentialClientStatus.CodeUnavailable, false)]
+        [TestCase(AccountCredentialClientStatus.AttemptsExceeded, false)]
+        [TestCase(AccountCredentialClientStatus.Unavailable, true)]
+        [TestCase(AccountCredentialClientStatus.ConnectionFailed, true)]
+        [TestCase(AccountCredentialClientStatus.ConnectionTimeout, true)]
+        [TestCase(AccountCredentialClientStatus.ClientConfigurationInvalid, true)]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCodeCommand_RejectedCode_AppliesRetryPolicy(string status, bool canRetry)
+        public void ConfirmCodeCommand_RejectedCode_AppliesRetryPolicy(AccountCredentialClientStatus status,
+            bool canRetry)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -81,7 +72,7 @@ namespace Client.ViewModel.Tests
 
         [TestCaseSource(nameof(RejectedCodeStatuses))]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCodeCommand_RejectedCode_DoesNotVerifyEmail(string status)
+        public void ConfirmCodeCommand_RejectedCode_DoesNotVerifyEmail(AccountCredentialClientStatus status)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -95,7 +86,7 @@ namespace Client.ViewModel.Tests
 
         [TestCaseSource(nameof(RejectedCodeStatuses))]
         [Apartment(ApartmentState.STA)]
-        public void ResendCodeCommand_RejectedCode_AllowsNewConfirmation(string status)
+        public void ResendCodeCommand_RejectedCode_AllowsNewConfirmation(AccountCredentialClientStatus status)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -111,7 +102,7 @@ namespace Client.ViewModel.Tests
 
         [TestCaseSource(nameof(RejectedCodeStatuses))]
         [Apartment(ApartmentState.STA)]
-        public void ResendCodeCommand_RejectedCode_ShowsResendFeedback(string status)
+        public void ResendCodeCommand_RejectedCode_ShowsResendFeedback(AccountCredentialClientStatus status)
         {
             using (EmailChallengeViewModel viewModel = CreateModel(status))
             {
@@ -132,9 +123,9 @@ namespace Client.ViewModel.Tests
         {
             IAccountCredentialClient client = Substitute.For<IAccountCredentialClient>();
             client.ExecuteAsync(AccountCredentialOperation.ConfirmRecoveryCode,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = CodeConfirmedStatus,
+                    Status = AccountCredentialClientStatus.CodeConfirmed,
                     PasswordResetAuthorizationToken = ResetAuthorizationToken
                 }));
             IAccountCredentialDialogService dialogs = Substitute.For<IAccountCredentialDialogService>();
@@ -145,7 +136,7 @@ namespace Client.ViewModel.Tests
                 {
                     Client = client,
                     Dialogs = dialogs
-                }, new AccountEmailChallengeContext(new AccountCredentialNotice(), PlayerEmail, false)))
+                }, new AccountEmailChallengeContext(new AccountCredentialResult(), PlayerEmail, false)))
             {
                 viewModel.CloseRequested += (_, __) => hasRequestedClose = true;
                 viewModel.VerificationCode = InitialVerificationCode;
@@ -156,18 +147,18 @@ namespace Client.ViewModel.Tests
             }
         }
 
-        private static EmailChallengeViewModel CreateModel(string confirmationStatus)
+        private static EmailChallengeViewModel CreateModel(AccountCredentialClientStatus confirmationStatus)
         {
             IAccountCredentialClient client = Substitute.For<IAccountCredentialClient>();
             client.ExecuteAsync(AccountCredentialOperation.ConfirmRegistrationEmail,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
             {
                 Status = confirmationStatus
             }));
             client.ExecuteAsync(AccountCredentialOperation.ResendRegistrationCode,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
             {
-                Status = ChallengeIssuedStatus,
+                Status = AccountCredentialClientStatus.ChallengeIssued,
                 ChallengeId = Guid.NewGuid()
             }));
             var services = new AccountCredentialUiContext
@@ -175,7 +166,7 @@ namespace Client.ViewModel.Tests
                 Client = client,
                 GetCultureName = () => CultureName
             };
-            var context = new AccountEmailChallengeContext(new AccountCredentialNotice
+            var context = new AccountEmailChallengeContext(new AccountCredentialResult
             {
                 ChallengeId = Guid.NewGuid()
             }, PlayerEmail, true);

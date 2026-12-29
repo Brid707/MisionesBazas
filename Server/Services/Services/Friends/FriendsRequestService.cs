@@ -30,9 +30,9 @@ namespace Services.Services
             _requestAuthorizer = requestAuthorizer;
         }
 
-        public async Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUsername)
+        public async Task<FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUsername)
         {
-            OperationResult result;
+            FriendshipOperationResult result;
             if (!_requestAuthorizer.IsRequestAllowed(senderUserId))
             {
                 result = FriendshipOperationResultMapper.CreateSessionRequiredResult();
@@ -54,9 +54,9 @@ namespace Services.Services
             return result;
         }
 
-        public async Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
+        public async Task<FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            OperationResult result = await ExecuteAuthorizedActionAsync(receiverUserId, senderUserId,
+            FriendshipOperationResult result = await ExecuteAuthorizedActionAsync(receiverUserId, senderUserId,
                 _friendshipUseCase.AcceptFriendRequestAsync);
 
             if (result.IsSuccess)
@@ -72,13 +72,13 @@ namespace Services.Services
             return result;
         }
 
-        public Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
             return ExecuteAuthorizedActionAsync(receiverUserId, senderUserId,
                 _friendshipUseCase.RejectFriendRequestAsync);
         }
 
-        public Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
+        public Task<FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
             return ExecuteAuthorizedActionAsync(senderUserId, receiverUserId,
                 _friendshipUseCase.CancelFriendRequestAsync);
@@ -94,10 +94,10 @@ namespace Services.Services
             return QueryAuthorizedRequestsAsync(userId, _friendshipUseCase.GetSentFriendRequestsByUserIdAsync);
         }
 
-        private async Task<OperationResult> ExecuteAuthorizedActionAsync(int requesterUserId, int counterpartUserId,
-            Func<int, int, Task<FriendshipActionOutcome>> friendshipAction)
+        private async Task<FriendshipOperationResult> ExecuteAuthorizedActionAsync(int requesterUserId,
+            int counterpartUserId, Func<int, int, Task<FriendshipActionOutcome>> friendshipAction)
         {
-            OperationResult result;
+            FriendshipOperationResult result;
             if (!_requestAuthorizer.IsRequestAllowed(requesterUserId))
             {
                 result = FriendshipOperationResultMapper.CreateSessionRequiredResult();

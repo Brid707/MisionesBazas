@@ -11,27 +11,7 @@ namespace Application.UseCases
     /// </summary>
     public sealed class AccountManagementUseCase : IAccountManagementUseCase
     {
-        private const int ErrorCodeSuccess = 0;
-        private const int ErrorCodePermanentlyBlockedEmail = 1022;
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodeEmailAlreadyRegistered = 1019;
-        private const int ErrorCodeUsernameAlreadyRegistered = 1020;
-        private const int ErrorCodePersistenceFailure = 201;
-
         private const byte ActiveUserStatus = 1;
-
-        private const string MessageSuccess = "User registered successfully.";
-        private const string MessageValidationFailed = "One or more registration fields failed validation.";
-        private const string MessageEmailAlreadyRegistered = "The provided email is already registered.";
-        private const string MessageUsernameAlreadyRegistered = "The provided username is already registered.";
-        private const string MessagePersistenceFailure = "A database error occurred while registering the user.";
-        private const string MessageEmailPermanentlyBlocked = "AccountEmailPermanentlyBlocked";
-
-        private const string MessageDeactivationSuccess = "User account deactivated successfully.";
-        private const string MessageDeactivationValidationFailed = "Invalid user identifier provided for deactivation.";
-        private const string MessageDeactivationNotFound = "No active account found for the provided identifier.";
-        private const string MessageDeactivationPersistenceFailure =
-            "A database error occurred while deactivating the user account.";
 
         private const string RegistrationValidationFailedTemplate =
             "Account registration rejected due to invalid input fields for username {Username}.";
@@ -85,8 +65,7 @@ namespace Application.UseCases
             if (!IsInputValid(normalizedUsername, normalizedEmail, normalizedPasswordHash))
             {
                 _logger.Warning(RegistrationValidationFailedTemplate, normalizedUsername);
-                registrationOutcome = CreateFailedRegistrationOutcome(ErrorCodeValidationFailed,
-                    MessageValidationFailed);
+                registrationOutcome = CreateFailedRegistrationOutcome(AccountOperationFailureReason.ValidationFailed);
             }
             else
             {
@@ -112,8 +91,8 @@ namespace Application.UseCases
                 if (_blockedAccountEmailRepository.IsAccountEmailPermanentlyBlocked(email))
                 {
                     _logger.Warning(RegistrationRejectedPermanentlyBlockedEmailTemplate);
-                    registrationOutcome = CreateFailedRegistrationOutcome(ErrorCodePermanentlyBlockedEmail,
-                        MessageEmailPermanentlyBlocked);
+                    registrationOutcome = CreateFailedRegistrationOutcome(
+                        AccountOperationFailureReason.EmailPermanentlyBlocked);
                 }
                 else
                 {
@@ -123,8 +102,7 @@ namespace Application.UseCases
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, RegistrationAbortedPersistenceFailureTemplate, username);
-                registrationOutcome = CreateFailedRegistrationOutcome(ErrorCodePersistenceFailure,
-                    MessagePersistenceFailure);
+                registrationOutcome = CreateFailedRegistrationOutcome(AccountOperationFailureReason.PersistenceFailure);
             }
 
             return registrationOutcome;
@@ -136,14 +114,14 @@ namespace Application.UseCases
             if (_userRepository.GetUserByEmail(email) != null)
             {
                 _logger.Warning(RegistrationRejectedEmailAlreadyRegisteredTemplate);
-                registrationOutcome = CreateFailedRegistrationOutcome(ErrorCodeEmailAlreadyRegistered,
-                    MessageEmailAlreadyRegistered);
+                registrationOutcome = CreateFailedRegistrationOutcome(
+                    AccountOperationFailureReason.EmailAlreadyRegistered);
             }
             else if (_userRepository.GetUserByUsername(username) != null)
             {
                 _logger.Warning(RegistrationRejectedUsernameAlreadyRegisteredTemplate, username);
-                registrationOutcome = CreateFailedRegistrationOutcome(ErrorCodeUsernameAlreadyRegistered,
-                    MessageUsernameAlreadyRegistered);
+                registrationOutcome = CreateFailedRegistrationOutcome(
+                    AccountOperationFailureReason.UsernameAlreadyRegistered);
             }
             else
             {
@@ -166,12 +144,13 @@ namespace Application.UseCases
 
             int createdUserId = _userRepository.CreateUser(newUser, username);
             _logger.Information(UserRegisteredSuccessfullyTemplate, username, createdUserId);
-            return UserRegistrationOutcome.CreateSucceeded(createdUserId, MessageSuccess);
+            return UserRegistrationOutcome.CreateSucceeded(createdUserId);
         }
 
-        private static UserRegistrationOutcome CreateFailedRegistrationOutcome(int errorCode, string message)
+        private static UserRegistrationOutcome CreateFailedRegistrationOutcome(
+            AccountOperationFailureReason failureReason)
         {
-            return UserRegistrationOutcome.CreateFailed(errorCode, message);
+            return UserRegistrationOutcome.CreateFailed(failureReason);
         }
 
         /// <inheritdoc />
@@ -182,8 +161,7 @@ namespace Application.UseCases
             if (userId <= 0)
             {
                 _logger.Warning(DeactivationValidationFailedTemplate, userId);
-                deactivationOutcome = CreateDeactivationOutcome(false, ErrorCodeValidationFailed,
-                    MessageDeactivationValidationFailed);
+                deactivationOutcome = CreateDeactivationOutcome(false, AccountOperationFailureReason.ValidationFailed);
             }
             else
             {
@@ -203,31 +181,31 @@ namespace Application.UseCases
                 if (!hasBeenDeactivated)
                 {
                     _logger.Warning(DeactivationAccountNotFoundTemplate, userId);
-                    deactivationOutcome = CreateDeactivationOutcome(false, ErrorCodeValidationFailed,
-                        MessageDeactivationNotFound);
+                    deactivationOutcome = CreateDeactivationOutcome(false,
+                        AccountOperationFailureReason.ValidationFailed);
                 }
                 else
                 {
                     _logger.Information(UserDeactivatedSuccessfullyTemplate, userId);
-                    deactivationOutcome = CreateDeactivationOutcome(true, ErrorCodeSuccess,
-                        MessageDeactivationSuccess);
+                    deactivationOutcome = CreateDeactivationOutcome(true, AccountOperationFailureReason.None);
                 }
             }
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, DeactivationAbortedPersistenceFailureTemplate, userId);
-                deactivationOutcome = CreateDeactivationOutcome(false, ErrorCodePersistenceFailure,
-                    MessageDeactivationPersistenceFailure);
+                deactivationOutcome = CreateDeactivationOutcome(false,
+                    AccountOperationFailureReason.PersistenceFailure);
             }
 
             return deactivationOutcome;
         }
 
-        private static UserDeactivationOutcome CreateDeactivationOutcome(bool isSuccess, int errorCode, string message)
+        private static UserDeactivationOutcome CreateDeactivationOutcome(bool isSuccess,
+            AccountOperationFailureReason failureReason)
         {
             return isSuccess
-                ? UserDeactivationOutcome.CreateSucceeded(message)
-                : UserDeactivationOutcome.CreateFailed(errorCode, message);
+                ? UserDeactivationOutcome.CreateSucceeded()
+                : UserDeactivationOutcome.CreateFailed(failureReason);
         }
     }
 }

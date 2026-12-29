@@ -89,7 +89,7 @@ namespace ViewModel.ViewModels
                 try
                 {
                     string email = Email.Trim();
-                    AccountCredentialNotice notice = await _services.Client.ExecuteAsync(
+                    AccountCredentialResult notice = await _services.Client.ExecuteAsync(
                         AccountCredentialOperation.RequestPasswordRecovery,
                         new AccountCredentialSubmission
                         {
@@ -108,10 +108,10 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void ApplyRecoveryNotice(AccountCredentialNotice notice, string email)
+        private void ApplyRecoveryNotice(AccountCredentialResult notice, string email)
         {
             FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            if (notice.Status == AccountCredentialFeedback.ChallengeIssuedStatus)
+            if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
             {
                 IsRecoveryChallengeActive = true;
                 EmailSubmitted?.Invoke(this,

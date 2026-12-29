@@ -27,11 +27,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         private const string EmailVerificationRequiredReason = "EmailVerificationRequired";
         private const string ChatStorageUnavailableReason = "ChatStorageUnavailable";
         private const string InvalidCredentialsReason = "Invalid credentials";
-        private const string ChallengeIssuedStatus = "ChallengeIssued";
-        private const string VerificationRateLimitedStatus = "RateLimited";
         private const string ExpectedVerifiedKey = "Credential_Message_EmailVerified";
         private const string ExpectedPendingKey = "Credential_Message_RegistrationPending";
-        private const string ExpectedRateLimitedKey = "Credential_Error_RateLimited";
+        private const string ExpectedRetryLaterKey = "Credential_Error_RetryLater";
         private const string FormattedBanMessage = "Account temporarily suspended";
         private const string DialogFailureMessage = "Forgot password dialog failed";
 
@@ -262,9 +260,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void LoginResult_EmailVerificationRequiredAndVerified_SetsEmailVerifiedFeedbackKey()
         {
-            var notice = new AccountCredentialNotice
+            var notice = new AccountCredentialResult
             {
-                Status = ChallengeIssuedStatus
+                Status = AccountCredentialClientStatus.ChallengeIssued
             };
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(notice));
@@ -283,9 +281,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void LoginResult_EmailVerificationRequiredAndCancelled_SetsRegistrationPendingFeedbackKey()
         {
-            var notice = new AccountCredentialNotice
+            var notice = new AccountCredentialResult
             {
-                Status = ChallengeIssuedStatus
+                Status = AccountCredentialClientStatus.ChallengeIssued
             };
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(notice));
@@ -304,9 +302,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void LoginResult_EmailVerificationNonChallengeStatus_SetsPrefixedStatusFeedbackKey()
         {
-            var notice = new AccountCredentialNotice
+            var notice = new AccountCredentialResult
             {
-                Status = VerificationRateLimitedStatus
+                Status = AccountCredentialClientStatus.RetryLater
             };
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestRegistrationVerification,
                 Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(notice));
@@ -317,7 +315,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
                 viewModel.ProcessLoginResult(false, EmailVerificationRequiredReason, null);
 
-                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedRateLimitedKey));
+                Assert.That(viewModel.EmailVerificationFeedbackKey, Is.EqualTo(ExpectedRetryLaterKey));
             }
         }
 

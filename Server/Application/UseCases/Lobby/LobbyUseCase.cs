@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Linq;
 using Application.Models;
 using Application.Ports;
@@ -15,42 +14,6 @@ namespace Application
     /// </summary>
     public sealed class LobbyUseCase : ILobbyUseCase, IAccountParticipationGuard
     {
-        private const int ErrorCodeSuccess = 0;
-        private const int ErrorCodeHostRequired = 106;
-        private const int ErrorCodeKickedParticipantReentryDenied = 107;
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodeUserNotFound = 102;
-        private const int ErrorCodeLobbyNotFound = 103;
-        private const int ErrorCodeLobbyFull = 104;
-        private const int ErrorCodeLobbyInProgress = 105;
-        private const int ErrorCodePersistenceFailure = 201;
-
-        private const string MessageLobbyCreated = "Lobby created successfully.";
-        private const string MessageJoinedLobby = "Joined lobby successfully.";
-        private const string MessageRejoinedLobby = "Rejoined lobby successfully.";
-        private const string MessagePlayerLeft = "Player left the lobby.";
-        private const string MessagePlayerKicked = "Player was kicked from the lobby.";
-        private const string MessageReadinessUpdated = "Readiness status updated.";
-
-        private const string ErrorMessageDatabaseHostVerification = "Database error while verifying host user.";
-        private const string ErrorMessageDatabasePlayerVerification = "Database error while verifying player.";
-        private const string ErrorMessageHostNotFound = "Host user account does not exist.";
-        private const string ErrorMessagePlayerNotFound = "Player account was not found.";
-        private const string ErrorMessageInvalidLobbyCodeFormat = "Lobby code format is invalid.";
-        private const string ErrorMessageLobbyNotFound = "Lobby room was not found.";
-        private const string ErrorMessageUnableToKickPlayer = "Unable to kick player.";
-        private const string ErrorMessageParticipantNotInLobby = "Participant not found in lobby.";
-        private const string ErrorMessageLobbyMatchInProgress = "The match in this lobby has already started.";
-        private const string ErrorMessageLobbyFull = "The lobby room is full.";
-
-        private const string MatchNotConfiguredMessage = "MatchNotConfigured";
-        private const string MessageHostRequired = "LobbyHostRequired";
-        private const string MessageConfigurationInvalid = "LobbyConfigurationInvalid";
-        private const string MessageReentryTargetInvalid = "LobbyReentryTargetInvalid";
-        private const string MessageReentryAuthorized = "LobbyKickedPlayerReentryAuthorized";
-        private const string MessageKickedParticipantReentryDenied = "LobbyKickedParticipantReentryDenied";
-        private const string MessageMatchInProgress = "LobbyMatchInProgress";
-
         private const string LobbyCreatedSuccessfullyTemplate =
             "Lobby {LobbyCode} created by host user {HostUserId}.";
         private const string LobbyTransitionedToGameTemplate =
@@ -111,7 +74,7 @@ namespace Application
             LobbyActionOutcome outcome;
             if (_accountOperations == null)
             {
-                outcome = CreateErrorOutcome(ErrorCodePersistenceFailure, MessageConfigurationInvalid);
+                outcome = CreateErrorOutcome(LobbyFailureReason.PersistenceFailure);
             }
             else
             {
@@ -129,12 +92,12 @@ namespace Application
             if (hostLookup.HasDatabaseError)
             {
                 _logger.Error(hostLookup.FailureException, CreateLobbyPersistenceFailureTemplate, hostUserId);
-                outcome = CreateErrorOutcome(ErrorCodePersistenceFailure, ErrorMessageDatabaseHostVerification);
+                outcome = CreateErrorOutcome(LobbyFailureReason.PersistenceFailure);
             }
             else if (hostLookup.Account == null)
             {
                 _logger.Warning(CreateLobbyHostNotFoundTemplate, hostUserId);
-                outcome = CreateErrorOutcome(ErrorCodeUserNotFound, ErrorMessageHostNotFound);
+                outcome = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
             }
             else
             {
@@ -156,11 +119,11 @@ namespace Application
 
             if (!LobbyCodeRules.IsCodeFormatValid(normalizedCode))
             {
-                outcome = CreateErrorOutcome(ErrorCodeValidationFailed, ErrorMessageInvalidLobbyCodeFormat);
+                outcome = CreateErrorOutcome(LobbyFailureReason.ValidationFailed);
             }
             else if (!_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
             {
-                outcome = CreateErrorOutcome(ErrorCodeLobbyNotFound, ErrorMessageLobbyNotFound);
+                outcome = CreateErrorOutcome(LobbyFailureReason.LobbyNotFound);
             }
             else
             {
@@ -172,7 +135,7 @@ namespace Application
 
         public LobbyActionOutcome LeaveLobby(string lobbyCode, int userId)
         {
-            LobbyActionOutcome outcome = CreateErrorOutcome(ErrorCodeLobbyNotFound, ErrorMessageLobbyNotFound);
+            LobbyActionOutcome outcome = CreateErrorOutcome(LobbyFailureReason.LobbyNotFound);
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
 
             if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
@@ -190,7 +153,7 @@ namespace Application
 
         public LobbyActionOutcome KickPlayer(string lobbyCode, int hostUserId, int targetUserId)
         {
-            LobbyActionOutcome outcome = CreateErrorOutcome(ErrorCodeValidationFailed, ErrorMessageUnableToKickPlayer);
+            LobbyActionOutcome outcome = CreateErrorOutcome(LobbyFailureReason.ValidationFailed);
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
 
             if (hostUserId != targetUserId && _activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
@@ -204,8 +167,7 @@ namespace Application
         /// <inheritdoc />
         public LobbyActionOutcome AuthorizeKickedPlayerReentry(string lobbyCode, int hostUserId, int targetUserId)
         {
-            LobbyActionOutcome reentryAuthorization = CreateErrorOutcome(ErrorCodeLobbyNotFound,
-                ErrorMessageLobbyNotFound);
+            LobbyActionOutcome reentryAuthorization = CreateErrorOutcome(LobbyFailureReason.LobbyNotFound);
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
             if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
             {
@@ -217,7 +179,7 @@ namespace Application
 
         public LobbyActionOutcome UpdatePlayerReadiness(string lobbyCode, int userId, bool isReady)
         {
-            LobbyActionOutcome outcome = CreateErrorOutcome(ErrorCodeLobbyNotFound, ErrorMessageParticipantNotInLobby);
+            LobbyActionOutcome outcome = CreateErrorOutcome(LobbyFailureReason.LobbyNotFound);
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
 
             if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
@@ -314,8 +276,7 @@ namespace Application
 
         public LobbyActionOutcome ReturnLobbyToWaitingState(string lobbyCode)
         {
-            LobbyActionOutcome lobbyActionOutcome = CreateErrorOutcome(ErrorCodeLobbyNotFound,
-                ErrorMessageLobbyNotFound);
+            LobbyActionOutcome lobbyActionOutcome = CreateErrorOutcome(LobbyFailureReason.LobbyNotFound);
             string normalizedCode = LobbyCodeRules.NormalizeCode(lobbyCode);
 
             if (_activeLobbies.TryGetValue(normalizedCode, out LobbyRoomData lobby))
@@ -341,13 +302,12 @@ namespace Application
                 if (lobby.Players.Count == 0)
                 {
                     lobby.CloseDisbandedRoom();
-                    lobbyActionOutcome = LobbyActionOutcome.CreateDisbanded(MessagePlayerLeft, lobby.CreateSnapshot());
+                    lobbyActionOutcome = LobbyActionOutcome.CreateDisbanded(lobby.CreateSnapshot());
                 }
                 else
                 {
                     lobby.ReturnToWaiting();
-                    lobbyActionOutcome = LobbyActionOutcome.CreateSucceeded(MessageReadinessUpdated,
-                        lobby.CreateSnapshot());
+                    lobbyActionOutcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot());
                 }
             }
 
@@ -357,8 +317,7 @@ namespace Application
         public LobbyActionOutcome UpdateLobbySettings(string lobbyCode, int requesterUserId,
             LobbyConfiguration lobbyConfiguration)
         {
-            LobbyActionOutcome configurationUpdate = CreateErrorOutcome(ErrorCodeLobbyNotFound,
-                ErrorMessageLobbyNotFound);
+            LobbyActionOutcome configurationUpdate = CreateErrorOutcome(LobbyFailureReason.LobbyNotFound);
             if (_activeLobbies.TryGetValue(LobbyCodeRules.NormalizeCode(lobbyCode), out LobbyRoomData lobby))
             {
                 lock (lobby)
@@ -372,8 +331,7 @@ namespace Application
 
         public LobbyActionOutcome DisconnectLobbyParticipant(string lobbyCode, int participantUserId)
         {
-            LobbyActionOutcome participantDeparture = CreateErrorOutcome(ErrorCodeLobbyInProgress,
-                ErrorMessageLobbyMatchInProgress);
+            LobbyActionOutcome participantDeparture = CreateErrorOutcome(LobbyFailureReason.LobbyInProgress);
             if (_activeLobbies.TryGetValue(LobbyCodeRules.NormalizeCode(lobbyCode), out LobbyRoomData lobby))
             {
                 participantDeparture = RemoveDisconnectedWaitingParticipant(lobby, participantUserId);
@@ -384,8 +342,7 @@ namespace Application
 
         private LobbyActionOutcome RemoveDisconnectedWaitingParticipant(LobbyRoomData lobby, int participantUserId)
         {
-            LobbyActionOutcome participantDeparture = CreateErrorOutcome(ErrorCodeLobbyInProgress,
-                ErrorMessageLobbyMatchInProgress);
+            LobbyActionOutcome participantDeparture = CreateErrorOutcome(LobbyFailureReason.LobbyInProgress);
             lock (lobby)
             {
                 if (LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
@@ -405,7 +362,7 @@ namespace Application
             if (configurationUpdate == null)
             {
                 lobby.ApplyConfiguration(lobbyConfiguration);
-                configurationUpdate = LobbyActionOutcome.CreateSucceeded(null, lobby.CreateSnapshot());
+                configurationUpdate = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot());
             }
 
             return configurationUpdate;
@@ -419,7 +376,7 @@ namespace Application
                 !LobbyRoomRules.IsConfigurationValid(lobbyConfiguration.TargetMissionCount,
                     lobbyConfiguration.PlayerLimit, lobby.Players.Count)))
             {
-                configurationFailure = CreateErrorOutcome(ErrorCodeValidationFailed, MessageConfigurationInvalid);
+                configurationFailure = CreateErrorOutcome(LobbyFailureReason.ValidationFailed);
             }
 
             return configurationFailure;
@@ -430,11 +387,11 @@ namespace Application
             LobbyActionOutcome actionFailure = null;
             if (lobby.HostUserId != requesterUserId)
             {
-                actionFailure = CreateErrorOutcome(ErrorCodeHostRequired, MessageHostRequired);
+                actionFailure = CreateErrorOutcome(LobbyFailureReason.HostRequired);
             }
             else if (!LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
             {
-                actionFailure = CreateErrorOutcome(ErrorCodeLobbyInProgress, MessageMatchInProgress);
+                actionFailure = CreateErrorOutcome(LobbyFailureReason.LobbyInProgress);
             }
 
             return actionFailure;
@@ -467,7 +424,7 @@ namespace Application
             _activeLobbies[generatedCode] = newLobby;
             _logger.Information(LobbyCreatedSuccessfullyTemplate, generatedCode, hostAccount.IdUser);
 
-            return LobbyActionOutcome.CreateSucceeded(MessageLobbyCreated, roomSnapshot, hostSnapshot);
+            return LobbyActionOutcome.CreateSucceeded(roomSnapshot, hostSnapshot);
         }
 
         private static LobbyActionOutcome AuthorizeReentryUnderLock(LobbyRoomData lobby, int hostUserId,
@@ -480,8 +437,7 @@ namespace Application
                 if (reentryAuthorization == null)
                 {
                     lobby.AuthorizeKickedParticipantReentry(targetUserId);
-                    reentryAuthorization = LobbyActionOutcome.CreateSucceeded(MessageReentryAuthorized,
-                        lobby.CreateSnapshot());
+                    reentryAuthorization = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot());
                 }
             }
 
@@ -494,7 +450,7 @@ namespace Application
             LobbyActionOutcome reentryFailure = ValidateHostWaitingRoomActionFailure(lobby, hostUserId);
             if (reentryFailure == null && (targetUserId == hostUserId || targetUserId == 0))
             {
-                reentryFailure = CreateErrorOutcome(ErrorCodeValidationFailed, MessageReentryTargetInvalid);
+                reentryFailure = CreateErrorOutcome(LobbyFailureReason.ValidationFailed);
             }
 
             return reentryFailure;
@@ -509,11 +465,11 @@ namespace Application
             {
                 _logger.Error(userLookup.FailureException, JoinLobbyPersistenceFailureTemplate, lobby.LobbyCode,
                     userId);
-                outcome = CreateErrorOutcome(ErrorCodePersistenceFailure, ErrorMessageDatabasePlayerVerification);
+                outcome = CreateErrorOutcome(LobbyFailureReason.PersistenceFailure);
             }
             else if (userLookup.Account == null)
             {
-                outcome = CreateErrorOutcome(ErrorCodeUserNotFound, ErrorMessagePlayerNotFound);
+                outcome = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
             }
             else
             {
@@ -531,8 +487,7 @@ namespace Application
             LobbyActionOutcome lobbyEntryDecision;
             if (lobby.IsParticipantKicked(userAccount.IdUser))
             {
-                lobbyEntryDecision = CreateErrorOutcome(ErrorCodeKickedParticipantReentryDenied,
-                    MessageKickedParticipantReentryDenied);
+                lobbyEntryDecision = CreateErrorOutcome(LobbyFailureReason.KickedParticipantReentryDenied);
             }
             else
             {
@@ -550,16 +505,15 @@ namespace Application
 
             if (existing != null)
             {
-                outcome = LobbyActionOutcome.CreateSucceeded(MessageRejoinedLobby, lobby.CreateSnapshot(),
-                    CloneParticipant(existing));
+                outcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot(), CloneParticipant(existing));
             }
             else if (!LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
             {
-                outcome = CreateErrorOutcome(ErrorCodeLobbyInProgress, ErrorMessageLobbyMatchInProgress);
+                outcome = CreateErrorOutcome(LobbyFailureReason.LobbyInProgress);
             }
             else if (!LobbyRoomRules.HasAvailableSlot(lobby.Players.Count, lobby.PlayerLimit))
             {
-                outcome = CreateErrorOutcome(ErrorCodeLobbyFull, ErrorMessageLobbyFull);
+                outcome = CreateErrorOutcome(LobbyFailureReason.LobbyFull);
             }
             else
             {
@@ -572,8 +526,7 @@ namespace Application
                 };
 
                 lobby.AddParticipant(newParticipant);
-                outcome = LobbyActionOutcome.CreateSucceeded(MessageJoinedLobby, lobby.CreateSnapshot(),
-                    CloneParticipant(newParticipant));
+                outcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot(), CloneParticipant(newParticipant));
             }
 
             return outcome;
@@ -581,7 +534,7 @@ namespace Application
 
         private LobbyActionOutcome RemoveParticipantFromRoom(LobbyRoomData lobby, int userId)
         {
-            LobbyActionOutcome outcome = CreateErrorOutcome(ErrorCodeUserNotFound, ErrorMessageParticipantNotInLobby);
+            LobbyActionOutcome outcome = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
 
             lock (lobby)
             {
@@ -593,8 +546,8 @@ namespace Application
                     bool isDisbanded = lobby.Players.Count == 0;
                     LobbyRoomData roomSnapshot = lobby.CreateSnapshot();
                     outcome = isDisbanded
-                        ? LobbyActionOutcome.CreateDisbanded(MessagePlayerLeft, roomSnapshot, departedSnapshot)
-                        : LobbyActionOutcome.CreateSucceeded(MessagePlayerLeft, roomSnapshot, departedSnapshot);
+                        ? LobbyActionOutcome.CreateDisbanded(roomSnapshot, departedSnapshot)
+                        : LobbyActionOutcome.CreateSucceeded(roomSnapshot, departedSnapshot);
                 }
             }
 
@@ -603,7 +556,7 @@ namespace Application
 
         private LobbyActionOutcome TryKickParticipantUnderLock(LobbyRoomData lobby, int hostUserId, int targetUserId)
         {
-            LobbyActionOutcome outcome = CreateErrorOutcome(ErrorCodeValidationFailed, ErrorMessageUnableToKickPlayer);
+            LobbyActionOutcome outcome = CreateErrorOutcome(LobbyFailureReason.ValidationFailed);
 
             lock (lobby)
             {
@@ -613,8 +566,7 @@ namespace Application
                     LobbyParticipantData targetSnapshot = CloneParticipant(target);
                     lobby.KickParticipant(target);
                     _logger.Warning(ParticipantKickedFromLobbyTemplate, targetUserId, lobby.LobbyCode, hostUserId);
-                    outcome = LobbyActionOutcome.CreateSucceeded(MessagePlayerKicked, lobby.CreateSnapshot(),
-                        targetSnapshot);
+                    outcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot(), targetSnapshot);
                 }
             }
 
@@ -623,7 +575,7 @@ namespace Application
 
         private static LobbyActionOutcome TryUpdateReadinessUnderLock(LobbyRoomData lobby, int userId, bool isReady)
         {
-            LobbyActionOutcome outcome = CreateErrorOutcome(ErrorCodeUserNotFound, ErrorMessageParticipantNotInLobby);
+            LobbyActionOutcome outcome = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
 
             lock (lobby)
             {
@@ -631,8 +583,7 @@ namespace Application
                 if (participant != null)
                 {
                     lobby.UpdateParticipantReadiness(participant, isReady);
-                    outcome = LobbyActionOutcome.CreateSucceeded(MessageReadinessUpdated, lobby.CreateSnapshot(),
-                        CloneParticipant(participant));
+                    outcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot(), CloneParticipant(participant));
                 }
             }
 
@@ -695,9 +646,9 @@ namespace Application
             };
         }
 
-        private static LobbyActionOutcome CreateErrorOutcome(int errorCode, string message)
+        private static LobbyActionOutcome CreateErrorOutcome(LobbyFailureReason failureReason)
         {
-            return LobbyActionOutcome.CreateFailed(errorCode, message);
+            return LobbyActionOutcome.CreateFailed(failureReason);
         }
     }
 }

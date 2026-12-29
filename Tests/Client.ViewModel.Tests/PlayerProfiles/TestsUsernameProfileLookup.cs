@@ -253,11 +253,12 @@ namespace Client.ViewModel.Tests
             friendship.RequestClient.Returns(requestClient);
             requestClient.GetSentFriendRequestByUserIdAsync(7).Returns(
                 Task.FromResult<IList<FriendRequest>>(new List<FriendRequest>()));
-            requestClient.SendFriendRequestAsync(7, "MissingPlayer").Returns(Task.FromResult(new OperationResult
-            {
-                IsSuccess = false,
-                ErrorCode = 102
-            }));
+            requestClient.SendFriendRequestAsync(7, "MissingPlayer").Returns(Task.FromResult(
+                new FriendshipOperationResult
+                {
+                    IsSuccess = false,
+                    FailureReason = FriendshipFailureReason.UserNotFound
+                }));
             var services = new ViewModelUiContext(Substitute.For<INavigationService>(),
                 Substitute.For<IDialogService>(), Substitute.For<ILoggerService>())
             {

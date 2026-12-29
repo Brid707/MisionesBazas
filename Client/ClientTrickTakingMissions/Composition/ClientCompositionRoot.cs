@@ -191,7 +191,7 @@ namespace View.Composition
 
         private Page CreateRecoverPasswordPage()
         {
-            AccountEmailChallengeContext context = new AccountEmailChallengeContext(new AccountCredentialNotice(),
+            AccountEmailChallengeContext context = new AccountEmailChallengeContext(new AccountCredentialResult(),
                 string.Empty, false);
             return CreateRecoverPasswordPage(context);
         }

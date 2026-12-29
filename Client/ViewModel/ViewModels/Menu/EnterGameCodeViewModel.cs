@@ -15,11 +15,9 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class EnterGameCodeViewModel : ViewModelBase
     {
-        private const int ServerErrorCodeLobbyFull = 104;
-        private const int ServerErrorCodeKickedParticipantReentryDenied = 107;
         private const string LogJoinLobbyUnavailable = "Could not join LobbyCode={LobbyCode}: service unavailable.";
         private const string LogJoinLobbyRejected =
-            "Joining LobbyCode={LobbyCode} rejected with ErrorCode={ErrorCode}.";
+            "Joining LobbyCode={LobbyCode} rejected with FailureReason={FailureReason}.";
 
         private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
@@ -70,15 +68,15 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private static int ResolveLobbyEntryRejection(int serverErrorCode)
+        private static int ResolveLobbyEntryRejection(LobbyFailureReason failureReason)
         {
             int rejectionMessageCode;
-            switch (serverErrorCode)
+            switch (failureReason)
             {
-                case ServerErrorCodeLobbyFull:
+                case LobbyFailureReason.LobbyFull:
                     rejectionMessageCode = MessageCode.EnterGameCodeLobbyAlreadyFull;
                     break;
-                case ServerErrorCodeKickedParticipantReentryDenied:
+                case LobbyFailureReason.KickedParticipantReentryDenied:
                     rejectionMessageCode = MessageCode.LobbyKickedParticipantReentryDenied;
                     break;
                 default:
@@ -103,8 +101,8 @@ namespace ViewModel.ViewModels
             }
             else if (!result.IsSuccess || result.Lobby == null)
             {
-                _logger.Warning(LogJoinLobbyRejected, normalizedCode, result.ErrorCode);
-                int messageToDisplay = ResolveLobbyEntryRejection(result.ErrorCode);
+                _logger.Warning(LogJoinLobbyRejected, normalizedCode, result.FailureReason);
+                int messageToDisplay = ResolveLobbyEntryRejection(result.FailureReason);
 
                 _dialogService.ShowWarning(messageToDisplay);
             }

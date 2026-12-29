@@ -36,8 +36,6 @@ namespace Client.ViewModel.Tests.Match
         private const string ExpectedConnectionLostKey = "Match_Error_ConnectionLost";
         private const string ExpectedAccessUnavailableKey = "Match_Error_AccessUnavailable";
         private const string ExpectedRejectedPlayKey = "Match_Error_NotPlayerTurn";
-        private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
-        private const string FaultMatchUnavailable = "MatchUnavailable";
         private const string TimeoutMessage = "Synchronization timed out";
         private const string ExpectedObjectiveCompletedKey = "MissionEvaluation_Status_ObjectiveCompleted";
 
@@ -483,8 +481,8 @@ namespace Client.ViewModel.Tests.Match
             MatchClientFailureDetail detail = new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.AccessDenied,
-                FailureCode = FaultParticipantNotAllowed,
-                AccessFault = new MatchAccessFault { FailureCode = FaultParticipantNotAllowed }
+                AccessFailureReason = MatchAccessFailureReason.ParticipantNotAllowed,
+                AccessFault = new MatchAccessFault { FailureReason = MatchAccessFailureReason.ParticipantNotAllowed }
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(
@@ -509,7 +507,7 @@ namespace Client.ViewModel.Tests.Match
             MatchClientFailureDetail detail = new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.MatchUnavailable,
-                FailureCode = FaultMatchUnavailable
+                AccessFailureReason = MatchAccessFailureReason.MatchUnavailable
             };
             _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(

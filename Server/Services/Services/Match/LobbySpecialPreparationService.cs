@@ -104,7 +104,7 @@ namespace Services.Services
         {
             return _operationExecutor.Execute(
                 () => _lobbyUseCase.Match.ProcessMissionPreparation(request, participantUserId),
-                nameof(MissionPreparationFailureReason.OperationUnavailable));
+                MatchAccessFailureReason.OperationUnavailable);
         }
 
         private static FaultException<MissionPreparationFault>

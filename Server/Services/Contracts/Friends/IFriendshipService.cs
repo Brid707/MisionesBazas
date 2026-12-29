@@ -21,13 +21,13 @@ namespace Services.Contracts.Friendship
         List<Friend> GetFriendsListByUserId(int userId);
 
         [OperationContract]
-        OperationResult BlockPlayer(int blockerUserId, int targetUserId);
+        FriendshipOperationResult BlockPlayer(int blockerUserId, int targetUserId);
 
         [OperationContract]
-        OperationResult UnblockPlayer(int blockerUserId, int targetUserId);
+        FriendshipOperationResult UnblockPlayer(int blockerUserId, int targetUserId);
 
         [OperationContract]
-        OperationResult RemoveFriend(int userId, int friendUserId);
+        FriendshipOperationResult RemoveFriend(int userId, int friendUserId);
 
         [OperationContract(IsOneWay = true)]
         void SendGameInvitation(GameInvitation gameInvitation);

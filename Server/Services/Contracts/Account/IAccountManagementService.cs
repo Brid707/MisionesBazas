@@ -13,9 +13,9 @@ namespace Services.Contracts
         /// Registers a new user account using the provided credentials.
         /// </summary>
         /// <param name="user">The registration data transfer object.</param>
-        /// <returns>An <see cref="OperationResult"/> indicating success or reason for failure.</returns>
+        /// <returns>An <see cref="AccountOperationResult"/> indicating success or reason for failure.</returns>
         [OperationContract]
-        OperationResult RegisterUser(UserRegistration user);
+        AccountOperationResult RegisterUser(UserRegistration user);
 
         [OperationContract]
         AccountDeletionStatus DeleteOwnAccount(AccountDeletionRequest request);

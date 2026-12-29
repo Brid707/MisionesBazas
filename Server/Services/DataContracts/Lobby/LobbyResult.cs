@@ -6,8 +6,14 @@ namespace Services.DataContracts
     /// Represents the specialized result contract for lobby room operations.
     /// </summary>
     [DataContract]
-    public sealed class LobbyResult : OperationResult
+    public sealed class LobbyResult
     {
+        [DataMember]
+        public bool IsSuccess { get; set; }
+
+        [DataMember]
+        public LobbyFailureReason FailureReason { get; set; }
+
         [DataMember]
         public string GuestSessionToken { get; set; }
 

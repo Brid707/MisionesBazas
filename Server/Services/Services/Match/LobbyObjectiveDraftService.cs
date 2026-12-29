@@ -9,7 +9,6 @@ namespace Services.Services
     public sealed class LobbyObjectiveDraftService
     {
         private const int MaximumMatchActionLobbyCodeLength = 16;
-        private const string FaultInvalidSubmission = "InvalidSubmission";
 
         private readonly ILobbyUseCase _lobbyUseCase;
         private readonly LobbyMatchActionCallbackSet _callbacks;
@@ -28,7 +27,7 @@ namespace Services.Services
             {
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
-                    FailureCode = FaultInvalidSubmission
+                    FailureReason = MatchAccessFailureReason.InvalidSubmission
                 });
             }
 

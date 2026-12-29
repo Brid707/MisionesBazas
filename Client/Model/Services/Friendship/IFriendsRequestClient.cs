@@ -16,12 +16,12 @@ namespace Model.Services
 
         Task<IList<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId);
 
-        Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName);
+        Task<FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName);
 
-        Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId);
+        Task<FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId);
 
-        Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId);
+        Task<FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId);
 
-        Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
+        Task<FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
     }
 }

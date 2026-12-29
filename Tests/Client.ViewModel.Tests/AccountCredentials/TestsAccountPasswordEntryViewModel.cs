@@ -13,13 +13,6 @@ namespace Client.ViewModel.Tests
     [TestFixture]
     public sealed class TestsAccountPasswordEntryViewModel
     {
-        private const string PasswordUpdatedStatus = "PasswordUpdated";
-        private const string NotAllowedStatus = "NotAllowed";
-        private const string UnavailableStatus = "Unavailable";
-        private const string ConnectionFailedStatus = "ConnectionFailed";
-        private const string ConnectionTimeoutStatus = "ConnectionTimeout";
-        private const string ClientConfigurationInvalidStatus = "ClientConfigurationInvalid";
-        private const string PasswordUpdateUnconfirmedStatus = "PasswordUpdateUnconfirmed";
         private const string PasswordUpdatedKey = "Credential_Message_PasswordUpdated";
         private const string NotAllowedKey = "Credential_Error_NotAllowed";
         private const string UnavailableKey = "Credential_Error_Unavailable";
@@ -32,14 +25,15 @@ namespace Client.ViewModel.Tests
         private const string ResetPermissionToken = "opaque-permission";
         private const int ExpectedSubmissionCount = 1;
 
-        [TestCase(PasswordUpdatedStatus, true)]
-        [TestCase(NotAllowedStatus, false)]
-        [TestCase(UnavailableStatus, false)]
-        [TestCase(ConnectionFailedStatus, false)]
-        [TestCase(ConnectionTimeoutStatus, false)]
-        [TestCase(ClientConfigurationInvalidStatus, false)]
+        [TestCase(AccountCredentialClientStatus.PasswordUpdated, true)]
+        [TestCase(AccountCredentialClientStatus.NotAllowed, false)]
+        [TestCase(AccountCredentialClientStatus.Unavailable, false)]
+        [TestCase(AccountCredentialClientStatus.ConnectionFailed, false)]
+        [TestCase(AccountCredentialClientStatus.ConnectionTimeout, false)]
+        [TestCase(AccountCredentialClientStatus.ClientConfigurationInvalid, false)]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_UpdatesPasswordState(string status, bool hasSucceeded)
+        public void ConfirmCommand_DefiniteOutcome_UpdatesPasswordState(AccountCredentialClientStatus status,
+            bool hasSucceeded)
         {
             IAccountCredentialClient client = CreateClient(status);
             using (AccountPasswordEntryViewModel model = CreateModel(client, true))
@@ -50,14 +44,15 @@ namespace Client.ViewModel.Tests
             }
         }
 
-        [TestCase(PasswordUpdatedStatus, true)]
-        [TestCase(NotAllowedStatus, false)]
-        [TestCase(UnavailableStatus, false)]
-        [TestCase(ConnectionFailedStatus, false)]
-        [TestCase(ConnectionTimeoutStatus, false)]
-        [TestCase(ClientConfigurationInvalidStatus, false)]
+        [TestCase(AccountCredentialClientStatus.PasswordUpdated, true)]
+        [TestCase(AccountCredentialClientStatus.NotAllowed, false)]
+        [TestCase(AccountCredentialClientStatus.Unavailable, false)]
+        [TestCase(AccountCredentialClientStatus.ConnectionFailed, false)]
+        [TestCase(AccountCredentialClientStatus.ConnectionTimeout, false)]
+        [TestCase(AccountCredentialClientStatus.ClientConfigurationInvalid, false)]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_UpdatesSignInRequirement(string status, bool hasSucceeded)
+        public void ConfirmCommand_DefiniteOutcome_UpdatesSignInRequirement(AccountCredentialClientStatus status,
+            bool hasSucceeded)
         {
             IAccountCredentialClient client = CreateClient(status);
             using (AccountPasswordEntryViewModel model = CreateModel(client, true))
@@ -68,14 +63,14 @@ namespace Client.ViewModel.Tests
             }
         }
 
-        [TestCase(PasswordUpdatedStatus)]
-        [TestCase(NotAllowedStatus)]
-        [TestCase(UnavailableStatus)]
-        [TestCase(ConnectionFailedStatus)]
-        [TestCase(ConnectionTimeoutStatus)]
-        [TestCase(ClientConfigurationInvalidStatus)]
+        [TestCase(AccountCredentialClientStatus.PasswordUpdated)]
+        [TestCase(AccountCredentialClientStatus.NotAllowed)]
+        [TestCase(AccountCredentialClientStatus.Unavailable)]
+        [TestCase(AccountCredentialClientStatus.ConnectionFailed)]
+        [TestCase(AccountCredentialClientStatus.ConnectionTimeout)]
+        [TestCase(AccountCredentialClientStatus.ClientConfigurationInvalid)]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_IsNotUnconfirmed(string status)
+        public void ConfirmCommand_DefiniteOutcome_IsNotUnconfirmed(AccountCredentialClientStatus status)
         {
             IAccountCredentialClient client = CreateClient(status);
             using (AccountPasswordEntryViewModel model = CreateModel(client, true))
@@ -86,14 +81,15 @@ namespace Client.ViewModel.Tests
             }
         }
 
-        [TestCase(PasswordUpdatedStatus, PasswordUpdatedKey)]
-        [TestCase(NotAllowedStatus, NotAllowedKey)]
-        [TestCase(UnavailableStatus, UnavailableKey)]
-        [TestCase(ConnectionFailedStatus, ConnectionFailedKey)]
-        [TestCase(ConnectionTimeoutStatus, ConnectionTimeoutKey)]
-        [TestCase(ClientConfigurationInvalidStatus, ClientConfigurationInvalidKey)]
+        [TestCase(AccountCredentialClientStatus.PasswordUpdated, PasswordUpdatedKey)]
+        [TestCase(AccountCredentialClientStatus.NotAllowed, NotAllowedKey)]
+        [TestCase(AccountCredentialClientStatus.Unavailable, UnavailableKey)]
+        [TestCase(AccountCredentialClientStatus.ConnectionFailed, ConnectionFailedKey)]
+        [TestCase(AccountCredentialClientStatus.ConnectionTimeout, ConnectionTimeoutKey)]
+        [TestCase(AccountCredentialClientStatus.ClientConfigurationInvalid, ClientConfigurationInvalidKey)]
         [Apartment(ApartmentState.STA)]
-        public void ConfirmCommand_DefiniteOutcome_ShowsFeedback(string status, string expectedFeedbackKey)
+        public void ConfirmCommand_DefiniteOutcome_ShowsFeedback(AccountCredentialClientStatus status,
+            string expectedFeedbackKey)
         {
             IAccountCredentialClient client = CreateClient(status);
             using (AccountPasswordEntryViewModel model = CreateModel(client, true))
@@ -109,7 +105,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_FlagsUnconfirmedUpdate(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -123,7 +119,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_DoesNotConfirmUpdate(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -137,7 +133,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_RequiresSignIn(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -151,7 +147,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_ClearsCurrentPassword(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -165,7 +161,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_ClearsNewPassword(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -179,7 +175,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_ClearsConfirmPassword(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -193,7 +189,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_BlocksResubmission(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -211,7 +207,7 @@ namespace Client.ViewModel.Tests
         [Apartment(ApartmentState.STA)]
         public void ConfirmCommand_UnconfirmedResult_DoesNotResend(bool isCurrentPasswordRequired)
         {
-            IAccountCredentialClient client = CreateClient(PasswordUpdateUnconfirmedStatus);
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.PasswordUpdateUnconfirmed);
             using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
             {
                 model.ConfirmCommand.Execute(null);
@@ -225,11 +221,11 @@ namespace Client.ViewModel.Tests
             }
         }
 
-        private static IAccountCredentialClient CreateClient(string status)
+        private static IAccountCredentialClient CreateClient(AccountCredentialClientStatus status)
         {
             IAccountCredentialClient client = Substitute.For<IAccountCredentialClient>();
             client.ExecuteAsync(Arg.Any<AccountCredentialOperation>(),
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
             {
                 Status = status
             }));

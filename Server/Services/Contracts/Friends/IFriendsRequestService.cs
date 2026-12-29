@@ -1,8 +1,5 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.ServiceModel;
-using System.Text;
 using System.Threading.Tasks;
 using Services.DataContracts;
 using Services.DataContracts.Friendship;
@@ -16,16 +13,16 @@ namespace Services.Contracts.Friendship
     public interface IFriendsRequestService
     {
         [OperationContract]
-        Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName);
+        Task<FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName);
 
         [OperationContract]
-        Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId);
+        Task<FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId);
 
         [OperationContract]
-        Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId);
+        Task<FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId);
 
         [OperationContract]
-        Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
+        Task<FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
 
         [OperationContract]
         Task<List<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId);

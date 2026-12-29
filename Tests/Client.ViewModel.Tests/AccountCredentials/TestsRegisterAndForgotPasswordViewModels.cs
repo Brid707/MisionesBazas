@@ -21,10 +21,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
         private const string ValidPassword = "StrongPassword1!";
         private const string MismatchedPassword = "DifferentPassword1!";
         private const string CultureName = "es-MX";
-        private const string ChallengeIssuedStatus = "ChallengeIssued";
-        private const string DuplicateEmailStatus = "EmailAlreadyRegistered";
         private const string ExpectedChallengeFeedbackKey = "Credential_Message_ChallengeIssued";
-        private const string ExpectedDuplicateFeedbackKey = "Credential_Error_EmailAlreadyRegistered";
+        private const string ExpectedUnavailableFeedbackKey = "Credential_Error_AccountUnavailable";
 
         private INavigationService _navigationService;
         private IAccountCredentialClient _credentialClient;
@@ -79,9 +77,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SubmitCommand_ChallengeIssuedAndVerified_NavigatesToLoginAndClearsPasswords()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RegisterPendingAccount,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = ChallengeIssuedStatus
+                    Status = AccountCredentialClientStatus.ChallengeIssued
                 }));
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
             int navigatedViewId = ViewId.HomeScreen;
@@ -100,9 +98,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SubmitCommand_ChallengeIssuedAndVerificationCanceled_DoesNotNavigateToLogin()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RegisterPendingAccount,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = ChallengeIssuedStatus
+                    Status = AccountCredentialClientStatus.ChallengeIssued
                 }));
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
             bool hasNavigated = false;
@@ -119,9 +117,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SubmitCommand_NonChallengeStatus_UpdatesFeedbackWithoutOpeningVerificationDialog()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RegisterPendingAccount,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = DuplicateEmailStatus
+                    Status = AccountCredentialClientStatus.AccountUnavailable
                 }));
             bool hasOpenedDialog = false;
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
@@ -132,7 +130,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
 
             viewModel.SubmitCommand.Execute(null);
 
-            Assert.That(!hasOpenedDialog && viewModel.FeedbackResourceKey == ExpectedDuplicateFeedbackKey, Is.True);
+            Assert.That(!hasOpenedDialog && viewModel.FeedbackResourceKey == ExpectedUnavailableFeedbackKey, Is.True);
         }
 
         [Test]
@@ -173,9 +171,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SendCommand_ChallengeIssued_ActivatesRecoveryChallengeAndRaisesEmailSubmitted()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestPasswordRecovery,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = ChallengeIssuedStatus
+                    Status = AccountCredentialClientStatus.ChallengeIssued
                 }));
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             viewModel.Email = PaddedValidEmail;
@@ -193,9 +191,9 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SendCommand_NonChallengeStatus_UpdatesFeedbackWithoutActivatingChallenge()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestPasswordRecovery,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialNotice
+                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = DuplicateEmailStatus
+                    Status = AccountCredentialClientStatus.AccountUnavailable
                 }));
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             viewModel.Email = ValidEmail;
@@ -205,7 +203,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             viewModel.SendCommand.Execute(null);
 
             Assert.That(!viewModel.IsRecoveryChallengeActive && viewModel.IsEmailEntryVisible &&
-                !hasSubmitted && viewModel.FeedbackResourceKey == ExpectedDuplicateFeedbackKey, Is.True);
+                !hasSubmitted && viewModel.FeedbackResourceKey == ExpectedUnavailableFeedbackKey, Is.True);
         }
 
         [Test]

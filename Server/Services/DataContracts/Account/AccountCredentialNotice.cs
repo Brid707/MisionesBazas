@@ -8,7 +8,7 @@ namespace Services.DataContracts
     public sealed class AccountCredentialNotice
     {
         [DataMember(Order = 1)]
-        public string Status { get; set; }
+        public AccountCredentialStatus Status { get; set; }
 
         [DataMember(Order = 2)]
         public Guid ChallengeId { get; set; }

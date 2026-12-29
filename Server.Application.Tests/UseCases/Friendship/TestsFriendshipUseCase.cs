@@ -23,14 +23,6 @@ namespace Server.Application.Tests.UseCases.Friendship
         private const byte PendingFriendshipStatus = 1;
         private const byte AcceptedFriendshipStatus = 2;
 
-        private const int ErrorCodeSuccess = 0;
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodeUserNotFound = 102;
-        private const int ErrorCodeDuplicate = 103;
-        private const int ErrorCodePlayerBlocked = 104;
-        private const int ErrorCodeInvalidState = 105;
-        private const int ErrorCodePersistenceFailure = 201;
-
         private const string EmptyText = "";
         private const string WhitespaceText = "   ";
         private const string TargetUsername = "Bri";
@@ -166,7 +158,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(evaluatedSenderId,
                 targetUsername);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -177,7 +169,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(SenderUserId,
                 NonExistingTargetUsername);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeUserNotFound));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.UserNotFound));
         }
 
         [Test]
@@ -188,7 +180,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(SenderUserId,
                 TargetUsername);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -200,7 +192,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(SenderUserId,
                 TargetUsername);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePlayerBlocked));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PlayerBlocked));
         }
 
         [Test]
@@ -213,7 +205,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(SenderUserId,
                 TargetUsername);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeDuplicate));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.Duplicate));
         }
 
         [Test]
@@ -225,7 +217,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.SendFriendRequestAsync(SenderUserId,
                 TargetUsername);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -265,7 +257,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(evaluatedReceiverId,
                 senderId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -277,7 +269,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(SenderUserId,
                 ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeInvalidState));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.InvalidState));
         }
 
         [Test]
@@ -289,7 +281,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeInvalidState));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.InvalidState));
         }
 
         [Test]
@@ -301,7 +293,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.AcceptFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -324,7 +316,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.RejectFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeInvalidState));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.InvalidState));
         }
 
         [Test]
@@ -334,7 +326,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = await _friendshipUseCase.RejectFriendRequestAsync(userId, userId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -346,7 +338,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.RejectFriendRequestAsync(ReceiverUserId,
                 SenderUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -371,7 +363,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.CancelFriendRequestAsync(SenderUserId,
                 ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeInvalidState));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.InvalidState));
         }
 
         [Test]
@@ -382,7 +374,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.CancelFriendRequestAsync(invalidSenderId,
                 ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -394,7 +386,7 @@ namespace Server.Application.Tests.UseCases.Friendship
             FriendshipActionOutcome outcome = await _friendshipUseCase.CancelFriendRequestAsync(SenderUserId,
                 ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -404,7 +396,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.RemoveFriend(userId, ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeSuccess));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.None));
         }
 
         [Test]
@@ -414,7 +406,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.RemoveFriend(userId, userId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -425,7 +417,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.RemoveFriend(SenderUserId, ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -445,7 +437,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.BlockPlayer(blockerId, blockerId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -456,7 +448,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.BlockPlayer(SenderUserId, ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -476,7 +468,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.UnblockPlayer(invalidBlockerId, ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodeValidationFailed));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -487,7 +479,7 @@ namespace Server.Application.Tests.UseCases.Friendship
 
             FriendshipActionOutcome outcome = _friendshipUseCase.UnblockPlayer(SenderUserId, ReceiverUserId);
 
-            Assert.That(outcome.ErrorCode, Is.EqualTo(ErrorCodePersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(FriendshipFailureReason.PersistenceFailure));
         }
 
         [Test]

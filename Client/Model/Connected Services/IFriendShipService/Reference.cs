@@ -90,6 +90,96 @@ namespace Model.IFriendShipService {
         }
     }
 
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    public enum FriendshipFailureReason : int {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ValidationFailed = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        UserNotFound = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Duplicate = 3,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerBlocked = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidState = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PersistenceFailure = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountSessionRequired = 7,
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipOperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    [System.SerializableAttribute()]
+    public partial class FriendshipOperationResult : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Model.IFriendShipService.FriendshipFailureReason FailureReasonField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsSuccessField;
+
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Model.IFriendShipService.FriendshipFailureReason FailureReason {
+            get {
+                return this.FailureReasonField;
+            }
+            set {
+                if ((this.FailureReasonField.Equals(value) != true)) {
+                    this.FailureReasonField = value;
+                    this.RaisePropertyChanged("FailureReason");
+                }
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsSuccess {
+            get {
+                return this.IsSuccessField;
+            }
+            set {
+                if ((this.IsSuccessField.Equals(value) != true)) {
+                    this.IsSuccessField = value;
+                    this.RaisePropertyChanged("IsSuccess");
+                }
+            }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="OperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
@@ -698,22 +788,22 @@ namespace Model.IFriendShipService {
         System.Threading.Tasks.Task<Model.IFriendShipService.Friend[]> GetFriendsListByUserIdAsync(int userId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/BlockPlayer", ReplyAction="http://tempuri.org/IFriendshipService/BlockPlayerResponse")]
-        Model.IFriendShipService.OperationResult BlockPlayer(int blockerUserId, int targetUserId);
+        Model.IFriendShipService.FriendshipOperationResult BlockPlayer(int blockerUserId, int targetUserId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/BlockPlayer", ReplyAction="http://tempuri.org/IFriendshipService/BlockPlayerResponse")]
-        System.Threading.Tasks.Task<Model.IFriendShipService.OperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId);
+        System.Threading.Tasks.Task<Model.IFriendShipService.FriendshipOperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/UnblockPlayer", ReplyAction="http://tempuri.org/IFriendshipService/UnblockPlayerResponse")]
-        Model.IFriendShipService.OperationResult UnblockPlayer(int blockerUserId, int targetUserId);
+        Model.IFriendShipService.FriendshipOperationResult UnblockPlayer(int blockerUserId, int targetUserId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/UnblockPlayer", ReplyAction="http://tempuri.org/IFriendshipService/UnblockPlayerResponse")]
-        System.Threading.Tasks.Task<Model.IFriendShipService.OperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId);
+        System.Threading.Tasks.Task<Model.IFriendShipService.FriendshipOperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/RemoveFriend", ReplyAction="http://tempuri.org/IFriendshipService/RemoveFriendResponse")]
-        Model.IFriendShipService.OperationResult RemoveFriend(int userId, int friendUserId);
+        Model.IFriendShipService.FriendshipOperationResult RemoveFriend(int userId, int friendUserId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/RemoveFriend", ReplyAction="http://tempuri.org/IFriendshipService/RemoveFriendResponse")]
-        System.Threading.Tasks.Task<Model.IFriendShipService.OperationResult> RemoveFriendAsync(int userId, int friendUserId);
+        System.Threading.Tasks.Task<Model.IFriendShipService.FriendshipOperationResult> RemoveFriendAsync(int userId, int friendUserId);
 
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IFriendshipService/SendGameInvitation")]
         void SendGameInvitation(Model.IFriendShipService.GameInvitation gameInvitation);
@@ -794,27 +884,27 @@ namespace Model.IFriendShipService {
             return base.Channel.GetFriendsListByUserIdAsync(userId);
         }
 
-        public Model.IFriendShipService.OperationResult BlockPlayer(int blockerUserId, int targetUserId) {
+        public Model.IFriendShipService.FriendshipOperationResult BlockPlayer(int blockerUserId, int targetUserId) {
             return base.Channel.BlockPlayer(blockerUserId, targetUserId);
         }
 
-        public System.Threading.Tasks.Task<Model.IFriendShipService.OperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId) {
+        public System.Threading.Tasks.Task<Model.IFriendShipService.FriendshipOperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId) {
             return base.Channel.BlockPlayerAsync(blockerUserId, targetUserId);
         }
 
-        public Model.IFriendShipService.OperationResult UnblockPlayer(int blockerUserId, int targetUserId) {
+        public Model.IFriendShipService.FriendshipOperationResult UnblockPlayer(int blockerUserId, int targetUserId) {
             return base.Channel.UnblockPlayer(blockerUserId, targetUserId);
         }
 
-        public System.Threading.Tasks.Task<Model.IFriendShipService.OperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId) {
+        public System.Threading.Tasks.Task<Model.IFriendShipService.FriendshipOperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId) {
             return base.Channel.UnblockPlayerAsync(blockerUserId, targetUserId);
         }
 
-        public Model.IFriendShipService.OperationResult RemoveFriend(int userId, int friendUserId) {
+        public Model.IFriendShipService.FriendshipOperationResult RemoveFriend(int userId, int friendUserId) {
             return base.Channel.RemoveFriend(userId, friendUserId);
         }
 
-        public System.Threading.Tasks.Task<Model.IFriendShipService.OperationResult> RemoveFriendAsync(int userId, int friendUserId) {
+        public System.Threading.Tasks.Task<Model.IFriendShipService.FriendshipOperationResult> RemoveFriendAsync(int userId, int friendUserId) {
             return base.Channel.RemoveFriendAsync(userId, friendUserId);
         }
 

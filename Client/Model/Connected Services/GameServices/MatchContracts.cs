@@ -793,6 +793,39 @@ namespace Model.GameServices
         Failed = 2,
     }
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchAccessFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
+    public enum MatchAccessFailureReason : int
+    {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        OperationUnavailable = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchUnavailable = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ParticipantNotAllowed = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidSubmission = 3,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyHostRequired = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchStartRejected = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequestLimitReached = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MissionEvaluationUnavailable = 7,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MissionRetryPreparationUnavailable = 8,
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="MatchAccessFault", Namespace="http://schemas.datacontract.org/2004/07/Gameplay")]
@@ -801,7 +834,7 @@ namespace Model.GameServices
         
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
-        private string FailureCodeField;
+        private Model.GameServices.MatchAccessFailureReason FailureReasonField;
         
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
@@ -816,15 +849,15 @@ namespace Model.GameServices
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public string FailureCode
+        public Model.GameServices.MatchAccessFailureReason FailureReason
         {
             get
             {
-                return this.FailureCodeField;
+                return this.FailureReasonField;
             }
             set
             {
-                this.FailureCodeField = value;
+                this.FailureReasonField = value;
             }
         }
     }

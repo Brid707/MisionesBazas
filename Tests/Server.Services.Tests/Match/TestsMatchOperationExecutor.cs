@@ -12,7 +12,7 @@ namespace Server.Services.Tests.Match
     [TestFixture]
     public sealed class TestsMatchOperationExecutor
     {
-        private const string FailureCode = "OperationUnavailable";
+        private const MatchAccessFailureReason ExpectedFailureReason = MatchAccessFailureReason.OperationUnavailable;
         private const string InternalDetail = "internal storage detail";
         private const int ExpectedResult = 7;
 
@@ -29,7 +29,7 @@ namespace Server.Services.Tests.Match
         [Test]
         public void Execute_SuccessfulOperation_ReturnsItsResult()
         {
-            Assert.That(_executor.Execute(() => ExpectedResult, FailureCode), Is.EqualTo(ExpectedResult));
+            Assert.That(_executor.Execute(() => ExpectedResult, ExpectedFailureReason), Is.EqualTo(ExpectedResult));
         }
 
         [TestCase(typeof(ArgumentException))]
@@ -43,11 +43,11 @@ namespace Server.Services.Tests.Match
         }
 
         [Test]
-        public void Execute_InternalFailure_ReportsFailureCode()
+        public void Execute_InternalFailure_ReportsFailureReason()
         {
             FaultException<MatchAccessFault> fault = CaptureFault(new InvalidOperationException(InternalDetail));
 
-            Assert.That(fault.Detail.FailureCode, Is.EqualTo(FailureCode));
+            Assert.That(fault.Detail.FailureReason, Is.EqualTo(ExpectedFailureReason));
         }
 
         [Test]
@@ -63,7 +63,7 @@ namespace Server.Services.Tests.Match
         private FaultException<MatchAccessFault> CaptureFault(Exception failure)
         {
             return Assert.Throws<FaultException<MatchAccessFault>>(
-                () => _executor.Execute<int>(() => throw failure, FailureCode));
+                () => _executor.Execute<int>(() => throw failure, ExpectedFailureReason));
         }
 
         private static Exception CreateFailure(Type failureType)

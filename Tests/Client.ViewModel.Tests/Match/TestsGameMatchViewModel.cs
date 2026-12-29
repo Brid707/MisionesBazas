@@ -28,7 +28,6 @@ namespace Client.ViewModel.Tests.Match
         private const string DisbandReason = "HostDisconnected";
         private const string DialogFailureMessage = "Dialog unavailable";
         private const string LeaveTimeoutMessage = "Leave timed out";
-        private const string FaultMatchUnavailable = "MatchUnavailable";
 
         private const int LocalUserId = 101;
         private const int SecondUserId = 102;
@@ -367,7 +366,7 @@ namespace Client.ViewModel.Tests.Match
             MatchClientFailureDetail detail = new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.AccessDenied,
-                FailureCode = FaultMatchUnavailable
+                AccessFailureReason = MatchAccessFailureReason.MatchUnavailable
             };
             matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromException<PlayerMatchSnapshot>(new MatchClientException(detail)));

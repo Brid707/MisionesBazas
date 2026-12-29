@@ -248,10 +248,10 @@ namespace ViewModel.ViewModels
                         throw new MatchClientException(new MatchClientFailureDetail
                         {
                             FailureKind = MatchClientFailureKind.AccessDenied,
-                            FailureCode = nameof(RadioCommunicationFailureReason.OperationUnavailable),
+                            AccessFailureReason = MatchAccessFailureReason.OperationUnavailable,
                             AccessFault = new MatchAccessFault
                             {
-                                FailureCode = nameof(RadioCommunicationFailureReason.OperationUnavailable)
+                                FailureReason = MatchAccessFailureReason.OperationUnavailable
                             }
                         });
                     }

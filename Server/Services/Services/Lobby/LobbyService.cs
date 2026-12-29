@@ -23,12 +23,10 @@ namespace Services.Services
         private const string PlayerLeftReason = "Player left the lobby.";
         private const string PlayerKickedReason = "Player was kicked by the host.";
         private const string ReasonConnectionLost = "ConnectionLost";
-        private const string ReasonParticipantRemoved = "ParticipantRemoved";
 
         private const string FaultLobbyHostRequired = "LobbyHostRequired";
         private const string FaultMatchUnavailable = "MatchUnavailable";
         private const string FaultMatchStartRejected = "MatchStartRejected";
-        private const string FaultInvalidSubmission = "InvalidSubmission";
         private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
 
         private const string LobbyCallbackChannelClosedTemplate =
@@ -803,8 +801,7 @@ namespace Services.Services
             return new LobbyResult
             {
                 IsSuccess = lobbyActionOutcome.IsSuccess,
-                ErrorCode = lobbyActionOutcome.ErrorCode,
-                Message = lobbyActionOutcome.Message,
+                FailureReason = LobbyFailureReasonMapper.MapFailureReason(lobbyActionOutcome.FailureReason),
                 Lobby = mappedLobby
             };
         }
@@ -928,7 +925,7 @@ namespace Services.Services
                 {
                     throw new FaultException<MatchAccessFault>(new MatchAccessFault
                     {
-                        FailureCode = nameof(MissionObjectiveDraftRejectionReason.RequestLimitReached)
+                        FailureReason = MatchAccessFailureReason.RequestLimitReached
                     });
                 }
 
@@ -949,7 +946,7 @@ namespace Services.Services
                 _logger.Warning(MatchAccessRejectedTemplate, participantUserId, lobbyCode);
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
-                    FailureCode = FaultParticipantNotAllowed
+                    FailureReason = MatchAccessFailureReason.ParticipantNotAllowed
                 });
             }
         }

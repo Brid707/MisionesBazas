@@ -59,7 +59,7 @@ namespace Services.Services
         {
             return _operationExecutor.Execute(() => _lobbyUseCase.Match.SubmitDistressSignal(
                 DistressSignalMapper.MapSubmission(submission), participantUserId),
-                nameof(DistressSignalFailureReason.OperationUnavailable));
+                MatchAccessFailureReason.OperationUnavailable);
         }
 
         private static bool IsSubmissionValid(DistressSignalSubmission submission)

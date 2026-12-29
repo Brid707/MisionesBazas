@@ -146,14 +146,91 @@ namespace Model.GameServices
         }
     }
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    public enum LobbyFailureReason : int
+    {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ValidationFailed = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        UserNotFound = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyNotFound = 3,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyFull = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        LobbyInProgress = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        HostRequired = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        KickedParticipantReentryDenied = 7,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PersistenceFailure = 8,
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="LobbyResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    public partial class LobbyResult : Model.GameServices.OperationResult
+    public partial class LobbyResult : object, System.Runtime.Serialization.IExtensibleDataObject
     {
-        
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private bool IsSuccessField;
+
+        private Model.GameServices.LobbyFailureReason FailureReasonField;
+
         private Model.GameServices.Lobby LobbyField;
-        
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsSuccess
+        {
+            get
+            {
+                return this.IsSuccessField;
+            }
+            set
+            {
+                this.IsSuccessField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Model.GameServices.LobbyFailureReason FailureReason
+        {
+            get
+            {
+                return this.FailureReasonField;
+            }
+            set
+            {
+                this.FailureReasonField = value;
+            }
+        }
+
         [System.Runtime.Serialization.DataMemberAttribute()]
         public Model.GameServices.Lobby Lobby
         {

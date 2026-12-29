@@ -6,7 +6,7 @@ namespace Model.Services
     /// <summary>Defines asynchronous account-credential requests independently of WPF presentation.</summary>
     public interface IAccountCredentialClient
     {
-        Task<AccountCredentialNotice> ExecuteAsync(AccountCredentialOperation operation,
+        Task<AccountCredentialResult> ExecuteAsync(AccountCredentialOperation operation,
             AccountCredentialSubmission submission);
     }
 }

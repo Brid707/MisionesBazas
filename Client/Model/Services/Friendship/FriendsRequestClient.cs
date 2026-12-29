@@ -46,25 +46,25 @@ namespace Model.Services
                 GetSentOperationName);
         }
 
-        public Task<OperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName)
+        public Task<FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName)
         {
             return ExecuteRequestAsync(() => _client.SendFriendRequestAsync(senderUserId, targetUserName),
                 SendRequestOperationName);
         }
 
-        public Task<OperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
             return ExecuteRequestAsync(() => _client.AcceptFriendRequestAsync(receiverUserId, senderUserId),
                 AcceptRequestOperationName);
         }
 
-        public Task<OperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
+        public Task<FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
             return ExecuteRequestAsync(() => _client.RejectFriendRequestAsync(receiverUserId, senderUserId),
                 RejectRequestOperationName);
         }
 
-        public Task<OperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
+        public Task<FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
             return ExecuteRequestAsync(() => _client.CancelFriendRequestAsync(senderUserId, receiverUserId),
                 CancelRequestOperationName);

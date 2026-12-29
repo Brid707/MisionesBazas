@@ -62,7 +62,7 @@ namespace Services.Services
         {
             return _operationExecutor.Execute(() => _lobbyUseCase.Match.SubmitRadioCommunication(
                 RadioCommunicationMapper.MapSubmission(submission), participantUserId),
-                nameof(ContractRadioFailure.OperationUnavailable));
+                MatchAccessFailureReason.OperationUnavailable);
         }
 
         private static FaultException<RadioCommunicationFault> CreateRadioFault(ContractRadioFailure reason)

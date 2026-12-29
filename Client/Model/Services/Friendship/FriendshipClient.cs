@@ -67,19 +67,19 @@ namespace Model.Services
             return new List<Friend>(friends ?? Array.Empty<Friend>());
         }
 
-        public Task<OperationResult> RemoveFriendAsync(int userId, int friendUserId)
+        public Task<FriendshipOperationResult> RemoveFriendAsync(int userId, int friendUserId)
         {
             return ExecuteRequestAsync(() => _client.RemoveFriendAsync(userId, friendUserId),
                 RemoveFriendOperationName);
         }
 
-        public Task<OperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId)
+        public Task<FriendshipOperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId)
         {
             return ExecuteRequestAsync(() => _client.BlockPlayerAsync(blockerUserId, targetUserId),
                 BlockPlayerOperationName);
         }
 
-        public Task<OperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId)
+        public Task<FriendshipOperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId)
         {
             return ExecuteRequestAsync(() => _client.UnblockPlayerAsync(blockerUserId, targetUserId),
                 UnblockPlayerOperationName);

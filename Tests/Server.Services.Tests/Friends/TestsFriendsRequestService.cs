@@ -9,6 +9,7 @@ using Services.DataContracts;
 using Services.DataContracts.Friendship;
 using Services.Security;
 using Services.Services;
+using ContractData = Services.DataContracts;
 
 namespace Server.Services.Tests.Friends
 {
@@ -18,8 +19,6 @@ namespace Server.Services.Tests.Friends
         private const int CallerUserId = 41;
         private const int OtherUserId = 42;
         private const int InvalidUserId = -1;
-        private const int SessionRequiredErrorCode = 1025;
-        private const int ValidationFailedErrorCode = 101;
         private const int OversizedUsernameLength = 51;
         private const char UsernameCharacter = 'a';
 
@@ -39,18 +38,20 @@ namespace Server.Services.Tests.Friends
         [Test]
         public async Task SendFriendRequestAsync_SessionOfAnotherAccount_ReturnsSessionRequiredAsync()
         {
-            OperationResult result = await _service.SendFriendRequestAsync(OtherUserId, "pilot");
+            FriendshipOperationResult result = await _service.SendFriendRequestAsync(OtherUserId, "pilot");
 
-            Assert.That(result.ErrorCode, Is.EqualTo(SessionRequiredErrorCode));
+            Assert.That(result.FailureReason,
+                Is.EqualTo(ContractData.FriendshipFailureReason.AccountSessionRequired));
         }
 
         [Test]
         public async Task SendFriendRequestAsync_OversizedUsername_ReturnsValidationFailureAsync()
         {
-            OperationResult result = await _service.SendFriendRequestAsync(CallerUserId,
+            FriendshipOperationResult result = await _service.SendFriendRequestAsync(CallerUserId,
                 new string(UsernameCharacter, OversizedUsernameLength));
 
-            Assert.That(result.ErrorCode, Is.EqualTo(ValidationFailedErrorCode));
+            Assert.That(result.FailureReason,
+                Is.EqualTo(ContractData.FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]
@@ -64,9 +65,10 @@ namespace Server.Services.Tests.Friends
         [Test]
         public async Task CancelFriendRequestAsync_InvalidReceiver_ReturnsValidationFailureAsync()
         {
-            OperationResult result = await _service.CancelFriendRequestAsync(CallerUserId, InvalidUserId);
+            FriendshipOperationResult result = await _service.CancelFriendRequestAsync(CallerUserId, InvalidUserId);
 
-            Assert.That(result.ErrorCode, Is.EqualTo(ValidationFailedErrorCode));
+            Assert.That(result.FailureReason,
+                Is.EqualTo(ContractData.FriendshipFailureReason.ValidationFailed));
         }
 
         [Test]

@@ -95,6 +95,8 @@
     <Compile Include="Services\Account\IAccountManagementService.cs" />
     <Compile Include="Services\Account\IAccountManagementServiceChannel.cs" />
     <Compile Include="Services\Account\LoginCompletedEventArgs.cs" />
+    <Compile Include="Services\Account\AccountOperationFailureReason.cs" />
+    <Compile Include="Services\Account\AccountOperationFailureReasonContract.cs" />
     <Compile Include="Services\Account\OperationResultContract.cs" />
     <Compile Include="Services\Account\UserRegisterContract.cs" />
     <Compile Include="Services\Account\AccountManagementClient.cs" />
@@ -309,7 +311,9 @@
     <None Include="Connected Services\AccountCredentialService\service2.xsd" />
     <Compile Include="Services\Account\AccountCredentialClient.cs" />
     <Compile Include="Services\Account\AccountCredentialClientFailure.cs" />
+    <Compile Include="Services\Account\AccountCredentialClientStatus.cs" />
     <Compile Include="Services\Account\AccountCredentialOperation.cs" />
+    <Compile Include="Services\Account\AccountCredentialResult.cs" />
     <Compile Include="Services\Account\IAccountCredentialClient.cs" />
   </ItemGroup>
 </Project>

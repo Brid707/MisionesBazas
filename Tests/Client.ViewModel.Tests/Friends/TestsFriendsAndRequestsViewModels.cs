@@ -28,8 +28,6 @@ namespace Client.ViewModel.Tests.Friends
         private const int CurrentUserId = 101;
         private const int TargetUserId = 102;
         private const int SecondFriendUserId = 103;
-        private const int LobbyFullErrorCode = 104;
-        private const int GenericErrorCode = 500;
         private const int FourPlayerLimit = 4;
         private const int FiveMissions = 5;
         private const int ZeroCount = 0;
@@ -114,7 +112,7 @@ namespace Client.ViewModel.Tests.Friends
         public void SendCommand_ServerReturnsNull_ShowsConnectionFailedError()
         {
             _requestClient.SendFriendRequestAsync(CurrentUserId, TargetUsername)
-                .Returns(Task.FromResult<RequestContract.OperationResult>(null));
+                .Returns(Task.FromResult<RequestContract.FriendshipOperationResult>(null));
             int shownErrorCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
                 .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
@@ -131,7 +129,7 @@ namespace Client.ViewModel.Tests.Friends
         public void SendCommand_SuccessfulSend_ClearsUsernameAndReloadsSentRequests()
         {
             _requestClient.SendFriendRequestAsync(CurrentUserId, TargetUsername).Returns(
-                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+                Task.FromResult(new RequestContract.FriendshipOperationResult { IsSuccess = true }));
             int loadCount = ZeroCount;
             _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
                 Task.FromResult<IList<RequestContract.FriendRequest>>(new List<RequestContract.FriendRequest>()));
@@ -155,7 +153,7 @@ namespace Client.ViewModel.Tests.Friends
                     CreateRequestContract(CurrentUserId, TargetUserId)
                 }));
             _requestClient.CancelFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
-                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+                Task.FromResult(new RequestContract.FriendshipOperationResult { IsSuccess = true }));
             SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
                 _friendshipSession);
             FriendRequestItemViewModel item = viewModel.SentRequests[ZeroCount];
@@ -250,7 +248,7 @@ namespace Client.ViewModel.Tests.Friends
                     CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             _requestClient.AcceptFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
-                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+                Task.FromResult(new RequestContract.FriendshipOperationResult { IsSuccess = true }));
             bool hasNotifiedFriendsChanged = false;
             _friendshipSession.When(session => session.NotifyFriendsListChanged())
                 .Do(_ => hasNotifiedFriendsChanged = true);
@@ -274,7 +272,7 @@ namespace Client.ViewModel.Tests.Friends
                     CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             _requestClient.RejectFriendRequestAsync(CurrentUserId, TargetUserId).Returns(
-                Task.FromResult(new RequestContract.OperationResult { IsSuccess = true }));
+                Task.FromResult(new RequestContract.FriendshipOperationResult { IsSuccess = true }));
             bool hasNotifiedFriendsChanged = false;
             _friendshipSession.When(session => session.NotifyFriendsListChanged())
                 .Do(_ => hasNotifiedFriendsChanged = true);
@@ -297,7 +295,7 @@ namespace Client.ViewModel.Tests.Friends
                     CreateRequestContract(TargetUserId, CurrentUserId)
                 }));
             _requestClient.AcceptFriendRequestAsync(CurrentUserId, TargetUserId)
-                .Returns(Task.FromResult<RequestContract.OperationResult>(null));
+                .Returns(Task.FromResult<RequestContract.FriendshipOperationResult>(null));
             int shownErrorCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
                 .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
@@ -388,7 +386,7 @@ namespace Client.ViewModel.Tests.Friends
         {
             ConfigureTwoFriendsList();
             _friendshipClient.RemoveFriendAsync(CurrentUserId, TargetUserId).Returns(
-                Task.FromResult(new FriendContract.OperationResult { IsSuccess = true }));
+                Task.FromResult(new FriendContract.FriendshipOperationResult { IsSuccess = true }));
             FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
             FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
 
@@ -402,10 +400,10 @@ namespace Client.ViewModel.Tests.Friends
         {
             ConfigureTwoFriendsList();
             _friendshipClient.RemoveFriendAsync(CurrentUserId, TargetUserId).Returns(Task.FromResult(
-                new FriendContract.OperationResult
+                new FriendContract.FriendshipOperationResult
                 {
                     IsSuccess = false,
-                    ErrorCode = GenericErrorCode
+                    FailureReason = FriendContract.FriendshipFailureReason.PersistenceFailure
                 }));
             int shownWarningCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
@@ -493,7 +491,11 @@ namespace Client.ViewModel.Tests.Friends
         public void AcceptGameInvitationCommand_LobbyFullRejection_ShowsLobbyFullWarningAndRemovesInvitation()
         {
             _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
-                new Model.GameServices.LobbyResult { IsSuccess = false, ErrorCode = LobbyFullErrorCode }));
+                new Model.GameServices.LobbyResult
+                {
+                    IsSuccess = false,
+                    FailureReason = Model.GameServices.LobbyFailureReason.LobbyFull
+                }));
             int shownWarningCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
                 .Do(callInfo => shownWarningCode = callInfo.Arg<int>());

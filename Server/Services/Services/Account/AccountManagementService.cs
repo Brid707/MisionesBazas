@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
@@ -15,23 +14,7 @@ namespace Services.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountManagementService : IAccountManagementService
     {
-        private const int ErrorCodeValidationFailed = 101;
-        private const int ErrorCodeInternalFault = 201;
-        private const int ErrorCodeAccountCredentialClientRequired = 1024;
-
-        private const string MessageNullPayload = "User registration payload cannot be null.";
-        private const string MessageUnexpectedFault = "An unexpected server fault occurred while processing" +
-            " registration.";
-        private const string MessageAccountCredentialClientRequired = "AccountCredentialClientRequired";
-
-        private const string RegisterUserNullPayloadTemplate =
-            "User registration request rejected: payload is null.";
-        private const string UnexpectedRegistrationFaultTemplate =
-            "Unexpected server fault during registration for username {Username} (Email: [redacted]).";
-
         private readonly IAccountDeletionUseCase _accountDeletionUseCase;
-        private readonly IAccountManagementUseCase _accountManagementUseCase;
-        private readonly ILoggerService _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="AccountManagementService"/> class with the account use case.
@@ -42,18 +25,15 @@ namespace Services.Services
             IAccountDeletionUseCase accountDeletionUseCase = null)
         {
             _accountDeletionUseCase = accountDeletionUseCase;
-            _accountManagementUseCase = accountManagementUseCase;
-            _logger = logger;
         }
 
         /// <inheritdoc />
-        public OperationResult RegisterUser(UserRegistration user)
+        public AccountOperationResult RegisterUser(UserRegistration user)
         {
-            return new OperationResult
+            return new AccountOperationResult
             {
                 IsSuccess = false,
-                ErrorCode = ErrorCodeAccountCredentialClientRequired,
-                Message = MessageAccountCredentialClientRequired
+                FailureReason = DataContracts.AccountOperationFailureReason.AccountCredentialClientRequired
             };
         }
 
@@ -103,17 +83,6 @@ namespace Services.Services
             }
 
             return mappedStatus;
-        }
-
-        private OperationResult HandleRegistrationFault(Exception ex, UserRegistration user)
-        {
-            _logger.Error(ex, UnexpectedRegistrationFaultTemplate);
-            return new OperationResult
-            {
-                IsSuccess = false,
-                ErrorCode = ErrorCodeInternalFault,
-                Message = MessageUnexpectedFault
-            };
         }
     }
 }
