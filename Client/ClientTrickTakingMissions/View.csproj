@@ -453,6 +453,14 @@
     <Page Include="Themes\AccountCredentialStyles.xaml" />
     <Page Include="Views\Authentication\EmailVerificationWindow.xaml" />
     <Compile Include="Views\Authentication\EmailVerificationWindow.xaml.cs" />
+    <Compile Include="Views\Common\GameNoticeKind.cs" />
+    <Page Include="Views\Common\GameNoticeDialogWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Common\GameNoticeDialogWindow.xaml.cs">
+      <DependentUpon>GameNoticeDialogWindow.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\Authentication\PasswordResetWindow.xaml" />
     <Compile Include="Views\Authentication\PasswordResetWindow.xaml.cs" />
   </ItemGroup>
