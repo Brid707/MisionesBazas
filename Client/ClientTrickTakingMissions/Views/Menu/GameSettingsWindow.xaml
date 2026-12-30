@@ -3,109 +3,519 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:View.Views"
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="{x:Static language:Resources.GameSettings_Window_Title}" Height="520" Width="420"
-        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource BrushBurgundySurface}">
-    <Grid>
-        <Border x:Name="MainBorder" BorderThickness="3"
-                BorderBrush="{StaticResource BrushTextDark}"
-                Padding="12" Background="{StaticResource BrushTransparent}">
+        Title="{x:Static language:Resources.GameSettings_Window_Title}"
+        Width="500"
+        MinWidth="460"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        AllowsTransparency="True"
+        Background="{StaticResource BrushTransparent}"
+        WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
+
+    <Window.Resources>
+        <Geometry x:Key="LockIconGeometry">
+            M 5 11 L 19 11 C 20 11 21 12 21 13 L 21 20 C 21 21 20 22 19 22 L 5 22 C 4 22 3 21 3 20 L 3 13 C 3 12 4 11 5 11 Z M 7 11 L 7 7 C 7 4 9 2 12 2 C 15 2 17 4 17 7 L 17 11
+        </Geometry>
+
+        <Geometry x:Key="GlobeIconGeometry">
+            M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 1 0 12 2 Z M 2 12 L 22 12 M 12 2 C 15 6 16 9 16 12 C 16 15 15 18 12 22 C 9 18 8 15 8 12 C 8 9 9 6 12 2
+        </Geometry>
+
+        <Style x:Key="SettingsSectionLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.SmallFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource BrushSubmitButtonBackground}" />
+            <Setter Property="Margin" Value="2,0,0,8" />
+        </Style>
+
+        <!-- Segmented cards for AvailablePlayerCounts (3 / 4) -->
+        <Style x:Key="PlayerCountCardItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="CardBorder"
+                                CornerRadius="8"
+                                BorderThickness="1.5"
+                                BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                Background="{StaticResource BrushScoreRowSurface}"
+                                Padding="14,10">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Border x:Name="NumberBadge"
+                                        Width="30"
+                                        Height="30"
+                                        CornerRadius="15"
+                                        Background="{StaticResource BrushScorePillSurface}"
+                                        BorderBrush="{StaticResource BrushGoldDivider}"
+                                        BorderThickness="1">
+                                    <TextBlock x:Name="NumberText"
+                                               Text="{Binding Mode=OneWay}"
+                                               FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                               FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                               Foreground="{StaticResource BrushLightBodyText}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+                                <Setter TargetName="NumberBadge" Property="Background" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="NumberBadge" Property="BorderBrush" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="NumberText" Property="Foreground" Value="{StaticResource BrushTextDark}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Styled dark-burgundy ComboBox for missions -->
+        <ControlTemplate x:Key="RoyalComboBoxToggleButtonTemplate" TargetType="ToggleButton">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="38" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="ComboBorder"
+                        Grid.ColumnSpan="2"
+                        CornerRadius="8"
+                        Background="{StaticResource BrushBurgundyDark}"
+                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                        BorderThickness="1.5" />
+                <Path Grid.Column="1"
+                      Width="12"
+                      Height="8"
+                      Stretch="Uniform"
+                      Data="M 1 1 L 6 6 L 11 1"
+                      Stroke="{StaticResource BrushGoldAccent}"
+                      StrokeThickness="2.2"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{StaticResource BrushGoldAccent}" />
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{StaticResource BrushGoldAccent}" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
 
-                <Grid Grid.Row="0" Margin="0,6,0,6">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="48" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="48" />
-                    </Grid.ColumnDefinitions>
+        <Style x:Key="RoyalComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Foreground" Value="{StaticResource BrushLightBodyText}" />
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.CaptionFontSize}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder"
+                                CornerRadius="4"
+                                Background="{StaticResource BrushTransparent}"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="2,1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+                                <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource BrushLobbySlotSurface}" />
+                                <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                    <TextBlock Grid.Column="1" Text="{x:Static language:Resources.GameSettings_Window_Title}"
-                               FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                               FontSize="{x:Static styles:FontTypography.MediumTitleFontSize}"
-                               Foreground="{StaticResource BrushGoldAccent}"
-                               HorizontalAlignment="Center" TextAlignment="Center" VerticalAlignment="Center" />
+        <Style x:Key="RoyalComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushTextLight}" />
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.FormLabelFontSize}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource RoyalComboBoxItemStyle}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Template="{StaticResource RoyalComboBoxToggleButtonTemplate}"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Margin="14,0,40,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
+                            <Popup Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="220"
+                                        Margin="0,4,0,0"
+                                        CornerRadius="8"
+                                        Background="{StaticResource BrushBurgundyDark}"
+                                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                                        BorderThickness="1.5"
+                                        Padding="4">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="3" Opacity="0.55" />
+                                    </Border.Effect>
+                                    <ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto">
+                                        <ScrollViewer.Resources>
+                                            <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                                        </ScrollViewer.Resources>
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                    <Button x:Name="CloseButton"
-                            Grid.Column="2"
-                            Style="{StaticResource CloseIconButtonStyle}"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Top"
-                            Command="{Binding CloseCommand, Mode=OneWay}" />
-                </Grid>
+        <!-- Selectable cards for Privacy RadioButtons -->
+        <Style x:Key="PrivacyCardRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushTextLight}" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="CardBorder"
+                                CornerRadius="8"
+                                BorderThickness="1.5"
+                                BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                Background="{StaticResource BrushScoreRowSurface}"
+                                Padding="12,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Top"
-                      Width="360" Margin="0,12,0,0">
-                    <StackPanel HorizontalAlignment="Left" Width="360">
+                                <Border x:Name="IconCircle"
+                                        Grid.Column="0"
+                                        Width="34"
+                                        Height="34"
+                                        CornerRadius="17"
+                                        Background="{StaticResource BrushScorePillSurface}"
+                                        BorderBrush="{StaticResource BrushGoldDivider}"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Center">
+                                    <Path x:Name="IconPath"
+                                          Width="16"
+                                          Height="16"
+                                          Stretch="Uniform"
+                                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Border>
+
+                                <ContentPresenter Grid.Column="1"
+                                                  Margin="12,0,10,0"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left" />
+
+                                <Grid Grid.Column="2" Width="18" Height="18" VerticalAlignment="Center">
+                                    <Ellipse x:Name="OuterDot"
+                                             Stroke="{StaticResource BrushGoldDivider}"
+                                             StrokeThickness="2" />
+                                    <Ellipse x:Name="InnerDot"
+                                             Width="8"
+                                             Height="8"
+                                             Fill="{StaticResource BrushGoldAccent}"
+                                             Visibility="Collapsed" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+                                <Setter TargetName="IconCircle" Property="Background" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="IconCircle" Property="BorderBrush" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="IconPath" Property="Stroke" Value="{StaticResource BrushTextDark}" />
+                                <Setter TargetName="OuterDot" Property="Stroke" Value="{StaticResource BrushGoldAccent}" />
+                                <Setter TargetName="InnerDot" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsConfirmButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="210" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Padding" Value="26,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="{StaticResource BrushSuccessButtonBackground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushInviteButtonBackground}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Foreground" Value="{StaticResource BrushTextLight}" />
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.ActionButtonFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ConfirmSurface"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ConfirmSurface" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ConfirmSurface" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ConfirmSurface" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border x:Name="MainBorder"
+                Margin="12"
+                CornerRadius="10"
+                BorderThickness="4"
+                BorderBrush="{StaticResource BrushTextDark}"
+                Background="{StaticResource DialogSurfaceBrush}">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="0" Opacity="0.65" />
+            </Border.Effect>
+
+            <Grid>
+                <!-- Inner antique-gold frame & corner filigree -->
+                <Border Margin="10"
+                        CornerRadius="4"
+                        BorderThickness="1.5"
+                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                        IsHitTestVisible="False">
+                    <Grid Margin="3">
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Right" VerticalAlignment="Top"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="1" />
+                            </Path.RenderTransform>
+                        </Path>
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="-1" />
+                            </Path.RenderTransform>
+                        </Path>
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="-1" />
+                            </Path.RenderTransform>
+                        </Path>
+                    </Grid>
+                </Border>
+
+                <!-- Dialog Content -->
+                <Grid Margin="28,24,28,26">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <Grid Grid.Row="0" Margin="0,2,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="44" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Static language:Resources.GameSettings_Window_Title}"
+                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
+                                   Foreground="{StaticResource BrushGoldAccent}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2" Opacity="0.65" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+
+                        <Button x:Name="CloseButton"
+                                Grid.Column="2"
+                                Style="{StaticResource CloseIconButtonStyle}"
+                                Width="40"
+                                Height="40"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                IsCancel="True"
+                                Command="{Binding CloseCommand, Mode=OneWay}" />
+                    </Grid>
+
+                    <!-- Ornamental gold divider -->
+                    <Grid Grid.Row="1" Margin="8,6,8,16" IsHitTestVisible="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Grid.Column="0" Height="1.5" VerticalAlignment="Center"
+                                   Fill="{StaticResource GoldDividerLeftBrush}" />
+                        <Rectangle Grid.Column="1" Width="10" Height="10" Margin="10,0"
+                                   Fill="{StaticResource BrushGoldAccent}"
+                                   Stroke="{StaticResource BrushSubmitButtonBackground}"
+                                   StrokeThickness="1.2"
+                                   RenderTransformOrigin="0.5,0.5">
+                            <Rectangle.RenderTransform>
+                                <RotateTransform Angle="45" />
+                            </Rectangle.RenderTransform>
+                        </Rectangle>
+                        <Rectangle Grid.Column="2" Height="1.5" VerticalAlignment="Center"
+                                   Fill="{StaticResource GoldDividerRightBrush}" />
+                    </Grid>
+
+                    <!-- Form body -->
+                    <StackPanel Grid.Row="2">
+                        <!-- Player count segmented cards -->
                         <TextBlock Text="{x:Static language:Resources.GameSettings_Label_NumberPlayers}"
-                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                   Foreground="{StaticResource BrushGoldAccent}"
-                                   Margin="0,0,0,6" />
-                        <ComboBox x:Name="PlayersComboBox" Width="160" Height="36"
-                                  FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                  FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                  Margin="0,0,0,12" HorizontalAlignment="Left"
-                                  ItemsSource="{Binding AvailablePlayerCounts, Mode=OneWay}"
-                                  SelectedItem="{Binding SelectedPlayerCount, Mode=TwoWay}" />
+                                   Style="{StaticResource SettingsSectionLabelStyle}" />
+                        <ListBox x:Name="PlayersSelectorListBox"
+                                 ItemsSource="{Binding AvailablePlayerCounts, Mode=OneWay}"
+                                 SelectedItem="{Binding SelectedPlayerCount, Mode=TwoWay}"
+                                 ItemContainerStyle="{StaticResource PlayerCountCardItemStyle}"
+                                 Background="{StaticResource BrushTransparent}"
+                                 BorderThickness="0"
+                                 Margin="0,0,-8,16"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
 
+                        <!-- Missions count dropdown -->
                         <TextBlock Text="{x:Static language:Resources.GameSettings_Label_Missions}"
-                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                   Foreground="{StaticResource BrushGoldAccent}"
-                                   Margin="0,6,0,6" />
-                        <ComboBox x:Name="MissionsComboBox" Width="160" Height="36"
-                                  FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                  FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                  Margin="0,0,0,12" HorizontalAlignment="Left"
+                                   Style="{StaticResource SettingsSectionLabelStyle}" />
+                        <ComboBox x:Name="MissionsComboBox"
+                                  Style="{StaticResource RoyalComboBoxStyle}"
+                                  Margin="0,0,0,18"
                                   ItemsSource="{Binding AvailableMissionCounts, Mode=OneWay}"
                                   SelectedItem="{Binding SelectedMissionCount, Mode=TwoWay}" />
 
+                        <!-- Privacy cards -->
                         <TextBlock Text="{x:Static language:Resources.GameSettings_Label_Privacy}"
-                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                   Foreground="{StaticResource BrushGoldAccent}"
-                                   Margin="0,6,0,6" />
-                        <StackPanel Orientation="Vertical" Margin="8,6,0,6">
-                            <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
-                                <RadioButton x:Name="PrivateRadioButton" GroupName="Privacy"
-                                             Width="18" Height="18" VerticalAlignment="Center"
-                                             IsChecked="{Binding IsPrivate, Mode=TwoWay}" />
-                                <TextBlock Text="{x:Static language:Resources.GameSettings_RadioButton_Private}"
-                                           Foreground="{StaticResource BrushOptionLabelText}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                           VerticalAlignment="Center" Margin="8,0,0,0" />
-                            </StackPanel>
+                                   Style="{StaticResource SettingsSectionLabelStyle}" />
+                        <RadioButton x:Name="PrivateRadioButton"
+                                     GroupName="Privacy"
+                                     Style="{StaticResource PrivacyCardRadioButtonStyle}"
+                                     IsChecked="{Binding IsPrivate, Mode=TwoWay}"
+                                     Tag="{StaticResource LockIconGeometry}">
+                            <TextBlock Text="{x:Static language:Resources.GameSettings_RadioButton_Private}"
+                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap" />
+                        </RadioButton>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
-                                <RadioButton x:Name="PublicRadioButton" GroupName="Privacy"
-                                             Width="18" Height="18" VerticalAlignment="Center"
-                                             IsChecked="{Binding IsPublic, Mode=TwoWay}" />
-                                <TextBlock Text="{x:Static language:Resources.GameSettings_RadioButton_Public}"
-                                           Foreground="{StaticResource BrushOptionLabelText}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                           VerticalAlignment="Center" Margin="8,0,0,0" />
-                            </StackPanel>
-                        </StackPanel>
+                        <RadioButton x:Name="PublicRadioButton"
+                                     GroupName="Privacy"
+                                     Style="{StaticResource PrivacyCardRadioButtonStyle}"
+                                     IsChecked="{Binding IsPublic, Mode=TwoWay}"
+                                     Tag="{StaticResource GlobeIconGeometry}">
+                            <TextBlock Text="{x:Static language:Resources.GameSettings_RadioButton_Public}"
+                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap" />
+                        </RadioButton>
 
+                        <!-- Confirm button -->
                         <Button x:Name="ConfirmButton"
+                                Style="{StaticResource SettingsConfirmButtonStyle}"
                                 Content="{x:Static language:Resources.Common_Button_Confirm}"
-                                Width="200" Height="48"
-                                Background="{StaticResource BrushSuccess}"
-                                Foreground="{StaticResource BrushTextDark}"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                                FontWeight="SemiBold" BorderThickness="0" Margin="0,18,0,0"
-                                HorizontalAlignment="Center" Command="{Binding ConfirmCommand, Mode=OneWay}" />
+                                HorizontalAlignment="Center"
+                                Margin="0,14,0,2"
+                                IsDefault="True"
+                                Command="{Binding ConfirmCommand, Mode=OneWay}" />
                     </StackPanel>
                 </Grid>
             </Grid>

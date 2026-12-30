@@ -14,4 +14,59 @@
         M 2,14 C 6,18 5,22 2,25
         M 10,10 A 2,2 0 1 1 10.01,10
     </Geometry>
+
+    <Geometry x:Key="CrownGeometry">
+        M 3,20 L 6,6 L 13,13 L 18,3 L 23,13 L 30,6 L 33,20 Z
+    </Geometry>
+
+    <LinearGradientBrush x:Key="GoldDividerLeftBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="{StaticResource ColorTransparent}" Offset="0.0" />
+        <GradientStop Color="{StaticResource ColorSubmitButtonBackground}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GoldDividerRightBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="{StaticResource ColorSubmitButtonBackground}" Offset="0.0" />
+        <GradientStop Color="{StaticResource ColorTransparent}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <Style x:Key="RoyalScrollThumbStyle" TargetType="Thumb">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="ThumbBorder"
+                            CornerRadius="4"
+                            Background="{StaticResource BrushSubmitButtonBackground}"
+                            BorderBrush="{StaticResource BrushBurgundyDark}"
+                            BorderThickness="1.5" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThumbBorder" Property="Background" Value="{StaticResource BrushGoldAccent}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RoyalScrollBarStyle" TargetType="ScrollBar">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="MinWidth" Value="9" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+        <Setter Property="Background" Value="{StaticResource BrushBurgundyDark}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Border CornerRadius="4" Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource RoyalScrollThumbStyle}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

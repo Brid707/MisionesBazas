@@ -97,6 +97,15 @@
     <SolidColorBrush x:Key="BrushScoreRowHoverSurface" Color="{StaticResource ColorScoreRowHoverSurface}" />
     <Color x:Key="ColorScorePillSurface">#3E0002</Color>
     <SolidColorBrush x:Key="BrushScorePillSurface" Color="{StaticResource ColorScorePillSurface}" />
+    <Color x:Key="ColorLobbySlotSurface">#99540003</Color>
+    <SolidColorBrush x:Key="BrushLobbySlotSurface" Color="{StaticResource ColorLobbySlotSurface}" />
+    <Color x:Key="ColorLobbyBackdropOuter">#3B0002</Color>
+    <Color x:Key="ColorSuccessPillBackground">#401A8A2B</Color>
+    <SolidColorBrush x:Key="BrushSuccessPillBackground" Color="{StaticResource ColorSuccessPillBackground}" />
+    <Color x:Key="ColorChatPlaceholderText">#88ECECEC</Color>
+    <SolidColorBrush x:Key="BrushChatPlaceholderText" Color="{StaticResource ColorChatPlaceholderText}" />
+    <Color x:Key="ColorDangerNoticeBackground">#59D22020</Color>
+    <SolidColorBrush x:Key="BrushDangerNoticeBackground" Color="{StaticResource ColorDangerNoticeBackground}" />
     <Color x:Key="ColorTransparent">#00FFFFFF</Color>
     <SolidColorBrush x:Key="BrushTransparent" Color="{StaticResource ColorTransparent}" />
 </ResourceDictionary>
