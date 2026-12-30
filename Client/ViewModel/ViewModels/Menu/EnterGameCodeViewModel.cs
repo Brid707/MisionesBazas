@@ -68,25 +68,6 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private static int ResolveLobbyEntryRejection(LobbyFailureReason failureReason)
-        {
-            int rejectionMessageCode;
-            switch (failureReason)
-            {
-                case LobbyFailureReason.LobbyFull:
-                    rejectionMessageCode = MessageCode.EnterGameCodeLobbyAlreadyFull;
-                    break;
-                case LobbyFailureReason.KickedParticipantReentryDenied:
-                    rejectionMessageCode = MessageCode.LobbyKickedParticipantReentryDenied;
-                    break;
-                default:
-                    rejectionMessageCode = MessageCode.EnterGameCodeInvalidCode;
-                    break;
-            }
-
-            return rejectionMessageCode;
-        }
-
         private async Task TryJoinLobbyAsync()
         {
             int userId = _userSession.EnsureActiveUserId();
@@ -102,7 +83,7 @@ namespace ViewModel.ViewModels
             else if (!result.IsSuccess || result.Lobby == null)
             {
                 _logger.Warning(LogJoinLobbyRejected, normalizedCode, result.FailureReason);
-                int messageToDisplay = ResolveLobbyEntryRejection(result.FailureReason);
+                int messageToDisplay = LobbyFailureMessageMapper.ResolveEntryRejectionCode(result.FailureReason);
 
                 _dialogService.ShowWarning(messageToDisplay);
             }

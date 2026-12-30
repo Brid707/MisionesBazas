@@ -443,7 +443,7 @@ namespace ViewModel.ViewModels
 
         private void OnServerLobbyDisbanded(object sender, LobbyDisbandedEventArgs e)
         {
-            DispatchToUiThread(_uiContext, () => CloseMatchAndReturnToGameMenu(null));
+            DispatchToUiThread(_uiContext, () => CloseMatchAndReturnToGameMenu(MessageCode.LobbyDisbanded));
         }
 
         private void OnServerLobbyStateChanged(object sender, LobbyStateChangedEventArgs e)
@@ -518,6 +518,7 @@ namespace ViewModel.ViewModels
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LogOpenHowToPlayDialogError);
+                _dialogService.ShowError(MessageCode.UnexpectedError);
             }
         }
     }

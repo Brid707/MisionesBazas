@@ -121,6 +121,7 @@ namespace Client.ViewModel.Tests.Menu
         }
 
         [TestCase(LobbyFailureReason.LobbyFull, MessageCode.EnterGameCodeLobbyAlreadyFull)]
+        [TestCase(LobbyFailureReason.LobbyInProgress, MessageCode.LobbyMatchInProgress)]
         [TestCase(LobbyFailureReason.KickedParticipantReentryDenied, MessageCode.LobbyKickedParticipantReentryDenied)]
         [TestCase(LobbyFailureReason.LobbyNotFound, MessageCode.EnterGameCodeInvalidCode)]
         public void JoinCommand_RejectedWithFailureReason_ShowsExpectedWarning(LobbyFailureReason failureReason,
@@ -360,6 +361,22 @@ namespace Client.ViewModel.Tests.Menu
             Assert.That(viewModel.Rankings.Count == SingleEntryCount &&
                 viewModel.Rankings[ZeroCount].Username == SampleUsername &&
                 viewModel.Rankings[ZeroCount].TotalXP == SampleTotalXp, Is.True);
+        }
+
+        [Test]
+        public void LoadLeaderboardCommand_FailedResult_ShowsLeaderboardLoadError()
+        {
+            IPlayerProfileClient profileClient = Substitute.For<IPlayerProfileClient>();
+            profileClient.GetExperienceLeaderboardAsync(DefaultLeaderboardLimit).Returns(Task.FromResult(
+                new PlayerProfileClientResult { FailureReason = PlayerProfileFailureReason.ProfileUnavailable }));
+            int shownErrorCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
+                .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
+            ScoreBoardViewModel viewModel = new ScoreBoardViewModel(profileClient, null, _dialogService);
+
+            viewModel.LoadLeaderboardCommand.Execute(null);
+
+            Assert.That(shownErrorCode, Is.EqualTo(MessageCode.LeaderboardLoadFailed));
         }
 
         [Test]

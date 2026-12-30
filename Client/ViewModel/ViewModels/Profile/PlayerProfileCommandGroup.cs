@@ -169,6 +169,7 @@ namespace ViewModel.ViewModels
             else
             {
                 FeedbackResourceKey = PlayerProfileViewModel.ResolveFailureFeedback(result);
+                ProfileFailureMessageMapper.ShowProfileFailure(_dialogService, result);
             }
         }
 

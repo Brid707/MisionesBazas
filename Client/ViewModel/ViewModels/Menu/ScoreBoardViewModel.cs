@@ -5,6 +5,8 @@ using System.Windows.Input;
 using Model.PlayerProfileService;
 using Model.Services;
 using ViewModel.Base;
+using ViewModel.Constants;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -17,6 +19,7 @@ namespace ViewModel.ViewModels
 
         private readonly IPlayerProfileClient _playerProfileClient;
         private readonly IProfileImageCache _profileImageCache;
+        private readonly IDialogService _dialogService;
         private bool _isBusy;
         private bool _isDisposed;
 
@@ -24,7 +27,7 @@ namespace ViewModel.ViewModels
         /// Initializes a new instance of the <see cref="ScoreBoardViewModel"/> class.
         /// </summary>
         public ScoreBoardViewModel()
-            : this(null, null)
+            : this(null, null, null)
         {
         }
 
@@ -33,11 +36,13 @@ namespace ViewModel.ViewModels
         /// </summary>
         /// <param name="playerProfileClient">Client used to query experience rankings from the server.</param>
         /// <param name="profileImageCache">Shared cache used to observe ranked player photos.</param>
+        /// <param name="dialogService">Optional dialog service used to announce leaderboard load failures.</param>
         public ScoreBoardViewModel(IPlayerProfileClient playerProfileClient,
-            IProfileImageCache profileImageCache = null)
+            IProfileImageCache profileImageCache = null, IDialogService dialogService = null)
         {
             _playerProfileClient = playerProfileClient;
             _profileImageCache = profileImageCache;
+            _dialogService = dialogService;
             Rankings = new ObservableCollection<UserRankingItem>();
             LoadLeaderboardCommand = new AsyncRelayCommand(LoadLeaderboardAsync, CanLoadLeaderboard);
             CloseCommand = new RelayCommand(ExecuteClose);
@@ -101,22 +106,54 @@ namespace ViewModel.ViewModels
 
         private void ApplyLeaderboardResult(PlayerProfileClientResult result)
         {
-            if (!_isDisposed && result != null && result.IsSuccessful && result.LeaderboardEntries != null)
+            if (!_isDisposed)
             {
-                ReleaseRankingImages();
-                Rankings.Clear();
-                foreach (PlayerLeaderboardEntry entry in result.LeaderboardEntries)
+                if (result != null && result.IsSuccessful && result.LeaderboardEntries != null)
                 {
-                    Rankings.Add(new UserRankingItem
+                    ReleaseRankingImages();
+                    Rankings.Clear();
+                    foreach (PlayerLeaderboardEntry entry in result.LeaderboardEntries)
                     {
-                        ProfileImage = CreateRankingImage(entry.ProfileOwnerUserId),
-                        Position = entry.Position,
-                        Username = entry.Username,
-                        TotalXP = entry.TotalXP,
-                        Level = entry.Level
-                    });
+                        Rankings.Add(new UserRankingItem
+                        {
+                            ProfileImage = CreateRankingImage(entry.ProfileOwnerUserId),
+                            Position = entry.Position,
+                            Username = entry.Username,
+                            TotalXP = entry.TotalXP,
+                            Level = entry.Level
+                        });
+                    }
+                }
+                else
+                {
+                    _dialogService?.ShowError(ResolveLeaderboardFailureCode(result));
                 }
             }
+        }
+
+        private static int ResolveLeaderboardFailureCode(PlayerProfileClientResult result)
+        {
+            int messageCode = MessageCode.LeaderboardLoadFailed;
+            if (result != null)
+            {
+                switch (result.TransportErrorKind)
+                {
+                    case PlayerProfileTransportErrorKind.ConnectionTimeout:
+                        messageCode = MessageCode.RequestTimeout;
+                        break;
+                    case PlayerProfileTransportErrorKind.ConnectionFailed:
+                        messageCode = MessageCode.ConnectionFailed;
+                        break;
+                    case PlayerProfileTransportErrorKind.ClientConfigurationInvalid:
+                        messageCode = MessageCode.ProfileClientConfigurationInvalid;
+                        break;
+                    default:
+                        messageCode = MessageCode.LeaderboardLoadFailed;
+                        break;
+                }
+            }
+
+            return messageCode;
         }
 
         private void ReleaseRankingImages()

@@ -218,7 +218,7 @@ namespace Client.ViewModel.Tests
         }
 
         [Test]
-        public async Task OpenByUsernameAsync_ConnectionFailure_DoesNotShowMissingUserDialogAsync()
+        public async Task OpenByUsernameAsync_ConnectionFailure_ShowsConnectionErrorInsteadOfMissingUserAsync()
         {
             SetLookupResult(new PlayerProfileClientResult
             {
@@ -228,7 +228,8 @@ namespace Client.ViewModel.Tests
 
             await _commands.OpenByUsernameAsync("ExistingPlayer");
 
-            Assert.That(_dialogs.ReceivedCalls(), Is.Empty);
+            Assert.That(_dialogs.ReceivedCalls().Single().GetArguments().Single(),
+                Is.EqualTo(MessageCode.ProfileConnectionFailed));
         }
 
         [Test]

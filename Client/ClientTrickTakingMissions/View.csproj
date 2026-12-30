@@ -69,7 +69,13 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Resource Include="Assets\Images\Icons\Icon_Button_Close.png" />
     <Resource Include="Assets\Images\Icons\Icon_Game_CardFan.png" />
+    <Resource Include="Assets\Images\Icons\Icon_Notice_Blocked.png" />
+    <Resource Include="Assets\Images\Icons\Icon_Notice_Confirm.png" />
+    <Resource Include="Assets\Images\Icons\Icon_Notice_Error.png" />
+    <Resource Include="Assets\Images\Icons\Icon_Notice_Info.png" />
+    <Resource Include="Assets\Images\Icons\Icon_Notice_Warning.png" />
     <Resource Include="Assets\Images\Backgrounds\Bg_Auth_CardStrip.png" />
     <ApplicationDefinition Include="App.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -78,6 +84,7 @@
     <Page Include="Views\Profile\AccountDeletionWindow.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
     <Compile Include="Properties\Langs\AccountDeletionResources.cs" />
     <Compile Include="Properties\Langs\CommonResources.cs" />
+    <Compile Include="Properties\Langs\DialogResources.cs" />
     <Compile Include="Properties\Langs\ClientStartupResources.cs" />
     <Compile Include="ClientEntryPoint.cs" />
     <Compile Include="Composition\ClientStartupCoordinator.cs" />
@@ -449,11 +456,15 @@
     <Compile Include="Controls\EmailChallengeView.xaml.cs" />
     <Compile Include="Properties\Langs\CredentialResources.cs" />
     <Compile Include="Services\WpfAccountCredentialDialogService.cs" />
+    <Compile Include="Services\GameNoticeContext.cs" />
+    <Compile Include="Services\GameNoticePresenter.cs" />
+    <Compile Include="Services\IGameNoticePresenter.cs" />
     <Compile Include="Services\ModalDialogPresenter.cs" />
     <Page Include="Themes\AccountCredentialStyles.xaml" />
     <Page Include="Views\Authentication\EmailVerificationWindow.xaml" />
     <Compile Include="Views\Authentication\EmailVerificationWindow.xaml.cs" />
     <Compile Include="Views\Common\GameNoticeKind.cs" />
+    <Compile Include="Views\Common\GameNoticeOptions.cs" />
     <Page Include="Views\Common\GameNoticeDialogWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>

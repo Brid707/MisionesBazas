@@ -32,6 +32,6 @@ namespace Model.Services
 
         Task<FriendshipOperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId);
 
-        Task SendGameInvitationAsync(GameInvitation gameInvitation);
+        Task<bool> IsGameInvitationSentAsync(GameInvitation gameInvitation);
     }
 }

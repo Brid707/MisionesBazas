@@ -8,6 +8,7 @@ namespace View.Views
         Information,
         Warning,
         Error,
-        Confirmation
+        Confirmation,
+        Blocked
     }
 }

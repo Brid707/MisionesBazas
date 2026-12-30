@@ -25,6 +25,7 @@ namespace View.Composition
 
         private readonly ILoggerFactory _loggerFactory;
         private readonly IProfileImageCache _profileImageCache;
+        private readonly IGameNoticePresenter _gameNoticePresenter;
         private readonly IDialogService _dialogService;
         private readonly WpfNavigationService _navigationService;
 
@@ -36,7 +37,9 @@ namespace View.Composition
             {
                 sharedImageCache.ObserveAccountAvailability(FriendshipSession.Current);
             }
-            _dialogService = new WpfDialogService(_loggerFactory.CreateLogger<WpfDialogService>());
+            _gameNoticePresenter = new GameNoticePresenter();
+            _dialogService = new WpfDialogService(_loggerFactory.CreateLogger<WpfDialogService>(),
+                _gameNoticePresenter);
             _navigationService = new WpfNavigationService(CreatePageFactories(), CreateDialogFactories(),
                 _loggerFactory.CreateLogger<WpfNavigationService>());
             Current = this;
@@ -98,6 +101,7 @@ namespace View.Composition
             IPlayerProfileClient profileClient = ClientLoggingRuntime.CreatePlayerProfileClient();
             PlayerProfileViewModel viewModel = new PlayerProfileViewModel(profileClient, _profileImageCache,
                 profileLookup);
+            viewModel.ConfigureDialogService(_dialogService);
             viewModel.ObserveAccountAvailability(FriendshipSession.Current,
                 _loggerFactory.CreateLogger<AccountAvailabilitySubscription>());
             return new PlayerProfileWindow(viewModel);
@@ -182,7 +186,8 @@ namespace View.Composition
             {
                 AccountCredentials = ClientLoggingRuntime.CreateAccountCredentialServices(),
                 ProfileImages = _profileImageCache,
-                PlayerProfileClient = ClientLoggingRuntime.CreatePlayerProfileClient()
+                PlayerProfileClient = ClientLoggingRuntime.CreatePlayerProfileClient(),
+                DialogService = _dialogService
             };
             ProfileViewModel viewModel = new ProfileViewModel(CreateNavigationLogging<ProfileViewModel>(),
                 new WpfProfileImagePicker(new LocalProfileImageReader()), dependencies);
@@ -210,7 +215,8 @@ namespace View.Composition
                 Client = new AccountManagementClient(_loggerFactory.CreateLogger<AccountManagementClient>()),
                 UserSession = UserSession.Current,
                 FriendshipSession = FriendshipSession.Current,
-                Navigation = _navigationService
+                Navigation = _navigationService,
+                DialogService = _dialogService
             });
             return new AccountDeletionWindow(viewModel);
         }
@@ -262,7 +268,7 @@ namespace View.Composition
         private Window CreateScoreBoardWindow()
         {
             ScoreBoardViewModel viewModel = new ScoreBoardViewModel(ClientLoggingRuntime.CreatePlayerProfileClient(),
-                _profileImageCache);
+                _profileImageCache, _dialogService);
             return new ScoreBoardWindow(viewModel);
         }
 
@@ -274,7 +280,8 @@ namespace View.Composition
 
         private IChatModerationPresenter CreateChatModerationPresenter()
         {
-            return new ChatModerationPresenter(_loggerFactory.CreateLogger<ChatModerationPresenter>());
+            return new ChatModerationPresenter(_loggerFactory.CreateLogger<ChatModerationPresenter>(),
+                _gameNoticePresenter);
         }
 
         private ViewModelUiContext CreateUiServices<TCaller>(bool canGuestsAccessLobby)

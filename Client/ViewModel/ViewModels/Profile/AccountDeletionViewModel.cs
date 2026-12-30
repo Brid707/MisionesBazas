@@ -117,6 +117,11 @@ namespace ViewModel.ViewModels
                 _isCompleted = true;
                 IsBusy = false;
                 LeaveAccount();
+                _dependencies.DialogService?.ShowInformation(MessageCode.AccountDeleted);
+            }
+            else if (_hasUnconfirmedResult)
+            {
+                _dependencies.DialogService?.ShowWarning(MessageCode.AccountDeletionUnconfirmed);
             }
         }
 

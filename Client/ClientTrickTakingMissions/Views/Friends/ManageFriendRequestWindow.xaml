@@ -62,23 +62,13 @@
                                LineHeight="34" />
 
                     <Button x:Name="CloseButton"
-                            AutomationProperties.Name="{x:Static language:Resources.Common_Button_CloseText}"
                             Grid.Column="2"
-                            Width="38" Height="38"
+                            Style="{StaticResource CloseIconButtonStyle}"
+                            Width="38"
+                            Height="38"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
-                            Background="{StaticResource BrushTransparent}"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            Command="{Binding CloseCommand, Mode=OneWay}">
-                        <Grid Width="36" Height="36">
-                            <Ellipse Stroke="{StaticResource BrushTextDark}"
-                                     StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
-                            <Path Data="{StaticResource SocialCloseIconGeometry}" Width="16" Height="16"
-                                  Stretch="Uniform" Stroke="{StaticResource BrushTextDark}" StrokeThickness="2"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Grid>
-                    </Button>
+                            Command="{Binding CloseCommand, Mode=OneWay}" />
                 </Grid>
             </Border>
 
@@ -148,26 +138,12 @@
                                         </Button>
 
                                         <Button Grid.Column="3"
-                                                Width="38" Height="38"
-                                                Background="{StaticResource BrushTransparent}"
-                                                BorderThickness="0"
-                                                Cursor="Hand"
-                                                ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Reject}"
+                                                Style="{StaticResource RejectIconButtonStyle}"
+                                                Width="38"
+                                                Height="38"
                                                 Command="{Binding DataContext.RejectRequestCommand, Mode=OneWay,
                                                     RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding Mode=OneWay}">
-                                            <Grid Width="36" Height="36">
-                                                <Ellipse Stroke="{StaticResource BrushTextDark}"
-                                                         StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
-                                                <Path Data="M 11 11 L 25 25 M 25 11 L 11 25"
-                                                      Stroke="{StaticResource BrushTextDark}"
-                                                      StrokeThickness="3.5"
-                                                      StrokeStartLineCap="Round"
-                                                      StrokeEndLineCap="Round"
-                                                      HorizontalAlignment="Left"
-                                                      VerticalAlignment="Top" />
-                                            </Grid>
-                                        </Button>
+                                                CommandParameter="{Binding Mode=OneWay}" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>

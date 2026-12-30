@@ -163,6 +163,7 @@ namespace Client.ViewModel.Tests.LobbyRooms
         public void KickPlayerCommand_HostKickingGuest_InvokesKickPlayerOnClient()
         {
             int kickedUserId = ZeroCount;
+            _dialogService.IsConfirmationAccepted(MessageCode.LobbyConfirmKickPlayer).Returns(true);
             _lobbyClient.KickPlayerAsync(LobbyCode, HostUserId, Arg.Any<int>())
                 .Returns(Task.FromResult(new LobbyResult { IsSuccess = true }));
             _lobbyClient.When(client => client.KickPlayerAsync(LobbyCode, HostUserId, Arg.Any<int>()))
@@ -173,6 +174,66 @@ namespace Client.ViewModel.Tests.LobbyRooms
             guestPlayer.KickPlayerCommand.Execute(null);
 
             Assert.That(kickedUserId, Is.EqualTo(SecondUserId));
+        }
+
+        [Test]
+        public void KickPlayerCommand_ConfirmationRejected_DoesNotKickPlayer()
+        {
+            int kickedUserId = ZeroCount;
+            _dialogService.IsConfirmationAccepted(MessageCode.LobbyConfirmKickPlayer).Returns(false);
+            _lobbyClient.When(client => client.KickPlayerAsync(LobbyCode, HostUserId, Arg.Any<int>()))
+                .Do(callInfo => kickedUserId = callInfo.ArgAt<int>(ThirdArgIndex));
+            using LobbyViewModel viewModel = CreateViewModel();
+            LobbyPlayerItemViewModel guestPlayer = viewModel.Players.Single(player => player.IdUser == SecondUserId);
+
+            guestPlayer.KickPlayerCommand.Execute(null);
+
+            Assert.That(kickedUserId, Is.EqualTo(ZeroCount));
+        }
+
+        [Test]
+        public void StartGameCommand_ServerRejectsStart_ShowsStartFailedWarning()
+        {
+            int shownWarningCode = ZeroCount;
+            _lobbyClient.IsGameStartedFromLobbyAsync(LobbyCode, HostUserId).Returns(Task.FromResult(false));
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            viewModel.StartGameCommand.Execute(null);
+
+            Assert.That(shownWarningCode, Is.EqualTo(MessageCode.LobbyStartFailed));
+        }
+
+        [Test]
+        public void LobbyDisbanded_ServerEventRaised_ShowsDisbandedWarning()
+        {
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            _lobbyClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
+
+            Assert.That(shownWarningCode, Is.EqualTo(MessageCode.LobbyDisbanded));
+        }
+
+        [Test]
+        public void StartGameCommand_ConnectionLostWhileStarting_DoesNotShowStartFailedWarning()
+        {
+            int shownWarningCode = ZeroCount;
+            TaskCompletionSource<bool> pendingStart = new TaskCompletionSource<bool>();
+            _lobbyClient.IsGameStartedFromLobbyAsync(LobbyCode, HostUserId).Returns(pendingStart.Task);
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            viewModel.StartGameCommand.Execute(null);
+            _lobbyClient.ConnectionErrorOccurred += Raise.EventWith(
+                new ConnectionErrorEventArgs(AuthenticationErrorType.CommunicationError));
+            pendingStart.SetResult(false);
+
+            Assert.That(shownWarningCode, Is.EqualTo(ZeroCount));
         }
 
         [Test]

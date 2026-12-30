@@ -118,7 +118,7 @@ namespace ViewModel.ViewModels
             {
                 IList<FriendRequest> requestsFromServer =
                     await _friendshipSession.RequestClient.GetPendingFriendRequestByUserIdAsync(currentUserId);
-                PopulatePendingRequests(requestsFromServer);
+                PopulatePendingRequests(requestsFromServer, currentUserId);
             }
             else
             {
@@ -128,7 +128,7 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void PopulatePendingRequests(IList<FriendRequest> requestsFromServer)
+        private void PopulatePendingRequests(IList<FriendRequest> requestsFromServer, int currentUserId)
         {
             PendingRequests.Clear();
 
@@ -150,6 +150,11 @@ namespace ViewModel.ViewModels
                         PendingRequests.Add(item);
                     }
                 }
+            }
+            else
+            {
+                _logger.Warning(LogLoadPendingRequestsUnavailable, currentUserId);
+                _dialogService?.ShowError(MessageCode.ConnectionFailed);
             }
 
             HasPendingRequests = PendingRequests.Count > 0;
@@ -262,7 +267,8 @@ namespace ViewModel.ViewModels
             {
                 _logger.Warning(LogFriendRequestDecisionRejected, operationName,
                     requestItem.SenderUserId, result.FailureReason);
-                _dialogService?.ShowWarning(MessageCode.UnexpectedError);
+                int messageCode = FriendshipFailureMessageMapper.ResolveRequestFailureCode(result.FailureReason);
+                _dialogService?.ShowWarning(messageCode);
             }
         }
 

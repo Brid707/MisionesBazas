@@ -6,6 +6,7 @@ using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
 
@@ -29,6 +30,7 @@ namespace ViewModel.ViewModels
         private readonly IProfileImageCache _profileImageCache;
         private readonly PublicPlayerProfileLookup _profileLookup;
         private AccountAvailabilitySubscription _accountAvailability;
+        private IDialogService _dialogService;
         private bool _isAccountDeleted;
         private bool _isBusy;
         private bool _isDisposed;
@@ -80,6 +82,13 @@ namespace ViewModel.ViewModels
             }
         }
 
+        /// <summary>Configures the dialog service used to show modal notices on profile errors.</summary>
+        /// <param name="dialogService">The dialog service injected from the client composition root.</param>
+        public void ConfigureDialogService(IDialogService dialogService)
+        {
+            _dialogService = dialogService;
+        }
+
         /// <summary>Clears the open profile when its account is deleted and refreshes it periodically.</summary>
         /// <param name="session">Social session that announces deleted accounts.</param>
         /// <param name="logger">Structured logger for recording deferred refreshes.</param>
@@ -107,6 +116,7 @@ namespace ViewModel.ViewModels
                 ClearProfile();
                 FeedbackResourceKey = ProfileAccountDeletedKey;
                 NotifyAllCommandsCanExecuteChanged();
+                _dialogService?.ShowWarning(MessageCode.ProfileAccountDeleted);
             }
         }
 
@@ -159,6 +169,7 @@ namespace ViewModel.ViewModels
                 {
                     ClearProfile();
                     FeedbackResourceKey = ResolveFailureFeedback(profileResult);
+                    ProfileFailureMessageMapper.ShowProfileFailure(_dialogService, profileResult);
                 }
             }
         }

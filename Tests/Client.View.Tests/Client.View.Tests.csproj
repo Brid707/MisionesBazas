@@ -35,9 +35,12 @@
     <Compile Include="Authentication\TestsLoginResources.cs" />
     <Compile Include="Localization\TestsFeedbackResources.cs" />
     <Compile Include="Localization\TestsResourceParity.cs" />
+    <Compile Include="Localization\RecordingGameNoticePresenter.cs" />
+    <Compile Include="Localization\TestsWpfDialogService.cs" />
     <ProjectReference Include="..\..\Client\ClientTrickTakingMissions\View.csproj" />
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
     <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

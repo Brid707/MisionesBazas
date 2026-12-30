@@ -78,7 +78,7 @@ namespace View.Services
             return new PlayerProfileCommandGroup(new PlayerProfileCommandDependencyContext
             {
                 ProfileNavigation = new WpfPlayerProfileNavigation(),
-                DialogService = new WpfDialogService(CreateLogger<WpfDialogService>()),
+                DialogService = new WpfDialogService(CreateLogger<WpfDialogService>(), new GameNoticePresenter()),
                 ProfileClient = CreatePlayerProfileClient(),
                 UserSession = UserSession.Current,
                 LobbySession = LobbySession.Current,
@@ -90,7 +90,8 @@ namespace View.Services
         public static ViewModelUiContext CreateUiServices<TCaller>(bool canGuestsAccessLobby = false)
         {
             return new ViewModelUiContext(new WpfNavigationService(),
-                new WpfDialogService(CreateLogger<WpfDialogService>()), CreateLogger<TCaller>())
+                new WpfDialogService(CreateLogger<WpfDialogService>(), new GameNoticePresenter()),
+                CreateLogger<TCaller>())
             {
                 UserSession = UserSession.Current,
                 NetworkMonitor = NetworkConnectivityMonitor.Current,

@@ -124,6 +124,7 @@ namespace ViewModel.ViewModels
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LogOpenLanguageSelectorError);
+                _dialogService.ShowError(MessageCode.UnexpectedError);
             }
         }
     }

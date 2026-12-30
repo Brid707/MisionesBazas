@@ -385,6 +385,7 @@ namespace Client.ViewModel.Tests.Friends
         public void DeleteFriendCommand_SuccessfulRemoval_RemovesFriendFromList()
         {
             ConfigureTwoFriendsList();
+            _dialogService.IsConfirmationAccepted(MessageCode.FriendConfirmDelete).Returns(true);
             _friendshipClient.RemoveFriendAsync(CurrentUserId, TargetUserId).Returns(
                 Task.FromResult(new FriendContract.FriendshipOperationResult { IsSuccess = true }));
             FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
@@ -396,9 +397,23 @@ namespace Client.ViewModel.Tests.Friends
         }
 
         [Test]
+        public void DeleteFriendCommand_ConfirmationRejected_KeepsFriendInList()
+        {
+            ConfigureTwoFriendsList();
+            _dialogService.IsConfirmationAccepted(MessageCode.FriendConfirmDelete).Returns(false);
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
+
+            viewModel.DeleteFriendCommand.Execute(friendItem);
+
+            Assert.That(viewModel.Friends.Count, Is.EqualTo(TwoItemsCount));
+        }
+
+        [Test]
         public void DeleteFriendCommand_ServerRejectsRemoval_ShowsUnexpectedErrorWarning()
         {
             ConfigureTwoFriendsList();
+            _dialogService.IsConfirmationAccepted(MessageCode.FriendConfirmDelete).Returns(true);
             _friendshipClient.RemoveFriendAsync(CurrentUserId, TargetUserId).Returns(Task.FromResult(
                 new FriendContract.FriendshipOperationResult
                 {
@@ -417,6 +432,49 @@ namespace Client.ViewModel.Tests.Friends
         }
 
         [Test]
+        public void SendCommand_DuplicateRejection_ShowsDuplicateRequestWarning()
+        {
+            _requestClient.SendFriendRequestAsync(CurrentUserId, TargetUsername).Returns(Task.FromResult(
+                new RequestContract.FriendshipOperationResult
+                {
+                    IsSuccess = false,
+                    FailureReason = RequestContract.FriendshipFailureReason.Duplicate
+                }));
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            SendFriendRequestViewModel viewModel = new SendFriendRequestViewModel(CreateUiServices(),
+                _friendshipSession);
+            viewModel.Username = PaddedTargetUsername;
+
+            viewModel.SendCommand.Execute(null);
+
+            Assert.That(shownWarningCode, Is.EqualTo(MessageCode.FriendRequestDuplicate));
+        }
+
+        [Test]
+        public void AcceptGameInvitationCommand_LobbyInProgressRejection_ShowsMatchInProgressWarning()
+        {
+            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
+                new Model.GameServices.LobbyResult
+                {
+                    IsSuccess = false,
+                    FailureReason = Model.GameServices.LobbyFailureReason.LobbyInProgress
+                }));
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            _friendshipClient.GameInvitationReceived += Raise.EventWith(
+                new GameInvitationReceivedEventArgs(CreateGameInvitation()));
+            GameInvitationItemViewModel invitationItem = viewModel.GameInvitations[ZeroCount];
+
+            viewModel.AcceptGameInvitationCommand.Execute(invitationItem);
+
+            Assert.That(shownWarningCode, Is.EqualTo(MessageCode.LobbyMatchInProgress));
+        }
+
+        [Test]
         public void InviteFriendCommand_ActiveLobbyPresent_DispatchesGameInvitation()
         {
             ConfigureTwoFriendsList();
@@ -428,9 +486,9 @@ namespace Client.ViewModel.Tests.Friends
                 PlayerLimit = FourPlayerLimit
             });
             FriendContract.GameInvitation sentInvitation = null;
-            _friendshipClient.SendGameInvitationAsync(Arg.Any<FriendContract.GameInvitation>())
+            _friendshipClient.IsGameInvitationSentAsync(Arg.Any<FriendContract.GameInvitation>())
                 .Returns(Task.FromResult(true));
-            _friendshipClient.When(client => client.SendGameInvitationAsync(Arg.Any<FriendContract.GameInvitation>()))
+            _friendshipClient.When(client => client.IsGameInvitationSentAsync(Arg.Any<FriendContract.GameInvitation>()))
                 .Do(callInfo => sentInvitation = callInfo.Arg<FriendContract.GameInvitation>());
             FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
             FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];

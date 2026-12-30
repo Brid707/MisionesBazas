@@ -29,19 +29,13 @@
                            FontSize="{x:Static styles:FontTypography.DisplayTitleFontSize}"
                            Foreground="{StaticResource BrushGoldAccent}"
                            Margin="0,0,64,24" TextWrapping="Wrap" />
-                <Button x:Name="CloseButton" Width="48" Height="48" Padding="0"
-                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                        Background="{StaticResource BrushTransparent}" BorderThickness="0"
-                        Command="{Binding CloseCommand, Mode=OneWay}" Cursor="Hand"
-                        ToolTip="{x:Static language:Resources.Common_Button_Close}"
-                        AutomationProperties.Name="{x:Static language:Resources.Common_Button_Close}">
-                    <Grid Width="44" Height="44">
-                        <Ellipse Fill="{StaticResource BrushTextDark}" />
-                        <Path Stroke="{StaticResource BrushDanger}" StrokeThickness="4"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                              Data="M 14 14 L 30 30 M 30 14 L 14 30" />
-                    </Grid>
-                </Button>
+                <Button x:Name="CloseButton"
+                        Style="{StaticResource CloseIconButtonStyle}"
+                        Width="48"
+                        Height="48"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Command="{Binding CloseCommand, Mode=OneWay}" />
                 <Grid Grid.Row="1" Margin="0,0,0,28">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="160" />

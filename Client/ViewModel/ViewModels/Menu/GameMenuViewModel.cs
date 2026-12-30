@@ -23,6 +23,7 @@ namespace ViewModel.ViewModels
             "Failed to resubscribe social channel after reconnection ({ExceptionType}).";
 
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
         private readonly IFriendshipSession _friendshipSession;
         private readonly IUserSession _userSession;
@@ -46,6 +47,7 @@ namespace ViewModel.ViewModels
             IFriendshipSession friendshipSession)
         {
             _navigationService = uiServices.NavigationService;
+            _dialogService = uiServices.DialogService;
             _lobbySession = lobbySession;
             _friendshipSession = friendshipSession;
             _userSession = uiServices.UserSession;
@@ -282,6 +284,7 @@ namespace ViewModel.ViewModels
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LogDialogDisplayError, dialogViewId);
+                _dialogService?.ShowError(MessageCode.UnexpectedError);
             }
         }
 

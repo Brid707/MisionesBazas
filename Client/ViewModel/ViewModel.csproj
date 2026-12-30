@@ -63,7 +63,10 @@
     <Compile Include="Services\RecoveryAuthorizedEventArgs.cs" />
     <Compile Include="Services\AccountAvailabilityHandlerContext.cs" />
     <Compile Include="Constants\AccountCredentialFeedback.cs" />
+    <Compile Include="Constants\FriendshipFailureMessageMapper.cs" />
+    <Compile Include="Constants\LobbyFailureMessageMapper.cs" />
     <Compile Include="Constants\MatchFailureFeedback.cs" />
+    <Compile Include="Constants\ProfileFailureMessageMapper.cs" />
     <Compile Include="Services\IDialogService.cs" />
     <Compile Include="Services\ILanguageService.cs" />
     <Compile Include="Services\INavigationService.cs" />

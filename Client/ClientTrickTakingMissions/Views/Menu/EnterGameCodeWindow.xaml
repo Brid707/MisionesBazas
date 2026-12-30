@@ -20,15 +20,10 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Button x:Name="CloseButton" Content="{x:Static language:Resources.Common_Button_Close}"
-                        Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top"
-                        Background="{StaticResource BrushBurgundyDark}"
-                        Foreground="{StaticResource BrushTextDark}"
-                        FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                        FontWeight="Bold"
-                        FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                        BorderThickness="2"
-                        BorderBrush="{StaticResource BrushTextDark}"
+                <Button x:Name="CloseButton"
+                        Style="{StaticResource CloseIconButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
                         Command="{Binding CloseCommand, Mode=OneWay}" />
 
                 <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,6,0,6">

@@ -81,6 +81,58 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="CloseIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Background" Value="{StaticResource BrushTransparent}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ToolTip" Value="{x:Static language:Resources.Common_Button_CloseText}" />
+        <Setter Property="AutomationProperties.Name"
+                Value="{x:Static language:Resources.Common_Button_CloseText}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="IconSurface"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}">
+                        <Image Source="/View;component/Assets/Images/Icons/Icon_Button_Close.png"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="IconSurface" Property="Opacity" Value="0.86" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="IconSurface" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="IconSurface" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="RejectIconButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource CloseIconButtonStyle}">
+        <Setter Property="ToolTip"
+                Value="{x:Static language:Resources.ManageFriendRequest_Tooltip_Reject}" />
+        <Setter Property="AutomationProperties.Name"
+                Value="{x:Static language:Resources.ManageFriendRequest_Tooltip_Reject}" />
+    </Style>
+    <Style x:Key="CancelIconButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource CloseIconButtonStyle}">
+        <Setter Property="ToolTip"
+                Value="{x:Static language:CommonResources.Common_Button_Cancel}" />
+        <Setter Property="AutomationProperties.Name"
+                Value="{x:Static language:CommonResources.Common_Button_Cancel}" />
+    </Style>
     <DataTemplate x:Key="GameTitleTemplate">
         <branding:GameTitleView/>
     </DataTemplate>

@@ -26,7 +26,6 @@
             <GradientStop Color="{StaticResource ColorDialogBackgroundGradientEnd}" Offset="1.0" />
         </LinearGradientBrush>
 
-        <SolidColorBrush x:Key="InfoBadgeBrush" Color="#1E6B7B" />
         <SolidColorBrush x:Key="CardFrameBorderBrush" Color="#103A44" />
 
         <Geometry x:Key="CornerFiligreeGeometry">
@@ -208,35 +207,19 @@
                                    RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
 
-                        <Border x:Name="BadgeBorder"
-                                Width="48"
-                                Height="48"
-                                CornerRadius="24"
-                                Background="{StaticResource BrushDanger}"
-                                BorderBrush="{StaticResource BrushTextDark}"
-                                BorderThickness="2.5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Margin="0,0,2,2">
-                            <Border Margin="3"
-                                    CornerRadius="21"
-                                    BorderBrush="{StaticResource BrushGoldAccent}"
-                                    BorderThickness="0.9"
-                                    Opacity="0.45" />
-                        </Border>
-                        <TextBlock x:Name="BadgeGlyphTextBlock"
-                                   Width="48"
-                                   Height="48"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Bottom"
-                                   Margin="0,0,2,2"
-                                   Text="!"
-                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                                   FontSize="30"
-                                   Foreground="{StaticResource BrushGoldAccent}"
-                                   TextAlignment="Center"
-                                   LineHeight="46"
-                                   Padding="0,1,0,0" />
+                        <Image x:Name="BadgeIconImage"
+                               Width="56"
+                               Height="56"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,-2,-2"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               d:Source="/View;component/Assets/Images/Icons/Icon_Notice_Error.png">
+                            <Image.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.55" />
+                            </Image.Effect>
+                        </Image>
                     </Grid>
 
                     <ScrollViewer Grid.Column="1"
@@ -252,7 +235,7 @@
                                    Foreground="{StaticResource BrushLightBodyText}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
-                                   d:Text="No se pudo conectar con el servidor. Verifica tu conexión e inténtalo nuevamente." />
+                                   d:Text="No se pudo conectar con el servidor. Inténtalo nuevamente." />
                     </ScrollViewer>
                 </Grid>
 
@@ -298,22 +281,11 @@
 
             <!-- Custom close button (replaces OS title bar buttons) -->
             <Button x:Name="CloseButton"
-                    Style="{StaticResource NoticeFlatButtonStyle}"
-                    Content="{x:Static language:Resources.Common_Button_Close}"
-                    Width="36"
-                    Height="36"
+                    Style="{StaticResource CloseIconButtonStyle}"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Top"
-                    Margin="0,16,16,0"
-                    Background="{StaticResource BrushBurgundyDark}"
-                    Foreground="{StaticResource BrushTextLight}"
-                    BorderBrush="{StaticResource BrushTextDark}"
-                    BorderThickness="2"
-                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                    FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                    FontWeight="Bold"
+                    Margin="0,14,14,0"
                     IsCancel="True"
-                    ToolTip="{x:Static language:Resources.Common_Button_CloseText}"
                     Click="OnCloseButtonClick" />
         </Grid>
     </Border>

@@ -168,27 +168,13 @@
                                     </Button>
 
                                     <Button Grid.Column="1"
-                                            Width="38" Height="38"
+                                            Style="{StaticResource RejectIconButtonStyle}"
+                                            Width="38"
+                                            Height="38"
                                             HorizontalAlignment="Center"
-                                            Background="{StaticResource BrushTransparent}"
-                                            BorderThickness="0"
-                                            Cursor="Hand"
-                                            ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Reject}"
                                             Command="{Binding DataContext.RejectGameInvitationCommand, Mode=OneWay,
                                                 RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding Mode=OneWay}">
-                                        <Grid Width="36" Height="36">
-                                            <Ellipse Stroke="{StaticResource BrushTextDark}"
-                                                     StrokeThickness="3" Fill="{StaticResource BrushTransparent}" />
-                                            <Path Data="M 11 11 L 25 25 M 25 11 L 11 25"
-                                                  Stroke="{StaticResource BrushTextDark}"
-                                                  StrokeThickness="3"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round"
-                                                  HorizontalAlignment="Left"
-                                                  VerticalAlignment="Top" />
-                                        </Grid>
-                                    </Button>
+                                            CommandParameter="{Binding Mode=OneWay}" />
                                 </Grid>
                             </StackPanel>
                         </Border>

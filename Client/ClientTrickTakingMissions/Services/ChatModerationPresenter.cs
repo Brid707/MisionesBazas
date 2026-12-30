@@ -1,8 +1,7 @@
-using System;
-using System.Windows;
 using Model.GameServices;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Properties.Langs;
+using View.Views;
 using ViewModel.Services;
 
 namespace View.Services
@@ -13,10 +12,12 @@ namespace View.Services
         private const string LogAccountBanNoticeShown = "Displayed chat account ban notice ({BanType}).";
 
         private readonly ILoggerService _logger;
+        private readonly IGameNoticePresenter _noticePresenter;
 
-        public ChatModerationPresenter(ILoggerService logger)
+        public ChatModerationPresenter(ILoggerService logger, IGameNoticePresenter noticePresenter)
         {
             _logger = logger;
+            _noticePresenter = noticePresenter;
         }
 
         public string FormatChatSubmissionFeedback(LobbyChatMessageSubmissionOutcome chatMessageSubmissionOutcome)
@@ -32,8 +33,13 @@ namespace View.Services
         public void ShowChatAccountBan(ChatAccountBanNotice chatAccountBanNotice)
         {
             _logger.Warning(LogAccountBanNoticeShown, chatAccountBanNotice?.ChatAccountBanType);
-            MessageBox.Show(ChatModerationTextFormatter.FormatAccountBan(chatAccountBanNotice),
-                Resources.Chat_Section_Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            var options = new GameNoticeOptions
+            {
+                Title = Resources.Chat_Section_Title,
+                Message = ChatModerationTextFormatter.FormatAccountBan(chatAccountBanNotice),
+                NoticeKind = GameNoticeKind.Blocked
+            };
+            _noticePresenter.IsNoticeAccepted(options);
         }
     }
 }

@@ -153,32 +153,38 @@ namespace ViewModel.ViewModels
 
         private void ShowConfigurationRejection(LobbyResult configurationUpdate)
         {
-            int configurationErrorCode = MessageCode.ConnectionFailed;
             if (configurationUpdate != null)
             {
                 _logger.Warning(LogLobbyOperationRejected, OperationUpdateLobbySettings,
                     configurationUpdate.FailureReason);
-                configurationErrorCode = ResolveConfigurationRejectionMessageCode(configurationUpdate.FailureReason);
+                int configurationErrorCode = ResolveConfigurationRejectionMessageCode(
+                    configurationUpdate.FailureReason);
+                _dialogService.ShowWarning(configurationErrorCode);
             }
             else
             {
                 _logger.Error(LogLobbyOperationUnavailable, OperationUpdateLobbySettings);
+                _dialogService.ShowError(MessageCode.ConnectionFailed);
             }
-
-            _dialogService.ShowWarning(configurationErrorCode);
         }
 
         private static int ResolveConfigurationRejectionMessageCode(LobbyFailureReason failureReason)
         {
+            int messageCode;
             switch (failureReason)
             {
                 case LobbyFailureReason.HostRequired:
-                    return MessageCode.LobbyHostRequired;
+                    messageCode = MessageCode.LobbyHostRequired;
+                    break;
                 case LobbyFailureReason.LobbyInProgress:
-                    return MessageCode.LobbyMatchInProgress;
+                    messageCode = MessageCode.LobbyMatchInProgress;
+                    break;
                 default:
-                    return MessageCode.LobbyConfigurationInvalid;
+                    messageCode = MessageCode.LobbyConfigurationInvalid;
+                    break;
             }
+
+            return messageCode;
         }
 
         private async Task CreateNewLobbyAsync()

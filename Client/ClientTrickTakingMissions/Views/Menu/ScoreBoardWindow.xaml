@@ -69,19 +69,14 @@
                                HorizontalAlignment="Center" TextAlignment="Center"
                                TextWrapping="Wrap" MaxWidth="620" />
 
-                    <Button Grid.Column="2" x:Name="CloseButton" Width="44" Height="44"
-                            HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Background="{StaticResource BrushBurgundyDark}"
-                            BorderBrush="{StaticResource BrushTextDark}"
-                            BorderThickness="2"
-                            Command="{Binding CloseCommand, Mode=OneWay}">
-                        <TextBlock Text="✕"
-                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                   Foreground="{StaticResource BrushTextDark}"
-                                   FontWeight="Bold" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
-                    </Button>
+                    <Button x:Name="CloseButton"
+                            Grid.Column="2"
+                            Style="{StaticResource CloseIconButtonStyle}"
+                            Width="44"
+                            Height="44"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Command="{Binding CloseCommand, Mode=OneWay}" />
                 </Grid>
 
                 <StackPanel Grid.Row="1" Margin="0,12,0,0" HorizontalAlignment="Center" Width="740">

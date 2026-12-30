@@ -85,9 +85,9 @@ namespace Model.Services
                 UnblockPlayerOperationName);
         }
 
-        public Task SendGameInvitationAsync(GameInvitation gameInvitation)
+        public Task<bool> IsGameInvitationSentAsync(GameInvitation gameInvitation)
         {
-            return ExecuteCommandAsync(() => _client.SendGameInvitationAsync(gameInvitation),
+            return ExecuteRequestAsync(() => IsGameInvitationDispatchedAsync(gameInvitation),
                 SendInvitationOperationName);
         }
 
@@ -135,6 +135,11 @@ namespace Model.Services
         {
             await _client.UnsubscribeSocialEventsAsync(userId);
             _subscribedUserId = 0;
+        }
+
+        private Task<bool> IsGameInvitationDispatchedAsync(GameInvitation gameInvitation)
+        {
+            return WcfRequestRunner.IsCompletedAsync(() => _client.SendGameInvitationAsync(gameInvitation));
         }
 
         private Task ExecuteCommandAsync(Func<Task> command, string operationName)

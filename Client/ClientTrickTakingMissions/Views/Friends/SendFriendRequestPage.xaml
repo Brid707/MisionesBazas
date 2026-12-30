@@ -60,15 +60,14 @@
                                MaxWidth="360"
                                Margin="0,8,0,8" />
 
-                    <Button x:Name="CloseButton" Grid.Column="2" Width="44" Height="44"
-                            AutomationProperties.Name="{x:Static language:Resources.Common_Button_CloseText}"
-                            HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Background="{StaticResource BrushTransparent}"
-                            BorderBrush="{StaticResource BrushTextDark}"
-                            BorderThickness="3" Cursor="Hand" Command="{Binding BackCommand, Mode=OneWay}">
-                        <Path Data="{StaticResource SocialCloseIconGeometry}" Width="16" Height="16"
-                              Stretch="Uniform" Stroke="{StaticResource BrushTextDark}" StrokeThickness="2" />
-                    </Button>
+                    <Button x:Name="CloseButton"
+                            Grid.Column="2"
+                            Style="{StaticResource CloseIconButtonStyle}"
+                            Width="44"
+                            Height="44"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Command="{Binding BackCommand, Mode=OneWay}" />
                 </Grid>
 
                 <StackPanel Grid.Row="1" Margin="8,16,8,8">
@@ -166,12 +165,11 @@
 
                                             <StackPanel Grid.Column="2" HorizontalAlignment="Center"
                                                         VerticalAlignment="Center">
-                                                <Button Content="{x:Static language:Resources.Common_Button_Close}"
-                                                        Width="36" Height="36" Background="{StaticResource BrushTransparent}"
-                                                        BorderBrush="{StaticResource BrushTextDark}"
-                                                        BorderThickness="3"
-                                                        Cursor="Hand"
-                                                        Command="{Binding DataContext.CancelSentRequestCommand, Mode=OneWay,
+                                                <Button Style="{StaticResource CancelIconButtonStyle}"
+                                                        Width="36"
+                                                        Height="36"
+                                                        Command="{Binding DataContext.CancelSentRequestCommand,
+                                                            Mode=OneWay,
                                                             RelativeSource={RelativeSource AncestorType=Page}}"
                                                         CommandParameter="{Binding Mode=OneWay}" />
                                             </StackPanel>

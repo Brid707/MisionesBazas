@@ -4,7 +4,9 @@ using Model.PlayerProfileService;
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
+using ViewModel.Constants;
 using ViewModel.Models;
+using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
@@ -22,6 +24,7 @@ namespace ViewModel.ViewModels
 
         private readonly IPlayerProfileClient _profileClient;
         private readonly string _accountSessionToken;
+        private readonly IDialogService _dialogService;
         private bool _isBusy;
         private bool _hasLoadedProfile;
         private bool _isBiographyEditing;
@@ -31,10 +34,12 @@ namespace ViewModel.ViewModels
         private string _feedbackResourceKey;
         private PlayerProfilePresentation _profileDetails;
 
-        public ProfileBiographyViewModel(IPlayerProfileClient profileClient, string accountSessionToken)
+        public ProfileBiographyViewModel(IPlayerProfileClient profileClient, string accountSessionToken,
+            IDialogService dialogService = null)
         {
             _profileClient = profileClient;
             _accountSessionToken = accountSessionToken;
+            _dialogService = dialogService;
             _feedbackResourceKey = IsRegisteredAccount ? ProfileNotLoadedKey : ProfileGuestReadOnlyKey;
             ReloadProfileCommand = new AsyncRelayCommand(LoadOwnProfileAsync, CanReloadProfile);
             EditBiographyCommand = new RelayCommand(BeginBiographyEditing, CanBeginBiographyEditing);
@@ -136,6 +141,7 @@ namespace ViewModel.ViewModels
             else
             {
                 FeedbackResourceKey = ProfileFeedbackPrefix + profileResult.FailureReason;
+                ProfileFailureMessageMapper.ShowProfileFailure(_dialogService, profileResult);
             }
         }
 
@@ -247,6 +253,7 @@ namespace ViewModel.ViewModels
                 _hasUnconfirmedSave = saveResult.IsSaveUnconfirmed;
                 FeedbackResourceKey = _hasUnconfirmedSave ? ProfileSaveUnconfirmedKey :
                     ProfileFeedbackPrefix + saveResult.FailureReason;
+                ProfileFailureMessageMapper.ShowProfileFailure(_dialogService, saveResult);
             }
         }
     }

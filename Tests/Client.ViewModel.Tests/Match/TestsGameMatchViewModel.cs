@@ -323,6 +323,23 @@ namespace Client.ViewModel.Tests.Match
 
         [Test]
         [Apartment(ApartmentState.STA)]
+        public void LobbyDisbandedEvent_ActiveMatch_ShowsLobbyDisbandedNotice()
+        {
+            _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
+            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+
+            using (GameMatchViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ConfigureMatch((IMatchClient)dualClient);
+
+                dualClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
+
+                Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.LobbyDisbanded));
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
         public void LobbyStateChangedEvent_ActiveMatch_UpdatesLobbySession()
         {
             Lobby confirmedLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);

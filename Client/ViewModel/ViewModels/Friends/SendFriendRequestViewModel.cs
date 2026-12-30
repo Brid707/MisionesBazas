@@ -136,6 +136,7 @@ namespace ViewModel.ViewModels
             else
             {
                 _logger.Warning(LogLoadSentRequestsUnavailable, currentUserId);
+                _dialogService.ShowError(MessageCode.ConnectionFailed);
             }
         }
 
@@ -206,7 +207,8 @@ namespace ViewModel.ViewModels
             }
             else
             {
-                _dialogService.ShowWarning(MessageCode.UnexpectedError);
+                int messageCode = FriendshipFailureMessageMapper.ResolveRequestFailureCode(failureReason);
+                _dialogService.ShowWarning(messageCode);
             }
         }
 
@@ -232,7 +234,8 @@ namespace ViewModel.ViewModels
                 else
                 {
                     _logger.Warning(LogCancelFriendRequestRejected, requestItem.ReceiverUserId, result.FailureReason);
-                    _dialogService.ShowWarning(MessageCode.UnexpectedError);
+                    int messageCode = FriendshipFailureMessageMapper.ResolveRequestFailureCode(result.FailureReason);
+                    _dialogService.ShowWarning(messageCode);
                 }
             }
         }

@@ -21,6 +21,7 @@ namespace ViewModel.ViewModels
             "Profile image update failed with FailureCode={FailureCode} (Feedback={FeedbackCode}).";
 
         private readonly INavigationService _navigationService;
+        private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly IProfileImagePicker _profileImagePicker;
         private readonly IProfileImageCache _profileImageCache;
@@ -48,8 +49,9 @@ namespace ViewModel.ViewModels
 
             _profileImagePicker = profileImagePicker;
             _profileImageCache = profileInteractions.ProfileImages;
+            _dialogService = profileInteractions.DialogService;
             BiographyEditor = new ProfileBiographyViewModel(profileInteractions.PlayerProfileClient,
-                _userSession?.CurrentUser?.AccountSessionToken);
+                _userSession?.CurrentUser?.AccountSessionToken, _dialogService);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
             _accountCredentials = profileInteractions.AccountCredentials;
             DeleteOwnAccountCommand = new RelayCommand(DeleteOwnAccount, CanChangeOwnPassword);
@@ -169,12 +171,17 @@ namespace ViewModel.ViewModels
                         profileImageSelection.SelectedProfileImageBytes);
                     ProfileImageFeedbackCode = ProfileImageFeedback.UploadSucceeded;
                 }
+                else
+                {
+                    ProfileFailureMessageMapper.ShowImageError(_dialogService, ProfileImageFeedbackCode);
+                }
             }
             catch (ProfileImageOperationException ex)
             {
                 ProfileImageFeedback feedbackCode = ParseProfileImageFailureCode(ex.FailureCode);
                 _logger.Warning(LogProfileImageOperationFailed, ex.FailureCode, feedbackCode);
                 ProfileImageFeedbackCode = feedbackCode;
+                ProfileFailureMessageMapper.ShowImageError(_dialogService, feedbackCode);
             }
             finally
             {

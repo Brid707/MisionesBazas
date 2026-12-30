@@ -168,6 +168,7 @@ namespace ViewModel.ViewModels
             else
             {
                 _logger.Warning(LogLoadFriendsUnavailable, currentUserId);
+                _dialogService?.ShowError(MessageCode.ConnectionFailed);
             }
         }
 
@@ -382,6 +383,7 @@ namespace ViewModel.ViewModels
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LogOpenFriendRequestsDialogError);
+                _dialogService?.ShowError(MessageCode.UnexpectedError);
             }
         }
 
@@ -398,7 +400,8 @@ namespace ViewModel.ViewModels
             FriendItemViewModel targetFriend = parameter as FriendItemViewModel;
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (targetFriend != null && IsValidUserId(currentUserId))
+            if (targetFriend != null && IsValidUserId(currentUserId) &&
+                (_dialogService == null || _dialogService.IsConfirmationAccepted(MessageCode.FriendConfirmDelete)))
             {
                 FriendshipOperationResult result = await _friendshipSession.Client.RemoveFriendAsync(currentUserId,
                     targetFriend.UserId);
@@ -416,7 +419,8 @@ namespace ViewModel.ViewModels
                 else
                 {
                     _logger.Warning(LogDeleteFriendRejected, targetFriend.UserId, result.FailureReason);
-                    _dialogService?.ShowWarning(MessageCode.UnexpectedError);
+                    int messageCode = FriendshipFailureMessageMapper.ResolveSocialFailureCode(result.FailureReason);
+                    _dialogService?.ShowWarning(messageCode);
                 }
             }
         }
@@ -456,7 +460,15 @@ namespace ViewModel.ViewModels
                     PlayerLimit = activeLobby.PlayerLimit
                 };
 
-                await _friendshipSession.Client.SendGameInvitationAsync(invitation);
+                bool isInvitationSent = await _friendshipSession.Client.IsGameInvitationSentAsync(invitation);
+                if (isInvitationSent)
+                {
+                    _dialogService?.ShowInformation(MessageCode.FriendInvitationSent);
+                }
+                else
+                {
+                    _dialogService?.ShowError(MessageCode.ConnectionFailed);
+                }
             }
         }
 
@@ -479,9 +491,7 @@ namespace ViewModel.ViewModels
                 else if (!result.IsSuccess || result.Lobby == null)
                 {
                     _logger.Warning(LogJoinInvitedLobbyRejected, invitationItem.LobbyCode, result.FailureReason);
-                    int messageCode = result.FailureReason == Model.GameServices.LobbyFailureReason.LobbyFull
-                        ? MessageCode.EnterGameCodeLobbyAlreadyFull
-                        : MessageCode.EnterGameCodeInvalidCode;
+                    int messageCode = LobbyFailureMessageMapper.ResolveEntryRejectionCode(result.FailureReason);
                     _dialogService?.ShowWarning(messageCode);
                     GameInvitations.Remove(invitationItem);
                 }

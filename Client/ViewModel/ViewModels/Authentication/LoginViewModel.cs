@@ -152,6 +152,7 @@ namespace ViewModel.ViewModels
             {
                 _logger.Warning(LogInvalidLoginResponse);
                 EmailVerificationFeedbackKey = InvalidLoginResponseKey;
+                _dialogService.ShowError(MessageCode.LoginResponseInvalid);
             }
             else
             {
@@ -192,6 +193,10 @@ namespace ViewModel.ViewModels
                     _accountBanCountdownTimer = new Timer(OnAccountBanCountdownTick, null,
                         TimeSpan.FromSeconds(AccountBanCountdownIntervalSeconds),
                         TimeSpan.FromSeconds(AccountBanCountdownIntervalSeconds));
+                }
+                else if (accountBanNotice.ChatAccountBanType == ChatAccountBanType.Permanent)
+                {
+                    _chatModerationPresenter.ShowChatAccountBan(accountBanNotice);
                 }
             }
             else
@@ -340,7 +345,27 @@ namespace ViewModel.ViewModels
                 IsLoading = false;
                 EmailVerificationFeedbackKey = AccountCredentialFeedback.CreateResourceKey(
                     ResolveFailureStatus(eventArgs.ErrorType));
+                _dialogService.ShowError(ResolveConnectionErrorCode(eventArgs.ErrorType));
             }
+        }
+
+        private static int ResolveConnectionErrorCode(AuthenticationErrorType errorType)
+        {
+            int messageCode;
+            switch (errorType)
+            {
+                case AuthenticationErrorType.Timeout:
+                    messageCode = MessageCode.RequestTimeout;
+                    break;
+                case AuthenticationErrorType.ClientConfigurationInvalid:
+                    messageCode = MessageCode.ClientConfigurationInvalid;
+                    break;
+                default:
+                    messageCode = MessageCode.ConnectionFailed;
+                    break;
+            }
+
+            return messageCode;
         }
 
         private static AccountCredentialClientStatus ResolveFailureStatus(AuthenticationErrorType errorType)
@@ -396,6 +421,7 @@ namespace ViewModel.ViewModels
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LogForgotPasswordDialogError);
+                _dialogService.ShowError(MessageCode.UnexpectedError);
             }
         }
     }

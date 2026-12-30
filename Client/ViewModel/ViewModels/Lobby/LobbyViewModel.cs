@@ -346,7 +346,8 @@ namespace ViewModel.ViewModels
 
         private async Task KickLobbyPlayerAsync(int targetUserId)
         {
-            if (CanKickLobbyPlayer(targetUserId))
+            if (CanKickLobbyPlayer(targetUserId) &&
+                _dialogService.IsConfirmationAccepted(MessageCode.LobbyConfirmKickPlayer))
             {
                 await _lobbyClient.KickPlayerAsync(_lobbyCode, _currentUserId, targetUserId);
             }
@@ -359,10 +360,14 @@ namespace ViewModel.ViewModels
 
         private void HandleLobbyDisbanded(string reason)
         {
-            _logger.Information(LogLobbyDisbanded, _lobbyCode, reason);
-            UnsubscribeFromLobbyEvents();
-            _lobbySession.ClearLobby();
-            _navigationService.NavigateTo(ViewId.GameMenu);
+            if (!_isDisposed)
+            {
+                _logger.Information(LogLobbyDisbanded, _lobbyCode, reason);
+                UnsubscribeFromLobbyEvents();
+                _lobbySession.ClearLobby();
+                _dialogService.ShowWarning(MessageCode.LobbyDisbanded);
+                _navigationService.NavigateTo(ViewId.GameMenu);
+            }
         }
 
         private void AddOrUpdateParticipantItem(LobbyPlayer participant)
@@ -480,6 +485,7 @@ namespace ViewModel.ViewModels
             catch (InvalidOperationException ex)
             {
                 _logger.Error(ex, LogOpenSettingsDialogError);
+                _dialogService.ShowError(MessageCode.UnexpectedError);
             }
         }
 
@@ -489,7 +495,14 @@ namespace ViewModel.ViewModels
             {
                 HasLobbyStartFailure = false;
                 bool isStartConfirmed = await _lobbyClient.IsGameStartedFromLobbyAsync(_lobbyCode, _currentUserId);
-                HasLobbyStartFailure = !isStartConfirmed;
+                if (!_isDisposed)
+                {
+                    HasLobbyStartFailure = !isStartConfirmed;
+                    if (!isStartConfirmed)
+                    {
+                        _dialogService.ShowWarning(MessageCode.LobbyStartFailed);
+                    }
+                }
             }
         }
 

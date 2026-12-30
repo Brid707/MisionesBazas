@@ -1,7 +1,9 @@
+using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using View.Properties.Langs;
 
 namespace View.Views
 {
@@ -10,90 +12,64 @@ namespace View.Views
     /// </summary>
     public partial class GameNoticeDialogWindow : Window
     {
-        private const string ErrorBadgeGlyph = "!";
-        private const string WarningBadgeGlyph = "!";
-        private const string InformationBadgeGlyph = "i";
-        private const string ConfirmationBadgeGlyph = "?";
-        private const string DefaultAcceptButtonText = "ACEPTAR";
-        private const string DefaultYesButtonText = "SÍ";
-        private const string DefaultNoButtonText = "NO";
-        private const string DefaultErrorTitle = "ERROR";
-        private const string DefaultWarningTitle = "ADVERTENCIA";
-        private const string DefaultInformationTitle = "INFORMACIÓN";
-        private const string DefaultConfirmationTitle = "CONFIRMACIÓN";
+        private const string NoticeIconUriPrefix = "pack://application:,,,/View;component/Assets/Images/Icons/";
+        private const string ErrorIconUri = NoticeIconUriPrefix + "Icon_Notice_Error.png";
+        private const string WarningIconUri = NoticeIconUriPrefix + "Icon_Notice_Warning.png";
+        private const string InformationIconUri = NoticeIconUriPrefix + "Icon_Notice_Info.png";
+        private const string ConfirmationIconUri = NoticeIconUriPrefix + "Icon_Notice_Confirm.png";
+        private const string BlockedIconUri = NoticeIconUriPrefix + "Icon_Notice_Blocked.png";
 
         public GameNoticeDialogWindow()
-            : this(null, string.Empty, GameNoticeKind.Error)
+            : this(new GameNoticeOptions())
         {
         }
 
-        public GameNoticeDialogWindow(
-            string title,
-            string message,
-            GameNoticeKind noticeKind = GameNoticeKind.Error,
-            string primaryButtonText = null,
-            string secondaryButtonText = null)
+        public GameNoticeDialogWindow(GameNoticeOptions options)
         {
             InitializeComponent();
-            ApplyContent(title, message, noticeKind, primaryButtonText, secondaryButtonText);
+            ApplyContent(options ?? new GameNoticeOptions());
         }
 
-        private void ApplyContent(
-            string title,
-            string message,
-            GameNoticeKind noticeKind,
-            string primaryButtonText,
-            string secondaryButtonText)
+        private void ApplyContent(GameNoticeOptions options)
         {
-            string resolvedTitle = string.IsNullOrWhiteSpace(title) ? ResolveDefaultTitle(noticeKind) : title;
             CultureInfo culture = Properties.Langs.Resources.Culture ?? CultureInfo.CurrentUICulture;
-            TitleTextBlock.Text = resolvedTitle.ToUpper(culture);
-            Title = resolvedTitle;
-            MessageTextBlock.Text = message ?? string.Empty;
+            string resolvedTitle = string.IsNullOrWhiteSpace(options.Title)
+                ? ResolveDefaultTitle(options.NoticeKind)
+                : options.Title;
+            TitleTextBlock.Text = (resolvedTitle ?? string.Empty).ToUpper(culture);
+            Title = resolvedTitle ?? string.Empty;
+            MessageTextBlock.Text = options.Message ?? string.Empty;
 
-            ApplyBadgeAppearance(noticeKind);
-            ApplyButtons(noticeKind, primaryButtonText, secondaryButtonText);
+            ApplyBadgeIcon(options);
+            ApplyButtons(options, culture);
         }
 
-        private void ApplyBadgeAppearance(GameNoticeKind noticeKind)
+        private void ApplyBadgeIcon(GameNoticeOptions options)
         {
-            switch (noticeKind)
-            {
-                case GameNoticeKind.Information:
-                    BadgeBorder.Background = (Brush)FindResource("InfoBadgeBrush");
-                    BadgeGlyphTextBlock.Foreground = (Brush)FindResource("BrushTextLight");
-                    BadgeGlyphTextBlock.Text = InformationBadgeGlyph;
-                    break;
-                case GameNoticeKind.Warning:
-                    BadgeBorder.Background = (Brush)FindResource("BrushSubmitButtonBackground");
-                    BadgeGlyphTextBlock.Foreground = (Brush)FindResource("BrushDarkText");
-                    BadgeGlyphTextBlock.Text = WarningBadgeGlyph;
-                    break;
-                case GameNoticeKind.Confirmation:
-                    BadgeBorder.Background = (Brush)FindResource("BrushSubmitButtonBackground");
-                    BadgeGlyphTextBlock.Foreground = (Brush)FindResource("BrushDarkText");
-                    BadgeGlyphTextBlock.Text = ConfirmationBadgeGlyph;
-                    break;
-                default:
-                    BadgeBorder.Background = (Brush)FindResource("BrushDanger");
-                    BadgeGlyphTextBlock.Foreground = (Brush)FindResource("BrushGoldAccent");
-                    BadgeGlyphTextBlock.Text = ErrorBadgeGlyph;
-                    break;
-            }
+            string resolvedUri = string.IsNullOrWhiteSpace(options.IconResourceUri)
+                ? ResolveDefaultIconUri(options.NoticeKind)
+                : options.IconResourceUri;
+            BadgeIconImage.Source = new BitmapImage(new Uri(resolvedUri, UriKind.Absolute));
         }
 
-        private void ApplyButtons(GameNoticeKind noticeKind, string primaryButtonText, string secondaryButtonText)
+        private void ApplyButtons(GameNoticeOptions options, CultureInfo culture)
         {
-            bool isConfirmation = noticeKind == GameNoticeKind.Confirmation;
-            string defaultPrimary = isConfirmation ? DefaultYesButtonText : DefaultAcceptButtonText;
+            bool isConfirmation = options.NoticeKind == GameNoticeKind.Confirmation;
+            string defaultPrimary = isConfirmation
+                ? DialogResources.Dialog_Button_Yes
+                : DialogResources.Dialog_Button_Accept;
+            string resolvedPrimary = string.IsNullOrWhiteSpace(options.PrimaryButtonText)
+                ? defaultPrimary
+                : options.PrimaryButtonText;
 
-            AcceptButton.Content = string.IsNullOrWhiteSpace(primaryButtonText) ? defaultPrimary : primaryButtonText;
+            AcceptButton.Content = (resolvedPrimary ?? string.Empty).ToUpper(culture);
 
-            if (isConfirmation || !string.IsNullOrWhiteSpace(secondaryButtonText))
+            if (isConfirmation || !string.IsNullOrWhiteSpace(options.SecondaryButtonText))
             {
-                SecondaryButton.Content = string.IsNullOrWhiteSpace(secondaryButtonText)
-                    ? DefaultNoButtonText
-                    : secondaryButtonText;
+                string resolvedSecondary = string.IsNullOrWhiteSpace(options.SecondaryButtonText)
+                    ? DialogResources.Dialog_Button_No
+                    : options.SecondaryButtonText;
+                SecondaryButton.Content = (resolvedSecondary ?? string.Empty).ToUpper(culture);
                 SecondaryButton.Visibility = Visibility.Visible;
             }
             else
@@ -102,19 +78,54 @@ namespace View.Views
             }
         }
 
-        private static string ResolveDefaultTitle(GameNoticeKind noticeKind)
+        private static string ResolveDefaultIconUri(GameNoticeKind noticeKind)
         {
+            string iconUri;
             switch (noticeKind)
             {
                 case GameNoticeKind.Information:
-                    return DefaultInformationTitle;
+                    iconUri = InformationIconUri;
+                    break;
                 case GameNoticeKind.Warning:
-                    return DefaultWarningTitle;
+                    iconUri = WarningIconUri;
+                    break;
                 case GameNoticeKind.Confirmation:
-                    return DefaultConfirmationTitle;
+                    iconUri = ConfirmationIconUri;
+                    break;
+                case GameNoticeKind.Blocked:
+                    iconUri = BlockedIconUri;
+                    break;
                 default:
-                    return DefaultErrorTitle;
+                    iconUri = ErrorIconUri;
+                    break;
             }
+
+            return iconUri;
+        }
+
+        private static string ResolveDefaultTitle(GameNoticeKind noticeKind)
+        {
+            string title;
+            switch (noticeKind)
+            {
+                case GameNoticeKind.Information:
+                    title = DialogResources.Dialog_Title_Information;
+                    break;
+                case GameNoticeKind.Warning:
+                    title = DialogResources.Dialog_Title_Warning;
+                    break;
+                case GameNoticeKind.Confirmation:
+                    title = DialogResources.Dialog_Title_Confirmation;
+                    break;
+                case GameNoticeKind.Blocked:
+                    title = DialogResources.Dialog_Title_Blocked;
+                    break;
+                default:
+                    title = DialogResources.Dialog_Title_Error;
+                    break;
+            }
+
+            return title;
         }
 
         private void OnAcceptButtonClick(object sender, RoutedEventArgs e)

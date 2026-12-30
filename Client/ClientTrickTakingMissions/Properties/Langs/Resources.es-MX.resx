@@ -973,4 +973,73 @@
   <data name="Credential_Error_LoginResponseInvalid" xml:space="preserve">
     <value>La respuesta del servidor no permitió confirmar tu sesión. Intenta iniciar sesión nuevamente.</value>
   </data>
+  <data name="Dialog_Button_Accept" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="Dialog_Button_Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="Dialog_Button_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Dialog_Title_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Dialog_Title_Warning" xml:space="preserve">
+    <value>Advertencia</value>
+  </data>
+  <data name="Dialog_Title_Information" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="Dialog_Title_Confirmation" xml:space="preserve">
+    <value>Confirmación</value>
+  </data>
+  <data name="Dialog_Title_Blocked" xml:space="preserve">
+    <value>Acceso denegado</value>
+  </data>
+  <data name="Dialog_Title_ConnectionError" xml:space="preserve">
+    <value>Error de conexión</value>
+  </data>
+  <data name="Dialog_Title_LobbyFull" xml:space="preserve">
+    <value>Sala llena</value>
+  </data>
+  <data name="Dialog_Title_LobbyError" xml:space="preserve">
+    <value>Aviso de sala</value>
+  </data>
+  <data name="Dialog_Title_InvalidData" xml:space="preserve">
+    <value>Datos inválidos</value>
+  </data>
+  <data name="Dialog_Title_UserNotFound" xml:space="preserve">
+    <value>Usuario no encontrado</value>
+  </data>
+  <data name="Lobby_Message_Disbanded" xml:space="preserve">
+    <value>La sala fue cerrada por el servidor.</value>
+  </data>
+  <data name="Lobby_Dialog_ConfirmKick" xml:space="preserve">
+    <value>¿Estás seguro de que deseas expulsar a este jugador de la sala?</value>
+  </data>
+  <data name="FriendsBar_Dialog_ConfirmDelete" xml:space="preserve">
+    <value>¿Estás seguro de que deseas eliminar a este jugador de tu lista de amigos?</value>
+  </data>
+  <data name="FriendsBar_Message_InvitationSent" xml:space="preserve">
+    <value>La invitación a la partida fue enviada.</value>
+  </data>
+  <data name="FriendsBar_Error_RequestDuplicate" xml:space="preserve">
+    <value>Ya existe una solicitud pendiente o amistad con este jugador.</value>
+  </data>
+  <data name="FriendsBar_Error_PlayerBlocked" xml:space="preserve">
+    <value>No es posible enviar la solicitud porque uno de los jugadores está bloqueado.</value>
+  </data>
+  <data name="FriendsBar_Error_InvalidState" xml:space="preserve">
+    <value>Esta operación de amistad ya no es válida en el estado actual.</value>
+  </data>
+  <data name="FriendsBar_Error_ValidationFailed" xml:space="preserve">
+    <value>Revisa el nombre de usuario ingresado e inténtalo nuevamente.</value>
+  </data>
+  <data name="FriendsBar_Error_SessionRequired" xml:space="preserve">
+    <value>Tu sesión ya no es válida. Inicia sesión nuevamente.</value>
+  </data>
+  <data name="ScoreBoard_Error_LoadFailed" xml:space="preserve">
+    <value>No se pudo cargar la tabla de puntuaciones. Inténtalo nuevamente.</value>
+  </data>
 </root>
