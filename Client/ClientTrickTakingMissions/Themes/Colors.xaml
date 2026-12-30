@@ -77,6 +77,26 @@
     <SolidColorBrush x:Key="BrushInputFieldBackground" Color="{StaticResource ColorInputFieldBackground}" />
     <Color x:Key="ColorInputFieldBorder">#8B0000</Color>
     <SolidColorBrush x:Key="BrushInputFieldBorder" Color="{StaticResource ColorInputFieldBorder}" />
+    <Color x:Key="ColorCardFrameBorder">#103A44</Color>
+    <SolidColorBrush x:Key="BrushCardFrameBorder" Color="{StaticResource ColorCardFrameBorder}" />
+    <Color x:Key="ColorPodiumSilver">#CBD5E1</Color>
+    <SolidColorBrush x:Key="BrushPodiumSilver" Color="{StaticResource ColorPodiumSilver}" />
+    <Color x:Key="ColorPodiumBronze">#CD853F</Color>
+    <SolidColorBrush x:Key="BrushPodiumBronze" Color="{StaticResource ColorPodiumBronze}" />
+    <Color x:Key="ColorGoldDivider">#99D49B2A</Color>
+    <SolidColorBrush x:Key="BrushGoldDivider" Color="{StaticResource ColorGoldDivider}" />
+    <Color x:Key="ColorGoldSoftBorder">#40D49B2A</Color>
+    <SolidColorBrush x:Key="BrushGoldSoftBorder" Color="{StaticResource ColorGoldSoftBorder}" />
+    <Color x:Key="ColorScoreBoardPanelSurface">#B82A0000</Color>
+    <SolidColorBrush x:Key="BrushScoreBoardPanelSurface" Color="{StaticResource ColorScoreBoardPanelSurface}" />
+    <Color x:Key="ColorScoreRowSurface">#8C2A0000</Color>
+    <SolidColorBrush x:Key="BrushScoreRowSurface" Color="{StaticResource ColorScoreRowSurface}" />
+    <Color x:Key="ColorScoreRowAlternateSurface">#8C540003</Color>
+    <SolidColorBrush x:Key="BrushScoreRowAlternateSurface" Color="{StaticResource ColorScoreRowAlternateSurface}" />
+    <Color x:Key="ColorScoreRowHoverSurface">#29D49B2A</Color>
+    <SolidColorBrush x:Key="BrushScoreRowHoverSurface" Color="{StaticResource ColorScoreRowHoverSurface}" />
+    <Color x:Key="ColorScorePillSurface">#3E0002</Color>
+    <SolidColorBrush x:Key="BrushScorePillSurface" Color="{StaticResource ColorScorePillSurface}" />
     <Color x:Key="ColorTransparent">#00FFFFFF</Color>
     <SolidColorBrush x:Key="BrushTransparent" Color="{StaticResource ColorTransparent}" />
 </ResourceDictionary>

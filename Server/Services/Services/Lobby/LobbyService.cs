@@ -350,7 +350,7 @@ namespace Services.Services
             }
         }
 
-        /// <summary>Authenticates the current host before restoring a removed player's room access.</summary>
+        /// <summary>Verifies an active waiting-room participant before restoring a removed player's access.</summary>
         public LobbyResult AuthorizeKickedPlayerReentry(string lobbyCode, int hostUserId, int targetUserId)
         {
             EnsureParticipantOperationAllowed(hostUserId);

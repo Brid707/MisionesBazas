@@ -348,15 +348,29 @@ namespace Server.Application.Tests.Lobby
         }
 
         [Test]
-        public void AuthorizeKickedPlayerReentry_NonHostRequestsAuthorization_ReturnsHostRequiredErrorCode()
+        public void AuthorizeKickedPlayerReentry_NonHostParticipantAuthorizesKickedPlayer_AllowsRejoiningLobby()
         {
             _useCase.CreateLobby(HostUserId, CreateConfiguration());
             _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
+            _useCase.JoinLobby(PrimaryLobbyCode, ThirdUserId);
+            _useCase.KickPlayer(PrimaryLobbyCode, HostUserId, ThirdUserId);
+
+            LobbyActionOutcome authorization = _useCase.AuthorizeKickedPlayerReentry(PrimaryLobbyCode, SecondUserId,
+                ThirdUserId);
+            LobbyActionOutcome rejoin = _useCase.JoinLobby(PrimaryLobbyCode, ThirdUserId);
+
+            Assert.That(authorization.IsSuccess && rejoin.IsSuccess, Is.True);
+        }
+
+        [Test]
+        public void AuthorizeKickedPlayerReentry_NonParticipantRequestsAuthorization_ReturnsUserNotFoundErrorCode()
+        {
+            _useCase.CreateLobby(HostUserId, CreateConfiguration());
 
             LobbyActionOutcome outcome = _useCase.AuthorizeKickedPlayerReentry(PrimaryLobbyCode, SecondUserId,
                 ThirdUserId);
 
-            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.HostRequired));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
 
         [Test]

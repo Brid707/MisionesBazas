@@ -65,6 +65,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Themes\DialogStyles.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Themes\GameBranding.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -85,6 +89,7 @@
     <Compile Include="Properties\Langs\AccountDeletionResources.cs" />
     <Compile Include="Properties\Langs\CommonResources.cs" />
     <Compile Include="Properties\Langs\DialogResources.cs" />
+    <Compile Include="Properties\Langs\ScoreBoardResources.cs" />
     <Compile Include="Properties\Langs\ClientStartupResources.cs" />
     <Compile Include="ClientEntryPoint.cs" />
     <Compile Include="Composition\ClientStartupCoordinator.cs" />

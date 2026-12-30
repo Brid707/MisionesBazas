@@ -475,16 +475,15 @@ namespace Client.ViewModel.Tests.Friends
         }
 
         [Test]
-        public void InviteFriendCommand_ActiveLobbyPresent_DispatchesGameInvitation()
+        public void InviteFriendCommand_ActiveLobbyPresent_AuthorizesReentryAndDispatchesGameInvitation()
         {
             ConfigureTwoFriendsList();
-            _lobbySession.HasActiveLobby.Returns(true);
-            _lobbySession.CurrentLobby.Returns(new Model.GameServices.Lobby
-            {
-                LobbyCode = LobbyCode,
-                TargetMissionCount = FiveMissions,
-                PlayerLimit = FourPlayerLimit
-            });
+            ConfigureActiveLobbySession();
+            bool hasAuthorizedReentry = false;
+            _lobbyClient.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId, TargetUserId)
+                .Returns(Task.FromResult(new Model.GameServices.LobbyResult { IsSuccess = true }));
+            _lobbyClient.When(client => client.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId,
+                TargetUserId)).Do(_ => hasAuthorizedReentry = true);
             FriendContract.GameInvitation sentInvitation = null;
             _friendshipClient.IsGameInvitationSentAsync(Arg.Any<FriendContract.GameInvitation>())
                 .Returns(Task.FromResult(true));
@@ -495,8 +494,54 @@ namespace Client.ViewModel.Tests.Friends
 
             viewModel.InviteFriendCommand.Execute(friendItem);
 
-            Assert.That(sentInvitation != null && sentInvitation.ReceiverUserId == TargetUserId &&
-                sentInvitation.LobbyCode == LobbyCode, Is.True);
+            Assert.That(hasAuthorizedReentry && sentInvitation != null &&
+                sentInvitation.ReceiverUserId == TargetUserId && sentInvitation.LobbyCode == LobbyCode, Is.True);
+        }
+
+        [Test]
+        public void InviteFriendCommand_ReentryAuthorizationUnavailable_ShowsConnectionFailedAndDoesNotSend()
+        {
+            ConfigureTwoFriendsList();
+            ConfigureActiveLobbySession();
+            _lobbyClient.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId, TargetUserId)
+                .Returns(Task.FromResult<Model.GameServices.LobbyResult>(null));
+            bool hasSentInvitation = false;
+            _friendshipClient.When(client => client.IsGameInvitationSentAsync(Arg.Any<FriendContract.GameInvitation>()))
+                .Do(_ => hasSentInvitation = true);
+            int shownErrorCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
+                .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
+
+            viewModel.InviteFriendCommand.Execute(friendItem);
+
+            Assert.That(!hasSentInvitation && shownErrorCode == MessageCode.ConnectionFailed, Is.True);
+        }
+
+        [Test]
+        public void InviteFriendCommand_ReentryAuthorizationRejected_ShowsWarningAndDoesNotSend()
+        {
+            ConfigureTwoFriendsList();
+            ConfigureActiveLobbySession();
+            _lobbyClient.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId, TargetUserId)
+                .Returns(Task.FromResult(new Model.GameServices.LobbyResult
+                {
+                    IsSuccess = false,
+                    FailureReason = Model.GameServices.LobbyFailureReason.LobbyInProgress
+                }));
+            bool hasSentInvitation = false;
+            _friendshipClient.When(client => client.IsGameInvitationSentAsync(Arg.Any<FriendContract.GameInvitation>()))
+                .Do(_ => hasSentInvitation = true);
+            int shownWarningCode = ZeroCount;
+            _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
+                .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
+            FriendsViewModel viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession);
+            FriendItemViewModel friendItem = viewModel.Friends[ZeroCount];
+
+            viewModel.InviteFriendCommand.Execute(friendItem);
+
+            Assert.That(!hasSentInvitation && shownWarningCode == MessageCode.LobbyMatchInProgress, Is.True);
         }
 
         [Test]
@@ -566,6 +611,17 @@ namespace Client.ViewModel.Tests.Friends
 
             Assert.That(shownWarningCode == MessageCode.EnterGameCodeLobbyAlreadyFull &&
                 viewModel.GameInvitations.Count == ZeroCount, Is.True);
+        }
+
+        private void ConfigureActiveLobbySession()
+        {
+            _lobbySession.HasActiveLobby.Returns(true);
+            _lobbySession.CurrentLobby.Returns(new Model.GameServices.Lobby
+            {
+                LobbyCode = LobbyCode,
+                TargetMissionCount = FiveMissions,
+                PlayerLimit = FourPlayerLimit
+            });
         }
 
         private void ConfigureTwoFriendsList()

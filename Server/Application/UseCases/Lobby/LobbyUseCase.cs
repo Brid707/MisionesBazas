@@ -427,13 +427,13 @@ namespace Application
             return LobbyActionOutcome.CreateSucceeded(roomSnapshot, hostSnapshot);
         }
 
-        private static LobbyActionOutcome AuthorizeReentryUnderLock(LobbyRoomData lobby, int hostUserId,
+        private static LobbyActionOutcome AuthorizeReentryUnderLock(LobbyRoomData lobby, int requesterUserId,
             int targetUserId)
         {
             LobbyActionOutcome reentryAuthorization;
             lock (lobby)
             {
-                reentryAuthorization = ValidateReentryAuthorizationFailure(lobby, hostUserId, targetUserId);
+                reentryAuthorization = ValidateReentryAuthorizationFailure(lobby, requesterUserId, targetUserId);
                 if (reentryAuthorization == null)
                 {
                     lobby.AuthorizeKickedParticipantReentry(targetUserId);
@@ -444,11 +444,19 @@ namespace Application
             return reentryAuthorization;
         }
 
-        private static LobbyActionOutcome ValidateReentryAuthorizationFailure(LobbyRoomData lobby, int hostUserId,
+        private static LobbyActionOutcome ValidateReentryAuthorizationFailure(LobbyRoomData lobby, int requesterUserId,
             int targetUserId)
         {
-            LobbyActionOutcome reentryFailure = ValidateHostWaitingRoomActionFailure(lobby, hostUserId);
-            if (reentryFailure == null && (targetUserId == hostUserId || targetUserId == 0))
+            LobbyActionOutcome reentryFailure = null;
+            if (!LobbyRoomRules.IsRoomWaitingForPlayers(lobby.Status))
+            {
+                reentryFailure = CreateErrorOutcome(LobbyFailureReason.LobbyInProgress);
+            }
+            else if (FindParticipantById(lobby, requesterUserId) == null)
+            {
+                reentryFailure = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
+            }
+            else if (targetUserId == requesterUserId || targetUserId == 0)
             {
                 reentryFailure = CreateErrorOutcome(LobbyFailureReason.ValidationFailed);
             }

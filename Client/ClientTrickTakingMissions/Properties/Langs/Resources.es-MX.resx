@@ -491,7 +491,7 @@
   <data name="Lobby_Menu_PlayerActions" xml:space="preserve"><value>Opciones del jugador</value></data>
   <data name="Lobby_Button_KickPlayer" xml:space="preserve"><value>Expulsar</value></data>
   <data name="Lobby_Message_KickedNotice" xml:space="preserve"><value>El anfitrión te expulsó de la sala.</value></data>
-  <data name="Lobby_Error_KickedParticipantReentryDenied" xml:space="preserve"><value>Fuiste expulsado de esta sala. Solo una nueva invitación autorizada por el anfitrión puede restablecer tu acceso.</value></data>
+  <data name="Lobby_Error_KickedParticipantReentryDenied" xml:space="preserve"><value>Fuiste expulsado de esta sala. Solo una nueva invitación de un participante de la sala puede restablecer tu acceso.</value></data>
   <data name="Lobby_Button_StartGame" xml:space="preserve"><value>Iniciar partida</value></data>
   <data name="GameMatch_Label_Mission" xml:space="preserve"><value>Misión</value></data>
   <data name="GameMatch_Label_Trick" xml:space="preserve"><value>Baza</value></data>
@@ -1041,5 +1041,29 @@
   </data>
   <data name="ScoreBoard_Error_LoadFailed" xml:space="preserve">
     <value>No se pudo cargar la tabla de puntuaciones. Inténtalo nuevamente.</value>
+  </data>
+  <data name="ScoreBoard_Header_Title" xml:space="preserve">
+    <value>Tabla de puntuaciones</value>
+  </data>
+  <data name="ScoreBoard_Header_Subtitle" xml:space="preserve">
+    <value>Mayor número de experiencia</value>
+  </data>
+  <data name="ScoreBoard_Label_LevelShort" xml:space="preserve">
+    <value>Niv. {0}</value>
+  </data>
+  <data name="ScoreBoard_Label_XpUnit" xml:space="preserve">
+    <value>XP</value>
+  </data>
+  <data name="ScoreBoard_Label_Loading" xml:space="preserve">
+    <value>Consultando clasificaciones…</value>
+  </data>
+  <data name="ScoreBoard_Label_EmptyTitle" xml:space="preserve">
+    <value>Aún no hay puntuaciones registradas</value>
+  </data>
+  <data name="ScoreBoard_Label_EmptyDescription" xml:space="preserve">
+    <value>Completa partidas y misiones para aparecer en el Salón de Honor.</value>
+  </data>
+  <data name="ScoreBoard_Label_PlayerCountFormat" xml:space="preserve">
+    <value>Jugadores mostrados: {0} / 20</value>
   </data>
 </root>

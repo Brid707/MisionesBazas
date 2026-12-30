@@ -32,6 +32,11 @@ namespace ViewModel.ViewModels
             "Could not join LobbyCode={LobbyCode}: service unavailable.";
         private const string LogJoinInvitedLobbyRejected =
             "Joining LobbyCode={LobbyCode} failed with FailureReason={FailureReason}.";
+        private const string LogAuthorizeReentryUnavailable =
+            "Could not authorize reentry to LobbyCode={LobbyCode} for TargetUserId={TargetUserId}: unavailable.";
+        private const string LogAuthorizeReentryRejected =
+            "Authorizing reentry to LobbyCode={LobbyCode} for TargetUserId={TargetUserId} failed with " +
+            "FailureReason={FailureReason}.";
 
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
@@ -435,40 +440,72 @@ namespace ViewModel.ViewModels
 
             if (canSendInvitation)
             {
-                string senderUsername;
-                int currentPlayerCount = activeLobby.Players != null
-                    ? activeLobby.Players.Length
-                    : 1;
+                bool isAuthorized = await IsReentryAuthorizedAsync(activeLobby, currentUserId, targetFriend.UserId);
+                if (isAuthorized)
+                {
+                    await DispatchGameInvitationAsync(activeLobby, currentUserId, targetFriend.UserId);
+                }
+            }
+        }
 
-                if (_userSession.CurrentUser != null)
-                {
-                    senderUsername = _userSession.CurrentUser.Username;
-                }
-                else
-                {
-                    senderUsername = string.Empty;
-                }
+        private async Task<bool> IsReentryAuthorizedAsync(Model.GameServices.Lobby activeLobby, int inviterUserId,
+            int targetUserId)
+        {
+            bool isAuthorized = false;
+            Model.GameServices.LobbyResult reentryAuthorization =
+                await _lobbySession.Client.AuthorizeKickedPlayerReentryAsync(
+                    activeLobby.LobbyCode, inviterUserId, targetUserId);
 
-                GameInvitation invitation = new GameInvitation
-                {
-                    SenderUserId = currentUserId,
-                    SenderUsername = senderUsername,
-                    ReceiverUserId = targetFriend.UserId,
-                    LobbyCode = activeLobby.LobbyCode,
-                    TargetMissionCount = activeLobby.TargetMissionCount,
-                    CurrentPlayerCount = currentPlayerCount,
-                    PlayerLimit = activeLobby.PlayerLimit
-                };
+            if (reentryAuthorization == null)
+            {
+                _logger.Error(LogAuthorizeReentryUnavailable, activeLobby.LobbyCode, targetUserId);
+                _dialogService?.ShowError(MessageCode.ConnectionFailed);
+            }
+            else if (!reentryAuthorization.IsSuccess)
+            {
+                _logger.Warning(LogAuthorizeReentryRejected, activeLobby.LobbyCode, targetUserId,
+                    reentryAuthorization.FailureReason);
+                int messageCode = LobbyFailureMessageMapper.ResolveEntryRejectionCode(
+                    reentryAuthorization.FailureReason);
+                _dialogService?.ShowWarning(messageCode);
+            }
+            else
+            {
+                isAuthorized = true;
+            }
 
-                bool isInvitationSent = await _friendshipSession.Client.IsGameInvitationSentAsync(invitation);
-                if (isInvitationSent)
-                {
-                    _dialogService?.ShowInformation(MessageCode.FriendInvitationSent);
-                }
-                else
-                {
-                    _dialogService?.ShowError(MessageCode.ConnectionFailed);
-                }
+            return isAuthorized;
+        }
+
+        private async Task DispatchGameInvitationAsync(Model.GameServices.Lobby activeLobby, int senderUserId,
+            int receiverUserId)
+        {
+            int currentPlayerCount = activeLobby.Players != null
+                ? activeLobby.Players.Length
+                : 1;
+            string senderUsername = _userSession.CurrentUser != null
+                ? _userSession.CurrentUser.Username
+                : string.Empty;
+
+            GameInvitation invitation = new GameInvitation
+            {
+                SenderUserId = senderUserId,
+                SenderUsername = senderUsername,
+                ReceiverUserId = receiverUserId,
+                LobbyCode = activeLobby.LobbyCode,
+                TargetMissionCount = activeLobby.TargetMissionCount,
+                CurrentPlayerCount = currentPlayerCount,
+                PlayerLimit = activeLobby.PlayerLimit
+            };
+
+            bool isInvitationSent = await _friendshipSession.Client.IsGameInvitationSentAsync(invitation);
+            if (isInvitationSent)
+            {
+                _dialogService?.ShowInformation(MessageCode.FriendInvitationSent);
+            }
+            else
+            {
+                _dialogService?.ShowError(MessageCode.ConnectionFailed);
             }
         }
 

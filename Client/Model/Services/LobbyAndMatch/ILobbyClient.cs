@@ -43,7 +43,7 @@ namespace Model.Services
         /// <summary>Requests that the current host remove another lobby participant.</summary>
         Task KickPlayerAsync(string lobbyCode, int hostUserId, int targetUserId);
 
-        /// <summary>Restores room access for a new host-authorized invitation; does not send the invitation.</summary>
+        /// <summary>Restores room access for an invitation from any active participant; does not send it.</summary>
         Task<LobbyResult> AuthorizeKickedPlayerReentryAsync(string lobbyCode, int hostUserId, int targetUserId);
 
         Task LeaveLobbyAsync(string lobbyCode, int userId);

@@ -20,6 +20,9 @@ namespace ViewModel.ViewModels
         private readonly IPlayerProfileClient _playerProfileClient;
         private readonly IProfileImageCache _profileImageCache;
         private readonly IDialogService _dialogService;
+        private UserRankingItem _firstPlace;
+        private UserRankingItem _secondPlace;
+        private UserRankingItem _thirdPlace;
         private bool _isBusy;
         private bool _isDisposed;
 
@@ -44,6 +47,7 @@ namespace ViewModel.ViewModels
             _profileImageCache = profileImageCache;
             _dialogService = dialogService;
             Rankings = new ObservableCollection<UserRankingItem>();
+            RemainingRankings = new ObservableCollection<UserRankingItem>();
             LoadLeaderboardCommand = new AsyncRelayCommand(LoadLeaderboardAsync, CanLoadLeaderboard);
             CloseCommand = new RelayCommand(ExecuteClose);
         }
@@ -54,6 +58,34 @@ namespace ViewModel.ViewModels
         public event EventHandler CloseRequested;
 
         public ObservableCollection<UserRankingItem> Rankings { get; }
+
+        public ObservableCollection<UserRankingItem> RemainingRankings { get; }
+
+        public UserRankingItem FirstPlace
+        {
+            get => _firstPlace;
+            private set => SetProperty(ref _firstPlace, value);
+        }
+
+        public UserRankingItem SecondPlace
+        {
+            get => _secondPlace;
+            private set => SetProperty(ref _secondPlace, value);
+        }
+
+        public UserRankingItem ThirdPlace
+        {
+            get => _thirdPlace;
+            private set => SetProperty(ref _thirdPlace, value);
+        }
+
+        public bool HasRankings => Rankings.Count > 0;
+
+        public bool HasRemainingRankings => RemainingRankings.Count > 0;
+
+        public bool IsEmpty => !IsBusy && Rankings.Count == 0;
+
+        public int RankingsCount => Rankings.Count;
 
         public ICommand LoadLeaderboardCommand { get; }
 
@@ -68,6 +100,7 @@ namespace ViewModel.ViewModels
             private set
             {
                 SetProperty(ref _isBusy, value);
+                OnPropertyChanged(nameof(IsEmpty));
                 NotifyAllCommandsCanExecuteChanged();
             }
         }
@@ -112,6 +145,7 @@ namespace ViewModel.ViewModels
                 {
                     ReleaseRankingImages();
                     Rankings.Clear();
+                    RemainingRankings.Clear();
                     foreach (PlayerLeaderboardEntry entry in result.LeaderboardEntries)
                     {
                         Rankings.Add(new UserRankingItem
@@ -123,12 +157,32 @@ namespace ViewModel.ViewModels
                             Level = entry.Level
                         });
                     }
+
+                    RefreshRankingSections();
                 }
                 else
                 {
                     _dialogService?.ShowError(ResolveLeaderboardFailureCode(result));
                 }
             }
+        }
+
+        private void RefreshRankingSections()
+        {
+            FirstPlace = Rankings.Count > 0 ? Rankings[0] : null;
+            SecondPlace = Rankings.Count > 1 ? Rankings[1] : null;
+            ThirdPlace = Rankings.Count > 2 ? Rankings[2] : null;
+
+            RemainingRankings.Clear();
+            for (int index = 3; index < Rankings.Count; index++)
+            {
+                RemainingRankings.Add(Rankings[index]);
+            }
+
+            OnPropertyChanged(nameof(HasRankings));
+            OnPropertyChanged(nameof(HasRemainingRankings));
+            OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(RankingsCount));
         }
 
         private static int ResolveLeaderboardFailureCode(PlayerProfileClientResult result)

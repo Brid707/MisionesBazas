@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Colors.xaml" />
+                <ResourceDictionary Source="Themes/DialogStyles.xaml" />
                 <ResourceDictionary Source="Themes/ProfileImages.xaml" />
                 <ResourceDictionary Source="Themes/PlayerProfileStyles.xaml" />
                 <ResourceDictionary Source="Themes/AccountCredentialStyles.xaml" />

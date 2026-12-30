@@ -6,68 +6,297 @@
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="{x:Static language:Resources.ScoreBoard_Window_Title}" Height="380" Width="780"
-        WindowStyle="None" AllowsTransparency="True" Background="{StaticResource BrushTransparent}"
-        WindowStartupLocation="CenterOwner">
+        Title="{x:Static language:Resources.ScoreBoard_Window_Title}"
+        Width="840"
+        Height="640"
+        MinWidth="700"
+        MinHeight="500"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        AllowsTransparency="True"
+        Background="{StaticResource BrushTransparent}"
+        WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
 
     <Window.Resources>
-        <Style x:Key="CenteredCellStyle" TargetType="TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="TextAlignment" Value="Center" />
-            <Setter Property="Padding" Value="4,0" />
-            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
-            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.FormLabelFontSize}" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+        <Geometry x:Key="CrownGeometry">
+            M 3,20 L 6,6 L 13,13 L 18,3 L 23,13 L 30,6 L 33,20 Z
+        </Geometry>
+
+        <RadialGradientBrush x:Key="FirstPlaceCardBrush" Center="0.5,0.0" GradientOrigin="0.5,0.0" RadiusX="0.9" RadiusY="0.95">
+            <GradientStop Color="#38FFF36B" Offset="0.0" />
+            <GradientStop Color="{StaticResource ColorBurgundyDark}" Offset="0.68" />
+        </RadialGradientBrush>
+
+        <RadialGradientBrush x:Key="SecondPlaceCardBrush" Center="0.5,0.0" GradientOrigin="0.5,0.0" RadiusX="0.9" RadiusY="0.95">
+            <GradientStop Color="#2BCBD5E1" Offset="0.0" />
+            <GradientStop Color="{StaticResource ColorBurgundyDark}" Offset="0.68" />
+        </RadialGradientBrush>
+
+        <RadialGradientBrush x:Key="ThirdPlaceCardBrush" Center="0.5,0.0" GradientOrigin="0.5,0.0" RadiusX="0.9" RadiusY="0.95">
+            <GradientStop Color="#33CD853F" Offset="0.0" />
+            <GradientStop Color="{StaticResource ColorBurgundyDark}" Offset="0.68" />
+        </RadialGradientBrush>
+
+        <LinearGradientBrush x:Key="GoldDividerLeftBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="{StaticResource ColorTransparent}" Offset="0.0" />
+            <GradientStop Color="{StaticResource ColorSubmitButtonBackground}" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="GoldDividerRightBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="{StaticResource ColorSubmitButtonBackground}" Offset="0.0" />
+            <GradientStop Color="{StaticResource ColorTransparent}" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <Style x:Key="HeaderCardFrameStyle" TargetType="Border">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="52" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="1.5" />
+            <Setter Property="Background" Value="{StaticResource BrushTextLight}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushCardFrameBorder}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2" Opacity="0.45" />
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <Style x:Key="HeaderStyle" TargetType="DataGridColumnHeader">
-            <Setter Property="Background"
-                    Value="{StaticResource BrushLobbyContainerBackground}" />
-            <Setter Property="Foreground"
-                    Value="{StaticResource BrushTextDark}" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Padding" Value="6" />
-            <Setter Property="BorderBrush"
-                    Value="{StaticResource BrushTextDark}" />
-            <Setter Property="BorderThickness" Value="0,0,0,2" />
+        <Style x:Key="EmptyCardFrameStyle" TargetType="Border">
+            <Setter Property="Width" Value="62" />
+            <Setter Property="Height" Value="86" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Background" Value="{StaticResource BrushTextLight}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushCardFrameBorder}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.45" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ColumnHeaderTextStyle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
-            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.FormLabelFontSize}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.SmallFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource BrushSubmitButtonBackground}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="PodiumPlaceholderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldSoftBorder}" />
+            <Setter Property="Background" Value="{StaticResource BrushScoreRowSurface}" />
+            <Setter Property="MinHeight" Value="144" />
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ScoreRowBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldSoftBorder}" />
+            <Setter Property="Background" Value="{StaticResource BrushScoreRowSurface}" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="1">
+                    <Setter Property="Background" Value="{StaticResource BrushScoreRowAlternateSurface}" />
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Custom antique-gold ScrollBar -->
+        <Style x:Key="ScoreBoardScrollThumbStyle" TargetType="Thumb">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="ThumbBorder"
+                                CornerRadius="4"
+                                Background="{StaticResource BrushSubmitButtonBackground}"
+                                BorderBrush="{StaticResource BrushBurgundyDark}"
+                                BorderThickness="1.5" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="{StaticResource BrushGoldAccent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScoreBoardScrollBarStyle" TargetType="ScrollBar">
+            <Setter Property="Width" Value="9" />
+            <Setter Property="MinWidth" Value="9" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="Background" Value="{StaticResource BrushBurgundyDark}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border CornerRadius="4" Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ScoreBoardScrollThumbStyle}" />
+                                </Track.Thumb>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{StaticResource BrushTextDark}"
-            BorderThickness="3" CornerRadius="4" Background="{StaticResource BrushTransparent}" Padding="8">
-        <Grid>
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="{StaticResource ColorModalAccentGradientStart}"
-                                  Offset="0" />
-                    <GradientStop Color="{StaticResource ColorModalAccentGradientEnd}"
-                                  Offset="1" />
-                </LinearGradientBrush>
-            </Grid.Background>
+    <Border Margin="12"
+            CornerRadius="10"
+            BorderThickness="4"
+            BorderBrush="{StaticResource BrushTextDark}"
+            Background="{StaticResource DialogSurfaceBrush}">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="0" Opacity="0.65" />
+        </Border.Effect>
 
-            <Grid Margin="12">
+        <Grid>
+            <!-- Inner antique-gold frame and ornate corner flourishes -->
+            <Border Margin="10"
+                    CornerRadius="4"
+                    BorderThickness="1.5"
+                    BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                    IsHitTestVisible="False">
+                <Grid Margin="3">
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="30"
+                          Height="30"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top" />
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="30"
+                          Height="30"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Top"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="-1" ScaleY="1" />
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="30"
+                          Height="30"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Bottom"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="-1" />
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="30"
+                          Height="30"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Bottom"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="-1" ScaleY="-1" />
+                        </Path.RenderTransform>
+                    </Path>
+                </Grid>
+            </Border>
+
+            <!-- Main content -->
+            <Grid Margin="30,24,30,22">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,4">
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="0,4,0,6">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="48" />
+                        <ColumnDefinition Width="74" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="48" />
+                        <ColumnDefinition Width="74" />
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="1"
-                               Text="{x:Static language:Resources.ScoreBoard_Window_Title}"
-                               FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                               FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
-                               Foreground="{StaticResource BrushGoldAccent}"
-                               HorizontalAlignment="Center" TextAlignment="Center"
-                               TextWrapping="Wrap" MaxWidth="620" />
+                    <Grid Grid.Column="0"
+                          Width="66"
+                          Height="58"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Center"
+                          IsHitTestVisible="False">
+                        <Border Style="{StaticResource HeaderCardFrameStyle}"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="2,4,0,0"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <RotateTransform Angle="-14" />
+                            </Border.RenderTransform>
+                            <Image Source="/View;component/Assets/Images/Cards/Card_Spade_One.png"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <Border Style="{StaticResource HeaderCardFrameStyle}"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="24,1,0,0"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <RotateTransform Angle="8" />
+                            </Border.RenderTransform>
+                            <Image Source="/View;component/Assets/Images/Cards/Card_Heart_One.png"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Static language:ScoreBoardResources.ScoreBoard_Header_Title}"
+                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
+                                   Foreground="{StaticResource BrushGoldAccent}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2" Opacity="0.65" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock Text="{x:Static language:ScoreBoardResources.ScoreBoard_Header_Subtitle}"
+                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushLightBodyText}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
 
                     <Button x:Name="CloseButton"
                             Grid.Column="2"
@@ -76,66 +305,541 @@
                             Height="44"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
+                            IsCancel="True"
                             Command="{Binding CloseCommand, Mode=OneWay}" />
                 </Grid>
 
-                <StackPanel Grid.Row="1" Margin="0,12,0,0" HorizontalAlignment="Center" Width="740">
-                    <DataGrid x:Name="ScoresDataGrid"
-                              ItemsSource="{Binding Rankings, Mode=OneWay}"
-                              AutoGenerateColumns="False"
-                              HeadersVisibility="Column"
-                              IsReadOnly="True"
-                              SelectionMode="Single"
-                              SelectionUnit="FullRow"
-                              CanUserAddRows="False"
-                              CanUserResizeRows="False"
-                              RowHeight="60"
-                              Height="340"
-                              GridLinesVisibility="All"
-                              BorderBrush="{StaticResource BrushTextDark}"
-                              BorderThickness="2"
-                              ScrollViewer.VerticalScrollBarVisibility="Auto"
-                              HorizontalGridLinesBrush="{StaticResource BrushTextDark}"
-                              VerticalGridLinesBrush="{StaticResource BrushTextDark}"
-                              Background="{StaticResource BrushInputFieldBorder}"
-                              Foreground="{StaticResource BrushTextDark}"
-                              ColumnHeaderStyle="{StaticResource HeaderStyle}">
+                <!-- Ornamental gold divider -->
+                <Grid Grid.Row="1" Margin="14,6,14,14" IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Rectangle Grid.Column="0" Height="1.5" VerticalAlignment="Center"
+                               Fill="{StaticResource GoldDividerLeftBrush}" />
+                    <Rectangle Grid.Column="1" Width="10" Height="10" Margin="10,0"
+                               Fill="{StaticResource BrushGoldAccent}"
+                               Stroke="{StaticResource BrushSubmitButtonBackground}"
+                               StrokeThickness="1.2"
+                               RenderTransformOrigin="0.5,0.5">
+                        <Rectangle.RenderTransform>
+                            <RotateTransform Angle="45" />
+                        </Rectangle.RenderTransform>
+                    </Rectangle>
+                    <Rectangle Grid.Column="2" Height="1.5" VerticalAlignment="Center"
+                               Fill="{StaticResource GoldDividerRightBrush}" />
+                </Grid>
 
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{x:Static language:Resources.ScoreBoard_Label_Position}"
-                                                Binding="{Binding Position, Mode=OneWay}" Width="84"
-                                                ElementStyle="{StaticResource CenteredCellStyle}" />
+                <!-- Content area -->
+                <Grid Grid.Row="2">
+                    <!-- Populated state: Podium (Top 3) + Ranked list (4–20) -->
+                    <Grid Visibility="{Binding HasRankings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                            <DataGridTemplateColumn Header="{x:Static language:Resources.ScoreBoard_Label_PlayerProfile}"
-                                                    Width="*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
-                                            <Border Width="44" Height="44" CornerRadius="22"
-                                                    BorderBrush="{StaticResource BrushTextLight}" BorderThickness="6">
-                                                <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
-                                                    ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
-                                            </Border>
-                                            <TextBlock Text="{Binding Username, Mode=OneWay}" VerticalAlignment="Center"
-                                                       Margin="8,0"
-                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                        <!-- Top 3 Podium (2nd left, 1st center elevated, 3rd right) -->
+                        <Grid Grid.Row="0" Margin="0,4,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="1.12*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 2nd place -->
+                            <Grid Grid.Column="0" VerticalAlignment="Bottom">
+                                <Border DataContext="{Binding SecondPlace, Mode=OneWay}"
+                                        CornerRadius="8"
+                                        BorderThickness="2"
+                                        BorderBrush="{StaticResource BrushPodiumSilver}"
+                                        Background="{StaticResource SecondPlaceCardBrush}"
+                                        Padding="10,12"
+                                        MinHeight="146">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.45" />
+                                    </Border.Effect>
+                                    <Grid>
+                                        <Border Width="22" Height="22" CornerRadius="11"
+                                                Background="{StaticResource BrushPodiumSilver}"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                                            <TextBlock Text="2" FontWeight="Black" FontSize="12"
                                                        Foreground="{StaticResource BrushTextDark}"
-                                                       FontSize="{x:Static styles:FontTypography.FormLabelFontSize}" />
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Border Width="54" Height="54" CornerRadius="27"
+                                                    BorderBrush="{StaticResource BrushPodiumSilver}"
+                                                    BorderThickness="2.5" Padding="1" Margin="0,6,0,6">
+                                                <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
+                                                                ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Username, Mode=OneWay}"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushTextLight}"
+                                                       HorizontalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxWidth="175" />
+                                            <Border CornerRadius="10"
+                                                    Background="{StaticResource BrushScorePillSurface}"
+                                                    BorderBrush="{StaticResource BrushPodiumSilver}"
+                                                    BorderThickness="1"
+                                                    Padding="8,1"
+                                                    Margin="0,4,0,4"
+                                                    HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Level, Mode=OneWay, StringFormat={x:Static language:ScoreBoardResources.ScoreBoard_Label_LevelShort}}"
+                                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                           FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource BrushLightBodyText}" />
+                                            </Border>
+                                            <TextBlock HorizontalAlignment="Center"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushLightBodyText}">
+                                                <Run Text="{Binding TotalXP, Mode=OneWay, StringFormat={}{0:N0}}" />
+                                                <Run Text=" " />
+                                                <Run Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_XpUnit}" />
+                                            </TextBlock>
                                         </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                                    </Grid>
+                                </Border>
+                                <Border DataContext="{Binding SecondPlace, Mode=OneWay}"
+                                        Style="{StaticResource PodiumPlaceholderStyle}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border Width="36" Height="36" CornerRadius="18"
+                                                BorderBrush="{StaticResource BrushGoldDivider}"
+                                                BorderThickness="1">
+                                            <TextBlock Text="#2" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushSubmitButtonBackground}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="—" Foreground="{StaticResource BrushEmptyStateText}"
+                                                   HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
 
-                            <DataGridTextColumn Header="{x:Static language:PlayerProfileResources.ScoreBoard_Label_Level}"
-                                                Binding="{Binding Level, Mode=OneWay}" Width="100"
-                                                ElementStyle="{StaticResource CenteredCellStyle}" />
+                            <!-- 1st place (Champion, elevated) -->
+                            <Grid Grid.Column="2" VerticalAlignment="Bottom">
+                                <Border DataContext="{Binding FirstPlace, Mode=OneWay}"
+                                        CornerRadius="8"
+                                        BorderThickness="2.5"
+                                        BorderBrush="{StaticResource BrushGoldAccent}"
+                                        Background="{StaticResource FirstPlaceCardBrush}"
+                                        Padding="12,12,12,14"
+                                        MinHeight="168">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="4" Opacity="0.55" />
+                                    </Border.Effect>
+                                    <Grid>
+                                        <Border Width="24" Height="24" CornerRadius="12"
+                                                Background="{StaticResource BrushGoldAccent}"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                                            <TextBlock Text="1" FontWeight="Black" FontSize="13"
+                                                       Foreground="{StaticResource BrushTextDark}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource CrownGeometry}"
+                                                  Fill="{StaticResource BrushGoldAccent}"
+                                                  Stroke="{StaticResource BrushTextDark}"
+                                                  StrokeThickness="1.2"
+                                                  Width="30"
+                                                  Height="20"
+                                                  Stretch="Uniform"
+                                                  HorizontalAlignment="Center"
+                                                  Margin="0,0,0,2" />
+                                            <Border Width="62" Height="62" CornerRadius="31"
+                                                    BorderBrush="{StaticResource BrushGoldAccent}"
+                                                    BorderThickness="3" Padding="1" Margin="0,2,0,6">
+                                                <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
+                                                                ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Username, Mode=OneWay}"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushTextLight}"
+                                                       HorizontalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxWidth="200" />
+                                            <Border CornerRadius="10"
+                                                    Background="{StaticResource BrushScorePillSurface}"
+                                                    BorderBrush="{StaticResource BrushGoldAccent}"
+                                                    BorderThickness="1"
+                                                    Padding="10,1.5"
+                                                    Margin="0,4,0,5"
+                                                    HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Level, Mode=OneWay, StringFormat={x:Static language:ScoreBoardResources.ScoreBoard_Label_LevelShort}}"
+                                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                           FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource BrushGoldAccent}" />
+                                            </Border>
+                                            <TextBlock HorizontalAlignment="Center"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushGoldAccent}">
+                                                <Run Text="{Binding TotalXP, Mode=OneWay, StringFormat={}{0:N0}}" />
+                                                <Run Text=" " />
+                                                <Run Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_XpUnit}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
 
-                            <DataGridTextColumn Header="{x:Static language:Resources.ScoreBoard_Label_Experience}"
-                                                Binding="{Binding TotalXP, Mode=OneWay}" Width="180"
-                                                ElementStyle="{StaticResource CenteredCellStyle}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
+                            <!-- 3rd place -->
+                            <Grid Grid.Column="4" VerticalAlignment="Bottom">
+                                <Border DataContext="{Binding ThirdPlace, Mode=OneWay}"
+                                        CornerRadius="8"
+                                        BorderThickness="2"
+                                        BorderBrush="{StaticResource BrushPodiumBronze}"
+                                        Background="{StaticResource ThirdPlaceCardBrush}"
+                                        Padding="10,12"
+                                        MinHeight="146">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.45" />
+                                    </Border.Effect>
+                                    <Grid>
+                                        <Border Width="22" Height="22" CornerRadius="11"
+                                                Background="{StaticResource BrushPodiumBronze}"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                                            <TextBlock Text="3" FontWeight="Black" FontSize="12"
+                                                       Foreground="{StaticResource BrushTextDark}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Border Width="54" Height="54" CornerRadius="27"
+                                                    BorderBrush="{StaticResource BrushPodiumBronze}"
+                                                    BorderThickness="2.5" Padding="1" Margin="0,6,0,6">
+                                                <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
+                                                                ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Username, Mode=OneWay}"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushTextLight}"
+                                                       HorizontalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxWidth="175" />
+                                            <Border CornerRadius="10"
+                                                    Background="{StaticResource BrushScorePillSurface}"
+                                                    BorderBrush="{StaticResource BrushPodiumBronze}"
+                                                    BorderThickness="1"
+                                                    Padding="8,1"
+                                                    Margin="0,4,0,4"
+                                                    HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Level, Mode=OneWay, StringFormat={x:Static language:ScoreBoardResources.ScoreBoard_Label_LevelShort}}"
+                                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                           FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource BrushLightBodyText}" />
+                                            </Border>
+                                            <TextBlock HorizontalAlignment="Center"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushLightBodyText}">
+                                                <Run Text="{Binding TotalXP, Mode=OneWay, StringFormat={}{0:N0}}" />
+                                                <Run Text=" " />
+                                                <Run Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_XpUnit}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border DataContext="{Binding ThirdPlace, Mode=OneWay}"
+                                        Style="{StaticResource PodiumPlaceholderStyle}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border Width="36" Height="36" CornerRadius="18"
+                                                BorderBrush="{StaticResource BrushGoldDivider}"
+                                                BorderThickness="1">
+                                            <TextBlock Text="#3" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushSubmitButtonBackground}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="—" Foreground="{StaticResource BrushEmptyStateText}"
+                                                   HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Remaining ranked players (4–20) -->
+                        <Border Grid.Row="1"
+                                CornerRadius="8"
+                                BorderThickness="2"
+                                BorderBrush="{StaticResource BrushTextDark}"
+                                Background="{StaticResource BrushScoreBoardPanelSurface}"
+                                Padding="12,10"
+                                Visibility="{Binding HasRemainingRankings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Column headers -->
+                                <Border Grid.Row="0"
+                                        BorderBrush="{StaticResource BrushGoldDivider}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="10,0,18,8"
+                                        Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="168" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{x:Static language:Resources.ScoreBoard_Label_Position}"
+                                                   Style="{StaticResource ColumnHeaderTextStyle}"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{x:Static language:Resources.ScoreBoard_Label_PlayerProfile}"
+                                                   Style="{StaticResource ColumnHeaderTextStyle}"
+                                                   Margin="6,0,0,0" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{x:Static language:PlayerProfileResources.ScoreBoard_Label_Level}"
+                                                   Style="{StaticResource ColumnHeaderTextStyle}"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{x:Static language:Resources.ScoreBoard_Label_Experience}"
+                                                   Style="{StaticResource ColumnHeaderTextStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Margin="0,0,6,0" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Scrollable list -->
+                                <ScrollViewer Grid.Row="1"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <ScrollViewer.Resources>
+                                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ScoreBoardScrollBarStyle}" />
+                                    </ScrollViewer.Resources>
+                                    <ItemsControl ItemsSource="{Binding RemainingRankings, Mode=OneWay}"
+                                                  AlternationCount="2"
+                                                  Padding="0,0,4,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource ScoreRowBorderStyle}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="72" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="96" />
+                                                            <ColumnDefinition Width="168" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Border Grid.Column="0"
+                                                                Width="30"
+                                                                Height="30"
+                                                                CornerRadius="5"
+                                                                Background="{StaticResource BrushBurgundyDark}"
+                                                                BorderBrush="{StaticResource BrushGoldDivider}"
+                                                                BorderThickness="1"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Position, Mode=OneWay}"
+                                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                                       FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{StaticResource BrushGoldAccent}"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center" />
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1"
+                                                                    Orientation="Horizontal"
+                                                                    VerticalAlignment="Center"
+                                                                    Margin="6,0,8,0">
+                                                            <Border Width="40"
+                                                                    Height="40"
+                                                                    CornerRadius="20"
+                                                                    BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                                                                    BorderThickness="2"
+                                                                    Padding="1">
+                                                                <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
+                                                                                ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding Username, Mode=OneWay}"
+                                                                       Margin="10,0,0,0"
+                                                                       VerticalAlignment="Center"
+                                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                                       FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource BrushTextLight}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+
+                                                        <Border Grid.Column="2"
+                                                                CornerRadius="12"
+                                                                Background="{StaticResource BrushScorePillSurface}"
+                                                                BorderBrush="{StaticResource BrushGoldDivider}"
+                                                                BorderThickness="1"
+                                                                Padding="12,3"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Level, Mode=OneWay}"
+                                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                                       FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource BrushLightBodyText}" />
+                                                        </Border>
+
+                                                        <TextBlock Grid.Column="3"
+                                                                   HorizontalAlignment="Right"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,6,0"
+                                                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                                   FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource BrushGoldAccent}">
+                                                            <Run Text="{Binding TotalXP, Mode=OneWay, StringFormat={}{0:N0}}" />
+                                                            <Run Text=" " />
+                                                            <Run Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_XpUnit}"
+                                                                 FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                                                 FontWeight="Normal"
+                                                                 Foreground="{StaticResource BrushLightBodyText}" />
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Empty state -->
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding IsEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid Width="132" Height="102" HorizontalAlignment="Center" Margin="0,0,0,16" IsHitTestVisible="False">
+                            <Border Style="{StaticResource EmptyCardFrameStyle}"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Margin="8,8,0,0"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <RotateTransform Angle="-16" />
+                                </Border.RenderTransform>
+                                <Image Source="/View;component/Assets/Images/Cards/Card_Spade_One.png"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                            <Border Style="{StaticResource EmptyCardFrameStyle}"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Margin="54,2,0,0"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <RotateTransform Angle="10" />
+                                </Border.RenderTransform>
+                                <Image Source="/View;component/Assets/Images/Cards/Card_Club_One.png"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_EmptyTitle}"
+                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource BrushGoldAccent}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center" />
+                        <TextBlock Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_EmptyDescription}"
+                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                   Foreground="{StaticResource BrushEmptyStateText}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="360"
+                                   Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <!-- Loading overlay -->
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid Width="48" Height="48" HorizontalAlignment="Center">
+                            <Ellipse Stroke="{StaticResource BrushGoldSoftBorder}"
+                                     StrokeThickness="4" />
+                            <Path Data="M 24,2 A 22,22 0 0 1 46,24"
+                                  Stroke="{StaticResource BrushGoldAccent}"
+                                  StrokeThickness="4"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform>
+                                    <RotateTransform x:Name="SpinnerRotateTransform" Angle="0" />
+                                </Path.RenderTransform>
+                                <Path.Triggers>
+                                    <EventTrigger RoutedEvent="Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetName="SpinnerRotateTransform"
+                                                                 Storyboard.TargetProperty="Angle"
+                                                                 From="0" To="360"
+                                                                 Duration="0:0:1.1" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Path.Triggers>
+                            </Path>
+                        </Grid>
+                        <TextBlock Text="{x:Static language:ScoreBoardResources.ScoreBoard_Label_Loading}"
+                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushLightBodyText}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,12,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Footer -->
+                <TextBlock Grid.Row="3"
+                           Text="{Binding RankingsCount, Mode=OneWay, StringFormat={x:Static language:ScoreBoardResources.ScoreBoard_Label_PlayerCountFormat}}"
+                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                           FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                           Foreground="{StaticResource BrushLightBodyText}"
+                           Opacity="0.82"
+                           Margin="4,12,4,0"
+                           Visibility="{Binding HasRankings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
             </Grid>
         </Grid>
     </Border>

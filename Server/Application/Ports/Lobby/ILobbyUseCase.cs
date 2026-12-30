@@ -56,9 +56,9 @@ namespace Application.Ports
         /// <returns>A <see cref="LobbyActionOutcome"/> indicating whether the target player was removed.</returns>
         LobbyActionOutcome KickPlayer(string lobbyCode, int hostUserId, int targetUserId);
 
-        /// <summary>Allows an invitation workflow to restore access after a host-issued removal.</summary>
+        /// <summary>Allows an invitation from any room participant to restore access after a removal.</summary>
         /// <param name="lobbyCode">The room whose reentry restriction will be removed.</param>
-        /// <param name="hostUserId">The current host authorizing a new invitation.</param>
+        /// <param name="hostUserId">The active participant in the waiting room authorizing the new invitation.</param>
         /// <param name="targetUserId">The player being invited back to this room.</param>
         /// <returns>Authorization confirmation or a specific rejection; does not deliver an invitation.</returns>
         LobbyActionOutcome AuthorizeKickedPlayerReentry(string lobbyCode, int hostUserId, int targetUserId);
