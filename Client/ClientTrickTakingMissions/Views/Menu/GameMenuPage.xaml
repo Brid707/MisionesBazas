@@ -16,19 +16,18 @@
         <converters:MatchFeedbackKeyToStringConverter x:Key="OfflineTextConverter" />
     </Page.Resources>
     <Grid Background="{StaticResource BrushBurgundySurface}">
-        <Viewbox Stretch="Uniform">
-            <Grid Width="1365" Height="768" Background="{StaticResource BrushBurgundySurface}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="260"/>
-                </Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="260"/>
+        </Grid.ColumnDefinitions>
+        <Viewbox Grid.Column="0" Stretch="Uniform">
+            <Grid Width="1105" Height="768" Background="{StaticResource BrushBurgundySurface}">
                 <Border
-                    Grid.Column="0"
                     Width="180"
                     Height="768"
                     HorizontalAlignment="Left"
                     Style="{StaticResource CardStripDecorationStyle}"/>
-                <Grid Grid.Column="0">
+                <Grid>
                     <StackPanel
                         Orientation="Horizontal"
                         HorizontalAlignment="Left"
@@ -165,9 +164,9 @@
                         </StackPanel>
                     </StackPanel>
                 </Grid>
-                <!-- Dynamic Modular Friends View -->
-                <views:FriendsView Grid.Column="1"/>
             </Grid>
         </Viewbox>
+        <!-- Dynamic Modular Friends View -->
+        <views:FriendsView Grid.Column="1"/>
     </Grid>
 </Page>

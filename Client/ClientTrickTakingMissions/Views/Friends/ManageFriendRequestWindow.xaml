@@ -5,164 +5,295 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:controls="clr-namespace:View.Controls"
-             xmlns:styles="clr-namespace:View.Styles"
+        xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
         Title="{x:Static language:Resources.ManageFriendRequest_Window_Title}"
-        Height="550" Width="440"
+        Width="490"
+        Height="560"
         WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
         AllowsTransparency="True"
         Background="{StaticResource BrushTransparent}"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
+
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+        <Style x:Key="RequestCardBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{StaticResource BrushLobbySlotSurface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldSoftBorder}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="Margin" Value="0,0,0,9" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+                    <Setter Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AcceptRequestButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="AcceptCircle"
+                                CornerRadius="19"
+                                Background="{StaticResource BrushSuccessButtonBackground}"
+                                BorderBrush="{StaticResource BrushInviteButtonBackground}"
+                                BorderThickness="1.5">
+                            <Path Width="16" Height="13" Stretch="Uniform"
+                                  Data="M 2 7 L 6 11 L 14 2"
+                                  Stroke="{StaticResource BrushTextLight}"
+                                  StrokeThickness="2.6"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="AcceptCircle" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="AcceptCircle" Property="Opacity" Value="0.74" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{StaticResource BrushTextDark}" BorderThickness="3">
+    <Border Margin="12"
+            CornerRadius="10"
+            BorderThickness="4"
+            BorderBrush="{StaticResource BrushTextDark}"
+            Background="{StaticResource DialogSurfaceBrush}">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="0" Opacity="0.65" />
+        </Border.Effect>
+
         <Grid>
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="{StaticResource ColorDialogBackgroundGradientStart}"
-                                  Offset="0.0" />
-                    <GradientStop Color="{StaticResource ColorDialogBackgroundGradientStep1}"
-                                  Offset="0.25" />
-                    <GradientStop Color="{StaticResource ColorDialogBackgroundGradientStep2}"
-                                  Offset="0.6" />
-                    <GradientStop Color="{StaticResource ColorDialogBackgroundGradientEnd}"
-                                  Offset="1.0" />
-                </LinearGradientBrush>
-            </Grid.Background>
+            <!-- Inner antique-gold frame & corner filigree -->
+            <Border Margin="10"
+                    CornerRadius="4"
+                    BorderThickness="1.5"
+                    BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                    IsHitTestVisible="False">
+                <Grid Margin="3">
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="28" Height="28"
+                          HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="28" Height="28"
+                          HorizontalAlignment="Right" VerticalAlignment="Top"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="-1" ScaleY="1" />
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="28" Height="28"
+                          HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="-1" />
+                        </Path.RenderTransform>
+                    </Path>
+                    <Path Data="{StaticResource CornerFiligreeGeometry}"
+                          Stroke="{StaticResource BrushSubmitButtonBackground}"
+                          StrokeThickness="1.4"
+                          Width="28" Height="28"
+                          HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                          RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="-1" ScaleY="-1" />
+                        </Path.RenderTransform>
+                    </Path>
+                </Grid>
+            </Border>
 
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+            <Grid Margin="26,22,26,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" BorderBrush="{StaticResource BrushTextDark}"
-                    BorderThickness="0,0,0,3"
-                    Background="{StaticResource BrushDialogHeaderBackground}">
-                <Grid Margin="12,10,12,12">
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="0,2,0,4">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="42" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="42" />
                     </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Width="44" />
 
                     <TextBlock Grid.Column="1"
                                Text="{x:Static language:Resources.ManageFriendRequest_Window_Title}"
                                FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                               FontSize="{x:Static styles:FontTypography.LargeTitleFontSize}"
+                               FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
                                Foreground="{StaticResource BrushGoldAccent}"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Stretch"
-                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
                                TextAlignment="Center"
-                               VerticalAlignment="Center"
-                               LineHeight="34" />
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2" Opacity="0.65" />
+                        </TextBlock.Effect>
+                    </TextBlock>
 
                     <Button x:Name="CloseButton"
                             Grid.Column="2"
                             Style="{StaticResource CloseIconButtonStyle}"
-                            Width="38"
-                            Height="38"
+                            Width="40"
+                            Height="40"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
+                            IsCancel="True"
                             Command="{Binding CloseCommand, Mode=OneWay}" />
                 </Grid>
-            </Border>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="RequestsStackPanel">
-                    <ItemsControl x:Name="PendingRequestsItemsControl"
-                                  ItemsSource="{Binding PendingRequests, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{StaticResource BrushTextDark}"
-                                        BorderThickness="0,0,0,3"
-                                        Background="{StaticResource BrushRequestCardBackground}"
-                                        Padding="16,12">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                <!-- Ornamental gold divider -->
+                <Grid Grid.Row="1" Margin="8,6,8,14" IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Rectangle Grid.Column="0" Height="1.5" VerticalAlignment="Center"
+                               Fill="{StaticResource GoldDividerLeftBrush}" />
+                    <Rectangle Grid.Column="1" Width="10" Height="10" Margin="10,0"
+                               Fill="{StaticResource BrushGoldAccent}"
+                               Stroke="{StaticResource BrushSubmitButtonBackground}"
+                               StrokeThickness="1.2"
+                               RenderTransformOrigin="0.5,0.5">
+                        <Rectangle.RenderTransform>
+                            <RotateTransform Angle="45" />
+                        </Rectangle.RenderTransform>
+                    </Rectangle>
+                    <Rectangle Grid.Column="2" Height="1.5" VerticalAlignment="Center"
+                               Fill="{StaticResource GoldDividerRightBrush}" />
+                </Grid>
 
-                                        <Button Grid.Column="0" Width="48" Height="48" Margin="0,0,8,0"
-                                                Style="{StaticResource PlayerProfileLinkButtonStyle}"
-                                                Command="{Binding DataContext.PlayerProfiles.OpenByUserIdCommand, Mode=OneWay,
-                                                    RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding SenderUserId, Mode=OneWay}">
-                                            <controls:PlayerProfileAvatar Width="44" Height="44"
-                                                ProfileOwnerUserId="{Binding SenderUserId, Mode=OneWay}" />
-                                        </Button>
+                <!-- Requests container -->
+                <Border Grid.Row="2"
+                        CornerRadius="8"
+                        BorderThickness="1.5"
+                        BorderBrush="{StaticResource BrushTextDark}"
+                        Background="{StaticResource BrushScoreBoardPanelSurface}"
+                        Padding="12">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                        </ScrollViewer.Resources>
+                        <StackPanel x:Name="RequestsStackPanel">
+                            <ItemsControl x:Name="PendingRequestsItemsControl"
+                                          ItemsSource="{Binding PendingRequests, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource RequestCardBorderStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                                        <Button Grid.Column="1" Style="{StaticResource PlayerProfileLinkButtonStyle}"
-                                                Command="{Binding DataContext.PlayerProfiles.OpenByUserIdCommand, Mode=OneWay,
-                                                    RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding SenderUserId, Mode=OneWay}">
-                                            <TextBlock Text="{Binding SenderUsername, Mode=OneWay}"
-                                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                                   FontWeight="Bold"
-                                                   Foreground="{StaticResource BrushTextDark}"
-                                                   VerticalAlignment="Center"
-                                                   Margin="14,0,8,0"
-                                                   TextTrimming="CharacterEllipsis" />
+                                                <Button Grid.Column="0"
+                                                        Style="{StaticResource PlayerProfileLinkButtonStyle}"
+                                                        VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.PlayerProfiles.OpenByUserIdCommand, Mode=OneWay,
+                                                            RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding SenderUserId, Mode=OneWay}">
+                                                    <Border Width="48" Height="48" CornerRadius="24"
+                                                            BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                                                            BorderThickness="2" Padding="1">
+                                                        <controls:PlayerProfileAvatar Width="42" Height="42"
+                                                            ProfileOwnerUserId="{Binding SenderUserId, Mode=OneWay}" />
+                                                    </Border>
                                                 </Button>
 
-                                        <Button Grid.Column="2"
-                                                Width="38" Height="38"
-                                                Margin="0,0,10,0"
-                                                Background="{StaticResource BrushTransparent}"
-                                                BorderThickness="0"
-                                                Cursor="Hand"
-                                                ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Accept}"
-                                                Command="{Binding DataContext.AcceptRequestCommand, Mode=OneWay,
-                                                    RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding Mode=OneWay}">
-                                            <Grid Width="36" Height="36">
-                                                <Ellipse Stroke="{StaticResource BrushTextDark}"
-                                                         StrokeThickness="3.5" Fill="{StaticResource BrushTransparent}" />
-                                                <Path Data="M 9 18 L 15 24 L 27 11"
-                                                      Stroke="{StaticResource BrushTextDark}"
-                                                      StrokeThickness="3.5"
-                                                      StrokeStartLineCap="Round"
-                                                      StrokeEndLineCap="Round"
-                                                      StrokeLineJoin="Round"
-                                                      HorizontalAlignment="Left"
-                                                      VerticalAlignment="Top" />
+                                                <Button Grid.Column="1"
+                                                        Style="{StaticResource PlayerProfileLinkButtonStyle}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="12,0,10,0"
+                                                        Command="{Binding DataContext.PlayerProfiles.OpenByUserIdCommand, Mode=OneWay,
+                                                            RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding SenderUserId, Mode=OneWay}">
+                                                    <TextBlock Text="{Binding SenderUsername, Mode=OneWay}"
+                                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                               FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                                               FontWeight="Bold"
+                                                               Foreground="{StaticResource BrushTextLight}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </Button>
+
+                                                <Button Grid.Column="2"
+                                                        Style="{StaticResource AcceptRequestButtonStyle}"
+                                                        Margin="0,0,8,0"
+                                                        ToolTip="{x:Static language:Resources.ManageFriendRequest_Tooltip_Accept}"
+                                                        Command="{Binding DataContext.AcceptRequestCommand, Mode=OneWay,
+                                                            RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding Mode=OneWay}" />
+
+                                                <Button Grid.Column="3"
+                                                        Style="{StaticResource RejectIconButtonStyle}"
+                                                        Width="38"
+                                                        Height="38"
+                                                        Command="{Binding DataContext.RejectRequestCommand, Mode=OneWay,
+                                                            RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding Mode=OneWay}" />
                                             </Grid>
-                                        </Button>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
 
-                                        <Button Grid.Column="3"
-                                                Style="{StaticResource RejectIconButtonStyle}"
-                                                Width="38"
-                                                Height="38"
-                                                Command="{Binding DataContext.RejectRequestCommand, Mode=OneWay,
-                                                    RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding Mode=OneWay}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Message when there are no requests -->
-                    <TextBlock x:Name="NoPendingRequestsTextBlock"
-                               Text="{x:Static language:Resources.ManageFriendRequest_Label_NoPendingRequests}"
-                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                               FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource BrushEmptyStateText}"
-                               HorizontalAlignment="Center"
-                               Margin="0,40,0,0"
-                               Visibility="{Binding HasNoPendingRequests, Mode=OneWay,
-                                   Converter={StaticResource BooleanToVisibilityConverter}}" />
-                </StackPanel>
-            </ScrollViewer>
+                            <!-- Empty state -->
+                            <StackPanel HorizontalAlignment="Center"
+                                        Margin="0,68,0,0"
+                                        Visibility="{Binding HasNoPendingRequests, Mode=OneWay,
+                                            Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Canvas Width="44" Height="32" HorizontalAlignment="Center" Margin="0,0,0,14" Opacity="0.72">
+                                    <Rectangle Width="40" Height="28" Canvas.Left="2" Canvas.Top="2" RadiusX="3" RadiusY="3"
+                                               Stroke="{StaticResource BrushSubmitButtonBackground}" StrokeThickness="2" />
+                                    <Path Data="M 4 4 L 22 18 L 40 4"
+                                          Stroke="{StaticResource BrushSubmitButtonBackground}" StrokeThickness="2"
+                                          StrokeLineJoin="Round" />
+                                </Canvas>
+                                <TextBlock x:Name="NoPendingRequestsTextBlock"
+                                           Text="{x:Static language:Resources.ManageFriendRequest_Label_NoPendingRequests}"
+                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource BrushEmptyStateText}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="300" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
     </Border>
 </Window>

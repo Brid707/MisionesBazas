@@ -231,7 +231,7 @@
     <value>Amigos</value>
   </data>
   <data name="GameMenu_Button_Messages" xml:space="preserve">
-    <value>Mensajes</value>
+    <value>Solicitudes</value>
   </data>
   <data name="GameMenu_Button_AddFriend" xml:space="preserve">
     <value>Añadir amigo</value>
