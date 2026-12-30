@@ -3,238 +3,534 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:View.Views"
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:styles="clr-namespace:View.Styles"
         mc:Ignorable="d"
-        Title="{x:Static language:Resources.HowToPlay_Window_Title}" Height="580" Width="720"
-        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource BrushBurgundySurface}">
+        Title="{x:Static language:Resources.HowToPlay_Window_Title}"
+        Height="620"
+        Width="760"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        AllowsTransparency="True"
+        Background="{StaticResource BrushTransparent}"
+        WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
+
+    <Window.Resources>
+        <Style x:Key="RuleCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BrushScoreRowSurface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldSoftBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <Style x:Key="RuleSubCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BrushScorePillSurface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldSoftBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,8" />
+        </Style>
+
+        <Style x:Key="RuleBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{StaticResource BrushScoreRowHoverSurface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+            <Setter Property="BorderThickness" Value="1.2" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+
+        <Style x:Key="RuleBadgeTextStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.SmallFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="SuitChipStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BrushBurgundyDark}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldDivider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="9,2" />
+        </Style>
+
+        <Style x:Key="SuitSymbolTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.FormLabelFontSize}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushTextLight}" />
+        </Style>
+
+        <Style x:Key="SuitRedSymbolTextStyle"
+               TargetType="TextBlock"
+               BasedOn="{StaticResource SuitSymbolTextStyle}">
+            <Setter Property="Foreground" Value="{StaticResource BrushSecondaryButtonBackground}" />
+        </Style>
+
+        <Style x:Key="SuitArrowTextStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="7,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource BrushSubmitButtonBackground}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+    </Window.Resources>
+
     <Grid>
-        <Border x:Name="MainBorder" BorderThickness="3"
+        <Border x:Name="MainBorder"
+                Margin="12"
+                CornerRadius="10"
+                BorderThickness="4"
                 BorderBrush="{StaticResource BrushTextDark}"
-                Padding="12" Background="{StaticResource BrushTransparent}">
+                Background="{StaticResource DialogSurfaceBrush}">
+            <Border.Effect>
+                <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                  BlurRadius="14"
+                                  ShadowDepth="0"
+                                  Opacity="0.65" />
+            </Border.Effect>
+
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                <!-- Inner antique-gold frame & corner filigree -->
+                <Border Margin="10"
+                        CornerRadius="4"
+                        BorderThickness="1.5"
+                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                        IsHitTestVisible="False">
+                    <Grid Margin="3">
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Right" VerticalAlignment="Top"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="1" />
+                            </Path.RenderTransform>
+                        </Path>
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="-1" />
+                            </Path.RenderTransform>
+                        </Path>
+                        <Path Data="{StaticResource CornerFiligreeGeometry}"
+                              Stroke="{StaticResource BrushSubmitButtonBackground}"
+                              StrokeThickness="1.4"
+                              Width="28" Height="28"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="-1" />
+                            </Path.RenderTransform>
+                        </Path>
+                    </Grid>
+                </Border>
 
-                <Grid Grid.Row="0" Margin="0,6,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="48" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="48" />
-                    </Grid.ColumnDefinitions>
+                <!-- Dialog Content -->
+                <Grid Margin="28,22,28,26">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Window_Title}"
-                               FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                               FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
-                               Foreground="{StaticResource BrushGoldAccent}"
-                               HorizontalAlignment="Center" TextAlignment="Center" VerticalAlignment="Center" />
+                    <!-- Header -->
+                    <Grid Grid.Row="0" Margin="0,2,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="44" />
+                        </Grid.ColumnDefinitions>
 
-                    <Button x:Name="CloseButton"
-                            Grid.Column="2"
-                            Style="{StaticResource CloseIconButtonStyle}"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Top"
-                            Command="{Binding CloseCommand, Mode=OneWay}" />
-                </Grid>
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Static language:Resources.HowToPlay_Window_Title}"
+                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
+                                   Foreground="{StaticResource BrushGoldAccent}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                                  BlurRadius="6"
+                                                  ShadowDepth="2"
+                                                  Opacity="0.65" />
+                            </TextBlock.Effect>
+                        </TextBlock>
 
-                <Border Grid.Row="1"
-                        Background="{StaticResource BrushDialogContainerBackground}"
-                        BorderBrush="{StaticResource BrushTextDark}"
-                        BorderThickness="2" CornerRadius="6" Padding="14,10,10,10">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Margin="0,0,10,0">
-                            <Grid Margin="0,4,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="a." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleA}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                        <Button x:Name="CloseButton"
+                                Grid.Column="2"
+                                Style="{StaticResource CloseIconButtonStyle}"
+                                Width="40"
+                                Height="40"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                IsCancel="True"
+                                Command="{Binding CloseCommand, Mode=OneWay}" />
+                    </Grid>
 
-                            <Grid Margin="0,4,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="b." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleB}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                    <!-- Ornamental gold divider -->
+                    <Grid Grid.Row="1" Margin="18,4,18,14" IsHitTestVisible="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Rectangle Grid.Column="0"
+                                   Height="1.5"
+                                   VerticalAlignment="Center"
+                                   Fill="{StaticResource GoldDividerLeftBrush}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="◆"
+                                   Margin="10,0"
+                                   FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                   Foreground="{StaticResource BrushSubmitButtonBackground}"
+                                   VerticalAlignment="Center" />
+                        <Rectangle Grid.Column="2"
+                                   Height="1.5"
+                                   VerticalAlignment="Center"
+                                   Fill="{StaticResource GoldDividerRightBrush}" />
+                    </Grid>
 
-                            <Grid Margin="0,4,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="c." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleC}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                    <!-- Rules List -->
+                    <ScrollViewer Grid.Row="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="0,0,6,0">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                        </ScrollViewer.Resources>
 
-                            <Grid Margin="0,4,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="d." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleD}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                        <StackPanel>
+                            <!-- Rule A -->
+                            <Border Style="{StaticResource RuleCardStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                        <TextBlock Text="A" Style="{StaticResource RuleBadgeTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Static language:Resources.HowToPlay_Label_RuleA}"
+                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                               FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                               Foreground="{StaticResource BrushTextLight}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="22"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="28,2,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="i." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_RuleDSub1}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushLightBodyText}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                            <!-- Rule B -->
+                            <Border Style="{StaticResource RuleCardStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                        <TextBlock Text="B" Style="{StaticResource RuleBadgeTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Static language:Resources.HowToPlay_Label_RuleB}"
+                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                               FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                               Foreground="{StaticResource BrushTextLight}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="22"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="0,4,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="e." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleE}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                            <!-- Rule C -->
+                            <Border Style="{StaticResource RuleCardStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                        <TextBlock Text="C" Style="{StaticResource RuleBadgeTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Static language:Resources.HowToPlay_Label_RuleC}"
+                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                               FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                               Foreground="{StaticResource BrushTextLight}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="22"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="0,4,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="f." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleF}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                            <!-- Rule D + King hierarchy -->
+                            <Border Style="{StaticResource RuleCardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="38" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                            <TextBlock Text="D" Style="{StaticResource RuleBadgeTextStyle}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{x:Static language:Resources.HowToPlay_Label_RuleD}"
+                                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                   FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                                   Foreground="{StaticResource BrushTextLight}"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="22"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
 
-                            <Grid Margin="0,4,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="g." FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1" Text="{x:Static language:Resources.HowToPlay_Label_RuleG}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.BodyFontSize}"
-                                           Foreground="{StaticResource BrushTextLight}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                                    <Border Style="{StaticResource RuleSubCardStyle}" Margin="38,8,0,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="22" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{x:Static language:Resources.HowToPlay_Label_SubitemOne}"
+                                                       FontWeight="Bold"
+                                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                       Foreground="{StaticResource BrushGoldAccent}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_RuleDSub1}"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushLightBodyText}"
+                                                    TextWrapping="Wrap"
+                                                    LineHeight="20" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                    <Border Style="{StaticResource SuitChipStyle}">
+                                                        <TextBlock Text="♠"
+                                                                   Style="{StaticResource SuitSymbolTextStyle}" />
+                                                    </Border>
+                                                    <TextBlock Text="→" Style="{StaticResource SuitArrowTextStyle}" />
+                                                    <Border Style="{StaticResource SuitChipStyle}">
+                                                        <TextBlock Text="♥"
+                                                                   Style="{StaticResource SuitRedSymbolTextStyle}" />
+                                                    </Border>
+                                                    <TextBlock Text="→" Style="{StaticResource SuitArrowTextStyle}" />
+                                                    <Border Style="{StaticResource SuitChipStyle}">
+                                                        <TextBlock Text="♣"
+                                                                   Style="{StaticResource SuitSymbolTextStyle}" />
+                                                    </Border>
+                                                    <TextBlock Text="→" Style="{StaticResource SuitArrowTextStyle}" />
+                                                    <Border Style="{StaticResource SuitChipStyle}">
+                                                        <TextBlock Text="♦"
+                                                                   Style="{StaticResource SuitRedSymbolTextStyle}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
 
-                            <Grid Margin="28,2,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_SubitemOne}"
-                                           FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_RuleGSub1}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushLightBodyText}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                            <!-- Rule E -->
+                            <Border Style="{StaticResource RuleCardStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                        <TextBlock Text="E" Style="{StaticResource RuleBadgeTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Static language:Resources.HowToPlay_Label_RuleE}"
+                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                               FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                               Foreground="{StaticResource BrushTextLight}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="22"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="28,2,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_SubitemTwo}"
-                                           FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_RuleGSub2}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushLightBodyText}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                            <!-- Rule F -->
+                            <Border Style="{StaticResource RuleCardStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="38" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                        <TextBlock Text="F" Style="{StaticResource RuleBadgeTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Static language:Resources.HowToPlay_Label_RuleF}"
+                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                               FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                               Foreground="{StaticResource BrushTextLight}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="22"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
 
-                            <Grid Margin="28,2,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="24" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_SubitemThree}"
-                                           FontWeight="Bold"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushGoldAccent}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Static language:Resources.HowToPlay_Label_RuleGSub3}"
-                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                           FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                           Foreground="{StaticResource BrushLightBodyText}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
+                            <!-- Rule G + communication token diagrams -->
+                            <Border Style="{StaticResource RuleCardStyle}" Margin="0,0,0,2">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="38" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Style="{StaticResource RuleBadgeStyle}">
+                                            <TextBlock Text="G" Style="{StaticResource RuleBadgeTextStyle}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{x:Static language:Resources.HowToPlay_Label_RuleG}"
+                                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                   FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                                   Foreground="{StaticResource BrushTextLight}"
+                                                   TextWrapping="Wrap"
+                                                   LineHeight="22"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Margin="38,8,0,0">
+                                        <!-- g.i Top -->
+                                        <Border Style="{StaticResource RuleSubCardStyle}" Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38" />
+                                                    <ColumnDefinition Width="26" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="26" Height="38" CornerRadius="3"
+                                                        Background="{StaticResource BrushLightBodyText}"
+                                                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                                                        BorderThickness="1.2">
+                                                    <Ellipse Width="10" Height="10"
+                                                             Fill="{StaticResource BrushSuccessButtonBackground}"
+                                                             Stroke="{StaticResource BrushTextDark}"
+                                                             StrokeThickness="1"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Top"
+                                                             Margin="0,4,0,0" />
+                                                </Border>
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_SubitemOne}"
+                                                    FontWeight="Bold"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushGoldAccent}"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    Grid.Column="2"
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_RuleGSub1}"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushLightBodyText}"
+                                                    TextWrapping="Wrap"
+                                                    VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- g.ii Center -->
+                                        <Border Style="{StaticResource RuleSubCardStyle}" Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38" />
+                                                    <ColumnDefinition Width="26" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="26" Height="38" CornerRadius="3"
+                                                        Background="{StaticResource BrushLightBodyText}"
+                                                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                                                        BorderThickness="1.2">
+                                                    <Ellipse Width="10" Height="10"
+                                                             Fill="{StaticResource BrushSuccessButtonBackground}"
+                                                             Stroke="{StaticResource BrushTextDark}" StrokeThickness="1"
+                                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_SubitemTwo}"
+                                                    FontWeight="Bold"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushGoldAccent}"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    Grid.Column="2"
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_RuleGSub2}"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushLightBodyText}"
+                                                    TextWrapping="Wrap"
+                                                    VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- g.iii Bottom -->
+                                        <Border Style="{StaticResource RuleSubCardStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38" />
+                                                    <ColumnDefinition Width="26" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="26" Height="38" CornerRadius="3"
+                                                        Background="{StaticResource BrushLightBodyText}"
+                                                        BorderBrush="{StaticResource BrushSubmitButtonBackground}"
+                                                        BorderThickness="1.2">
+                                                    <Ellipse Width="10" Height="10"
+                                                             Fill="{StaticResource BrushSuccessButtonBackground}"
+                                                             Stroke="{StaticResource BrushTextDark}"
+                                                             StrokeThickness="1"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Bottom"
+                                                             Margin="0,0,0,4" />
+                                                </Border>
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_SubitemThree}"
+                                                    FontWeight="Bold"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushGoldAccent}"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    Grid.Column="2"
+                                                    Text="{x:Static language:Resources.HowToPlay_Label_RuleGSub3}"
+                                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                    Foreground="{StaticResource BrushLightBodyText}"
+                                                    TextWrapping="Wrap"
+                                                    VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
-                </Border>
+                </Grid>
             </Grid>
         </Border>
 

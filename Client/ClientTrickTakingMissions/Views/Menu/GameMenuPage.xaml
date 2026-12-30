@@ -60,8 +60,8 @@
                     </StackPanel>
                     <Button
                         x:Name="TrophyButton"
-                        Width="44"
-                        Height="44"
+                        Width="64"
+                        Height="64"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Margin="0,30,120,0"
@@ -69,12 +69,44 @@
                         BorderThickness="0"
                         Cursor="Hand"
                         Command="{Binding ScoreBoardCommand, Mode=OneWay}"
-                        ToolTip="{x:Static language:Resources.GameMenu_Tooltip_ScoreBoard}">
-                        <TextBlock
-                            Text="🏆"
-                            FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"/>
+                        ToolTip="{x:Static language:Resources.GameMenu_Tooltip_ScoreBoard}"
+                        AutomationProperties.Name="{x:Static language:Resources.GameMenu_Tooltip_ScoreBoard}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid x:Name="TrophyRootGrid"
+                                      Background="{StaticResource BrushTransparent}"
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Image Source="/Assets/Images/Icons/Icon_Button_ScoreBoard.png"
+                                           Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TrophyRootGrid" Property="RenderTransform">
+                                            <Setter.Value>
+                                                <ScaleTransform ScaleX="1.08" ScaleY="1.08" />
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Setter TargetName="TrophyRootGrid" Property="Effect">
+                                            <Setter.Value>
+                                                <DropShadowEffect
+                                                    Color="{StaticResource ColorGoldAccent}"
+                                                    BlurRadius="14"
+                                                    ShadowDepth="0"
+                                                    Opacity="0.65" />
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="TrophyRootGrid" Property="RenderTransform">
+                                            <Setter.Value>
+                                                <ScaleTransform ScaleX="0.96" ScaleY="0.96" />
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
                     </Button>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="180,0,0,0">
                         <Border

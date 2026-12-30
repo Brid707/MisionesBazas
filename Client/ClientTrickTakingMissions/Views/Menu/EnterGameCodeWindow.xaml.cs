@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -32,6 +33,14 @@ namespace View.Views
         {
             DialogResult = e.IsConfirmed;
             Close();
+        }
+
+        private void OnWindowMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                DragMove();
+            }
         }
     }
 }

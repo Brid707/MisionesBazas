@@ -74,6 +74,7 @@
       <SubType>Designer</SubType>
     </Page>
     <Resource Include="Assets\Images\Icons\Icon_Button_Close.png" />
+    <Resource Include="Assets\Images\Icons\Icon_Button_ScoreBoard.png" />
     <Resource Include="Assets\Images\Icons\Icon_Game_CardFan.png" />
     <Resource Include="Assets\Images\Icons\Icon_Notice_Blocked.png" />
     <Resource Include="Assets\Images\Icons\Icon_Notice_Confirm.png" />

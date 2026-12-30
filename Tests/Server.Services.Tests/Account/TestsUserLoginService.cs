@@ -17,6 +17,7 @@ namespace Server.Services.Tests.Account
         private const string Email = "pilot@example.com";
         private const string PasswordHash = "test-password-hash";
         private const string GuestToken = "guest-token";
+        private const string ExpectedGuestUsername = "Guest_0015";
         private const int GuestUserId = -15;
         private IUserLoginUseCase _loginUseCase;
         private IGuestParticipantCredentialRegistry _guestCredentialRegistry;
@@ -124,6 +125,16 @@ namespace Server.Services.Tests.Account
             User guest = service.StartGuestSession();
 
             Assert.That(guest.AccountSessionToken, Is.EqualTo(GuestToken));
+        }
+
+        [Test]
+        public void StartGuestSession_IdentityIssued_ReturnsGuestUsername()
+        {
+            UserLoginService service = CreateService(IgnoreResponse);
+
+            User guest = service.StartGuestSession();
+
+            Assert.That(guest.Username, Is.EqualTo(ExpectedGuestUsername));
         }
 
         private UserLoginService CreateService(Action<bool, string, User> notifyLoginResult)

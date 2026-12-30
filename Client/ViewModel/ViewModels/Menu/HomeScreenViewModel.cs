@@ -96,7 +96,7 @@ namespace ViewModel.ViewModels
                 _userSession.SetUser(new UserSessionData
                 {
                     IdUser = guest.IdUser,
-                    Username = string.Empty,
+                    Username = ResolveGuestUsername(guest),
                     Email = string.Empty,
                     GuestSessionToken = guest.AccountSessionToken
                 });
@@ -106,6 +106,18 @@ namespace ViewModel.ViewModels
             {
                 _dialogService.ShowError(MessageCode.ConnectionFailed);
             }
+        }
+
+        private static string ResolveGuestUsername(User guest)
+        {
+            string username = string.Empty;
+
+            if (!string.IsNullOrWhiteSpace(guest.Username))
+            {
+                username = guest.Username;
+            }
+
+            return username;
         }
 
         private static bool IsGuestIdentityValid(User guest)

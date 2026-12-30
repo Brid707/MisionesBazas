@@ -16,6 +16,7 @@ namespace Client.ViewModel.Tests.Menu
     {
         private const int GuestUserId = -15;
         private const string GuestToken = "guest-token";
+        private const string ExpectedGuestUsername = "Guest_0015";
 
         private INavigationService _navigationService;
         private IDialogService _dialogService;
@@ -57,6 +58,28 @@ namespace Client.ViewModel.Tests.Menu
 
             Assert.That(() => _userSession.Received().SetUser(Arg.Is<UserSessionData>(user =>
                 user.IdUser == GuestUserId && user.GuestSessionToken == GuestToken)), Throws.Nothing);
+        }
+
+        [Test]
+        public void GuestCommand_IdentityWithServerUsername_StoresUsernameInSession()
+        {
+            ConfigureServerResponse(CreateGuest());
+
+            _viewModel.GuestCommand.Execute(null);
+
+            Assert.That(() => _userSession.Received().SetUser(Arg.Is<UserSessionData>(user =>
+                user.Username == ExpectedGuestUsername)), Throws.Nothing);
+        }
+
+        [Test]
+        public void GuestCommand_IdentityWithoutServerUsername_StoresEmptyUsername()
+        {
+            ConfigureServerResponse(new User { IdUser = GuestUserId, AccountSessionToken = GuestToken });
+
+            _viewModel.GuestCommand.Execute(null);
+
+            Assert.That(() => _userSession.Received().SetUser(Arg.Is<UserSessionData>(user =>
+                user.Username == string.Empty)), Throws.Nothing);
         }
 
         [Test]
@@ -117,7 +140,12 @@ namespace Client.ViewModel.Tests.Menu
 
         private static User CreateGuest()
         {
-            return new User { IdUser = GuestUserId, AccountSessionToken = GuestToken };
+            return new User
+            {
+                IdUser = GuestUserId,
+                Username = ExpectedGuestUsername,
+                AccountSessionToken = GuestToken
+            };
         }
     }
 }

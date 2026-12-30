@@ -2,6 +2,7 @@ using System;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
+using Domain;
 using Services.Contracts;
 using Services.DataContracts;
 using Services.Security;
@@ -82,6 +83,7 @@ namespace Services.Services
             return new User
             {
                 IdUser = guestCredential.GuestUserId,
+                Username = GuestIdentityRules.BuildGuestUsername(guestCredential.GuestUserId),
                 AccountSessionToken = guestCredential.Value
             };
         }
