@@ -37,6 +37,7 @@
     <Compile Include="Account\TestsAccountManagementUseCase.cs" />
     <Compile Include="Account\TestsUserLoginUseCase.cs" />
     <Compile Include="AccountCredentials\TestsAccountCredentialCoordinator.cs" />
+    <Compile Include="AccountCredentials\TestsRegistrationCommitBoundary.cs" />
     <Compile Include="ChatModeration\TestsChatModerationStartup.cs" />
     <Compile Include="ChatModeration\TestsLobbyChatMessageUseCase.cs" />
     <Compile Include="Lobby\TestsLobbyUseCase.cs" />

@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Model.Services;
 using NSubstitute;
@@ -76,9 +78,13 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SubmitCommand_ChallengeIssuedAndVerified_NavigatesToLoginAndClearsPasswords()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RegisterPendingAccount,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = AccountCredentialClientStatus.ChallengeIssued
+                    Status = AccountCredentialClientStatus.ChallengeIssued,
+                    ChallengeId = Guid.NewGuid(),
+                    MaskedEmail = "pil***@example.com",
+                    NextResendAllowedAtUtc = DateTime.UtcNow.AddMinutes(1)
                 }));
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(true);
             int navigatedViewId = ViewId.HomeScreen;
@@ -97,9 +103,13 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SubmitCommand_ChallengeIssuedAndVerificationCanceled_DoesNotNavigateToLogin()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RegisterPendingAccount,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(new AccountCredentialResult
                 {
-                    Status = AccountCredentialClientStatus.ChallengeIssued
+                    Status = AccountCredentialClientStatus.ChallengeIssued,
+                    ChallengeId = Guid.NewGuid(),
+                    MaskedEmail = "pil***@example.com",
+                    NextResendAllowedAtUtc = DateTime.UtcNow.AddMinutes(1)
                 }));
             _credentialDialogs.IsRegistrationVerified(Arg.Any<AccountEmailChallengeContext>()).Returns(false);
             bool hasNavigated = false;
@@ -116,7 +126,8 @@ namespace Client.ViewModel.Tests.AccountCredentials
         public void SubmitCommand_NonChallengeStatus_UpdatesFeedbackWithoutOpeningVerificationDialog()
         {
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RegisterPendingAccount,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(new AccountCredentialResult
                 {
                     Status = AccountCredentialClientStatus.AccountUnavailable
                 }));

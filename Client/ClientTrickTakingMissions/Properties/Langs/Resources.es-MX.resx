@@ -1066,4 +1066,10 @@
   <data name="ScoreBoard_Label_PlayerCountFormat" xml:space="preserve">
     <value>Jugadores mostrados: {0} / 20</value>
   </data>
+  <data name="Credential_Error_RegistrationUnconfirmed" xml:space="preserve">
+    <value>No pudimos confirmar el registro. Intenta iniciar sesión con los mismos datos; si la cuenta quedó pendiente, podrás solicitar otro código de verificación.</value>
+  </data>
+  <data name="Credential_Error_RegistrationVerificationUnavailable" xml:space="preserve">
+    <value>No pudimos abrir la verificación. Intenta iniciar sesión para continuar verificando la cuenta pendiente.</value>
+  </data>
 </root>

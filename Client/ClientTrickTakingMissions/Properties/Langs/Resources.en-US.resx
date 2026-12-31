@@ -1066,4 +1066,10 @@
   <data name="ScoreBoard_Label_PlayerCountFormat" xml:space="preserve">
     <value>Players shown: {0} / 20</value>
   </data>
+  <data name="Credential_Error_RegistrationUnconfirmed" xml:space="preserve">
+    <value>We could not confirm registration. Try signing in with the same details; if the account is pending, you can request a new verification code.</value>
+  </data>
+  <data name="Credential_Error_RegistrationVerificationUnavailable" xml:space="preserve">
+    <value>We could not open email verification. Try signing in to continue verifying the pending account.</value>
+  </data>
 </root>

@@ -17,6 +17,8 @@ namespace Services.Services
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
     public sealed class AccountCredentialService : IAccountCredentialService
     {
+        private const string CryptographyUnavailableTemplate =
+            "Account credential cryptography is unavailable. ExceptionType={ExceptionType}.";
         private const string DefaultLocalTestOrigin = "local-test";
 
         private readonly IAccountCredentialUseCase _coordinator;
@@ -97,9 +99,15 @@ namespace Services.Services
             {
                 outcome = CreateFailureOutcome(isPasswordUpdate);
             }
-            catch (InvalidOperationException)
+            catch (UserAccountStorageException)
             {
-                _logger.Warning("Account credential dependency is unavailable.");
+                // The repository has recorded the sanitized storage failure and retained its cause.
+                outcome = CreateFailureOutcome(isPasswordUpdate);
+            }
+            catch (AccountCredentialCryptographyException ex)
+            {
+                _logger.Warning(CryptographyUnavailableTemplate,
+                    ex.InnerException?.GetType().Name ?? ex.GetType().Name);
                 outcome = CreateFailureOutcome(isPasswordUpdate);
             }
             catch (TimeoutException)

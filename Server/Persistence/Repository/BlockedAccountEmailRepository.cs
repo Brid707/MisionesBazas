@@ -1,8 +1,13 @@
 using System;
+using System.Configuration;
 using System.Data;
+using System.Data.Entity.Core;
 using System.Data.SqlClient;
+using System.Security;
 using System.Security.Cryptography;
 using System.Text;
+
+using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
@@ -14,7 +19,8 @@ namespace Persistence.Repository
         private const int Sha256DigestByteLength = 32;
         private const string AccountUserIdParameterName = "@accountUserId";
         private const string EmailDigestParameterName = "@emailDigest";
-        private const string PersistenceFailureTemplate = "Chat persistence failed for {AccountOperationName}.";
+        private const string PersistenceFailureTemplate =
+            "Blocked-email lookup failed. ExceptionType={ExceptionType}.";
         private const string VerifyBlockedEmailFailureMessage = "Unable to verify permanent email restrictions.";
         private const string PermanentRestrictionRequiresEmailMessage =
             "Permanent restriction requires an existing account email.";
@@ -29,10 +35,17 @@ namespace Persistence.Repository
             "INSERT INTO dbo.PermanentlyBlockedAccountEmail(NormalizedAccountEmailDigest) VALUES(@emailDigest)";
 
         private readonly ILoggerService _logger;
+        private readonly Func<SqlConnection> _openConnection;
 
         public BlockedAccountEmailRepository(ILoggerService logger)
+            : this(logger, ModerationDatabaseConnection.Open)
+        {
+        }
+
+        internal BlockedAccountEmailRepository(ILoggerService logger, Func<SqlConnection> openConnection)
         {
             _logger = logger;
+            _openConnection = openConnection;
         }
 
         public bool IsAccountEmailPermanentlyBlocked(string accountEmail)
@@ -40,7 +53,7 @@ namespace Persistence.Repository
             bool isAccountEmailBlocked;
             try
             {
-                using (SqlConnection moderationConnection = ModerationDatabaseConnection.Open())
+                using (SqlConnection moderationConnection = OpenLookupConnection())
                 using (SqlCommand blockedEmailQuery = new SqlCommand(SelectBlockedEmailSql, moderationConnection))
                 {
                     AddEmailDigestParameter(blockedEmailQuery, accountEmail);
@@ -49,11 +62,51 @@ namespace Persistence.Repository
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, PersistenceFailureTemplate, nameof(IsAccountEmailPermanentlyBlocked));
-                throw new InvalidOperationException(VerifyBlockedEmailFailureMessage, ex);
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new UserAccountStorageException(VerifyBlockedEmailFailureMessage, ex);
+            }
+            catch (EntityException ex)
+            {
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new UserAccountStorageException(VerifyBlockedEmailFailureMessage, ex);
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new UserAccountStorageException(VerifyBlockedEmailFailureMessage, ex);
+            }
+            catch (CryptographicException ex)
+            {
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new AccountCredentialCryptographyException(VerifyBlockedEmailFailureMessage, ex);
+            }
+            catch (SecurityException ex)
+            {
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new AccountCredentialCryptographyException(VerifyBlockedEmailFailureMessage, ex);
             }
 
             return isAccountEmailBlocked;
+        }
+
+        private SqlConnection OpenLookupConnection()
+        {
+            SqlConnection connection;
+            try
+            {
+                connection = _openConnection();
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new UserAccountStorageException(VerifyBlockedEmailFailureMessage, ex);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.Warning(PersistenceFailureTemplate, ex.GetType().Name);
+                throw new UserAccountStorageException(VerifyBlockedEmailFailureMessage, ex);
+            }
+            return connection;
         }
 
         internal static void BlockAccountEmail(SqlTransaction moderationTransaction, int accountUserId)

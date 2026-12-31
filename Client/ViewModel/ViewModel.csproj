@@ -149,6 +149,9 @@
     <Compile Include="ViewModels\Profile\ProfileBiographyViewModel.cs" />
     <Compile Include="Models\Profile\ProfileInteractionDependencyContext.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Models\Account\AccountCredentialDialogException.cs" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
     <Compile Include="ViewModels\Match\Cards\HandCardViewModel.cs" />
