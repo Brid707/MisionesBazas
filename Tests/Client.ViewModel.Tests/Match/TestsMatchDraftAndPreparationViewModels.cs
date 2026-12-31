@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;

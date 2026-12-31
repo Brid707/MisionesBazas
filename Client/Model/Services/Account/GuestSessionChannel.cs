@@ -1,7 +1,7 @@
 using System.ServiceModel;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Security;
+using UserContract = Model.GameServices.User;
 
 namespace Model.Services
 {
@@ -20,7 +20,7 @@ namespace Model.Services
             Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
         }
 
-        public Task<User> StartGuestSessionAsync()
+        public Task<UserContract> StartGuestSessionAsync()
         {
             return Channel.StartGuestSessionAsync();
         }

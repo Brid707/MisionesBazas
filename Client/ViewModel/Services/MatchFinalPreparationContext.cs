@@ -1,6 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
-using Model.GameServices;
+using Model.Services;
 using ViewModel.ViewModels;
 
 namespace ViewModel.Services

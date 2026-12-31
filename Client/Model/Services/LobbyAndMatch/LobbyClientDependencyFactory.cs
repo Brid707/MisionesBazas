@@ -19,7 +19,7 @@ namespace Model.Services
         }
 
         /// <inheritdoc />
-        public LobbyServiceClient CreateServiceClient(ILobbyServiceCallback callback)
+        public ILobbyServiceClient CreateServiceClient(ILobbyServiceCallback callback)
         {
             EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
                 ServerEndpointConfig.LobbyServicePath);
@@ -30,7 +30,8 @@ namespace Model.Services
         }
 
         /// <inheritdoc />
-        public ILobbyMatchClient CreateMatchClient(Func<LobbyServiceClient> clientAccessor, Action ensureClientIsOpen)
+        public ILobbyMatchClient CreateMatchClient(Func<ILobbyServiceClient> clientAccessor,
+            Action ensureClientIsOpen)
         {
             return new LobbyMatchClient(clientAccessor, ensureClientIsOpen, _logger);
         }

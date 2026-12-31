@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Threading;
-using Model.GameServices;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;

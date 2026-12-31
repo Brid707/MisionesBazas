@@ -4,6 +4,14 @@ using System.Threading.Tasks;
 using Model.GameServices;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using ChatAccountBanNoticeContract = Model.GameServices.ChatAccountBanNotice;
+using LobbyChatMessageSubmissionContract = Model.GameServices.LobbyChatMessageSubmission;
+using LobbyChatMessageSubmissionOutcomeContract = Model.GameServices.LobbyChatMessageSubmissionOutcome;
+using LobbyContract = Model.GameServices.Lobby;
+using LobbyMessageContract = Model.GameServices.LobbyMessage;
+using LobbyPlayerContract = Model.GameServices.LobbyPlayer;
+using LobbyResultContract = Model.GameServices.LobbyResult;
+using LobbySettingsContract = Model.GameServices.LobbySettings;
 
 namespace Model.Services
 {
@@ -29,7 +37,7 @@ namespace Model.Services
         private readonly ILobbyClientDependencyFactory _dependencyFactory;
         private readonly IWcfFaultHandler _faultHandler;
         private readonly ILobbyMatchClient _matchClient;
-        private LobbyServiceClient _client;
+        private ILobbyServiceClient _client;
         private bool _isLobbyClientDisposed;
 
         public LobbyClient(ILoggerService logger, ILobbyClientDependencyFactory dependencyFactory)
@@ -72,8 +80,9 @@ namespace Model.Services
         /// <returns>The <see cref="LobbyResult"/> from the server, or null if a network fault occurred.</returns>
         public async Task<LobbyResult> CreateLobbyAsync(int hostUserId, LobbySettings lobbySettings)
         {
-            LobbyResult result = await ExecuteLobbyOperationAsync(
-                () => _client.CreateLobbyAsync(hostUserId, lobbySettings), CreateLobbyOperationName);
+            LobbySettingsContract requestedSettings = LobbyContractMapper.MapToContract(lobbySettings);
+            LobbyResult result = await RequestLobbyAsync(() => _client.CreateLobbyAsync(hostUserId, requestedSettings),
+                CreateLobbyOperationName);
             UserSession.Current.PreserveGuestIdentity(result);
 
             return result;
@@ -83,23 +92,25 @@ namespace Model.Services
         public Task<LobbyResult> UpdateLobbySettingsAsync(string lobbyCode, int requesterUserId,
             LobbySettings lobbySettings)
         {
-            return ExecuteLobbyOperationAsync(
-                () => _client.UpdateLobbySettingsAsync(lobbyCode, requesterUserId, lobbySettings),
+            LobbySettingsContract requestedSettings = LobbyContractMapper.MapToContract(lobbySettings);
+            return RequestLobbyAsync(
+                () => _client.UpdateLobbySettingsAsync(lobbyCode, requesterUserId, requestedSettings),
                 UpdateLobbySettingsOperationName);
         }
 
         /// <inheritdoc />
         public Task<LobbyResult> AuthorizeKickedPlayerReentryAsync(string lobbyCode, int hostUserId, int targetUserId)
         {
-            return ExecuteLobbyOperationAsync(
+            return RequestLobbyAsync(
                 () => _client.AuthorizeKickedPlayerReentryAsync(lobbyCode, hostUserId, targetUserId),
                 AuthorizeReentryOperationName);
         }
 
         /// <summary>Raises the local event for a server-confirmed room snapshot.</summary>
-        public void OnLobbyStateChanged(Lobby confirmedLobby)
+        public void OnLobbyStateChanged(LobbyContract confirmedLobby)
         {
-            LobbyStateChanged?.Invoke(this, new LobbyStateChangedEventArgs(confirmedLobby));
+            Lobby lobby = LobbyContractMapper.MapLobby(confirmedLobby);
+            LobbyStateChanged?.Invoke(this, new LobbyStateChangedEventArgs(lobby));
         }
 
         /// <summary>
@@ -110,8 +121,8 @@ namespace Model.Services
         /// <returns>The <see cref="LobbyResult"/> from the server, or null if a network fault occurred.</returns>
         public async Task<LobbyResult> JoinLobbyByCodeAsync(string lobbyCode, int userId)
         {
-            LobbyResult result = await ExecuteLobbyOperationAsync(
-                () => _client.JoinLobbyByCodeAsync(lobbyCode, userId), JoinLobbyOperationName);
+            LobbyResult result = await RequestLobbyAsync(() => _client.JoinLobbyByCodeAsync(lobbyCode, userId),
+                JoinLobbyOperationName);
             UserSession.Current.PreserveGuestIdentity(result);
 
             return result;
@@ -147,11 +158,15 @@ namespace Model.Services
         }
 
         /// <summary>Returns processing confirmation; retries must reuse the same submission identifier.</summary>
-        public Task<LobbyChatMessageSubmissionOutcome> SendLobbyChatMessageAsync(
+        public async Task<LobbyChatMessageSubmissionOutcome> SendLobbyChatMessageAsync(
             LobbyChatMessageSubmission chatMessageSubmission)
         {
-            return ExecuteLobbyOperationAsync(() => _client.SendLobbyChatMessageAsync(chatMessageSubmission),
-                SendChatMessageOperationName);
+            LobbyChatMessageSubmissionContract submission =
+                LobbyChatContractMapper.MapToContract(chatMessageSubmission);
+            LobbyChatMessageSubmissionOutcomeContract outcome = await ExecuteLobbyOperationAsync(
+                () => _client.SendLobbyChatMessageAsync(submission), SendChatMessageOperationName);
+
+            return LobbyChatContractMapper.MapSubmissionOutcome(outcome);
         }
 
         public Task<bool> IsGameStartedFromLobbyAsync(string lobbyCode, int hostUserId)
@@ -160,14 +175,15 @@ namespace Model.Services
                 StartGameOperationName);
         }
 
-        public void OnChatAccountBanApplied(ChatAccountBanNotice chatAccountBanNotice)
+        public void OnChatAccountBanApplied(ChatAccountBanNoticeContract chatAccountBanNotice)
         {
-            ChatAccountBanApplied?.Invoke(this, new ChatAccountBanAppliedEventArgs(chatAccountBanNotice));
+            ChatAccountBanNotice notice = LobbyChatContractMapper.MapAccountBanNotice(chatAccountBanNotice);
+            ChatAccountBanApplied?.Invoke(this, new ChatAccountBanAppliedEventArgs(notice));
         }
 
-        public void OnPlayerJoinedLobby(LobbyPlayer player)
+        public void OnPlayerJoinedLobby(LobbyPlayerContract player)
         {
-            PlayerJoined?.Invoke(this, new LobbyPlayerEventArgs(player));
+            PlayerJoined?.Invoke(this, new LobbyPlayerEventArgs(LobbyContractMapper.MapLobbyPlayer(player)));
         }
 
         public void OnPlayerLeftLobby(int userId, string reason)
@@ -180,11 +196,12 @@ namespace Model.Services
             PlayerReadyStatusChanged?.Invoke(this, new PlayerReadinessChangedEventArgs(userId, isReady));
         }
 
-        public void OnReceiveLobbyChatMessage(LobbyMessage message)
+        public void OnReceiveLobbyChatMessage(LobbyMessageContract message)
         {
             if (message != null)
             {
-                ChatMessageReceived?.Invoke(this, new LobbyMessageEventArgs(message));
+                LobbyMessage publishedMessage = LobbyChatContractMapper.MapMessage(message);
+                ChatMessageReceived?.Invoke(this, new LobbyMessageEventArgs(publishedMessage));
             }
         }
 
@@ -198,10 +215,11 @@ namespace Model.Services
             LobbyDisbanded?.Invoke(this, new LobbyDisbandedEventArgs(reason));
         }
 
-        public void OnMatchReturnedToLobby(Lobby lobby, int departedUserId)
+        public void OnMatchReturnedToLobby(LobbyContract lobby, int departedUserId)
         {
             _matchClient.ResetObservedMatch();
-            MatchReturnedToLobby?.Invoke(this, new MatchReturnedToLobbyEventArgs(lobby, departedUserId));
+            Lobby updatedLobby = LobbyContractMapper.MapLobby(lobby);
+            MatchReturnedToLobby?.Invoke(this, new MatchReturnedToLobbyEventArgs(updatedLobby, departedUserId));
         }
 
         public void Dispose()
@@ -226,6 +244,13 @@ namespace Model.Services
             return isStartAccepted;
         }
 
+        private async Task<LobbyResult> RequestLobbyAsync(Func<Task<LobbyResultContract>> request, string operationName)
+        {
+            LobbyResultContract result = await ExecuteLobbyOperationAsync(request, operationName);
+
+            return LobbyContractMapper.MapLobbyResult(result);
+        }
+
         private Task ExecuteLobbyCommandAsync(Func<Task> command, string operationName)
         {
             return ExecuteLobbyOperationAsync(() => WcfRequestRunner.IsCompletedAsync(command), operationName);
@@ -240,8 +265,8 @@ namespace Model.Services
         private void InitializeClient()
         {
             _client = _dependencyFactory.CreateServiceClient(this);
-            _client.InnerChannel.Faulted += OnLobbyChannelDisconnected;
-            _client.InnerChannel.Closed += OnLobbyChannelDisconnected;
+            _client.Faulted += OnLobbyChannelDisconnected;
+            _client.Closed += OnLobbyChannelDisconnected;
         }
 
         private void OnLobbyChannelDisconnected(object sender, EventArgs e)

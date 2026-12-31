@@ -1,5 +1,5 @@
 using System.Globalization;
-using Model.GameServices;
+using Model.Services;
 using ViewModel.Base;
 
 namespace ViewModel.ViewModels

@@ -1,0 +1,48 @@
+namespace Model.Services
+{
+    /// <summary>Classifies the rules whose violation makes a mission attempt fail.</summary>
+    public enum MissionEvaluationFailureReason
+    {
+        None,
+        ObjectiveCapturedByWrongSeat,
+        MultipleOrderedTokensInSameTrick,
+        MultipleArrowTokensInSameTrick,
+        OmegaSimultaneousCompletion,
+        PrecedingOrderTokenNotCompleted,
+        PrecedingArrowTokenNotCompleted,
+        OmegaObjectiveNotCompletedLast,
+        ObjectivesIncompleteAtMissionEnd,
+        Mission48OmegaNotInLastTrick,
+        Mission48PendingNonOmegaBeforeLastTrick,
+        SpecialMissionConstraint,
+        AllParticipantsWonAtLeastOneTrick,
+        NormalOneDidNotWinTrick,
+        SpecialCardLostTrick,
+        SpecialCardsDidNotWinAllRequiredTricks,
+        NormalNineWonTrick,
+        InsufficientNormalOneWinningTricks,
+        WonTrickDifferenceExceeded,
+        SingleTrickWinnerUnassigned,
+        SelectedParticipantWonWithSpecialCard,
+        SelectedParticipantWonMultipleTricks,
+        SelectedParticipantDidNotWinExactlyOneTrick,
+        CaptainDidNotWinFirstTrick,
+        CaptainDidNotWinLastTrick,
+        FirstAndLastWinnerUnassigned,
+        FirstTrickWonByWrongParticipant,
+        FirstTrickWonWithSpecialCard,
+        IntermediateTrickWonBySelectedParticipant,
+        LastTrickWonByWrongParticipant,
+        LastTrickWonWithSpecialCard,
+        SpecialCardWinningOrderViolated,
+        HeartNineOwnerUnidentified,
+        HeartCapturedByWrongParticipant,
+        HeartCardsNotAllCaptured,
+        TrickDistributionUnassigned,
+        InitialTricksWonByWrongParticipant,
+        InitialTrickWinnerWonExtra,
+        FinalTrickWinnerWonEarly,
+        FinalTrickWonByWrongParticipant,
+        RemainingParticipantWonNoTrick
+    }
+}

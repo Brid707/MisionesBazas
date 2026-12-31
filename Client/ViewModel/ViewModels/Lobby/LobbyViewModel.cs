@@ -7,7 +7,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.GameServices;
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;

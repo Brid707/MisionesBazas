@@ -1,4 +1,4 @@
-using Model.GameServices;
+using Model.Services;
 
 namespace ViewModel.ViewModels
 {

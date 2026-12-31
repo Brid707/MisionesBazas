@@ -1,4 +1,4 @@
-using Model.GameServices;
+using Model.Services;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Properties.Langs;
 using View.Views;

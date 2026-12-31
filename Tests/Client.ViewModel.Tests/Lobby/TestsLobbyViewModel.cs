@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 using Model.Session;
 using NSubstitute;
@@ -240,7 +239,7 @@ namespace Client.ViewModel.Tests.LobbyRooms
         public void LobbyStateChanged_NewerVersionWithDifferentHost_UpdatesTargetAndFlagsHostChanged()
         {
             using LobbyViewModel viewModel = CreateViewModel();
-            Model.GameServices.Lobby updatedLobby = CreateThreePlayerLobby(SecondUserId, ThirdStateVersion, true);
+            Lobby updatedLobby = CreateThreePlayerLobby(SecondUserId, ThirdStateVersion, true);
             updatedLobby.TargetMissionCount = TwelveMissions;
 
             _lobbyClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(updatedLobby));
@@ -254,7 +253,7 @@ namespace Client.ViewModel.Tests.LobbyRooms
         public void LobbyStateChanged_StaleVersion_IgnoresUpdate()
         {
             using LobbyViewModel viewModel = CreateViewModel();
-            Model.GameServices.Lobby staleLobby = CreateThreePlayerLobby(SecondUserId, FirstStateVersion, true);
+            Lobby staleLobby = CreateThreePlayerLobby(SecondUserId, FirstStateVersion, true);
             staleLobby.TargetMissionCount = TwelveMissions;
 
             _lobbyClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(staleLobby));
@@ -410,10 +409,9 @@ namespace Client.ViewModel.Tests.LobbyRooms
             return new LobbyViewModel(uiServices, _lobbySession, _moderationPresenter);
         }
 
-        private static Model.GameServices.Lobby CreateThreePlayerLobby(int hostUserId, long stateVersion,
-            bool areGuestsReady)
+        private static Lobby CreateThreePlayerLobby(int hostUserId, long stateVersion, bool areGuestsReady)
         {
-            return new Model.GameServices.Lobby
+            return new Lobby
             {
                 LobbyCode = LobbyCode,
                 HostUserId = hostUserId,

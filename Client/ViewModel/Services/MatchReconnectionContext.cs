@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 
 namespace ViewModel.Services

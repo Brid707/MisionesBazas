@@ -1,5 +1,5 @@
 using System.Globalization;
-using Model.GameServices;
+using Model.Services;
 using NUnit.Framework;
 using View.Converters;
 using View.Properties.Langs;

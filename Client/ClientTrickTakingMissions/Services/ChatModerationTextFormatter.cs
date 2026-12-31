@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using Model.GameServices;
+using Model.Services;
 using View.Properties.Langs;
 
 namespace View.Services

@@ -433,7 +433,7 @@ namespace ViewModel.ViewModels
         {
             FriendItemViewModel targetFriend = parameter as FriendItemViewModel;
             int currentUserId = _userSession.GetAuthenticatedUserId();
-            Model.GameServices.Lobby activeLobby = _lobbySession.CurrentLobby;
+            Lobby activeLobby = _lobbySession.CurrentLobby;
             bool canSendInvitation = targetFriend != null && IsValidUserId(currentUserId)
                 && _lobbySession.HasActiveLobby && activeLobby != null;
 
@@ -447,13 +447,11 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private async Task<bool> IsReentryAuthorizedAsync(Model.GameServices.Lobby activeLobby, int inviterUserId,
-            int targetUserId)
+        private async Task<bool> IsReentryAuthorizedAsync(Lobby activeLobby, int inviterUserId, int targetUserId)
         {
             bool isAuthorized = false;
-            Model.GameServices.LobbyResult reentryAuthorization =
-                await _lobbySession.Client.AuthorizeKickedPlayerReentryAsync(
-                    activeLobby.LobbyCode, inviterUserId, targetUserId);
+            LobbyResult reentryAuthorization = await _lobbySession.Client.AuthorizeKickedPlayerReentryAsync(
+                activeLobby.LobbyCode, inviterUserId, targetUserId);
 
             if (reentryAuthorization == null)
             {
@@ -476,8 +474,7 @@ namespace ViewModel.ViewModels
             return isAuthorized;
         }
 
-        private async Task DispatchGameInvitationAsync(Model.GameServices.Lobby activeLobby, int senderUserId,
-            int receiverUserId)
+        private async Task DispatchGameInvitationAsync(Lobby activeLobby, int senderUserId, int receiverUserId)
         {
             int currentPlayerCount = activeLobby.Players != null
                 ? activeLobby.Players.Length
@@ -516,7 +513,7 @@ namespace ViewModel.ViewModels
             if (invitationItem != null && !string.IsNullOrWhiteSpace(invitationItem.LobbyCode))
             {
                 _lobbySession.ClearLobby();
-                Model.GameServices.LobbyResult result = await _lobbySession.Client.JoinLobbyByCodeAsync(
+                LobbyResult result = await _lobbySession.Client.JoinLobbyByCodeAsync(
                     invitationItem.LobbyCode.Trim().ToUpperInvariant(), currentUserId);
 
                 if (result == null)

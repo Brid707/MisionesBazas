@@ -3,6 +3,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.GameServices;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using UserContract = Model.GameServices.User;
 
 namespace Model.Services
 {
@@ -33,9 +34,10 @@ namespace Model.Services
 
         internal AuthenticationErrorType? Failure { get; private set; }
 
-        public void LoginResult(bool isSuccessful, string message, User user)
+        public void LoginResult(bool isSuccessful, string message, UserContract user)
         {
-            HasCommittedCompletion(new LoginCompletedEventArgs(isSuccessful, message, user), null, false);
+            var result = new LoginCompletedEventArgs(isSuccessful, message, UserContractMapper.MapUser(user));
+            HasCommittedCompletion(result, null, false);
         }
 
         internal void AttachChannel(ILoginRequestChannel channel)

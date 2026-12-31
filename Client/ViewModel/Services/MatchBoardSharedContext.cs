@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Model.GameServices;
+using Model.Services;
 using ViewModel.ViewModels;
 
 namespace ViewModel.Services

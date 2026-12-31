@@ -1,6 +1,6 @@
 using System.ServiceModel;
 using System.Threading.Tasks;
-using Model.GameServices;
+using UserContract = Model.GameServices.User;
 
 namespace Model.Services
 {
@@ -12,6 +12,6 @@ namespace Model.Services
     internal interface IGuestSessionService
     {
         [OperationContract(Name = "StartGuestSession")]
-        Task<User> StartGuestSessionAsync();
+        Task<UserContract> StartGuestSessionAsync();
     }
 }

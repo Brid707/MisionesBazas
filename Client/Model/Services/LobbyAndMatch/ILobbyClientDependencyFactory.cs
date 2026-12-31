@@ -7,10 +7,10 @@ namespace Model.Services
     public interface ILobbyClientDependencyFactory
     {
         /// <summary>Creates a configured duplex proxy that delivers server notices to the callback.</summary>
-        LobbyServiceClient CreateServiceClient(ILobbyServiceCallback callback);
+        ILobbyServiceClient CreateServiceClient(ILobbyServiceCallback callback);
 
         /// <summary>Creates the match client that shares the lobby channel.</summary>
-        ILobbyMatchClient CreateMatchClient(Func<LobbyServiceClient> clientAccessor, Action ensureClientIsOpen);
+        ILobbyMatchClient CreateMatchClient(Func<ILobbyServiceClient> clientAccessor, Action ensureClientIsOpen);
 
         /// <summary>Creates the handler that reports transport faults to the notifier.</summary>
         IWcfFaultHandler CreateFaultHandler(Action<AuthenticationErrorType> connectionErrorNotifier);

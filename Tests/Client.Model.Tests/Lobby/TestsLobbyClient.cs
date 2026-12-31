@@ -1,13 +1,21 @@
 using System;
 using System.Linq;
-using System.ServiceModel;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 using Model.Session;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using ChatAccountBanNoticeContract = Model.GameServices.ChatAccountBanNotice;
+using ILobbyServiceCallback = Model.GameServices.ILobbyServiceCallback;
+using LobbyChatMessageSubmissionContract = Model.GameServices.LobbyChatMessageSubmission;
+using LobbyChatMessageSubmissionOutcomeContract = Model.GameServices.LobbyChatMessageSubmissionOutcome;
+using LobbyContract = Model.GameServices.Lobby;
+using LobbyMessageContract = Model.GameServices.LobbyMessage;
+using LobbyPlayerContract = Model.GameServices.LobbyPlayer;
+using LobbyResultContract = Model.GameServices.LobbyResult;
+using LobbyRoom = Model.Services.Lobby;
+using LobbySettingsContract = Model.GameServices.LobbySettings;
 
 namespace Client.Model.Tests.Lobby
 {
@@ -20,10 +28,15 @@ namespace Client.Model.Tests.Lobby
         private const int GuestUserId = -15;
         private const long MatchVersion = 12;
         private const string LobbyCode = "ABC123";
+        private const string MessageText = "Ready for launch";
         private const string GuestToken = "guest-token";
-        private const string UnusedEndpointAddress = "net.tcp://localhost:1/LobbyService";
+        private const byte PlayerLimit = 5;
+
+        private static readonly DateTime EvaluatedAtUtc = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
+
         private ILobbyClientDependencyFactory _dependencyFactory;
         private IWcfFaultHandler _faultHandler;
+        private ILobbyServiceClient _connection;
         private ILobbyMatchClient _matchClient;
         private LobbyClient _client;
 
@@ -31,14 +44,15 @@ namespace Client.Model.Tests.Lobby
         public void SetUp()
         {
             _faultHandler = Substitute.For<IWcfFaultHandler>();
+            _connection = Substitute.For<ILobbyServiceClient>();
             _matchClient = Substitute.For<ILobbyMatchClient>();
             _dependencyFactory = Substitute.For<ILobbyClientDependencyFactory>();
             _dependencyFactory.CreateFaultHandler(Arg.Any<Action<AuthenticationErrorType>>()).Returns(_faultHandler);
-            _dependencyFactory.CreateMatchClient(Arg.Any<Func<LobbyServiceClient>>(), Arg.Any<Action>())
+            _dependencyFactory.CreateMatchClient(Arg.Any<Func<ILobbyServiceClient>>(), Arg.Any<Action>())
                 .Returns(_matchClient);
-            _dependencyFactory.CreateServiceClient(Arg.Any<ILobbyServiceCallback>()).Returns(callInfo =>
-                new LobbyServiceClient(new InstanceContext(callInfo.Arg<ILobbyServiceCallback>()),
-                    new NetTcpBinding(), new EndpointAddress(UnusedEndpointAddress)));
+            _dependencyFactory.CreateServiceClient(Arg.Any<ILobbyServiceCallback>()).Returns(_connection);
+            RunRequests<LobbyResultContract>();
+            RunRequests<LobbyChatMessageSubmissionOutcomeContract>();
             _client = new LobbyClient(Substitute.For<ILoggerService>(), _dependencyFactory);
             UserSession.Current.SetUser(new UserSessionData { IdUser = UnassignedUserId });
         }
@@ -54,7 +68,7 @@ namespace Client.Model.Tests.Lobby
         [Test]
         public async Task JoinLobbyByCodeAsync_GuestCredentialIssued_PreservesCredentialAsync()
         {
-            ConfigureLobbyResponse(new LobbyResult { GuestUserId = GuestUserId, GuestSessionToken = GuestToken });
+            _connection.JoinLobbyByCodeAsync(LobbyCode, UnassignedUserId).Returns(CreateGuestResponse());
 
             await _client.JoinLobbyByCodeAsync(LobbyCode, UnassignedUserId);
 
@@ -64,7 +78,8 @@ namespace Client.Model.Tests.Lobby
         [Test]
         public async Task CreateLobbyAsync_GuestCredentialIssued_PreservesCredentialAsync()
         {
-            ConfigureLobbyResponse(new LobbyResult { GuestUserId = GuestUserId, GuestSessionToken = GuestToken });
+            _connection.CreateLobbyAsync(UnassignedUserId, Arg.Any<LobbySettingsContract>())
+                .Returns(CreateGuestResponse());
 
             await _client.CreateLobbyAsync(UnassignedUserId, new LobbySettings());
 
@@ -72,13 +87,120 @@ namespace Client.Model.Tests.Lobby
         }
 
         [Test]
+        public async Task CreateLobbyAsync_SelectedSettings_SendsSettingsToServerAsync()
+        {
+            var settings = new LobbySettings { PlayerLimit = PlayerLimit };
+            _connection.CreateLobbyAsync(UserId,
+                Arg.Is<LobbySettingsContract>(contract => contract.PlayerLimit == PlayerLimit))
+                .Returns(CreateConfirmedResponse());
+
+            LobbyResult result = await _client.CreateLobbyAsync(UserId, settings);
+
+            Assert.That(result.IsSuccess, Is.True);
+        }
+
+        [Test]
         public async Task JoinLobbyByCodeAsync_TransportFails_ReturnsNullAsync()
         {
-            ConfigureLobbyResponse(null);
+            _connection.JoinLobbyByCodeAsync(LobbyCode, UnassignedUserId)
+                .Returns(Task.FromResult<LobbyResultContract>(null));
 
             LobbyResult result = await _client.JoinLobbyByCodeAsync(LobbyCode, UnassignedUserId);
 
             Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task UpdateLobbySettingsAsync_ServerConfirms_ReturnsRoomAsync()
+        {
+            var settings = new LobbySettings { PlayerLimit = PlayerLimit };
+            _connection.UpdateLobbySettingsAsync(LobbyCode, UserId,
+                Arg.Is<LobbySettingsContract>(contract => contract.PlayerLimit == PlayerLimit))
+                .Returns(CreateConfirmedResponse());
+
+            LobbyResult result = await _client.UpdateLobbySettingsAsync(LobbyCode, UserId, settings);
+
+            Assert.That(result.Lobby.LobbyCode, Is.EqualTo(LobbyCode));
+        }
+
+        [Test]
+        public async Task AuthorizeKickedPlayerReentryAsync_ServerAccepts_ReportsSuccessAsync()
+        {
+            _connection.AuthorizeKickedPlayerReentryAsync(LobbyCode, UserId, GuestUserId)
+                .Returns(CreateConfirmedResponse());
+
+            LobbyResult result = await _client.AuthorizeKickedPlayerReentryAsync(LobbyCode, UserId, GuestUserId);
+
+            Assert.That(result.IsSuccess, Is.True);
+        }
+
+        [Test]
+        public async Task SendLobbyChatMessageAsync_ServerAccepts_ReportsAcceptanceAsync()
+        {
+            var submission = new LobbyChatMessageSubmission { OriginalChatMessageText = MessageText };
+            _connection.SendLobbyChatMessageAsync(Arg.Is<LobbyChatMessageSubmissionContract>(
+                contract => contract.OriginalChatMessageText == MessageText))
+                .Returns(new LobbyChatMessageSubmissionOutcomeContract { IsChatMessageAccepted = true });
+
+            LobbyChatMessageSubmissionOutcome outcome = await _client.SendLobbyChatMessageAsync(submission);
+
+            Assert.That(outcome.IsChatMessageAccepted, Is.True);
+        }
+
+        [Test]
+        public async Task SendLobbyChatMessageAsync_TransportFails_ReturnsNullAsync()
+        {
+            _connection.SendLobbyChatMessageAsync(Arg.Any<LobbyChatMessageSubmissionContract>())
+                .Returns(Task.FromResult<LobbyChatMessageSubmissionOutcomeContract>(null));
+
+            LobbyChatMessageSubmissionOutcome outcome =
+                await _client.SendLobbyChatMessageAsync(new LobbyChatMessageSubmission());
+
+            Assert.That(outcome, Is.Null);
+        }
+
+        [Test]
+        public void OnLobbyStateChanged_ServerConfirmsRoom_PublishesRoom()
+        {
+            LobbyRoom publishedLobby = null;
+            _client.LobbyStateChanged += (_, e) => publishedLobby = e.ConfirmedLobby;
+
+            _client.OnLobbyStateChanged(new LobbyContract { LobbyCode = LobbyCode });
+
+            Assert.That(publishedLobby.LobbyCode, Is.EqualTo(LobbyCode));
+        }
+
+        [Test]
+        public void OnPlayerJoinedLobby_ServerNotifies_PublishesParticipant()
+        {
+            int joinedUserId = UnassignedUserId;
+            _client.PlayerJoined += (_, e) => joinedUserId = e.Player.IdUser;
+
+            _client.OnPlayerJoinedLobby(new LobbyPlayerContract { IdUser = UserId });
+
+            Assert.That(joinedUserId, Is.EqualTo(UserId));
+        }
+
+        [Test]
+        public void OnChatAccountBanApplied_ServerNotifies_PublishesNotice()
+        {
+            ChatAccountBanNotice publishedNotice = null;
+            _client.ChatAccountBanApplied += (_, e) => publishedNotice = e.ChatAccountBanNotice;
+
+            _client.OnChatAccountBanApplied(new ChatAccountBanNoticeContract { EvaluatedAtUtc = EvaluatedAtUtc });
+
+            Assert.That(publishedNotice.EvaluatedAtUtc, Is.EqualTo(EvaluatedAtUtc));
+        }
+
+        [Test]
+        public void OnMatchReturnedToLobby_ServerNotifies_PublishesRoom()
+        {
+            LobbyRoom publishedLobby = null;
+            _client.MatchReturnedToLobby += (_, e) => publishedLobby = e.UpdatedLobby;
+
+            _client.OnMatchReturnedToLobby(new LobbyContract { LobbyCode = LobbyCode }, UserId);
+
+            Assert.That(publishedLobby.LobbyCode, Is.EqualTo(LobbyCode));
         }
 
         [Test]
@@ -98,9 +220,20 @@ namespace Client.Model.Tests.Lobby
             int raisedEvents = 0;
             _client.ChatMessageReceived += (_, _) => raisedEvents++;
 
-            _client.OnReceiveLobbyChatMessage(new LobbyMessage());
+            _client.OnReceiveLobbyChatMessage(new LobbyMessageContract());
 
             Assert.That(raisedEvents, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OnReceiveLobbyChatMessage_MessageArrives_PublishesText()
+        {
+            string publishedText = null;
+            _client.ChatMessageReceived += (_, e) => publishedText = e.Message.Message;
+
+            _client.OnReceiveLobbyChatMessage(new LobbyMessageContract { Message = MessageText });
+
+            Assert.That(publishedText, Is.EqualTo(MessageText));
         }
 
         [Test]
@@ -123,6 +256,28 @@ namespace Client.Model.Tests.Lobby
         }
 
         [Test]
+        public void ConnectionErrorOccurred_ChannelFaults_ReportsCommunicationError()
+        {
+            AuthenticationErrorType? reportedError = null;
+            _client.ConnectionErrorOccurred += (_, e) => reportedError = e.ErrorType;
+
+            _connection.Faulted += Raise.Event<EventHandler>(_connection, EventArgs.Empty);
+
+            Assert.That(reportedError, Is.EqualTo(AuthenticationErrorType.CommunicationError));
+        }
+
+        [Test]
+        public void ConnectionErrorOccurred_ChannelCloses_ReportsCommunicationError()
+        {
+            AuthenticationErrorType? reportedError = null;
+            _client.ConnectionErrorOccurred += (_, e) => reportedError = e.ErrorType;
+
+            _connection.Closed += Raise.Event<EventHandler>(_connection, EventArgs.Empty);
+
+            Assert.That(reportedError, Is.EqualTo(AuthenticationErrorType.CommunicationError));
+        }
+
+        [Test]
         public void Dispose_ClientIsOpen_ReleasesMatchClient()
         {
             _client.Dispose();
@@ -130,10 +285,24 @@ namespace Client.Model.Tests.Lobby
             Assert.That(CountMatchCalls(nameof(IDisposable.Dispose)), Is.EqualTo(1));
         }
 
-        private void ConfigureLobbyResponse(LobbyResult response)
+        private void RunRequests<TResponse>()
         {
-            _faultHandler.ExecuteAsync(Arg.Any<Func<Task<LobbyResult>>>(), Arg.Any<string>())
-                .Returns(Task.FromResult(response));
+            _faultHandler.ExecuteAsync(Arg.Any<Func<Task<TResponse>>>(), Arg.Any<string>())
+                .Returns(callInfo => callInfo.Arg<Func<Task<TResponse>>>()());
+        }
+
+        private static LobbyResultContract CreateGuestResponse()
+        {
+            return new LobbyResultContract { GuestUserId = GuestUserId, GuestSessionToken = GuestToken };
+        }
+
+        private static LobbyResultContract CreateConfirmedResponse()
+        {
+            return new LobbyResultContract
+            {
+                IsSuccess = true,
+                Lobby = new LobbyContract { LobbyCode = LobbyCode }
+            };
         }
 
         private int CountMatchCalls(string methodName)

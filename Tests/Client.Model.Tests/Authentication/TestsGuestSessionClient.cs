@@ -2,11 +2,11 @@ using System;
 using System.Security.Cryptography;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using UserContract = Model.GameServices.User;
 
 namespace Client.Model.Tests.Authentication
 {
@@ -30,12 +30,13 @@ namespace Client.Model.Tests.Authentication
         [Test]
         public async Task StartGuestSessionAsync_ServerAnswers_ReturnsGuestAsync()
         {
-            var issuedGuest = new User { IdUser = GuestUserId, AccountSessionToken = GuestToken };
+            var issuedGuest = new UserContract { IdUser = GuestUserId, AccountSessionToken = GuestToken };
             _channel.StartGuestSessionAsync().Returns(Task.FromResult(issuedGuest));
 
             User guest = await _client.StartGuestSessionAsync();
 
-            Assert.That(guest, Is.SameAs(issuedGuest));
+            Assert.That(new object[] { guest.IdUser, guest.AccountSessionToken },
+                Is.EqualTo(new object[] { GuestUserId, GuestToken }));
         }
 
         [Test]
@@ -93,7 +94,7 @@ namespace Client.Model.Tests.Authentication
         [Test]
         public async Task StartGuestSessionAsync_ServerAnswers_ClosesChannelAsync()
         {
-            _channel.StartGuestSessionAsync().Returns(Task.FromResult(new User()));
+            _channel.StartGuestSessionAsync().Returns(Task.FromResult(new UserContract()));
 
             await _client.StartGuestSessionAsync();
 
@@ -113,7 +114,7 @@ namespace Client.Model.Tests.Authentication
 
         private void ConfigureFailure(Exception failure)
         {
-            _channel.StartGuestSessionAsync().Returns(Task.FromException<User>(failure));
+            _channel.StartGuestSessionAsync().Returns(Task.FromException<UserContract>(failure));
         }
     }
 }

@@ -4,8 +4,8 @@ using System.Security;
 using System.Security.Cryptography;
 using System.ServiceModel;
 using System.Threading.Tasks;
-using Model.GameServices;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using UserContract = Model.GameServices.User;
 
 namespace Model.Services
 {
@@ -42,7 +42,8 @@ namespace Model.Services
             try
             {
                 channel = _createChannel();
-                guest = await channel.StartGuestSessionAsync();
+                UserContract issuedGuest = await channel.StartGuestSessionAsync();
+                guest = UserContractMapper.MapUser(issuedGuest);
             }
             catch (FaultException ex)
             {

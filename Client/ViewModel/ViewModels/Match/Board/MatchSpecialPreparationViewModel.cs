@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.GameServices;
 using Model.Services;
 using ViewModel.Base;
 using ViewModel.Constants;

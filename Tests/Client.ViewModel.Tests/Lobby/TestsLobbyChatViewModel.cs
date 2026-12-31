@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 using Model.Session;
 using NSubstitute;
@@ -245,9 +244,9 @@ namespace Client.ViewModel.Tests.LobbyRooms
             return new LobbyChatViewModel(navigationLogging, _lobbySession, _moderationPresenter);
         }
 
-        private static Model.GameServices.Lobby CreateLobby(bool isChatSendingAvailable, long stateVersion)
+        private static Lobby CreateLobby(bool isChatSendingAvailable, long stateVersion)
         {
-            return new Model.GameServices.Lobby
+            return new Lobby
             {
                 LobbyCode = LobbyCode,
                 IsChatSendingAvailable = isChatSendingAvailable,

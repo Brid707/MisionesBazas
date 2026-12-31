@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Windows.Data;
-using ViewModel.Models;
+using Model.Services;
 
 namespace View.Converters
 {
@@ -11,19 +11,19 @@ namespace View.Converters
         private const string TokenArtworkPathFormat =
             "/View;component/Assets/Images/Icons/Icon_Token_{0}.png";
 
-        private static readonly IReadOnlyDictionary<MissionObjectiveTokenKind, string> TokenFiles =
-            new Dictionary<MissionObjectiveTokenKind, string>
+        private static readonly IReadOnlyDictionary<MissionObjectiveToken, string> TokenFiles =
+            new Dictionary<MissionObjectiveToken, string>
             {
-                { MissionObjectiveTokenKind.OrderOne, "Order_One" },
-                { MissionObjectiveTokenKind.OrderTwo, "Order_Two" },
-                { MissionObjectiveTokenKind.OrderThree, "Order_Three" },
-                { MissionObjectiveTokenKind.OrderFour, "Order_Four" },
-                { MissionObjectiveTokenKind.OrderFive, "Order_Five" },
-                { MissionObjectiveTokenKind.ArrowOne, "Arrow_One" },
-                { MissionObjectiveTokenKind.ArrowTwo, "Arrow_Two" },
-                { MissionObjectiveTokenKind.ArrowThree, "Arrow_Three" },
-                { MissionObjectiveTokenKind.ArrowFour, "Arrow_Four" },
-                { MissionObjectiveTokenKind.Omega, "Omega" }
+                { MissionObjectiveToken.OrderOne, "Order_One" },
+                { MissionObjectiveToken.OrderTwo, "Order_Two" },
+                { MissionObjectiveToken.OrderThree, "Order_Three" },
+                { MissionObjectiveToken.OrderFour, "Order_Four" },
+                { MissionObjectiveToken.OrderFive, "Order_Five" },
+                { MissionObjectiveToken.ArrowOne, "Arrow_One" },
+                { MissionObjectiveToken.ArrowTwo, "Arrow_Two" },
+                { MissionObjectiveToken.ArrowThree, "Arrow_Three" },
+                { MissionObjectiveToken.ArrowFour, "Arrow_Four" },
+                { MissionObjectiveToken.Omega, "Omega" }
             };
 
         // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
@@ -31,7 +31,7 @@ namespace View.Converters
         {
             string tokenPath = null;
 
-            if (value is MissionObjectiveTokenKind token && TokenFiles.TryGetValue(token, out string tokenFile))
+            if (value is MissionObjectiveToken token && TokenFiles.TryGetValue(token, out string tokenFile))
             {
                 tokenPath = string.Format(CultureInfo.InvariantCulture, TokenArtworkPathFormat, tokenFile);
             }

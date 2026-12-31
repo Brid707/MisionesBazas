@@ -2,9 +2,33 @@ using System;
 using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using BlindObjectiveResponseSubmissionContract = Model.GameServices.BlindObjectiveResponseSubmission;
+using CardPlayDecisionContract = Model.GameServices.CardPlayDecision;
+using CardPlaySubmissionContract = Model.GameServices.CardPlaySubmission;
+using DepartureResolutionConfirmationContract = Model.GameServices.DepartureResolutionConfirmation;
+using DepartureResolutionFaultContract = Model.GameServices.DepartureResolutionFault;
+using DepartureResolutionVoteSubmissionContract = Model.GameServices.DepartureResolutionVoteSubmission;
+using DistressSignalConfirmationContract = Model.GameServices.DistressSignalConfirmation;
+using DistressSignalFaultContract = Model.GameServices.DistressSignalFault;
+using DistressSignalSubmissionContract = Model.GameServices.DistressSignalSubmission;
+using HeartNineIdentificationSubmissionContract = Model.GameServices.HeartNineIdentificationSubmission;
+using LeaveMatchConfirmationContract = Model.GameServices.LeaveMatchConfirmation;
+using LobbyResultContract = Model.GameServices.LobbyResult;
+using MatchAccessFaultContract = Model.GameServices.MatchAccessFault;
+using MissionObjectiveDraftDecisionContract = Model.GameServices.MissionObjectiveDraftDecision;
+using MissionObjectiveDraftSubmissionContract = Model.GameServices.MissionObjectiveDraftSubmission;
+using MissionPreparationConfirmationContract = Model.GameServices.MissionPreparationConfirmation;
+using MissionPreparationFaultContract = Model.GameServices.MissionPreparationFault;
+using MissionRetryDecisionContract = Model.GameServices.MissionRetryDecision;
+using MissionRetrySubmissionContract = Model.GameServices.MissionRetrySubmission;
+using MissionRoleAssignmentSubmissionContract = Model.GameServices.MissionRoleAssignmentSubmission;
+using MissionTrickDistributionSubmissionContract = Model.GameServices.MissionTrickDistributionSubmission;
+using PlayerMatchSnapshotContract = Model.GameServices.PlayerMatchSnapshot;
+using RadioCommunicationConfirmationContract = Model.GameServices.RadioCommunicationConfirmation;
+using RadioCommunicationFaultContract = Model.GameServices.RadioCommunicationFault;
+using RadioCommunicationSubmissionContract = Model.GameServices.RadioCommunicationSubmission;
 
 namespace Model.Services
 {
@@ -21,7 +45,7 @@ namespace Model.Services
         private const string MatchTimeoutTemplate =
             "WCF match operation timed out for lobby {LobbyCode}; aborting channel.";
 
-        private readonly Func<LobbyServiceClient> _clientAccessor;
+        private readonly Func<ILobbyServiceClient> _clientAccessor;
         private readonly Action _ensureClientIsOpen;
         private readonly ILoggerService _logger;
         private readonly SemaphoreSlim _matchRequestGate =
@@ -33,7 +57,7 @@ namespace Model.Services
         private int _observedMissionAttemptId;
         private bool _isDisposed;
 
-        public LobbyMatchClient(Func<LobbyServiceClient> clientAccessor, Action ensureClientIsOpen,
+        public LobbyMatchClient(Func<ILobbyServiceClient> clientAccessor, Action ensureClientIsOpen,
             ILoggerService logger)
         {
             _clientAccessor = clientAccessor;
@@ -53,7 +77,7 @@ namespace Model.Services
             bool isConnected;
             lock (_matchPresenceGate)
             {
-                LobbyServiceClient client = _clientAccessor();
+                ILobbyServiceClient client = _clientAccessor();
                 isConnected = !_isDisposed && client?.State == CommunicationState.Opened &&
                     _observedMatchId == matchId && _observedMissionAttemptId == missionAttemptId;
             }
@@ -63,37 +87,49 @@ namespace Model.Services
         public Task<MissionPreparationConfirmation> IdentifyHeartNineOwnerAsync(
             HeartNineIdentificationSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.IdentifyHeartNineOwner(submission, participantUserId),
+            HeartNineIdentificationSubmissionContract contract =
+                MissionPreparationContractMapper.MapToContract(submission);
+
+            return RequestPreparationAsync(channel => channel.IdentifyHeartNineOwner(contract, participantUserId),
                 submission.LobbyCode, participantUserId);
         }
 
         public Task<MissionPreparationConfirmation> AssignMissionTrickDistributionAsync(
             MissionTrickDistributionSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.AssignMissionTrickDistribution(submission,
-                participantUserId),
-                submission.LobbyCode, participantUserId);
+            MissionTrickDistributionSubmissionContract contract =
+                MissionPreparationContractMapper.MapToContract(submission);
+
+            return RequestPreparationAsync(
+                channel => channel.AssignMissionTrickDistribution(contract, participantUserId), submission.LobbyCode,
+                participantUserId);
         }
 
-        public Task<MissionPreparationConfirmation> AssignMissionRoleAsync(MissionRoleAssignmentSubmission submission,
-            int participantUserId)
+        public Task<MissionPreparationConfirmation> AssignMissionRoleAsync(
+            MissionRoleAssignmentSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.AssignMissionRole(submission, participantUserId),
+            MissionRoleAssignmentSubmissionContract contract =
+                MissionPreparationContractMapper.MapToContract(submission);
+
+            return RequestPreparationAsync(channel => channel.AssignMissionRole(contract, participantUserId),
                 submission.LobbyCode, participantUserId);
         }
 
         public Task<MissionPreparationConfirmation> RespondToBlindObjectivesAsync(
             BlindObjectiveResponseSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.RespondToBlindObjectives(submission,
-                participantUserId),
+            BlindObjectiveResponseSubmissionContract contract =
+                MissionPreparationContractMapper.MapToContract(submission);
+
+            return RequestPreparationAsync(channel => channel.RespondToBlindObjectives(contract, participantUserId),
                 submission.LobbyCode, participantUserId);
         }
 
         public async Task<PlayerMatchSnapshot> GetPlayerMatchAsync(string lobbyCode, int participantUserId)
         {
-            PlayerMatchSnapshot snapshot = await ExecuteMatchOperationAsync(
+            PlayerMatchSnapshotContract match = await ExecuteMatchOperationAsync(
                 channel => channel.GetPlayerMatch(lobbyCode, participantUserId), lobbyCode, participantUserId);
+            PlayerMatchSnapshot snapshot = PlayerMatchContractMapper.MapMatch(match);
             lock (_matchPresenceGate)
             {
                 _observedMatchId = snapshot.MatchId;
@@ -102,48 +138,78 @@ namespace Model.Services
             return snapshot;
         }
 
-        public Task<RadioCommunicationConfirmation> SubmitRadioCommunicationAsync(
+        public async Task<RadioCommunicationConfirmation> SubmitRadioCommunicationAsync(
             RadioCommunicationSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.SubmitRadioCommunication(submission,
-                participantUserId),
-                submission.LobbyCode, participantUserId);
+            RadioCommunicationSubmissionContract contract = RadioCommunicationContractMapper.MapToContract(submission);
+            RadioCommunicationConfirmationContract confirmation = await ExecuteMatchOperationAsync(
+                channel => channel.SubmitRadioCommunication(contract, participantUserId), submission.LobbyCode,
+                participantUserId);
+
+            return RadioCommunicationContractMapper.MapConfirmation(confirmation);
         }
 
-        public Task<CardPlayDecision> PlayCardAsync(CardPlaySubmission cardPlaySubmission, int participantUserId)
+        public async Task<CardPlayDecision> PlayCardAsync(CardPlaySubmission cardPlaySubmission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.PlayCard(cardPlaySubmission, participantUserId),
-                cardPlaySubmission.LobbyCode, participantUserId);
+            CardPlaySubmissionContract contract = MatchDecisionContractMapper.MapToContract(cardPlaySubmission);
+            CardPlayDecisionContract decision = await ExecuteMatchOperationAsync(
+                channel => channel.PlayCard(contract, participantUserId), cardPlaySubmission.LobbyCode,
+                participantUserId);
+
+            return MatchDecisionContractMapper.MapCardPlayDecision(decision);
         }
 
-        public Task<MissionObjectiveDraftDecision> ProcessObjectiveDraftActionAsync(
+        public async Task<MissionObjectiveDraftDecision> ProcessObjectiveDraftActionAsync(
             MissionObjectiveDraftSubmission submission, int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.ProcessObjectiveDraftAction(submission,
-                participantUserId), submission.LobbyCode, participantUserId);
+            MissionObjectiveDraftSubmissionContract contract = MatchDecisionContractMapper.MapToContract(submission);
+            MissionObjectiveDraftDecisionContract decision = await ExecuteMatchOperationAsync(
+                channel => channel.ProcessObjectiveDraftAction(contract, participantUserId), submission.LobbyCode,
+                participantUserId);
+
+            return MatchDecisionContractMapper.MapDraftDecision(decision);
         }
 
-        public Task<MissionRetryDecision> ConfirmMissionRetryAsync(MissionRetrySubmission submission,
+        public async Task<MissionRetryDecision> ConfirmMissionRetryAsync(MissionRetrySubmission submission,
             int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.ConfirmMissionRetry(submission, participantUserId),
-                submission.LobbyCode, participantUserId);
+            MissionRetrySubmissionContract contract = MatchDecisionContractMapper.MapToContract(submission);
+            MissionRetryDecisionContract decision = await ExecuteMatchOperationAsync(
+                channel => channel.ConfirmMissionRetry(contract, participantUserId), submission.LobbyCode,
+                participantUserId);
+
+            return MatchDecisionContractMapper.MapRetryDecision(decision);
         }
 
-        public Task<DistressSignalConfirmation> SubmitDistressSignalAsync(
-            DistressSignalSubmission submission, int participantUserId)
+        public async Task<DistressSignalConfirmation> SubmitDistressSignalAsync(DistressSignalSubmission submission,
+            int participantUserId)
         {
-            return ExecuteMatchOperationAsync(channel => channel.SubmitDistressSignal(submission, participantUserId),
-                submission.LobbyCode, participantUserId);
+            DistressSignalSubmissionContract contract = DistressSignalContractMapper.MapToContract(submission);
+            DistressSignalConfirmationContract confirmation = await ExecuteMatchOperationAsync(
+                channel => channel.SubmitDistressSignal(contract, participantUserId), submission.LobbyCode,
+                participantUserId);
+
+            return DistressSignalContractMapper.MapConfirmation(confirmation);
         }
 
         public async Task<LeaveMatchConfirmation> LeaveMatchAsync(string lobbyCode, int participantUserId)
         {
-            LeaveMatchConfirmation leaveMatchConfirmation = await ExecuteMatchOperationAsync(
+            LeaveMatchConfirmationContract confirmation = await ExecuteMatchOperationAsync(
                 channel => channel.LeaveMatch(lobbyCode, participantUserId), lobbyCode, participantUserId);
 
             ResetObservedMatch();
-            return leaveMatchConfirmation;
+            return MatchDepartureContractMapper.MapLeaveConfirmation(confirmation);
+        }
+
+        public async Task<DepartureResolutionConfirmation> SubmitDepartureResolutionVoteAsync(
+            DepartureResolutionVoteSubmission submission, int participantUserId)
+        {
+            DepartureResolutionVoteSubmissionContract contract = MatchDepartureContractMapper.MapToContract(submission);
+            DepartureResolutionConfirmationContract confirmation = await ExecuteMatchOperationAsync(
+                channel => channel.SubmitDepartureResolutionVote(contract, participantUserId), submission.LobbyCode,
+                participantUserId);
+
+            return MatchDepartureContractMapper.MapVoteConfirmation(confirmation);
         }
 
         public void ResetObservedMatch()
@@ -154,6 +220,25 @@ namespace Model.Services
                 _observedMatchId = Guid.Empty;
                 _observedMissionAttemptId = 0;
             }
+        }
+
+        public void Dispose()
+        {
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                _matchRequestGate.Dispose();
+            }
+        }
+
+        private async Task<MissionPreparationConfirmation> RequestPreparationAsync(
+            Func<ILobbyServiceClient, MissionPreparationConfirmationContract> preparationRequest, string lobbyCode,
+            int participantUserId)
+        {
+            MissionPreparationConfirmationContract confirmation = await ExecuteMatchOperationAsync(preparationRequest,
+                lobbyCode, participantUserId);
+
+            return MissionPreparationContractMapper.MapConfirmation(confirmation);
         }
 
         private void AbortChannelSafely()
@@ -172,14 +257,7 @@ namespace Model.Services
             }
         }
 
-        public Task<DepartureResolutionConfirmation> SubmitDepartureResolutionVoteAsync(
-            DepartureResolutionVoteSubmission submission, int participantUserId)
-        {
-            return ExecuteMatchOperationAsync(channel => channel.SubmitDepartureResolutionVote(submission,
-                participantUserId), submission.LobbyCode, participantUserId);
-        }
-
-        private async Task<T> ExecuteMatchOperationAsync<T>(Func<LobbyServiceClient, T> matchOperation,
+        private async Task<T> ExecuteMatchOperationAsync<T>(Func<ILobbyServiceClient, T> matchOperation,
             string lobbyCode, int participantUserId)
         {
             T matchOperationResult;
@@ -189,23 +267,23 @@ namespace Model.Services
                 matchOperationResult = await Task.Run(() => InvokeMatchOperation(matchOperation, lobbyCode,
                     participantUserId));
             }
-            catch (FaultException<MatchAccessFault> ex)
+            catch (FaultException<MatchAccessFaultContract> ex)
             {
                 throw CreateAccessDeniedException(ex);
             }
-            catch (FaultException<RadioCommunicationFault> ex)
+            catch (FaultException<RadioCommunicationFaultContract> ex)
             {
                 throw CreateRadioFailureException(ex);
             }
-            catch (FaultException<MissionPreparationFault> ex)
+            catch (FaultException<MissionPreparationFaultContract> ex)
             {
                 throw CreatePreparationFailureException(ex);
             }
-            catch (FaultException<DistressSignalFault> ex)
+            catch (FaultException<DistressSignalFaultContract> ex)
             {
                 throw CreateDistressFailureException(ex);
             }
-            catch (FaultException<DepartureResolutionFault> ex)
+            catch (FaultException<DepartureResolutionFaultContract> ex)
             {
                 throw CreateDepartureFailureException(ex);
             }
@@ -246,7 +324,7 @@ namespace Model.Services
             return matchOperationResult;
         }
 
-        private T InvokeMatchOperation<T>(Func<LobbyServiceClient, T> matchOperation, string lobbyCode,
+        private T InvokeMatchOperation<T>(Func<ILobbyServiceClient, T> matchOperation, string lobbyCode,
             int participantUserId)
         {
             EnsureMatchParticipantChannel(lobbyCode, participantUserId);
@@ -255,14 +333,15 @@ namespace Model.Services
 
         private void EnsureMatchParticipantChannel(string lobbyCode, int participantUserId)
         {
-            LobbyServiceClient client = _clientAccessor();
+            ILobbyServiceClient client = _clientAccessor();
             bool isChannelReplaced = client == null || client.State == CommunicationState.Faulted ||
                 client.State == CommunicationState.Closed;
             _ensureClientIsOpen();
             client = _clientAccessor();
             if (isChannelReplaced || _registeredMatchLobbyCode != lobbyCode)
             {
-                LobbyResult entryDecision = client.JoinLobbyByCode(lobbyCode, participantUserId);
+                LobbyResultContract entryResponse = client.JoinLobbyByCode(lobbyCode, participantUserId);
+                LobbyResult entryDecision = LobbyContractMapper.MapLobbyResult(entryResponse);
                 UserSession.Current.PreserveGuestIdentity(entryDecision);
                 if (!entryDecision.IsSuccess)
                 {
@@ -288,59 +367,64 @@ namespace Model.Services
             });
         }
 
-        private static MatchClientException CreateAccessDeniedException(FaultException<MatchAccessFault> ex)
+        private static MatchClientException CreateAccessDeniedException(FaultException<MatchAccessFaultContract> ex)
         {
+            MatchAccessFault accessFault = MatchFailureContractMapper.MapAccessFault(ex.Detail);
+
             return new MatchClientException(new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.AccessDenied,
                 Message = ex.Message,
-                AccessFailureReason = ex.Detail?.FailureReason,
-                AccessFault = ex.Detail
+                AccessFailureReason = accessFault?.FailureReason,
+                AccessFault = accessFault
             }, ex);
         }
 
-        private static MatchClientException CreateRadioFailureException(FaultException<RadioCommunicationFault> ex)
+        private static MatchClientException CreateRadioFailureException(
+            FaultException<RadioCommunicationFaultContract> ex)
         {
             return new MatchClientException(new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.RadioCommunicationRejected,
                 Message = ex.Message,
-                RadioFailureReason = ex.Detail?.FailureReason
+                RadioFailureReason = MatchFailureContractMapper.MapRadioFailure(ex.Detail)
             }, ex);
         }
 
         private static MatchClientException CreatePreparationFailureException(
-            FaultException<MissionPreparationFault> ex)
+            FaultException<MissionPreparationFaultContract> ex)
         {
             return new MatchClientException(new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.MissionPreparationRejected,
                 Message = ex.Message,
-                PreparationFailureReason = ex.Detail?.FailureReason
+                PreparationFailureReason = MatchFailureContractMapper.MapPreparationFailure(ex.Detail)
             }, ex);
         }
 
-        private static MatchClientException CreateDistressFailureException(FaultException<DistressSignalFault> ex)
+        private static MatchClientException CreateDistressFailureException(
+            FaultException<DistressSignalFaultContract> ex)
         {
             return new MatchClientException(new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.DistressSignalRejected,
                 Message = ex.Message,
-                DistressFailureReason = ex.Detail?.FailureReason
+                DistressFailureReason = MatchFailureContractMapper.MapDistressFailure(ex.Detail)
             }, ex);
         }
 
-        private static MatchClientException CreateDepartureFailureException(FaultException<DepartureResolutionFault> ex)
+        private static MatchClientException CreateDepartureFailureException(
+            FaultException<DepartureResolutionFaultContract> ex)
         {
             return new MatchClientException(new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.DepartureResolutionRejected,
                 Message = ex.Message,
-                DepartureFailureReason = ex.Detail?.FailureReason
+                DepartureFailureReason = MatchFailureContractMapper.MapDepartureFailure(ex.Detail)
             }, ex);
         }
 
-        private static void LeaveUnexpectedLobbySafely(LobbyServiceClient client, string lobbyCode,
+        private static void LeaveUnexpectedLobbySafely(ILobbyServiceClient client, string lobbyCode,
             int participantUserId)
         {
             try
@@ -354,15 +438,6 @@ namespace Model.Services
             catch (TimeoutException)
             {
                 // Ignore cleanup timeouts when abandoning a lobby that already returned to waiting state.
-            }
-        }
-
-        public void Dispose()
-        {
-            if (!_isDisposed)
-            {
-                _isDisposed = true;
-                _matchRequestGate.Dispose();
             }
         }
     }

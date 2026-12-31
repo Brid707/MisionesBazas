@@ -451,12 +451,11 @@ namespace Client.ViewModel.Tests.Friends
         [Test]
         public void AcceptGameInvitationCommand_LobbyInProgressRejection_ShowsMatchInProgressWarning()
         {
-            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
-                new Model.GameServices.LobbyResult
-                {
-                    IsSuccess = false,
-                    FailureReason = Model.GameServices.LobbyFailureReason.LobbyInProgress
-                }));
+            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(new LobbyResult
+            {
+                IsSuccess = false,
+                FailureReason = LobbyFailureReason.LobbyInProgress
+            }));
             int shownWarningCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
                 .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
@@ -477,7 +476,7 @@ namespace Client.ViewModel.Tests.Friends
             ConfigureActiveLobbySession();
             bool hasAuthorizedReentry = false;
             _lobbyClient.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId, TargetUserId)
-                .Returns(Task.FromResult(new Model.GameServices.LobbyResult { IsSuccess = true }));
+                .Returns(Task.FromResult(new LobbyResult { IsSuccess = true }));
             _lobbyClient.When(client => client.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId,
                 TargetUserId)).Do(_ => hasAuthorizedReentry = true);
             GameInvitation sentInvitation = null;
@@ -500,7 +499,7 @@ namespace Client.ViewModel.Tests.Friends
             ConfigureTwoFriendsList();
             ConfigureActiveLobbySession();
             _lobbyClient.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId, TargetUserId)
-                .Returns(Task.FromResult<Model.GameServices.LobbyResult>(null));
+                .Returns(Task.FromResult<LobbyResult>(null));
             bool hasSentInvitation = false;
             _friendshipClient.When(client => client.IsGameInvitationSentAsync(Arg.Any<GameInvitation>()))
                 .Do(_ => hasSentInvitation = true);
@@ -521,10 +520,10 @@ namespace Client.ViewModel.Tests.Friends
             ConfigureTwoFriendsList();
             ConfigureActiveLobbySession();
             _lobbyClient.AuthorizeKickedPlayerReentryAsync(LobbyCode, CurrentUserId, TargetUserId)
-                .Returns(Task.FromResult(new Model.GameServices.LobbyResult
+                .Returns(Task.FromResult(new LobbyResult
                 {
                     IsSuccess = false,
-                    FailureReason = Model.GameServices.LobbyFailureReason.LobbyInProgress
+                    FailureReason = LobbyFailureReason.LobbyInProgress
                 }));
             bool hasSentInvitation = false;
             _friendshipClient.When(client => client.IsGameInvitationSentAsync(Arg.Any<GameInvitation>()))
@@ -570,9 +569,9 @@ namespace Client.ViewModel.Tests.Friends
         [Test]
         public void AcceptGameInvitationCommand_SuccessfulJoin_StoresLobbyAndNavigatesToLobby()
         {
-            Model.GameServices.Lobby joinedLobby = new Model.GameServices.Lobby { LobbyCode = LobbyCode };
+            Lobby joinedLobby = new Lobby { LobbyCode = LobbyCode };
             _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
-                new Model.GameServices.LobbyResult { IsSuccess = true, Lobby = joinedLobby }));
+                new LobbyResult { IsSuccess = true, Lobby = joinedLobby }));
             int navigatedViewId = ZeroCount;
             _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
                 .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
@@ -589,12 +588,11 @@ namespace Client.ViewModel.Tests.Friends
         [Test]
         public void AcceptGameInvitationCommand_LobbyFullRejection_ShowsLobbyFullWarningAndRemovesInvitation()
         {
-            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(
-                new Model.GameServices.LobbyResult
-                {
-                    IsSuccess = false,
-                    FailureReason = Model.GameServices.LobbyFailureReason.LobbyFull
-                }));
+            _lobbyClient.JoinLobbyByCodeAsync(LobbyCode, CurrentUserId).Returns(Task.FromResult(new LobbyResult
+            {
+                IsSuccess = false,
+                FailureReason = LobbyFailureReason.LobbyFull
+            }));
             int shownWarningCode = ZeroCount;
             _dialogService.When(dialog => dialog.ShowWarning(Arg.Any<int>()))
                 .Do(callInfo => shownWarningCode = callInfo.Arg<int>());
@@ -612,7 +610,7 @@ namespace Client.ViewModel.Tests.Friends
         private void ConfigureActiveLobbySession()
         {
             _lobbySession.HasActiveLobby.Returns(true);
-            _lobbySession.CurrentLobby.Returns(new Model.GameServices.Lobby
+            _lobbySession.CurrentLobby.Returns(new Lobby
             {
                 LobbyCode = LobbyCode,
                 TargetMissionCount = FiveMissions,

@@ -1,6 +1,7 @@
-namespace ViewModel.Models
+namespace Model.Services
 {
-    public enum MissionObjectiveTokenKind
+    /// <summary>Classifies the order tokens that restrict when an objective is completed.</summary>
+    public enum MissionObjectiveToken
     {
         None,
         OrderOne,

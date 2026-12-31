@@ -5,11 +5,12 @@ using System.Security.Cryptography;
 using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
-using Model.GameServices;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using IUserLoginCallback = Model.GameServices.IUserLoginCallback;
+using UserContract = Model.GameServices.User;
 
 namespace Client.Model.Tests.Authentication
 {
@@ -17,6 +18,7 @@ namespace Client.Model.Tests.Authentication
     [Timeout(5000)]
     public sealed class TestsAuthenticationClient
     {
+        private const int UserId = 1;
         private const string Email = "pilot@example.com";
         private const string Password = "ExamplePassword1!";
         private readonly TimeSpan _responseTimeout = TimeSpan.FromSeconds(20);
@@ -55,6 +57,23 @@ namespace Client.Model.Tests.Authentication
                 bool hasResponse = await loginTask;
 
                 Assert.That(hasResponse, Is.True);
+            }
+        }
+
+        [Test]
+        public async Task IsLoginAnsweredAsync_CallbackArrives_PublishesUserAsync()
+        {
+            using (AuthenticationClient client = CreateClient())
+            {
+                User publishedUser = null;
+                client.LoginCompleted += (_, eventArgs) => publishedUser = eventArgs.User;
+                Task<bool> loginTask = client.IsLoginAnsweredAsync(Email, Password);
+                await _sent.Task;
+
+                _callback.LoginResult(true, string.Empty, CreateUser());
+                await loginTask;
+
+                Assert.That(publishedUser.IdUser, Is.EqualTo(UserId));
             }
         }
 
@@ -333,11 +352,11 @@ namespace Client.Model.Tests.Authentication
             return new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
-        private static User CreateUser()
+        private static UserContract CreateUser()
         {
-            return new User
+            return new UserContract
             {
-                IdUser = 1,
+                IdUser = UserId,
                 Username = "Pilot",
                 AccountSessionToken = "test-token"
             };

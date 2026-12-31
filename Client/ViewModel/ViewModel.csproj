@@ -104,7 +104,6 @@
     <Compile Include="Models\Profile\PublicPlayerProfilePresentation.cs" />
     <Compile Include="Models\Profile\PlayerProfilePresentation.cs" />
     <Compile Include="Models\Profile\PlayerProfileCommandDependencyContext.cs" />
-    <Compile Include="Models\Match\MissionObjectiveTokenKind.cs" />
     <Compile Include="ViewModels\Friends\ManageFriendRequestViewModel.cs" />
     <Compile Include="ViewModels\Profile\ProfileViewModel.cs" />
     <Compile Include="ViewModels\Authentication\RecoverPasswordViewModel.cs" />

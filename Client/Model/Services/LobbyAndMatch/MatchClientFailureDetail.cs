@@ -1,5 +1,3 @@
-using Model.GameServices;
-
 namespace Model.Services
 {
     public sealed class MatchClientFailureDetail

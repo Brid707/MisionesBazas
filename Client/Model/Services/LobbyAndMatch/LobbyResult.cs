@@ -1,15 +1,16 @@
-using System.Runtime.Serialization;
-
-namespace Model.GameServices
+namespace Model.Services
 {
-    /// <summary>
-    /// Extends the WCF-generated <see cref="LobbyResult"/> contract (Rule 6.1 justified partial extension) with the
-    /// guest identity, without modifying the auto-generated <c>Reference.cs</c>. Remove this file when the proxy is
-    /// regenerated, because the generated class will already include the member.
-    /// </summary>
-    public partial class LobbyResult
+    /// <summary>Contains the server decision about a lobby request and the guest identity it may assign.</summary>
+    public sealed class LobbyResult
     {
-        [DataMember]
+        public bool IsSuccess { get; set; }
+
+        public LobbyFailureReason FailureReason { get; set; }
+
+        public Lobby Lobby { get; set; }
+
         public int GuestUserId { get; set; }
+
+        public string GuestSessionToken { get; set; }
     }
 }

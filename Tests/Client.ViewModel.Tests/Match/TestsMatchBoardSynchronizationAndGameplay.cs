@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.GameServices;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;
@@ -619,32 +618,21 @@ namespace Client.ViewModel.Tests.Match
             }
         }
 
-        [TestCase(MissionObjectiveToken.None, MissionObjectiveTokenKind.None)]
-        [TestCase(MissionObjectiveToken.OrderOne, MissionObjectiveTokenKind.OrderOne)]
-        [TestCase(MissionObjectiveToken.OrderTwo, MissionObjectiveTokenKind.OrderTwo)]
-        [TestCase(MissionObjectiveToken.OrderThree, MissionObjectiveTokenKind.OrderThree)]
-        [TestCase(MissionObjectiveToken.OrderFour, MissionObjectiveTokenKind.OrderFour)]
-        [TestCase(MissionObjectiveToken.OrderFive, MissionObjectiveTokenKind.OrderFive)]
-        [TestCase(MissionObjectiveToken.ArrowOne, MissionObjectiveTokenKind.ArrowOne)]
-        [TestCase(MissionObjectiveToken.ArrowTwo, MissionObjectiveTokenKind.ArrowTwo)]
-        [TestCase(MissionObjectiveToken.ArrowThree, MissionObjectiveTokenKind.ArrowThree)]
-        [TestCase(MissionObjectiveToken.ArrowFour, MissionObjectiveTokenKind.ArrowFour)]
-        [TestCase(MissionObjectiveToken.Omega, MissionObjectiveTokenKind.Omega)]
-        public void MissionObjectiveViewModel_TokenMapping_MapsExpectedTokenKind(MissionObjectiveToken sourceToken,
-            MissionObjectiveTokenKind expectedKind)
+        [Test]
+        public void MissionObjectiveViewModel_AssignedToken_PreservesToken([Values] MissionObjectiveToken token)
         {
             MissionObjectiveSnapshot snapshot = new MissionObjectiveSnapshot
             {
                 MissionObjectiveId = Guid.NewGuid(),
                 CardId = DiamondOneCardId,
-                Token = sourceToken,
+                Token = token,
                 Status = MissionObjectiveStatus.Completed,
                 CompletedAtTrickNumber = TrickNumberTwo
             };
 
             MissionObjectiveViewModel viewModel = new MissionObjectiveViewModel(snapshot);
 
-            Assert.That(viewModel.Token, Is.EqualTo(expectedKind));
+            Assert.That(viewModel.Token, Is.EqualTo(token));
         }
 
         [Test]
