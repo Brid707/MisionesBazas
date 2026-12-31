@@ -21,10 +21,10 @@ namespace ViewModel.Services
         private int _isRefreshScheduled;
         private bool _isDisposed;
 
-        public AccountAvailabilitySubscription(IFriendshipSession session,
+        public AccountAvailabilitySubscription(IAccountAvailability availability,
             AccountAvailabilityHandlerContext handlers, ILoggerService logger)
         {
-            _availability = session as IAccountAvailability;
+            _availability = availability;
             _logger = logger;
             _invalidateAccount = handlers.InvalidateAccount;
             _uiContext = SynchronizationContext.Current;
@@ -34,17 +34,14 @@ namespace ViewModel.Services
                 _refreshTimer = new Timer(ScheduleRefresh, null, TimeSpan.FromSeconds(RefreshIntervalSeconds),
                     TimeSpan.FromSeconds(RefreshIntervalSeconds));
             }
-            if (_availability != null)
-            {
-                _availability.AccountDeleted += OnAccountDeleted;
-            }
+            _availability.AccountDeleted += OnAccountDeleted;
         }
 
         public bool IsDisposed => _isDisposed;
 
         public bool IsAccountDeleted(int accountUserId)
         {
-            return _availability?.IsAccountDeleted(accountUserId) == true;
+            return _availability.IsAccountDeleted(accountUserId);
         }
 
         private void ScheduleRefresh(object state)
@@ -116,10 +113,7 @@ namespace ViewModel.Services
         {
             _isDisposed = true;
             _refreshTimer?.Dispose();
-            if (_availability != null)
-            {
-                _availability.AccountDeleted -= OnAccountDeleted;
-            }
+            _availability.AccountDeleted -= OnAccountDeleted;
         }
     }
 }

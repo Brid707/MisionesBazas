@@ -1,10 +1,10 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Model.Services;
 using Model.Session;
 using NSubstitute;
 using NUnit.Framework;
-using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
 using ViewModel.ViewModels;
@@ -33,7 +33,7 @@ namespace Client.ViewModel.Tests
                 Client = Substitute.For<IAccountDeletionClient>(),
                 UserSession = Substitute.For<IUserSession>(),
                 FriendshipSession = Substitute.For<IFriendshipSession>(),
-                Navigation = Substitute.For<INavigationService>()
+                Navigation = Substitute.For<IAccountExitNavigation>()
             };
             _dependencies.UserSession.CurrentUser.Returns(new UserSessionData
             {
@@ -45,17 +45,6 @@ namespace Client.ViewModel.Tests
             {
                 CurrentPassword = ValidPassword
             };
-        }
-
-        [Test]
-        public async Task ConfirmDeletionAsync_ConfirmedDeletion_ReturnsHomeAsync()
-        {
-            _completion.SetResult(AccountDeletionStatus.Deleted);
-
-            await _model.ConfirmDeletionAsync();
-
-            Assert.That(_dependencies.Navigation.ReceivedCalls().Single().GetArguments()[0],
-                Is.EqualTo(ViewId.HomeScreen));
         }
 
         [Test]
@@ -144,12 +133,11 @@ namespace Client.ViewModel.Tests
         [Test]
         public async Task ConfirmDeletionAsync_ConfirmedDeletion_InvalidatesOwnCachedDataAsync()
         {
-            _dependencies.FriendshipSession = Substitute.For<IFriendshipSession, IAccountAvailability>();
             _completion.SetResult(AccountDeletionStatus.Deleted);
 
             await _model.ConfirmDeletionAsync();
 
-            Assert.That(((IAccountAvailability)_dependencies.FriendshipSession).ReceivedCalls().Count(call =>
+            Assert.That(_dependencies.FriendshipSession.ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(IAccountAvailability.RecordAccountDeleted) &&
                 (int)call.GetArguments()[0] == AuthenticatedUserId), Is.EqualTo(1));
         }
@@ -157,12 +145,11 @@ namespace Client.ViewModel.Tests
         [Test]
         public async Task ConfirmDeletionAsync_ConfirmedDeletion_RequestsPrivateHistoryRemovalAsync()
         {
-            _dependencies.Navigation = Substitute.For<INavigationService, IAccountExitNavigation>();
             _completion.SetResult(AccountDeletionStatus.Deleted);
 
             await _model.ConfirmDeletionAsync();
 
-            Assert.That(((IAccountExitNavigation)_dependencies.Navigation).ReceivedCalls().Count(call =>
+            Assert.That(_dependencies.Navigation.ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(IAccountExitNavigation.ReturnHomeAndClearHistory)), Is.EqualTo(1));
         }
 
@@ -174,8 +161,17 @@ namespace Client.ViewModel.Tests
 
             _model.Dispose();
 
-            Assert.That(_dependencies.Navigation.ReceivedCalls().Single().GetArguments()[0],
-                Is.EqualTo(ViewId.HomeScreen));
+            Assert.That(_dependencies.Navigation.ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(IAccountExitNavigation.ReturnHomeAndClearHistory)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Dispose_ConfiguredClient_ReleasesClient()
+        {
+            _model.Dispose();
+
+            Assert.That(_dependencies.Client.ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(IDisposable.Dispose)), Is.EqualTo(1));
         }
     }
 }

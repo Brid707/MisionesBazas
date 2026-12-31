@@ -55,16 +55,16 @@
     <Compile Include="UseCases\Friendship\TestsFriendshipUseCase.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Server\Application\Application.csproj" />
-    <ProjectReference Include="..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
-    <ProjectReference Include="..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
-    <ProjectReference Include="..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Server\Application\Application.csproj" />
+    <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
+    <ProjectReference Include="..\..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\Tests\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
+    <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

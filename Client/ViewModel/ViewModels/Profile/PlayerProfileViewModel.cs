@@ -90,12 +90,12 @@ namespace ViewModel.ViewModels
         }
 
         /// <summary>Clears the open profile when its account is deleted and refreshes it periodically.</summary>
-        /// <param name="session">Social session that announces deleted accounts.</param>
+        /// <param name="availability">Source that announces deleted accounts.</param>
         /// <param name="logger">Structured logger for recording deferred refreshes.</param>
-        public void ObserveAccountAvailability(IFriendshipSession session, ILoggerService logger)
+        public void ObserveAccountAvailability(IAccountAvailability availability, ILoggerService logger)
         {
             _accountAvailability?.Dispose();
-            _accountAvailability = new AccountAvailabilitySubscription(session,
+            _accountAvailability = new AccountAvailabilitySubscription(availability,
                 new AccountAvailabilityHandlerContext
                 {
                     InvalidateAccount = OnAccountDeleted,

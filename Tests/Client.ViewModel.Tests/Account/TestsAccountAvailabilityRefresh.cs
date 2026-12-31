@@ -16,9 +16,9 @@ namespace Client.ViewModel.Tests
         [TestCase(typeof(OperationCanceledException))]
         public async Task RefreshActiveViewAsync_TransientFailure_DoesNotEscapeAsync(Type failureType)
         {
-            IFriendshipSession session = Substitute.For<IFriendshipSession>();
+            IAccountAvailability availability = Substitute.For<IAccountAvailability>();
             Exception failure = (Exception)Activator.CreateInstance(failureType);
-            using (var subscription = new AccountAvailabilitySubscription(session,
+            using (var subscription = new AccountAvailabilitySubscription(availability,
                 new AccountAvailabilityHandlerContext
                 {
                     InvalidateAccount = IgnoreAccountDeletion,
@@ -35,13 +35,13 @@ namespace Client.ViewModel.Tests
         [Test]
         public async Task RefreshActiveViewAsync_TransientFailure_LogsWarningAsync()
         {
-            IFriendshipSession session = Substitute.For<IFriendshipSession>();
+            IAccountAvailability availability = Substitute.For<IAccountAvailability>();
             ILoggerService logger = Substitute.For<ILoggerService>();
             Exception failure = new TimeoutException();
             int warningCount = 0;
             logger.When(service => service.Warning(Arg.Any<string>(), Arg.Any<object[]>()))
                 .Do(_ => warningCount++);
-            using (var subscription = new AccountAvailabilitySubscription(session,
+            using (var subscription = new AccountAvailabilitySubscription(availability,
                 new AccountAvailabilityHandlerContext
                 {
                     InvalidateAccount = IgnoreAccountDeletion,

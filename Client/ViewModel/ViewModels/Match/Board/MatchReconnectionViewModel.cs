@@ -31,7 +31,7 @@ namespace ViewModel.ViewModels
         public MatchReconnectionViewModel(MatchReconnectionContext context)
         {
             _context = context;
-            _networkMonitor = context.NetworkMonitor ?? NetworkConnectivityMonitor.Current;
+            _networkMonitor = context.NetworkMonitor;
             RetryReconnectCommand = new AsyncRelayCommand(ExecuteRetryReconnectAsync, CanRetryReconnect);
 
             _countdownTimer = new Timer(OnCountdownTick, null, Timeout.Infinite, Timeout.Infinite);

@@ -52,6 +52,7 @@ namespace Client.ViewModel.Tests.Match
         private ILoggerService _logger;
         private IUserSession _userSession;
         private ILobbySession _lobbySession;
+        private INetworkConnectivityMonitor _networkMonitor;
         private int _navigatedViewId;
         private int _shownDialogViewId;
         private int _shownInformationCode;
@@ -68,6 +69,8 @@ namespace Client.ViewModel.Tests.Match
             _userSession = Substitute.For<IUserSession>();
             _userSession.EnsureActiveUserId().Returns(LocalUserId);
             _lobbySession = Substitute.For<ILobbySession>();
+            _networkMonitor = Substitute.For<INetworkConnectivityMonitor>();
+            _networkMonitor.IsNetworkAvailable.Returns(true);
 
             _navigatedViewId = ZeroValue;
             _shownDialogViewId = ZeroValue;
@@ -177,14 +180,64 @@ namespace Client.ViewModel.Tests.Match
         public void ConfigureMatch_ValidClient_InitializesMatchBoard()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
-            IMatchClient matchClient = CreateIdleMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch(matchClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
                 Assert.That(viewModel.MatchBoard, Is.Not.Null);
             }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void ConfigureMatch_NetworkUnavailable_MarksLocalConnectionLost()
+        {
+            _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
+            _networkMonitor.IsNetworkAvailable.Returns(false);
+
+            using (GameMatchViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ConfigureMatch(CreateIdleLobbyClient());
+
+                Assert.That(viewModel.MatchBoard.IsLocalConnectionLost, Is.True);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void ConfigureMatch_ReplacedClient_StopsHandlingPreviousClientEvents()
+        {
+            Lobby confirmedLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);
+            _lobbySession.CurrentLobby.Returns(confirmedLobby);
+            ILobbyClient previousClient = CreateIdleLobbyClient();
+
+            using (GameMatchViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ConfigureMatch(previousClient);
+
+                viewModel.ConfigureMatch(CreateIdleLobbyClient());
+                previousClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(confirmedLobby));
+
+                Assert.That(_lastUpdatedLobby, Is.Null);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void Dispose_ConfiguredMatch_StopsHandlingLobbyEvents()
+        {
+            Lobby confirmedLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);
+            _lobbySession.CurrentLobby.Returns(confirmedLobby);
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
+            GameMatchViewModel viewModel = CreateViewModel();
+            viewModel.ConfigureMatch(lobbyClient);
+
+            viewModel.Dispose();
+            lobbyClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(confirmedLobby));
+
+            Assert.That(_lastUpdatedLobby, Is.Null);
         }
 
         [Test]
@@ -207,13 +260,13 @@ namespace Client.ViewModel.Tests.Match
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
             _dialogService.IsConfirmationAccepted(MessageCode.MatchConfirmExit).Returns(true);
-            IMatchClient matchClient = CreateIdleMatchClient();
-            matchClient.LeaveMatchAsync(LobbyCode, LocalUserId)
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
+            lobbyClient.LeaveMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromResult(new LeaveMatchConfirmation { IsProcessed = true }));
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch(matchClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
                 viewModel.ExitMatchCommand.Execute(null);
 
@@ -227,17 +280,17 @@ namespace Client.ViewModel.Tests.Match
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
             _dialogService.IsConfirmationAccepted(MessageCode.MatchConfirmExit).Returns(true);
-            IMatchClient matchClient = CreateIdleMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
             MatchClientFailureDetail detail = new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.CommunicationLost
             };
-            matchClient.LeaveMatchAsync(LobbyCode, LocalUserId)
+            lobbyClient.LeaveMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromException<LeaveMatchConfirmation>(new MatchClientException(detail)));
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch(matchClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
                 viewModel.ExitMatchCommand.Execute(null);
 
@@ -251,13 +304,13 @@ namespace Client.ViewModel.Tests.Match
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
             _dialogService.IsConfirmationAccepted(MessageCode.MatchConfirmExit).Returns(true);
-            IMatchClient matchClient = CreateIdleMatchClient();
-            matchClient.LeaveMatchAsync(LobbyCode, LocalUserId)
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
+            lobbyClient.LeaveMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromException<LeaveMatchConfirmation>(new TimeoutException(LeaveTimeoutMessage)));
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch(matchClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
                 viewModel.ExitMatchCommand.Execute(null);
 
@@ -272,13 +325,13 @@ namespace Client.ViewModel.Tests.Match
             Lobby initialLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);
             Lobby updatedLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);
             _lobbySession.CurrentLobby.Returns(initialLobby);
-            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch((IMatchClient)dualClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
-                dualClient.MatchReturnedToLobby += Raise.EventWith(
+                lobbyClient.MatchReturnedToLobby += Raise.EventWith(
                     new MatchReturnedToLobbyEventArgs(updatedLobby, SecondUserId));
 
                 Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.MatchReturnedToLobbyByDeparture));
@@ -291,13 +344,13 @@ namespace Client.ViewModel.Tests.Match
         {
             Lobby updatedLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);
             _lobbySession.CurrentLobby.Returns(updatedLobby);
-            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch((IMatchClient)dualClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
-                dualClient.MatchReturnedToLobby += Raise.EventWith(
+                lobbyClient.MatchReturnedToLobby += Raise.EventWith(
                     new MatchReturnedToLobbyEventArgs(updatedLobby, ZeroValue));
 
                 Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.MatchReturnedToLobbyByVote));
@@ -309,13 +362,13 @@ namespace Client.ViewModel.Tests.Match
         public void LobbyDisbandedEvent_ActiveMatch_ClearsLobbyAndNavigatesToGameMenu()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
-            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch((IMatchClient)dualClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
-                dualClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
+                lobbyClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
 
                 Assert.That(_navigatedViewId, Is.EqualTo(ViewId.GameMenu));
             }
@@ -326,13 +379,13 @@ namespace Client.ViewModel.Tests.Match
         public void LobbyDisbandedEvent_ActiveMatch_ShowsLobbyDisbandedNotice()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
-            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch((IMatchClient)dualClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
-                dualClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
+                lobbyClient.LobbyDisbanded += Raise.EventWith(new LobbyDisbandedEventArgs(DisbandReason));
 
                 Assert.That(_shownInformationCode, Is.EqualTo(MessageCode.LobbyDisbanded));
             }
@@ -344,13 +397,13 @@ namespace Client.ViewModel.Tests.Match
         {
             Lobby confirmedLobby = CreateLobby(CreateThreePlayers(), CustomTargetMissions);
             _lobbySession.CurrentLobby.Returns(confirmedLobby);
-            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch((IMatchClient)dualClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
-                dualClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(confirmedLobby));
+                lobbyClient.LobbyStateChanged += Raise.EventWith(new LobbyStateChangedEventArgs(confirmedLobby));
 
                 Assert.That(_lastUpdatedLobby, Is.SameAs(confirmedLobby));
             }
@@ -361,13 +414,13 @@ namespace Client.ViewModel.Tests.Match
         public void LobbyConnectionErrorEvent_ActiveMatch_MarksLocalConnectionLost()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
-            ILobbyClient dualClient = CreateIdleDualLobbyMatchClient();
+            ILobbyClient lobbyClient = CreateIdleLobbyClient();
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch((IMatchClient)dualClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
-                dualClient.ConnectionErrorOccurred += Raise.EventWith(
+                lobbyClient.ConnectionErrorOccurred += Raise.EventWith(
                     new ConnectionErrorEventArgs(AuthenticationErrorType.ConnectionFailed));
 
                 Assert.That(viewModel.MatchBoard.IsLocalConnectionLost, Is.True);
@@ -379,18 +432,18 @@ namespace Client.ViewModel.Tests.Match
         public async Task MatchAccessLost_DuringSynchronization_ShowsTimeoutInfoAndNavigatesToGameMenuAsync()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
-            IMatchClient matchClient = Substitute.For<IMatchClient>();
+            ILobbyClient lobbyClient = Substitute.For<ILobbyClient>();
             MatchClientFailureDetail detail = new MatchClientFailureDetail
             {
                 FailureKind = MatchClientFailureKind.AccessDenied,
                 AccessFailureReason = MatchAccessFailureReason.MatchUnavailable
             };
-            matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
+            lobbyClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
                 .Returns(Task.FromException<PlayerMatchSnapshot>(new MatchClientException(detail)));
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
-                viewModel.ConfigureMatch(matchClient);
+                viewModel.ConfigureMatch(lobbyClient);
                 viewModel.MatchBoard.NotifyChannelConnectionLost();
                 await viewModel.MatchBoard.SynchronizeMatchAsync();
 
@@ -403,7 +456,7 @@ namespace Client.ViewModel.Tests.Match
         public void MatchParticipantsChanged_FourToThreePlayers_RealignsTableToThreeSeats()
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateFourPlayers(), CustomTargetMissions));
-            IMatchClient matchClient = Substitute.For<IMatchClient>();
+            ILobbyClient lobbyClient = Substitute.For<ILobbyClient>();
             PlayerMatchSnapshot reducedSnapshot = new PlayerMatchSnapshot
             {
                 MatchId = Guid.NewGuid(),
@@ -422,12 +475,12 @@ namespace Client.ViewModel.Tests.Match
                     IsPreparationComplete = true
                 }
             };
-            matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(reducedSnapshot));
+            lobbyClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(reducedSnapshot));
 
             using (GameMatchViewModel viewModel = CreateViewModel())
             {
                 int initialCount = viewModel.Players.Count;
-                viewModel.ConfigureMatch(matchClient);
+                viewModel.ConfigureMatch(lobbyClient);
 
                 bool isRealignedToThree = initialCount == FourPlayersCount &&
                     viewModel.Players.Count == ThreePlayersCount &&
@@ -480,26 +533,18 @@ namespace Client.ViewModel.Tests.Match
         {
             ViewModelUiContext uiServices = new ViewModelUiContext(_navigationService, _dialogService, _logger)
             {
-                UserSession = _userSession
+                UserSession = _userSession,
+                NetworkMonitor = _networkMonitor
             };
 
             return new GameMatchViewModel(uiServices, _lobbySession);
         }
 
-        private static IMatchClient CreateIdleMatchClient()
+        private static ILobbyClient CreateIdleLobbyClient()
         {
-            IMatchClient client = Substitute.For<IMatchClient>();
+            ILobbyClient client = Substitute.For<ILobbyClient>();
             TaskCompletionSource<PlayerMatchSnapshot> pending = new TaskCompletionSource<PlayerMatchSnapshot>();
             client.GetPlayerMatchAsync(Arg.Any<string>(), Arg.Any<int>()).Returns(pending.Task);
-
-            return client;
-        }
-
-        private static ILobbyClient CreateIdleDualLobbyMatchClient()
-        {
-            ILobbyClient client = Substitute.For<ILobbyClient, IMatchClient>();
-            TaskCompletionSource<PlayerMatchSnapshot> pending = new TaskCompletionSource<PlayerMatchSnapshot>();
-            ((IMatchClient)client).GetPlayerMatchAsync(Arg.Any<string>(), Arg.Any<int>()).Returns(pending.Task);
 
             return client;
         }

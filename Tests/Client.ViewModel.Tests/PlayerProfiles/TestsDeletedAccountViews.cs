@@ -19,15 +19,13 @@ namespace Client.ViewModel.Tests
     {
         private const int DeletedAccountUserId = 9;
         private IFriendshipSession _session;
-        private IAccountAvailability _availability;
         private IUserSession _user;
         private ViewModelUiContext _ui;
 
         [SetUp]
         public void SetUp()
         {
-            _session = Substitute.For<IFriendshipSession, IAccountAvailability>();
-            _availability = (IAccountAvailability)_session;
+            _session = Substitute.For<IFriendshipSession>();
             _user = Substitute.For<IUserSession>();
             _user.CurrentUser.Returns(new UserSessionData
             {
@@ -138,7 +136,7 @@ namespace Client.ViewModel.Tests
                 ProfileClient = client,
                 ProfileNavigation = navigation,
                 DialogService = _ui.DialogService,
-                AccountAvailability = _availability
+                AccountAvailability = _session
             });
 
             await commands.OpenByUserIdAsync(DeletedAccountUserId);
@@ -159,7 +157,7 @@ namespace Client.ViewModel.Tests
                 ProfileClient = client,
                 ProfileNavigation = navigation,
                 DialogService = _ui.DialogService,
-                AccountAvailability = _availability
+                AccountAvailability = _session
             });
             Task lookup = commands.OpenByUserIdAsync(DeletedAccountUserId);
             MarkAccountDeleted();
@@ -220,8 +218,8 @@ namespace Client.ViewModel.Tests
 
         private void MarkAccountDeleted()
         {
-            _availability.IsAccountDeleted(DeletedAccountUserId).Returns(true);
-            _availability.AccountDeleted += Raise.EventWith(new AccountDeletedEventArgs(DeletedAccountUserId));
+            _session.IsAccountDeleted(DeletedAccountUserId).Returns(true);
+            _session.AccountDeleted += Raise.EventWith(new AccountDeletedEventArgs(DeletedAccountUserId));
         }
 
         private static PlayerProfileClientResult CreateProfileResult()

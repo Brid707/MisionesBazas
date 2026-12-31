@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Model.Services;
-using Model.Session;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
 using ViewModel.Constants;
@@ -110,10 +109,7 @@ namespace ViewModel.ViewModels
                 ? DeletedFeedbackKey : ResultFeedbackPrefix + status;
             if (status == AccountDeletionStatus.Deleted)
             {
-                if (_dependencies.FriendshipSession is IAccountAvailability availability)
-                {
-                    availability.RecordAccountDeleted(_dependencies.UserSession.CurrentUser.IdUser);
-                }
+                _dependencies.FriendshipSession.RecordAccountDeleted(_dependencies.UserSession.CurrentUser.IdUser);
                 _isCompleted = true;
                 IsBusy = false;
                 LeaveAccount();
@@ -141,7 +137,7 @@ namespace ViewModel.ViewModels
         {
             EndAccountSession();
             CloseRequested?.Invoke(this, EventArgs.Empty);
-            ReturnHomeAndClearHistory();
+            _dependencies.Navigation.ReturnHomeAndClearHistory();
         }
 
         private void EndAccountSession()
@@ -151,30 +147,15 @@ namespace ViewModel.ViewModels
             _dependencies.FriendshipSession.ClearSession();
         }
 
-        private void ReturnHomeAndClearHistory()
-        {
-            if (_dependencies.Navigation is IAccountExitNavigation accountExitNavigation)
-            {
-                accountExitNavigation.ReturnHomeAndClearHistory();
-            }
-            else
-            {
-                _dependencies.Navigation.NavigateTo(ViewId.HomeScreen);
-            }
-        }
-
         public void Dispose()
         {
             CurrentPassword = string.Empty;
             if (_hasUnconfirmedResult && !_isCompleted)
             {
                 EndAccountSession();
-                ReturnHomeAndClearHistory();
+                _dependencies.Navigation.ReturnHomeAndClearHistory();
             }
-            if (_dependencies.Client is IDisposable disposableClient)
-            {
-                disposableClient.Dispose();
-            }
+            _dependencies.Client?.Dispose();
         }
     }
 }

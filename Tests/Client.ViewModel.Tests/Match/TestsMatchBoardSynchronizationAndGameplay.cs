@@ -69,6 +69,7 @@ namespace Client.ViewModel.Tests.Match
         private const int RemainingGraceSeconds = 45;
 
         private IMatchClient _matchClient;
+        private INetworkConnectivityMonitor _networkMonitor;
         private ILoggerService _logger;
         private Guid _matchId;
 
@@ -76,6 +77,8 @@ namespace Client.ViewModel.Tests.Match
         public void SetUp()
         {
             _matchClient = Substitute.For<IMatchClient>();
+            _networkMonitor = Substitute.For<INetworkConnectivityMonitor>();
+            _networkMonitor.IsNetworkAvailable.Returns(true);
             _logger = Substitute.For<ILoggerService>();
             _matchId = Guid.NewGuid();
         }
@@ -723,7 +726,10 @@ namespace Client.ViewModel.Tests.Match
 
         private MatchBoardViewModel CreateBoard(int participantCount)
         {
-            MatchBoardContext context = new MatchBoardContext(LobbyCode, LocalUserId, _matchClient);
+            MatchBoardContext context = new MatchBoardContext(LobbyCode, LocalUserId, _matchClient)
+            {
+                NetworkMonitor = _networkMonitor
+            };
             MatchBoardViewModel board = new MatchBoardViewModel(context, _logger);
             List<LobbyPlayerItemViewModel> players = new List<LobbyPlayerItemViewModel>
             {

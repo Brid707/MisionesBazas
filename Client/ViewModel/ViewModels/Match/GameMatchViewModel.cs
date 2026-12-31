@@ -39,12 +39,12 @@ namespace ViewModel.ViewModels
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
         private readonly ILobbySession _lobbySession;
+        private readonly INetworkConnectivityMonitor _networkMonitor;
         private readonly ILoggerService _logger;
         private readonly SynchronizationContext _uiContext;
         private readonly int _currentUserId;
 
-        private IMatchClient _matchClient;
-        private ILobbyClient _subscribedLobbyClient;
+        private ILobbyClient _lobbyClient;
         private IProfileImageCache _profileImageCache;
         private int _currentMissionNumber;
         private int _targetMissionCount;
@@ -62,6 +62,7 @@ namespace ViewModel.ViewModels
             _navigationService = uiServices.NavigationService;
             _dialogService = uiServices.DialogService;
             _logger = uiServices.Logger;
+            _networkMonitor = uiServices.NetworkMonitor;
             _lobbySession = lobbySession;
             _uiContext = SynchronizationContext.Current;
             _currentUserId = uiServices.UserSession.EnsureActiveUserId();
@@ -196,23 +197,21 @@ namespace ViewModel.ViewModels
 
         public MatchBoardViewModel MatchBoard { get; private set; }
 
-        public void ConfigureMatch(IMatchClient matchClient)
+        public void ConfigureMatch(ILobbyClient lobbyClient)
         {
             UnsubscribeMatchAndLobbyEvents();
             MatchBoard?.Dispose();
-            _matchClient = matchClient;
+            _lobbyClient = lobbyClient;
             MatchBoardContext context = new MatchBoardContext(_lobbySession.CurrentLobby.LobbyCode, _currentUserId,
-                matchClient);
+                lobbyClient)
+            {
+                NetworkMonitor = _networkMonitor
+            };
             MatchBoard = new MatchBoardViewModel(context, _logger);
             MatchBoard.MatchParticipantsChanged += OnMatchParticipantsChanged;
             MatchBoard.MatchAccessLost += OnMatchAccessLost;
             MatchBoard.ConfigureParticipantNames(Players);
-
-            if (matchClient is ILobbyClient lobbyClient)
-            {
-                SubscribeToLobbyEvents(lobbyClient);
-            }
-
+            SubscribeToLobbyEvents();
             OnPropertyChanged(nameof(MatchBoard));
             _ = MatchBoard.SynchronizeMatchAsync();
         }
@@ -321,13 +320,12 @@ namespace ViewModel.ViewModels
             }
         }
 
-        private void SubscribeToLobbyEvents(ILobbyClient lobbyClient)
+        private void SubscribeToLobbyEvents()
         {
-            _subscribedLobbyClient = lobbyClient;
-            lobbyClient.MatchReturnedToLobby += OnServerMatchReturnedToLobby;
-            lobbyClient.LobbyDisbanded += OnServerLobbyDisbanded;
-            lobbyClient.LobbyStateChanged += OnServerLobbyStateChanged;
-            lobbyClient.ConnectionErrorOccurred += OnLobbyConnectionErrorOccurred;
+            _lobbyClient.MatchReturnedToLobby += OnServerMatchReturnedToLobby;
+            _lobbyClient.LobbyDisbanded += OnServerLobbyDisbanded;
+            _lobbyClient.LobbyStateChanged += OnServerLobbyStateChanged;
+            _lobbyClient.ConnectionErrorOccurred += OnLobbyConnectionErrorOccurred;
         }
 
         private void UnsubscribeMatchAndLobbyEvents()
@@ -338,13 +336,12 @@ namespace ViewModel.ViewModels
                 MatchBoard.MatchAccessLost -= OnMatchAccessLost;
             }
 
-            if (_subscribedLobbyClient != null)
+            if (_lobbyClient != null)
             {
-                _subscribedLobbyClient.MatchReturnedToLobby -= OnServerMatchReturnedToLobby;
-                _subscribedLobbyClient.LobbyDisbanded -= OnServerLobbyDisbanded;
-                _subscribedLobbyClient.LobbyStateChanged -= OnServerLobbyStateChanged;
-                _subscribedLobbyClient.ConnectionErrorOccurred -= OnLobbyConnectionErrorOccurred;
-                _subscribedLobbyClient = null;
+                _lobbyClient.MatchReturnedToLobby -= OnServerMatchReturnedToLobby;
+                _lobbyClient.LobbyDisbanded -= OnServerLobbyDisbanded;
+                _lobbyClient.LobbyStateChanged -= OnServerLobbyStateChanged;
+                _lobbyClient.ConnectionErrorOccurred -= OnLobbyConnectionErrorOccurred;
             }
         }
 
@@ -369,7 +366,7 @@ namespace ViewModel.ViewModels
             string lobbyCode = _lobbySession.CurrentLobby?.LobbyCode;
             CloseMatchBoard();
 
-            if (!string.IsNullOrWhiteSpace(lobbyCode) && _matchClient != null)
+            if (!string.IsNullOrWhiteSpace(lobbyCode) && _lobbyClient != null)
             {
                 await NotifyServerLeaveSafelyAsync(lobbyCode);
             }
@@ -409,7 +406,7 @@ namespace ViewModel.ViewModels
         {
             try
             {
-                await _matchClient.LeaveMatchAsync(lobbyCode, _currentUserId);
+                await _lobbyClient.LeaveMatchAsync(lobbyCode, _currentUserId);
             }
             catch (MatchClientException ex)
             {

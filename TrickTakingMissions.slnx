@@ -32,6 +32,6 @@
     <Project Path="Tests/Server.Infrastructure.Email.Tests/Server.Infrastructure.Email.Tests.csproj" Id="80ded665-8a27-4713-b6f9-f4ef2d52dffd" />
     <Project Path="Tests/Server.Infrastructure.Moderation.Tests/Server.Infrastructure.Moderation.Tests.csproj" Id="9b3a6f41-5c8d-4e2a-b714-2f9e8d6a1c35" />
     <Project Path="Tests/Server.Services.Tests/Server.Services.Tests.csproj" Id="c86ffe41-65ee-4032-9d0a-0ef97dc99048" />
-    <Project Path="Server.Application.Tests/Server.Application.Tests.csproj" Id="80a7d7b2-6f7f-469c-9129-1d6c88888d83" />
+    <Project Path="Tests/Server.Application.Tests/Server.Application.Tests.csproj" Id="80a7d7b2-6f7f-469c-9129-1d6c88888d83" />
   </Folder>
 </Solution>

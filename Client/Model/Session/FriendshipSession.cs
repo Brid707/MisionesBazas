@@ -8,7 +8,7 @@ namespace Model.Session
     /// <summary>
     /// Manages the active client-side social communication channels as a thread-safe singleton.
     /// </summary>
-    public sealed class FriendshipSession : IFriendshipSession, IAccountAvailability
+    public sealed class FriendshipSession : IFriendshipSession
     {
         private const string ClientsNotConfiguredMessage =
             "FriendshipSession clients must be configured during App.OnStartup before being used.";

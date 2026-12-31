@@ -152,7 +152,8 @@ namespace ViewModel.ViewModels
                 SnapshotProvider = () => _confirmedMatchSnapshot,
                 ParticipantNameResolver = GetParticipantName,
                 SynchronizeMatchAction = SynchronizeMatchAsync,
-                UiContext = _uiContext
+                UiContext = _uiContext,
+                NetworkMonitor = context.NetworkMonitor
             });
 
             Instructions.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);

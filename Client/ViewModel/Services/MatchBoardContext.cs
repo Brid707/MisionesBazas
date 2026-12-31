@@ -4,7 +4,8 @@ using Model.Services;
 namespace ViewModel.Services
 {
     /// <summary>
-    /// Groups match identity and transport client dependencies for <see cref="ViewModels.MatchBoardViewModel"/>.
+    /// Groups match identity, transport client and network monitoring dependencies for
+    /// <see cref="ViewModels.MatchBoardViewModel"/>.
     /// </summary>
     public sealed class MatchBoardContext
     {
@@ -22,5 +23,7 @@ namespace ViewModel.Services
         public int ParticipantUserId { get; }
 
         public IMatchClient MatchClient { get; }
+
+        public INetworkConnectivityMonitor NetworkMonitor { get; set; }
     }
 }

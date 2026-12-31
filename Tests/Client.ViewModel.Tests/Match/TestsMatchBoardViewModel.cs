@@ -61,7 +61,12 @@ namespace Client.ViewModel.Tests
         private static MatchBoardViewModel CreateBoard(PlayerMatchSnapshot snapshot)
         {
             IMatchClient client = Substitute.For<IMatchClient>();
-            var context = new MatchBoardContext(LobbyCode, LocalUserId, client);
+            INetworkConnectivityMonitor networkMonitor = Substitute.For<INetworkConnectivityMonitor>();
+            networkMonitor.IsNetworkAvailable.Returns(true);
+            var context = new MatchBoardContext(LobbyCode, LocalUserId, client)
+            {
+                NetworkMonitor = networkMonitor
+            };
             var board = new MatchBoardViewModel(context, NullLoggerService.Instance);
             ((Timer)typeof(MatchBoardViewModel).GetField(RefreshTimerFieldName, PrivateInstanceMembers)
                 .GetValue(board)).Change(Timeout.Infinite, Timeout.Infinite);
