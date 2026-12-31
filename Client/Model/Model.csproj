@@ -58,6 +58,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Connected Services\IFriendShipService\FriendshipServiceClient.cs" />
     <Compile Include="Connected Services\IFriendsRequestService\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -118,6 +119,9 @@
     <Compile Include="Services\Friendship\GameInvitationReceivedEventArgs.cs" />
     <Compile Include="Services\Friendship\IFriendshipClient.cs" />
     <Compile Include="Services\Friendship\FriendshipClient.cs" />
+    <Compile Include="Services\Friendship\IFriendshipServiceClient.cs" />
+    <Compile Include="Services\Friendship\IFriendshipServiceClientFactory.cs" />
+    <Compile Include="Services\Friendship\FriendshipServiceClientFactory.cs" />
     <Compile Include="Services\Friendship\IFriendsRequestClient.cs" />
     <Compile Include="Services\Friendship\FriendsRequestClient.cs" />
     <Compile Include="Services\LobbyAndMatch\GameStartedEventArgs.cs" />

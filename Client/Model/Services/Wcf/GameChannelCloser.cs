@@ -47,5 +47,23 @@ namespace Model.Services
                 }
             }
         }
+
+        /// <summary>
+        /// Releases a channel that is about to be replaced without reporting its closure as a disconnection.
+        /// </summary>
+        /// <param name="channel">The replaced channel, or null when none was created.</param>
+        /// <param name="disconnectionHandler">The handler subscribed to the Faulted and Closed events.</param>
+        /// <param name="logger">The logger used to record channel abort warnings.</param>
+        public static void ReleaseReplacedChannel(ICommunicationObject channel, EventHandler disconnectionHandler,
+            ILoggerService logger)
+        {
+            if (channel != null)
+            {
+                // Aborting raises Closed, so the handler must be removed before the channel is released.
+                channel.Faulted -= disconnectionHandler;
+                channel.Closed -= disconnectionHandler;
+                CloseChannel(channel, logger);
+            }
+        }
     }
 }

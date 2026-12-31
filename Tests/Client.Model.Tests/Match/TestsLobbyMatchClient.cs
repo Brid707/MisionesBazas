@@ -67,6 +67,8 @@ namespace Client.Model.Tests.Match
         private ILobbyServiceClient _connection;
         private Action _ensureClientIsOpen;
         private LobbyMatchClient _client;
+        private Task _waitingRequest;
+        private bool _haveRequestsOverlapped;
 
         [SetUp]
         public void SetUp()
@@ -77,6 +79,8 @@ namespace Client.Model.Tests.Match
             _connection.GetPlayerMatch(LobbyCode, UserId).Returns(CreateMatch());
             _ensureClientIsOpen = Substitute.For<Action>();
             _client = new LobbyMatchClient(() => _connection, _ensureClientIsOpen, Substitute.For<ILoggerService>());
+            _waitingRequest = null;
+            _haveRequestsOverlapped = false;
             UserSession.Current.SetUser(new UserSessionData { IdUser = UnassignedUserId });
         }
 
@@ -381,16 +385,11 @@ namespace Client.Model.Tests.Match
         [Test]
         public async Task LeaveMatchAsync_AnotherRequestIsRunning_WaitsForItsTurnAsync()
         {
-            bool haveRequestsOverlapped = false;
             using (var firstRequestStarted = new ManualResetEventSlim())
             using (var secondRequestStarted = new ManualResetEventSlim())
             {
-                _connection.GetPlayerMatch(LobbyCode, UserId).Returns(_ =>
-                {
-                    firstRequestStarted.Set();
-                    haveRequestsOverlapped = secondRequestStarted.Wait(OverlapObservationMilliseconds);
-                    return CreateMatch();
-                });
+                _connection.GetPlayerMatch(LobbyCode, UserId)
+                    .Returns(_ => ObserveOverlap(firstRequestStarted, secondRequestStarted));
                 _connection.When(connection => connection.LeaveMatch(LobbyCode, UserId))
                     .Do(_ => secondRequestStarted.Set());
 
@@ -399,7 +398,58 @@ namespace Client.Model.Tests.Match
                 await Task.WhenAll(firstRequest, _client.LeaveMatchAsync(LobbyCode, UserId));
             }
 
-            Assert.That(haveRequestsOverlapped, Is.False);
+            Assert.That(_haveRequestsOverlapped, Is.False);
+        }
+
+        [Test]
+        public async Task Dispose_RequestIsRunning_PreservesMatchAsync()
+        {
+            _connection.GetPlayerMatch(LobbyCode, UserId).Returns(_ => DisposeAndCreateMatch());
+
+            PlayerMatchSnapshot match = await _client.GetPlayerMatchAsync(LobbyCode, UserId);
+
+            Assert.That(match.MatchId, Is.EqualTo(MatchId));
+        }
+
+        [Test]
+        public void Dispose_RunningRequestFails_PreservesFailureKind()
+        {
+            _connection.GetPlayerMatch(LobbyCode, UserId).Returns(_ => DisposeAndTimeOut());
+
+            MatchClientException failure = CaptureMatchFailure();
+
+            Assert.That(failure.Detail.FailureKind, Is.EqualTo(MatchClientFailureKind.Timeout));
+        }
+
+        [Test]
+        public async Task Dispose_AnotherRequestIsWaiting_RejectsWaitingRequestAsync()
+        {
+            _connection.GetPlayerMatch(LobbyCode, UserId).Returns(_ => QueueDepartureAndDispose());
+
+            await _client.GetPlayerMatchAsync(LobbyCode, UserId);
+            MatchClientException failure = Assert.ThrowsAsync<MatchClientException>(() => _waitingRequest);
+
+            Assert.That(failure.Detail.FailureKind, Is.EqualTo(MatchClientFailureKind.CommunicationLost));
+        }
+
+        [Test]
+        public void Dispose_ParticipantIsReturningToRoom_ReportsLostCommunication()
+        {
+            _connection.JoinLobbyByCode(LobbyCode, UserId).Returns(_ => DisposeAndAcceptEntry());
+
+            MatchClientException failure = CaptureMatchFailure();
+
+            Assert.That(failure.Detail.FailureKind, Is.EqualTo(MatchClientFailureKind.CommunicationLost));
+        }
+
+        [Test]
+        public void GetPlayerMatchAsync_ClientIsDisposed_DoesNotReopenChannel()
+        {
+            _client.Dispose();
+
+            CaptureMatchFailure();
+
+            Assert.That(_ensureClientIsOpen.ReceivedCalls(), Is.Empty);
         }
 
         [Test]
@@ -514,6 +564,39 @@ namespace Client.Model.Tests.Match
             return Assert.ThrowsAsync<MatchClientException>(() => _client.GetPlayerMatchAsync(LobbyCode, UserId));
         }
 
+        private PlayerMatchSnapshotContract ObserveOverlap(ManualResetEventSlim firstRequestStarted,
+            ManualResetEventSlim secondRequestStarted)
+        {
+            firstRequestStarted.Set();
+            _haveRequestsOverlapped = secondRequestStarted.Wait(OverlapObservationMilliseconds);
+            return CreateMatch();
+        }
+
+        private PlayerMatchSnapshotContract DisposeAndCreateMatch()
+        {
+            _client.Dispose();
+            return CreateMatch();
+        }
+
+        private PlayerMatchSnapshotContract DisposeAndTimeOut()
+        {
+            _client.Dispose();
+            throw new TimeoutException();
+        }
+
+        private PlayerMatchSnapshotContract QueueDepartureAndDispose()
+        {
+            _waitingRequest = _client.LeaveMatchAsync(LobbyCode, UserId);
+            return DisposeAndCreateMatch();
+        }
+
+        private LobbyResultContract DisposeAndAcceptEntry()
+        {
+            _client.Dispose();
+            _connection = null;
+            return CreateEntryDecision(InGameLobbyStatus);
+        }
+
         private int CountConnectionCalls(string methodName)
         {
             return _connection.ReceivedCalls().Count(call => call.GetMethodInfo().Name == methodName);
@@ -533,6 +616,8 @@ namespace Client.Model.Tests.Match
             yield return new TestCaseData(new FaultException(), MatchClientFailureKind.MatchUnavailable);
             yield return new TestCaseData(new CommunicationException(), MatchClientFailureKind.CommunicationLost);
             yield return new TestCaseData(new TimeoutException(), MatchClientFailureKind.Timeout);
+            yield return new TestCaseData(new ObjectDisposedException(nameof(ILobbyServiceClient)),
+                MatchClientFailureKind.CommunicationLost);
         }
 
         private static TestCaseData CreateFaultCase<TDetail>(TDetail detail, MatchClientFailureKind expectedKind)

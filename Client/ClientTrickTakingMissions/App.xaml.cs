@@ -199,8 +199,7 @@ namespace View
         private static void ConfigureSessionClients(ILoggerFactory loggerFactory)
         {
             LobbySession.Current.ConfigureClient(() => CreateLobbyClient(loggerFactory));
-            FriendshipSession.Current.ConfigureClients(
-                () => new FriendshipClient(loggerFactory.CreateLogger<FriendshipClient>()),
+            FriendshipSession.Current.ConfigureClients(() => CreateFriendshipClient(loggerFactory),
                 () => new FriendsRequestClient(loggerFactory.CreateLogger<FriendsRequestClient>()));
         }
 
@@ -208,6 +207,12 @@ namespace View
         {
             ILoggerService logger = loggerFactory.CreateLogger<LobbyClient>();
             return new LobbyClient(logger, new LobbyClientDependencyFactory(logger));
+        }
+
+        private static IFriendshipClient CreateFriendshipClient(ILoggerFactory loggerFactory)
+        {
+            ILoggerService logger = loggerFactory.CreateLogger<FriendshipClient>();
+            return new FriendshipClient(logger, new FriendshipServiceClientFactory());
         }
 
         private void InitializeProfileImageCache(ILoggerFactory loggerFactory)

@@ -55,7 +55,7 @@ namespace Model.Services
         private string _registeredMatchLobbyCode;
         private Guid _observedMatchId;
         private int _observedMissionAttemptId;
-        private bool _isDisposed;
+        private volatile bool _isDisposed;
 
         public LobbyMatchClient(Func<ILobbyServiceClient> clientAccessor, Action ensureClientIsOpen,
             ILoggerService logger)
@@ -224,11 +224,9 @@ namespace Model.Services
 
         public void Dispose()
         {
-            if (!_isDisposed)
-            {
-                _isDisposed = true;
-                _matchRequestGate.Dispose();
-            }
+            // The gate is not disposed because a running request must still release it; its wait handle is never
+            // created, so it holds no unmanaged resources.
+            _isDisposed = true;
         }
 
         private async Task<MissionPreparationConfirmation> RequestPreparationAsync(
@@ -306,6 +304,14 @@ namespace Model.Services
                     Message = ex.Message
                 }, ex);
             }
+            catch (ObjectDisposedException ex)
+            {
+                throw new MatchClientException(new MatchClientFailureDetail
+                {
+                    FailureKind = MatchClientFailureKind.CommunicationLost,
+                    Message = ex.Message
+                }, ex);
+            }
             catch (TimeoutException ex)
             {
                 _logger.Error(ex, MatchTimeoutTemplate, lobbyCode);
@@ -327,17 +333,28 @@ namespace Model.Services
         private T InvokeMatchOperation<T>(Func<ILobbyServiceClient, T> matchOperation, string lobbyCode,
             int participantUserId)
         {
-            EnsureMatchParticipantChannel(lobbyCode, participantUserId);
-            return matchOperation(_clientAccessor());
+            EnsureIsNotDisposed();
+            ILobbyServiceClient client = OpenMatchParticipantChannel(lobbyCode, participantUserId);
+            EnsureIsNotDisposed();
+            return matchOperation(client);
         }
 
-        private void EnsureMatchParticipantChannel(string lobbyCode, int participantUserId)
+        private void EnsureIsNotDisposed()
+        {
+            if (_isDisposed)
+            {
+                throw new ObjectDisposedException(nameof(LobbyMatchClient));
+            }
+        }
+
+        private ILobbyServiceClient OpenMatchParticipantChannel(string lobbyCode, int participantUserId)
         {
             ILobbyServiceClient client = _clientAccessor();
             bool isChannelReplaced = client == null || client.State == CommunicationState.Faulted ||
                 client.State == CommunicationState.Closed;
             _ensureClientIsOpen();
             client = _clientAccessor();
+            EnsureIsNotDisposed();
             if (isChannelReplaced || _registeredMatchLobbyCode != lobbyCode)
             {
                 LobbyResultContract entryResponse = client.JoinLobbyByCode(lobbyCode, participantUserId);
@@ -356,6 +373,7 @@ namespace Model.Services
 
                 _registeredMatchLobbyCode = lobbyCode;
             }
+            return client;
         }
 
         private static MatchClientException CreateMatchUnavailableException()

@@ -280,12 +280,14 @@ namespace Model.Services
 
         private void EnsureClientIsOpen()
         {
-            bool shouldReinitialize = _client == null ||
-                                      _client.State == CommunicationState.Faulted ||
-                                      _client.State == CommunicationState.Closed;
+            ILobbyServiceClient currentClient = _client;
+            bool shouldReinitialize = currentClient == null ||
+                                      currentClient.State == CommunicationState.Faulted ||
+                                      currentClient.State == CommunicationState.Closed;
 
             if (shouldReinitialize)
             {
+                GameChannelCloser.ReleaseReplacedChannel(currentClient, OnLobbyChannelDisconnected, _logger);
                 InitializeClient();
             }
         }

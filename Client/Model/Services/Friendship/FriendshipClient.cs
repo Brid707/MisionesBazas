@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.IFriendShipService;
-using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using FriendContract = Model.IFriendShipService.Friend;
 using FriendRequestContract = Model.IFriendShipService.FriendRequest;
@@ -19,7 +18,6 @@ namespace Model.Services
     public sealed class FriendshipClient : IFriendshipClient, Model.Session.IAccountDeletionNotifications,
         IFriendshipServiceCallback
     {
-        private const string EndpointConfigurationName = "NetTcpBinding_IFriendshipService";
         private const string SubscribeOperationName = "SubscribeSocialEventsAsync";
         private const string UnsubscribeOperationName = "UnsubscribeSocialEventsAsync";
         private const string GetFriendsOperationName = "GetFriendsListByUserIdAsync";
@@ -29,14 +27,16 @@ namespace Model.Services
         private const string SendInvitationOperationName = "SendGameInvitationAsync";
 
         private readonly ILoggerService _logger;
+        private readonly IFriendshipServiceClientFactory _serviceClientFactory;
         private readonly WcfFaultHandler _faultHandler;
-        private FriendshipServiceClient _client;
+        private IFriendshipServiceClient _client;
         private int _subscribedUserId;
         private bool _isDisposed;
 
-        public FriendshipClient(ILoggerService logger)
+        public FriendshipClient(ILoggerService logger, IFriendshipServiceClientFactory serviceClientFactory)
         {
             _logger = logger;
+            _serviceClientFactory = serviceClientFactory;
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
             InitializeClient();
         }
@@ -170,14 +170,10 @@ namespace Model.Services
 
         private void InitializeClient()
         {
-            InstanceContext instanceContext = new InstanceContext(this);
-            EndpointAddress endpointAddress = ServerEndpointConfig.BuildEndpointAddress(
-                ServerEndpointConfig.FriendshipServicePath);
             _subscribedUserId = 0;
-            _client = new FriendshipServiceClient(instanceContext, EndpointConfigurationName, endpointAddress);
-            _client.Endpoint.EndpointBehaviors.Add(new AccountSessionEndpointBehavior());
-            _client.InnerChannel.Faulted += HandleFriendshipChannelDisconnected;
-            _client.InnerChannel.Closed += HandleFriendshipChannelDisconnected;
+            _client = _serviceClientFactory.CreateServiceClient(this);
+            _client.Faulted += HandleFriendshipChannelDisconnected;
+            _client.Closed += HandleFriendshipChannelDisconnected;
         }
 
         private void HandleFriendshipChannelDisconnected(object sender, EventArgs e)
@@ -190,11 +186,14 @@ namespace Model.Services
 
         private void EnsureClientIsOpen()
         {
-            bool shouldReinitialize = _client == null || _client.State == CommunicationState.Faulted
-                || _client.State == CommunicationState.Closed;
+            IFriendshipServiceClient currentClient = _client;
+            bool shouldReinitialize = currentClient == null ||
+                                      currentClient.State == CommunicationState.Faulted ||
+                                      currentClient.State == CommunicationState.Closed;
 
             if (shouldReinitialize)
             {
+                GameChannelCloser.ReleaseReplacedChannel(currentClient, HandleFriendshipChannelDisconnected, _logger);
                 InitializeClient();
             }
         }

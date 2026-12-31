@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.Services;
 using Model.Session;
@@ -37,6 +38,7 @@ namespace Client.Model.Tests.Lobby
         private ILobbyClientDependencyFactory _dependencyFactory;
         private IWcfFaultHandler _faultHandler;
         private ILobbyServiceClient _connection;
+        private ILobbyServiceClient _replacement;
         private ILobbyMatchClient _matchClient;
         private LobbyClient _client;
 
@@ -45,6 +47,7 @@ namespace Client.Model.Tests.Lobby
         {
             _faultHandler = Substitute.For<IWcfFaultHandler>();
             _connection = Substitute.For<ILobbyServiceClient>();
+            _replacement = Substitute.For<ILobbyServiceClient>();
             _matchClient = Substitute.For<ILobbyMatchClient>();
             _dependencyFactory = Substitute.For<ILobbyClientDependencyFactory>();
             _dependencyFactory.CreateFaultHandler(Arg.Any<Action<AuthenticationErrorType>>()).Returns(_faultHandler);
@@ -277,6 +280,68 @@ namespace Client.Model.Tests.Lobby
             Assert.That(reportedError, Is.EqualTo(AuthenticationErrorType.CommunicationError));
         }
 
+        [TestCase(CommunicationState.Faulted)]
+        [TestCase(CommunicationState.Closed)]
+        public async Task JoinLobbyByCodeAsync_ChannelIsUnusable_SendsRequestOnReplacementAsync(
+            CommunicationState replacedState)
+        {
+            ConfigureChannelReplacement(replacedState);
+
+            await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+
+            Assert.That(CountCalls(_replacement, nameof(ILobbyServiceClient.JoinLobbyByCodeAsync)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ConnectionErrorOccurred_ReplacementFaults_ReportsCommunicationErrorAsync()
+        {
+            AuthenticationErrorType? reportedError = null;
+            ConfigureChannelReplacement(CommunicationState.Faulted);
+            await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+            _client.ConnectionErrorOccurred += (_, e) => reportedError = e.ErrorType;
+
+            _replacement.Faulted += Raise.Event<EventHandler>(_replacement, EventArgs.Empty);
+
+            Assert.That(reportedError, Is.EqualTo(AuthenticationErrorType.CommunicationError));
+        }
+
+        [Test]
+        public async Task JoinLobbyByCodeAsync_ChannelIsFaulted_AbortsReplacedChannelAsync()
+        {
+            ConfigureChannelReplacement(CommunicationState.Faulted);
+
+            await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+
+            Assert.That(CountCalls(_connection, nameof(ILobbyServiceClient.Abort)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task JoinLobbyByCodeAsync_AbortedChannelCloses_DoesNotReportConnectionErrorAsync()
+        {
+            int reportedErrors = 0;
+            ConfigureChannelReplacement(CommunicationState.Faulted);
+            _connection.When(connection => connection.Abort())
+                .Do(_ => _connection.Closed += Raise.Event<EventHandler>(_connection, EventArgs.Empty));
+            _client.ConnectionErrorOccurred += (_, _) => reportedErrors++;
+
+            await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+
+            Assert.That(reportedErrors, Is.Zero);
+        }
+
+        [Test]
+        public async Task ConnectionErrorOccurred_ReplacedChannelFaults_DoesNotReportErrorAsync()
+        {
+            int reportedErrors = 0;
+            ConfigureChannelReplacement(CommunicationState.Faulted);
+            await _client.JoinLobbyByCodeAsync(LobbyCode, UserId);
+            _client.ConnectionErrorOccurred += (_, _) => reportedErrors++;
+
+            _connection.Faulted += Raise.Event<EventHandler>(_connection, EventArgs.Empty);
+
+            Assert.That(reportedErrors, Is.Zero);
+        }
+
         [Test]
         public void Dispose_ClientIsOpen_ReleasesMatchClient()
         {
@@ -291,6 +356,12 @@ namespace Client.Model.Tests.Lobby
                 .Returns(callInfo => callInfo.Arg<Func<Task<TResponse>>>()());
         }
 
+        private void ConfigureChannelReplacement(CommunicationState replacedState)
+        {
+            _connection.State.Returns(replacedState);
+            _dependencyFactory.CreateServiceClient(Arg.Any<ILobbyServiceCallback>()).Returns(_replacement);
+        }
+
         private static LobbyResultContract CreateGuestResponse()
         {
             return new LobbyResultContract { GuestUserId = GuestUserId, GuestSessionToken = GuestToken };
@@ -303,6 +374,11 @@ namespace Client.Model.Tests.Lobby
                 IsSuccess = true,
                 Lobby = new LobbyContract { LobbyCode = LobbyCode }
             };
+        }
+
+        private static int CountCalls(ILobbyServiceClient connection, string methodName)
+        {
+            return connection.ReceivedCalls().Count(call => call.GetMethodInfo().Name == methodName);
         }
 
         private int CountMatchCalls(string methodName)

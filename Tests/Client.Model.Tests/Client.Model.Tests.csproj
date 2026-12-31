@@ -32,11 +32,15 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="App.config" />
     <Compile Include="Authentication\TestsAuthenticationClient.cs" />
     <Compile Include="Authentication\TestsGuestSessionClient.cs" />
     <Compile Include="Account\TestsAccountManagementContract.cs" />
     <Compile Include="Account\TestsAccountCredentialClient.cs" />
+    <Compile Include="Friendship\TestsFriendshipClient.cs" />
     <Compile Include="Friendship\TestsFriendshipContractMapper.cs" />
+    <Compile Include="Friendship\TestsFriendshipServiceClient.cs" />
+    <Compile Include="Friendship\TestsFriendshipServiceClientFactory.cs" />
     <Compile Include="Friendship\TestsFriendsRequestContractMapper.cs" />
     <Compile Include="Lobby\TestsLobbyClient.cs" />
     <Compile Include="Lobby\TestsLobbyResult.cs" />
