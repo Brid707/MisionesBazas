@@ -178,6 +178,9 @@ namespace Model.Services
                     case AccountCredentialOperation.RegisterPendingAccount:
                         status = AccountCredentialClientStatus.RegistrationUnconfirmed;
                         break;
+                    case AccountCredentialOperation.ConfirmRegistrationEmail:
+                        status = AccountCredentialClientStatus.EmailVerificationUnconfirmed;
+                        break;
                     case AccountCredentialOperation.ResetPassword:
                     case AccountCredentialOperation.ChangeOwnPassword:
                         status = AccountCredentialClientStatus.PasswordUpdateUnconfirmed;
@@ -211,7 +214,13 @@ namespace Model.Services
         internal AccountCredentialResult ExecuteSubmittedRequest(IAccountCredentialService service,
             AccountCredentialOperation operation, AccountCredentialSubmission submission)
         {
-            return MapNotice(Invoke(service, operation, MapSubmission(submission)));
+            AccountCredentialNotice notice = Invoke(service, operation, MapSubmission(submission));
+            AccountCredentialResult result = MapNotice(notice);
+            if (notice == null && operation == AccountCredentialOperation.ConfirmRegistrationEmail)
+            {
+                result.Status = AccountCredentialClientStatus.EmailVerificationUnconfirmed;
+            }
+            return result;
         }
 
         private static AccountCredentialResult MapNotice(AccountCredentialNotice notice)

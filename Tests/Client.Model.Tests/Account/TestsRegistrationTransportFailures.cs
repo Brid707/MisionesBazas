@@ -176,6 +176,58 @@ namespace Client.Model.Tests.Account
                 nameof(IAccountCredentialService.RegisterPendingAccount)), Is.EqualTo(1));
         }
 
+        [TestCase("Timeout")]
+        [TestCase("Communication")]
+        public async Task ExecuteAsync_VerificationReplyLost_ReturnsUnconfirmedAsync(string failureName)
+        {
+            _service.ConfirmRegistrationEmail(Arg.Any<WireSubmission>())
+                .Returns(callInfo => FailSubmittedRequest(failureName));
+            var client = new AccountCredentialClient(_logger, request => _service);
+
+            AccountCredentialResult notice = await client.ExecuteAsync(
+                AccountCredentialOperation.ConfirmRegistrationEmail, new AccountCredentialSubmission());
+
+            Assert.That(notice.Status, Is.EqualTo(AccountCredentialClientStatus.EmailVerificationUnconfirmed));
+        }
+
+        [Test]
+        public async Task ExecuteAsync_VerificationOpeningTimesOut_ReturnsConnectionTimeoutAsync()
+        {
+            _channel.When(channel => channel.Open()).Do(callInfo => throw new TimeoutException());
+            var client = new AccountCredentialClient(_logger, request => _service);
+
+            AccountCredentialResult notice = await client.ExecuteAsync(
+                AccountCredentialOperation.ConfirmRegistrationEmail, new AccountCredentialSubmission());
+
+            Assert.That(notice.Status, Is.EqualTo(AccountCredentialClientStatus.ConnectionTimeout));
+        }
+
+        [Test]
+        public async Task ExecuteAsync_VerificationNoticeMissing_ReturnsUnconfirmedAsync()
+        {
+            _service.ConfirmRegistrationEmail(Arg.Any<WireSubmission>()).Returns((AccountCredentialNotice)null);
+            var client = new AccountCredentialClient(_logger, request => _service);
+
+            AccountCredentialResult notice = await client.ExecuteAsync(
+                AccountCredentialOperation.ConfirmRegistrationEmail, new AccountCredentialSubmission());
+
+            Assert.That(notice.Status, Is.EqualTo(AccountCredentialClientStatus.EmailVerificationUnconfirmed));
+        }
+
+        [Test]
+        public async Task ExecuteAsync_VerificationReplyLost_DoesNotRepeatConfirmationAsync()
+        {
+            _service.ConfirmRegistrationEmail(Arg.Any<WireSubmission>())
+                .Returns(callInfo => throw new TimeoutException());
+            var client = new AccountCredentialClient(_logger, request => _service);
+
+            await client.ExecuteAsync(AccountCredentialOperation.ConfirmRegistrationEmail,
+                new AccountCredentialSubmission());
+
+            Assert.That(_service.ReceivedCalls().Count(call => call.GetMethodInfo().Name ==
+                nameof(IAccountCredentialService.ConfirmRegistrationEmail)), Is.EqualTo(1));
+        }
+
         private static AccountCredentialNotice FailSubmittedRequest(string failureName)
         {
             if (failureName == "Timeout")

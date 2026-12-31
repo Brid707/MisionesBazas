@@ -20,7 +20,6 @@ namespace ViewModel.ViewModels
         private const string UnconfirmedFeedbackKey = AccountCredentialFeedback.RegistrationUnconfirmedKey;
         private const string DialogUnavailableFeedbackKey =
             AccountCredentialFeedback.RegistrationVerificationUnavailableKey;
-        private const string MaskedEmailMarker = "***";
         private const string InvalidResponseTemplate = "Registration response was incomplete or unsupported.";
         private const string DialogFailureTemplate =
             "Registration verification could not open. ExceptionType={ExceptionType}.";
@@ -185,7 +184,7 @@ namespace ViewModel.ViewModels
             FeedbackResourceKey = ResolveRegistrationFeedback(notice?.Status);
             if (notice?.Status == ChallengeIssuedStatus)
             {
-                if (HasValidRegistrationChallenge(notice))
+                if (AccountEmailChallengeResponseValidator.HasValidIssuedChallenge(notice))
                 {
                     ShowVerification(notice, email);
                 }
@@ -195,14 +194,6 @@ namespace ViewModel.ViewModels
                     _uiServices.Logger.Warning(InvalidResponseTemplate);
                 }
             }
-        }
-
-        private static bool HasValidRegistrationChallenge(AccountCredentialResult notice)
-        {
-            return notice.ChallengeId != Guid.Empty && !string.IsNullOrWhiteSpace(notice.MaskedEmail) &&
-                notice.MaskedEmail.Length <= AccountCredentialRules.MaximumEmailLength + MaskedEmailMarker.Length &&
-                notice.MaskedEmail.Contains(MaskedEmailMarker) && notice.NextResendAllowedAtUtc.HasValue &&
-                notice.NextResendAllowedAtUtc.Value > DateTime.MinValue;
         }
 
         private static string ResolveRegistrationFeedback(AccountCredentialClientStatus? status)

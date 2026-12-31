@@ -194,6 +194,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\Account\AccountEmailChallengeContext.cs" />
+    <Compile Include="Models\Account\AccountEmailChallengeResponseValidator.cs" />
     <Compile Include="Services\AccountCredentialUiContext.cs" />
     <Compile Include="Services\IAccountCredentialDialogService.cs" />
     <Compile Include="ViewModels\Authentication\AccountPasswordEntryViewModel.cs" />

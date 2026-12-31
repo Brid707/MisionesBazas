@@ -121,12 +121,14 @@ namespace Client.ViewModel.Tests
         public void ConfirmCodeCommand_RecoveryCodeConfirmed_ClosesOnlyAfterReset(bool isSignInRequired)
         {
             IAccountCredentialClient client = Substitute.For<IAccountCredentialClient>();
+            var confirmationNotice = new AccountCredentialResult
+            {
+                Status = AccountCredentialClientStatus.CodeConfirmed,
+                PasswordResetAuthorizationToken = ResetAuthorizationToken
+            };
             client.ExecuteAsync(AccountCredentialOperation.ConfirmRecoveryCode,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
-                {
-                    Status = AccountCredentialClientStatus.CodeConfirmed,
-                    PasswordResetAuthorizationToken = ResetAuthorizationToken
-                }));
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(confirmationNotice));
             IAccountCredentialDialogService dialogs = Substitute.For<IAccountCredentialDialogService>();
             dialogs.IsSignInRequiredAfterReset(ResetAuthorizationToken).Returns(isSignInRequired);
             bool hasRequestedClose = false;
@@ -135,7 +137,10 @@ namespace Client.ViewModel.Tests
                 {
                     Client = client,
                     Dialogs = dialogs
-                }, new AccountEmailChallengeContext(new AccountCredentialResult(), PlayerEmail, false)))
+                }, new AccountEmailChallengeContext(new AccountCredentialResult
+                {
+                    ChallengeId = Guid.NewGuid()
+                }, PlayerEmail, false)))
             {
                 viewModel.CloseRequested += (_, __) => hasRequestedClose = true;
                 viewModel.VerificationCode = InitialVerificationCode;
@@ -149,17 +154,23 @@ namespace Client.ViewModel.Tests
         private static EmailChallengeViewModel CreateModel(AccountCredentialClientStatus confirmationStatus)
         {
             IAccountCredentialClient client = Substitute.For<IAccountCredentialClient>();
-            client.ExecuteAsync(AccountCredentialOperation.ConfirmRegistrationEmail,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
+            var confirmationNotice = new AccountCredentialResult
             {
                 Status = confirmationStatus
-            }));
-            client.ExecuteAsync(AccountCredentialOperation.ResendRegistrationCode,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
+            };
+            var issuedNotice = new AccountCredentialResult
             {
                 Status = AccountCredentialClientStatus.ChallengeIssued,
-                ChallengeId = Guid.NewGuid()
-            }));
+                ChallengeId = Guid.NewGuid(),
+                MaskedEmail = "***yer@example.com",
+                NextResendAllowedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            };
+            client.ExecuteAsync(AccountCredentialOperation.ConfirmRegistrationEmail,
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(confirmationNotice));
+            client.ExecuteAsync(AccountCredentialOperation.ResendRegistrationCode,
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(issuedNotice));
             var services = new AccountCredentialUiContext
             {
                 Client = client,

@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
@@ -11,14 +12,15 @@ using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
-    /// <summary>Shares code entry and resend timing; each dialog retains its own immutable verification
-    /// purpose.</summary>
+    /// <summary>Shares cancellable code entry and resend timing while retaining each dialog's purpose.</summary>
     public class EmailChallengeViewModel : ViewModelBase, IDisposable
     {
+        private static readonly TimeSpan ResendRefreshInterval = TimeSpan.FromSeconds(1);
         private readonly AccountCredentialUiContext _services;
         private readonly AccountEmailChallengeContext _context;
         private readonly SynchronizationContext _uiContext;
         private readonly Timer _timer;
+        private readonly CancellationTokenSource _challengeCancellation = new CancellationTokenSource();
         private string _verificationCode;
         private string _feedbackResourceKey;
         private bool _isBusy;
@@ -36,7 +38,7 @@ namespace ViewModel.ViewModels
             ConfirmCodeCommand = new AsyncRelayCommand(ConfirmAsync, CanConfirm);
             ResendCodeCommand = new AsyncRelayCommand(ResendAsync, CanResend);
             CloseCommand = new RelayCommand(OnCloseRequested);
-            _timer = new Timer(OnTimerTick, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+            _timer = new Timer(OnTimerTick, null, ResendRefreshInterval, ResendRefreshInterval);
         }
 
         public event EventHandler CloseRequested;
@@ -45,7 +47,7 @@ namespace ViewModel.ViewModels
 
         public bool HasEmailBeenVerified { get; private set; }
 
-        public string MaskedEmail => _context.Notice.MaskedEmail;
+        public string MaskedEmail => _context.Notice?.MaskedEmail ?? string.Empty;
 
         public string TitleResourceKey => _context.IsRegistrationVerification
             ? AccountCredentialFeedback.VerifyEmailTitleKey
@@ -77,8 +79,15 @@ namespace ViewModel.ViewModels
             }
         }
 
-        public int RemainingResendSeconds => Math.Max(0, (int)Math.Ceiling((
-            _context.Notice.NextResendAllowedAtUtc.GetValueOrDefault(DateTime.UtcNow) - DateTime.UtcNow).TotalSeconds));
+        public int RemainingResendSeconds
+        {
+            get
+            {
+                DateTime nextResendUtc = _context.Notice?.NextResendAllowedAtUtc ?? DateTime.UtcNow;
+                double remainingSeconds = Math.Ceiling((nextResendUtc - DateTime.UtcNow).TotalSeconds);
+                return (int)Math.Max(0, Math.Min(int.MaxValue, remainingSeconds));
+            }
+        }
 
         public ICommand ConfirmCodeCommand { get; }
 
@@ -86,9 +95,28 @@ namespace ViewModel.ViewModels
 
         public ICommand CloseCommand { get; }
 
+        public void Dispose()
+        {
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                _timer.Dispose();
+                _challengeCancellation.Cancel();
+                _challengeCancellation.Dispose();
+                VerificationCode = string.Empty;
+            }
+        }
+
+        protected void OnCloseRequested()
+        {
+            Dispose();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         private bool CanConfirm()
         {
             return !IsBusy && !_isDisposed && !_isNewCodeRequired &&
+                _context.Notice != null && _context.Notice.ChallengeId != Guid.Empty &&
                 AccountCredentialRules.IsVerificationCodeValid(VerificationCode);
         }
 
@@ -101,45 +129,14 @@ namespace ViewModel.ViewModels
         {
             if (CanConfirm())
             {
-                IsBusy = true;
-                try
+                AccountCredentialOperation operation = _context.IsRegistrationVerification
+                    ? AccountCredentialOperation.ConfirmRegistrationEmail
+                    : AccountCredentialOperation.ConfirmRecoveryCode;
+                await ExecuteChallengeAsync(operation, new AccountCredentialSubmission
                 {
-                    AccountCredentialOperation operation = _context.IsRegistrationVerification
-                        ? AccountCredentialOperation.ConfirmRegistrationEmail
-                        : AccountCredentialOperation.ConfirmRecoveryCode;
-                    AccountCredentialResult notice = await _services.Client.ExecuteAsync(operation,
-                        new AccountCredentialSubmission
-                        {
-                            ChallengeId = _context.Notice.ChallengeId,
-                            VerificationCode = VerificationCode
-                        });
-                    if (!_isDisposed)
-                    {
-                        ApplyConfirmation(notice);
-                    }
-                }
-                finally
-                {
-                    IsBusy = false;
-                }
-            }
-        }
-
-        private void ApplyConfirmation(AccountCredentialResult notice)
-        {
-            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            _isNewCodeRequired = notice.Status == AccountCredentialClientStatus.CodeExpired ||
-                notice.Status == AccountCredentialClientStatus.CodeUnavailable ||
-                notice.Status == AccountCredentialClientStatus.AttemptsExceeded;
-            if (notice.Status == AccountCredentialClientStatus.EmailVerified)
-            {
-                HasEmailBeenVerified = true;
-                OnCloseRequested();
-            }
-            else if (notice.Status == AccountCredentialClientStatus.CodeConfirmed)
-            {
-                RecoveryAuthorized?.Invoke(this,
-                    new RecoveryAuthorizedEventArgs(notice.PasswordResetAuthorizationToken));
+                    ChallengeId = _context.Notice.ChallengeId,
+                    VerificationCode = VerificationCode
+                });
             }
         }
 
@@ -147,42 +144,107 @@ namespace ViewModel.ViewModels
         {
             if (CanResend())
             {
-                IsBusy = true;
-                try
+                AccountCredentialOperation operation = _context.IsRegistrationVerification
+                    ? AccountCredentialOperation.ResendRegistrationCode
+                    : AccountCredentialOperation.ResendRecoveryCode;
+                await ExecuteChallengeAsync(operation, new AccountCredentialSubmission
                 {
-                    AccountCredentialOperation operation = _context.IsRegistrationVerification
-                        ? AccountCredentialOperation.ResendRegistrationCode
-                        : AccountCredentialOperation.ResendRecoveryCode;
-                    AccountCredentialResult notice = await _services.Client.ExecuteAsync(operation,
-                        new AccountCredentialSubmission
-                        {
-                            ChallengeId = _context.Notice.ChallengeId,
-                            Email = _context.Email,
-                            EmailCultureName = _services.GetCultureName()
-                        });
-                    if (!_isDisposed)
-                    {
-                        ApplyResend(notice);
-                    }
+                    ChallengeId = _context.Notice?.ChallengeId ?? Guid.Empty,
+                    Email = _context.Email,
+                    EmailCultureName = _services.GetCultureName()
+                });
+            }
+        }
+
+        private async Task ExecuteChallengeAsync(AccountCredentialOperation operation,
+            AccountCredentialSubmission submission)
+        {
+            IsBusy = true;
+            CancellationToken cancellationToken = _challengeCancellation.Token;
+            try
+            {
+                AccountCredentialResult notice = await _services.Client.ExecuteAsync(operation, submission,
+                    cancellationToken);
+                if (!_isDisposed)
+                {
+                    ApplyResponse(operation, notice);
                 }
-                finally
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Closing aborts the local channel; a request already accepted by the server may still complete.
+            }
+            finally
+            {
+                if (!_isDisposed)
                 {
                     IsBusy = false;
                 }
             }
         }
 
+        private void ApplyResponse(AccountCredentialOperation operation, AccountCredentialResult notice)
+        {
+            if (operation == AccountCredentialOperation.ConfirmRegistrationEmail ||
+                operation == AccountCredentialOperation.ConfirmRecoveryCode)
+            {
+                ApplyConfirmation(notice);
+            }
+            else
+            {
+                ApplyResend(notice);
+            }
+        }
+
+        private void ApplyConfirmation(AccountCredentialResult notice)
+        {
+            AccountCredentialClientStatus status = ResolveConfirmationStatus(notice);
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(status);
+            _isNewCodeRequired = status == AccountCredentialClientStatus.CodeExpired ||
+                status == AccountCredentialClientStatus.CodeUnavailable ||
+                status == AccountCredentialClientStatus.AttemptsExceeded ||
+                status == AccountCredentialClientStatus.EmailVerificationUnconfirmed;
+            if (status == AccountCredentialClientStatus.EmailVerified)
+            {
+                HasEmailBeenVerified = true;
+                OnCloseRequested();
+            }
+            else if (status == AccountCredentialClientStatus.CodeConfirmed)
+            {
+                RecoveryAuthorized?.Invoke(this,
+                    new RecoveryAuthorizedEventArgs(notice.PasswordResetAuthorizationToken));
+            }
+        }
+
+        private AccountCredentialClientStatus ResolveConfirmationStatus(AccountCredentialResult notice)
+        {
+            AccountCredentialClientStatus status = AccountCredentialClientStatus.Unavailable;
+            if (notice == null && _context.IsRegistrationVerification)
+            {
+                status = AccountCredentialClientStatus.EmailVerificationUnconfirmed;
+            }
+            else if (notice != null && AccountEmailChallengeResponseValidator.HasExpectedConfirmation(notice,
+                _context.IsRegistrationVerification))
+            {
+                status = notice.Status;
+            }
+            return status;
+        }
+
         private void ApplyResend(AccountCredentialResult notice)
         {
-            if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(
+                AccountCredentialClientStatus.Unavailable);
+            if (AccountEmailChallengeResponseValidator.HasValidIssuedChallenge(notice))
             {
                 _context.Notice = notice;
                 _isNewCodeRequired = false;
                 VerificationCode = string.Empty;
                 FeedbackResourceKey = AccountCredentialFeedback.ResendRequestedKey;
                 OnPropertyChanged(nameof(MaskedEmail));
+                RefreshTimer();
             }
-            else
+            else if (notice != null && AccountEmailChallengeResponseValidator.IsExpectedRejection(notice.Status))
             {
                 FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
             }
@@ -203,18 +265,6 @@ namespace ViewModel.ViewModels
                 OnPropertyChanged(nameof(RemainingResendSeconds));
                 NotifyAllCommandsCanExecuteChanged();
             }
-        }
-
-        protected void OnCloseRequested()
-        {
-            CloseRequested?.Invoke(this, EventArgs.Empty);
-        }
-
-        public void Dispose()
-        {
-            _isDisposed = true;
-            _timer.Dispose();
-            VerificationCode = string.Empty;
         }
     }
 }

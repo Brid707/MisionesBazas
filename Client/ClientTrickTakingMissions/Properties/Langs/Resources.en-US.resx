@@ -1072,4 +1072,7 @@
   <data name="Credential_Error_RegistrationVerificationUnavailable" xml:space="preserve">
     <value>We could not open email verification. Try signing in to continue verifying the pending account.</value>
   </data>
+  <data name="Credential_Error_EmailVerificationUnconfirmed" xml:space="preserve">
+    <value>We could not confirm verification. Try signing in: your email may already be verified. The operation will not be repeated automatically.</value>
+  </data>
 </root>

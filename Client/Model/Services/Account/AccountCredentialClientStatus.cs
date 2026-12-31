@@ -20,6 +20,7 @@ namespace Model.Services
         ConnectionFailed = 14,
         ConnectionTimeout = 15,
         ClientConfigurationInvalid = 16,
-        RegistrationUnconfirmed = 17
+        RegistrationUnconfirmed = 17,
+        EmailVerificationUnconfirmed = 18
     }
 }

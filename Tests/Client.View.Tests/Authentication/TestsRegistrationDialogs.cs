@@ -50,6 +50,8 @@ namespace Client.View.Tests.Authentication
             Assert.That(model.ConfirmCodeCommand.CanExecute(null), Is.False);
         }
 
+        [TestCase("es-MX", "Credential_Error_EmailVerificationUnconfirmed")]
+        [TestCase("en-US", "Credential_Error_EmailVerificationUnconfirmed")]
         [TestCase("es-MX", "Credential_Error_RegistrationUnconfirmed")]
         [TestCase("en-US", "Credential_Error_RegistrationUnconfirmed")]
         [TestCase("es-MX", "Credential_Error_RegistrationVerificationUnavailable")]
