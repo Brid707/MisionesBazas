@@ -1,8 +1,9 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.Services;
-using Model.Session;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
 using ViewModel.Constants;
@@ -15,13 +16,15 @@ namespace ViewModel.ViewModels
     public class AccountPasswordEntryViewModel : ViewModelBase, IDisposable
     {
         private readonly AccountCredentialUiContext _services;
-        private readonly string _resetAuthorizationToken;
+        private readonly CancellationTokenSource _updateCancellation = new CancellationTokenSource();
+        private string _resetAuthorizationToken;
         private string _currentPassword;
         private string _newPassword;
         private string _confirmPassword;
         private bool _isBusy;
         private bool _isDisposed;
         private string _feedbackResourceKey = AccountCredentialFeedback.PasswordInstructionsKey;
+
         protected AccountPasswordEntryViewModel(AccountCredentialUiContext services, bool isCurrentPasswordRequired,
             string resetAuthorizationToken)
         {
@@ -92,6 +95,23 @@ namespace ViewModel.ViewModels
 
         public ICommand CloseCommand { get; }
 
+        public void Dispose()
+        {
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                _updateCancellation.Cancel();
+                _updateCancellation.Dispose();
+                _resetAuthorizationToken = null;
+                ClearPasswords();
+            }
+        }
+
+        protected void OnCloseRequested()
+        {
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         private void RefreshCommands()
         {
             NotifyAllCommandsCanExecuteChanged();
@@ -109,6 +129,7 @@ namespace ViewModel.ViewModels
             if (CanConfirm())
             {
                 IsBusy = true;
+                CancellationToken cancellationToken = _updateCancellation.Token;
                 try
                 {
                     AccountCredentialOperation operation = IsCurrentPasswordRequired
@@ -123,33 +144,61 @@ namespace ViewModel.ViewModels
                                 ? _services.UserSession?.CurrentUser?.AccountSessionToken
                                 : null,
                             PasswordResetAuthorizationToken = _resetAuthorizationToken
-                        });
+                        }, cancellationToken);
                     if (!_isDisposed)
                     {
                         ApplyPasswordNotice(notice);
                     }
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // Disposal cannot undo a password update; pending requests are never sent again automatically.
+                }
                 finally
                 {
-                    IsBusy = false;
+                    if (!_isDisposed)
+                    {
+                        IsBusy = false;
+                    }
                 }
             }
         }
 
         private void ApplyPasswordNotice(AccountCredentialResult notice)
         {
-            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            if (notice.Status == AccountCredentialClientStatus.PasswordUpdated)
+            AccountCredentialClientStatus status = ResolvePasswordStatus(notice);
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(status);
+            if (status == AccountCredentialClientStatus.PasswordUpdated)
             {
                 CompleteUpdate();
             }
-            else if (notice.Status == AccountCredentialClientStatus.PasswordUpdateUnconfirmed)
+            else if (status == AccountCredentialClientStatus.PasswordUpdateUnconfirmed)
             {
                 IsPasswordUpdateUnconfirmed = true;
                 ClearPasswords();
                 OnPropertyChanged(nameof(IsPasswordUpdateUnconfirmed));
                 OnPropertyChanged(nameof(IsSignInRequired));
             }
+        }
+
+        private static AccountCredentialClientStatus ResolvePasswordStatus(AccountCredentialResult notice)
+        {
+            AccountCredentialClientStatus status = AccountCredentialClientStatus.PasswordUpdateUnconfirmed;
+            switch (notice?.Status)
+            {
+                case AccountCredentialClientStatus.PasswordUpdated:
+                case AccountCredentialClientStatus.PasswordUpdateUnconfirmed:
+                case AccountCredentialClientStatus.InvalidInput:
+                case AccountCredentialClientStatus.NotAllowed:
+                case AccountCredentialClientStatus.RetryLater:
+                case AccountCredentialClientStatus.Unavailable:
+                case AccountCredentialClientStatus.ConnectionFailed:
+                case AccountCredentialClientStatus.ConnectionTimeout:
+                case AccountCredentialClientStatus.ClientConfigurationInvalid:
+                    status = notice.Status;
+                    break;
+            }
+            return status;
         }
 
         private void CompleteUpdate()
@@ -163,17 +212,6 @@ namespace ViewModel.ViewModels
         private bool CanCloseDialog()
         {
             return !IsBusy;
-        }
-
-        protected void OnCloseRequested()
-        {
-            CloseRequested?.Invoke(this, EventArgs.Empty);
-        }
-
-        public void Dispose()
-        {
-            _isDisposed = true;
-            ClearPasswords();
         }
 
         private void ClearPasswords()

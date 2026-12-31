@@ -17,6 +17,8 @@ namespace ViewModel.Constants
         public const string RegistrationUnconfirmedKey = "Credential_Error_RegistrationUnconfirmed";
         public const string RegistrationVerificationUnavailableKey =
             "Credential_Error_RegistrationVerificationUnavailable";
+        public const string RecoveryViewUnavailableKey = "Credential_Error_RecoveryViewUnavailable";
+        public const string RecoveryResetViewUnavailableKey = "Credential_Error_RecoveryResetViewUnavailable";
         private const string ErrorKeyPrefix = "Credential_Error_";
         private const string MessageKeyPrefix = "Credential_Message_";
 

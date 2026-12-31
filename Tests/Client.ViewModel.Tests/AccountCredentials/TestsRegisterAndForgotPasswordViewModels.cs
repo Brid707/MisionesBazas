@@ -180,11 +180,16 @@ namespace Client.ViewModel.Tests.AccountCredentials
         [Test]
         public void SendCommand_ChallengeIssued_ActivatesRecoveryChallengeAndRaisesEmailSubmitted()
         {
+            var issuedNotice = new AccountCredentialResult
+            {
+                Status = AccountCredentialClientStatus.ChallengeIssued,
+                ChallengeId = Guid.NewGuid(),
+                MaskedEmail = "***ot@example.com",
+                NextResendAllowedAtUtc = DateTime.UtcNow.AddMinutes(1)
+            };
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestPasswordRecovery,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
-                {
-                    Status = AccountCredentialClientStatus.ChallengeIssued
-                }));
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(issuedNotice));
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             viewModel.Email = PaddedValidEmail;
             AccountEmailChallengeContext submittedContext = null;
@@ -193,18 +198,20 @@ namespace Client.ViewModel.Tests.AccountCredentials
             viewModel.SendCommand.Execute(null);
 
             Assert.That(viewModel.IsRecoveryChallengeActive && !viewModel.IsEmailEntryVisible &&
-                viewModel.FeedbackResourceKey == ExpectedChallengeFeedbackKey &&
+                viewModel.FeedbackResourceKey == "Credential_Message_RecoveryRequested" &&
                 submittedContext != null && submittedContext.Email == ValidEmail, Is.True);
         }
 
         [Test]
         public void SendCommand_NonChallengeStatus_UpdatesFeedbackWithoutActivatingChallenge()
         {
+            var unavailableNotice = new AccountCredentialResult
+            {
+                Status = AccountCredentialClientStatus.AccountUnavailable
+            };
             _credentialClient.ExecuteAsync(AccountCredentialOperation.RequestPasswordRecovery,
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
-                {
-                    Status = AccountCredentialClientStatus.AccountUnavailable
-                }));
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(unavailableNotice));
             using ForgotPasswordViewModel viewModel = CreateForgotPasswordViewModel();
             viewModel.Email = ValidEmail;
             bool hasSubmitted = false;
@@ -213,7 +220,7 @@ namespace Client.ViewModel.Tests.AccountCredentials
             viewModel.SendCommand.Execute(null);
 
             Assert.That(!viewModel.IsRecoveryChallengeActive && viewModel.IsEmailEntryVisible &&
-                !hasSubmitted && viewModel.FeedbackResourceKey == ExpectedUnavailableFeedbackKey, Is.True);
+                !hasSubmitted && viewModel.FeedbackResourceKey == "Credential_Error_Unavailable", Is.True);
         }
 
         [Test]

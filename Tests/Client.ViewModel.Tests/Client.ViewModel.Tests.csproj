@@ -37,6 +37,7 @@
     <Compile Include="AccountCredentials\TestsAccountPasswordEntryViewModel.cs" />
     <Compile Include="AccountCredentials\TestsEmailChallengeViewModel.cs" />
     <Compile Include="AccountCredentials\TestsEmailVerificationFailures.cs" />
+    <Compile Include="AccountCredentials\TestsPasswordRecoveryFailures.cs" />
     <Compile Include="AccountCredentials\TestsLoginViewModel.cs" />
     <Compile Include="AccountCredentials\TestsLoginViewModelExtended.cs" />
     <Compile Include="AccountCredentials\TestsRegisterAndForgotPasswordViewModels.cs" />

@@ -224,7 +224,8 @@ namespace Client.ViewModel.Tests
         {
             IAccountCredentialClient client = Substitute.For<IAccountCredentialClient>();
             client.ExecuteAsync(Arg.Any<AccountCredentialOperation>(),
-                Arg.Any<AccountCredentialSubmission>()).Returns(Task.FromResult(new AccountCredentialResult
+                Arg.Any<AccountCredentialSubmission>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult(new AccountCredentialResult
             {
                 Status = status
             }));

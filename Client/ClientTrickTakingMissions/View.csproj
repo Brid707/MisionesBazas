@@ -461,6 +461,7 @@
     <Compile Include="Controls\EmailChallengeView.xaml.cs" />
     <Compile Include="Properties\Langs\CredentialResources.cs" />
     <Compile Include="Services\WpfAccountCredentialDialogService.cs" />
+    <Compile Include="Services\AccountCredentialPresentationBoundary.cs" />
     <Compile Include="Services\GameNoticeContext.cs" />
     <Compile Include="Services\GameNoticePresenter.cs" />
     <Compile Include="Services\IGameNoticePresenter.cs" />

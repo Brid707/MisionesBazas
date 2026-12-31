@@ -220,7 +220,18 @@ namespace Model.Services
             {
                 result.Status = AccountCredentialClientStatus.EmailVerificationUnconfirmed;
             }
+            else if (IsPasswordUpdate(operation) &&
+                (notice == null || !ClientStatusesByWireStatus.ContainsKey(notice.Status)))
+            {
+                result.Status = AccountCredentialClientStatus.PasswordUpdateUnconfirmed;
+            }
             return result;
+        }
+
+        private static bool IsPasswordUpdate(AccountCredentialOperation operation)
+        {
+            return operation == AccountCredentialOperation.ResetPassword ||
+                operation == AccountCredentialOperation.ChangeOwnPassword;
         }
 
         private static AccountCredentialResult MapNotice(AccountCredentialNotice notice)

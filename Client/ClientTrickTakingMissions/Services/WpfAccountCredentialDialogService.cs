@@ -1,7 +1,5 @@
 using System;
-using System.IO;
 using System.Windows;
-using System.Windows.Markup;
 
 using View.Views;
 using ViewModel.Models;
@@ -13,10 +11,11 @@ namespace View.Services
     /// <summary>Composes modal credential views without leaking Window types into presentation logic.</summary>
     internal sealed class WpfAccountCredentialDialogService : IAccountCredentialDialogService
     {
-        private const string VerificationDialogFailureMessage = "The registration verification dialog could not open.";
         private readonly Func<AccountCredentialUiContext> _createCredentialServices;
         private readonly Func<AccountEmailChallengeContext, EmailVerificationViewModel> _createVerificationModel;
         private readonly Func<EmailVerificationViewModel, Window> _createVerificationWindow;
+        private readonly Func<string, PasswordResetViewModel> _createResetModel;
+        private readonly Func<PasswordResetViewModel, Window> _createResetWindow;
         private readonly Action<Window> _showWindow;
 
         public WpfAccountCredentialDialogService(Func<AccountCredentialUiContext> createCredentialServices)
@@ -24,6 +23,8 @@ namespace View.Services
             _createCredentialServices = createCredentialServices;
             _createVerificationModel = context => new EmailVerificationViewModel(createCredentialServices(), context);
             _createVerificationWindow = model => new EmailVerificationWindow(model);
+            _createResetModel = token => new PasswordResetViewModel(createCredentialServices(), token);
+            _createResetWindow = model => new PasswordResetWindow(model);
             _showWindow = ModalDialogPresenter.ShowWithActiveOwner;
         }
 
@@ -36,44 +37,30 @@ namespace View.Services
             _showWindow = showWindow;
         }
 
+        internal WpfAccountCredentialDialogService(Func<string, PasswordResetViewModel> createResetModel,
+            Func<PasswordResetViewModel, Window> createResetWindow, Action<Window> showWindow)
+        {
+            _createResetModel = createResetModel;
+            _createResetWindow = createResetWindow;
+            _showWindow = showWindow;
+        }
+
         public bool IsRegistrationVerified(AccountEmailChallengeContext context)
         {
             using (EmailVerificationViewModel model = _createVerificationModel(context))
             {
-                ShowRegistrationWindow(model);
+                ShowCredentialWindow(() => _createVerificationWindow(model));
                 return model.HasEmailBeenVerified;
-            }
-        }
-
-        private void ShowRegistrationWindow(EmailVerificationViewModel model)
-        {
-            try
-            {
-                _showWindow(_createVerificationWindow(model));
-            }
-            catch (XamlParseException ex)
-            {
-                throw new AccountCredentialDialogException(VerificationDialogFailureMessage, ex);
-            }
-            catch (ResourceReferenceKeyNotFoundException ex)
-            {
-                throw new AccountCredentialDialogException(VerificationDialogFailureMessage, ex);
-            }
-            catch (IOException ex)
-            {
-                throw new AccountCredentialDialogException(VerificationDialogFailureMessage, ex);
-            }
-            catch (InvalidOperationException ex)
-            {
-                throw new AccountCredentialDialogException(VerificationDialogFailureMessage, ex);
             }
         }
 
         public bool IsSignInRequiredAfterReset(string authorizationToken)
         {
-            var model = new PasswordResetViewModel(_createCredentialServices(), authorizationToken);
-            ModalDialogPresenter.ShowWithActiveOwner(new PasswordResetWindow(model));
-            return model.IsSignInRequired;
+            using (PasswordResetViewModel model = _createResetModel(authorizationToken))
+            {
+                ShowCredentialWindow(() => _createResetWindow(model));
+                return model.IsSignInRequired;
+            }
         }
 
         public bool IsSignInRequiredAfterPasswordChange()
@@ -81,6 +68,15 @@ namespace View.Services
             var model = new ChangePasswordViewModel(_createCredentialServices());
             ModalDialogPresenter.ShowWithActiveOwner(new ChangePasswordWindow(model));
             return model.IsSignInRequired;
+        }
+
+        private void ShowCredentialWindow(Func<Window> createWindow)
+        {
+            AccountCredentialPresentationBoundary.Execute(() =>
+            {
+                _showWindow(createWindow());
+                return true;
+            });
         }
     }
 }

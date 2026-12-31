@@ -1075,4 +1075,10 @@
   <data name="Credential_Error_EmailVerificationUnconfirmed" xml:space="preserve">
     <value>We could not confirm verification. Try signing in: your email may already be verified. The operation will not be repeated automatically.</value>
   </data>
+  <data name="Credential_Error_RecoveryViewUnavailable" xml:space="preserve">
+    <value>Recovery verification could not open. Please try again later.</value>
+  </data>
+  <data name="Credential_Error_RecoveryResetViewUnavailable" xml:space="preserve">
+    <value>Password reset was not completed. Request a new code to continue.</value>
+  </data>
 </root>

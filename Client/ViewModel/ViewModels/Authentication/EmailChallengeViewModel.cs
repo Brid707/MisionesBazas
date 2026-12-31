@@ -113,6 +113,16 @@ namespace ViewModel.ViewModels
             CloseRequested?.Invoke(this, EventArgs.Empty);
         }
 
+        protected void RequireNewCode(string feedbackResourceKey)
+        {
+            if (!_isDisposed)
+            {
+                _isNewCodeRequired = true;
+                VerificationCode = string.Empty;
+                FeedbackResourceKey = feedbackResourceKey;
+            }
+        }
+
         private bool CanConfirm()
         {
             return !IsBusy && !_isDisposed && !_isNewCodeRequired &&

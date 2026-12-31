@@ -228,6 +228,35 @@ namespace Client.Model.Tests.Account
                 nameof(IAccountCredentialService.ConfirmRegistrationEmail)), Is.EqualTo(1));
         }
 
+        [TestCase(AccountCredentialOperation.ResetPassword)]
+        [TestCase(AccountCredentialOperation.ChangeOwnPassword)]
+        public async Task ExecuteAsync_PasswordNoticeMissing_ReturnsUnconfirmedAsync(
+            AccountCredentialOperation operation)
+        {
+            _service.ResetPassword(Arg.Any<WireSubmission>()).Returns((AccountCredentialNotice)null);
+            _service.ChangeOwnPassword(Arg.Any<WireSubmission>()).Returns((AccountCredentialNotice)null);
+            var client = new AccountCredentialClient(_logger, request => _service);
+
+            AccountCredentialResult notice = await client.ExecuteAsync(operation, new AccountCredentialSubmission());
+
+            Assert.That(notice.Status, Is.EqualTo(AccountCredentialClientStatus.PasswordUpdateUnconfirmed));
+        }
+
+        [Test]
+        public async Task ExecuteAsync_UnsupportedResetNotice_ReturnsUnconfirmedAsync()
+        {
+            _service.ResetPassword(Arg.Any<WireSubmission>()).Returns(new AccountCredentialNotice
+            {
+                Status = (AccountCredentialStatus)int.MaxValue
+            });
+            var client = new AccountCredentialClient(_logger, request => _service);
+
+            AccountCredentialResult notice = await client.ExecuteAsync(AccountCredentialOperation.ResetPassword,
+                new AccountCredentialSubmission());
+
+            Assert.That(notice.Status, Is.EqualTo(AccountCredentialClientStatus.PasswordUpdateUnconfirmed));
+        }
+
         private static AccountCredentialNotice FailSubmittedRequest(string failureName)
         {
             if (failureName == "Timeout")
