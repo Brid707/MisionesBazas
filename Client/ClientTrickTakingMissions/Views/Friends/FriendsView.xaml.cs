@@ -1,6 +1,6 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
-using View.Composition;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -11,12 +11,22 @@ namespace View.Views
     /// </summary>
     public partial class FriendsView : UserControl
     {
+        private const string ViewModelFactoryPropertyName = "ViewModelFactory";
+
         /// <summary>
         /// Identifies the <see cref="IsInLobby"/> dependency property.
         /// </summary>
         public static readonly DependencyProperty IsInLobbyProperty =
             DependencyProperty.Register(nameof(IsInLobby), typeof(bool), typeof(FriendsView),
                 new PropertyMetadata(false, OnIsInLobbyChanged));
+
+        /// <summary>
+        /// Identifies the inherited ViewModel factory that the hosting page shares with this view.
+        /// XAML creates this view without constructor arguments, so the composition root assigns it to the page.
+        /// </summary>
+        public static readonly DependencyProperty ViewModelFactoryProperty =
+            DependencyProperty.RegisterAttached(ViewModelFactoryPropertyName, typeof(Func<FriendsViewModel>),
+                typeof(FriendsView), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
         private FriendsViewModel _viewModel;
 
@@ -40,11 +50,22 @@ namespace View.Views
             set => SetValue(IsInLobbyProperty, value);
         }
 
+        public static Func<FriendsViewModel> GetViewModelFactory(DependencyObject element)
+        {
+            return (Func<FriendsViewModel>)element.GetValue(ViewModelFactoryProperty);
+        }
+
+        public static void SetViewModelFactory(DependencyObject element, Func<FriendsViewModel> viewModelFactory)
+        {
+            element.SetValue(ViewModelFactoryProperty, viewModelFactory);
+        }
+
         private void OnFriendsLoaded(object sender, RoutedEventArgs e)
         {
-            if (_viewModel == null && ClientCompositionRoot.Current != null)
+            Func<FriendsViewModel> createViewModel = GetViewModelFactory(this);
+            if (_viewModel == null && createViewModel != null)
             {
-                _viewModel = ClientCompositionRoot.Current.CreateFriendsViewModel();
+                _viewModel = createViewModel();
                 _viewModel.IsInLobby = IsInLobby;
                 DataContext = _viewModel;
             }

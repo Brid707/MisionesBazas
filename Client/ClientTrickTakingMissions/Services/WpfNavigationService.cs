@@ -5,7 +5,6 @@ using System.Windows.Controls;
 using System.Windows.Navigation;
 using System.Windows.Threading;
 using TrickTakingMissions.Logging.Abstractions.Ports;
-using View.Composition;
 using View.Views;
 using ViewModel.Constants;
 using ViewModel.Services;
@@ -26,11 +25,6 @@ namespace View.Services
         private readonly Dictionary<int, Func<Window>> _dialogFactories;
         private readonly ILoggerService _logger;
 
-        public WpfNavigationService()
-            : this(null, null, ClientLoggingRuntime.CreateLogger<WpfNavigationService>())
-        {
-        }
-
         public WpfNavigationService(Dictionary<int, Func<Page>> pageFactories,
             Dictionary<int, Func<Window>> dialogFactories, ILoggerService logger)
         {
@@ -45,14 +39,7 @@ namespace View.Services
         /// <param name="viewId">The integer identifier from <see cref="ViewId"/>.</param>
         public void NavigateTo(int viewId)
         {
-            if (_pageFactories == null && ClientCompositionRoot.Current != null)
-            {
-                ClientCompositionRoot.Current.NavigationService.NavigateTo(viewId);
-            }
-            else
-            {
-                Application.Current?.Dispatcher?.Invoke(() => NavigateToCore(viewId));
-            }
+            Application.Current?.Dispatcher?.Invoke(() => NavigateToCore(viewId));
         }
 
         /// <summary>
@@ -61,14 +48,7 @@ namespace View.Services
         /// </summary>
         public void GoBack()
         {
-            if (_pageFactories == null && ClientCompositionRoot.Current != null)
-            {
-                ClientCompositionRoot.Current.NavigationService.GoBack();
-            }
-            else
-            {
-                Application.Current?.Dispatcher?.Invoke(GoBackCore);
-            }
+            Application.Current?.Dispatcher?.Invoke(GoBackCore);
         }
 
         /// <summary>
@@ -77,27 +57,12 @@ namespace View.Services
         /// <param name="dialogId">The integer identifier from <see cref="ViewId"/>.</param>
         public void ShowDialog(int dialogId)
         {
-            if (_dialogFactories == null && ClientCompositionRoot.Current != null)
-            {
-                ClientCompositionRoot.Current.NavigationService.ShowDialog(dialogId);
-            }
-            else
-            {
-                Application.Current?.Dispatcher?.Invoke(() => ShowDialogCore(dialogId));
-            }
+            Application.Current?.Dispatcher?.Invoke(() => ShowDialogCore(dialogId));
         }
 
         public void ReturnHomeAndClearHistory()
         {
-            if (_pageFactories == null && ClientCompositionRoot.Current?.NavigationService is
-                IAccountExitNavigation accountExitNavigation)
-            {
-                accountExitNavigation.ReturnHomeAndClearHistory();
-            }
-            else
-            {
-                Application.Current?.Dispatcher?.Invoke(ReturnHomeAndClearHistoryCore);
-            }
+            Application.Current?.Dispatcher?.Invoke(ReturnHomeAndClearHistoryCore);
         }
 
         private void ReturnHomeAndClearHistoryCore()
@@ -132,7 +97,7 @@ namespace View.Services
 
         private void NavigateToCore(int viewId)
         {
-            if (_pageFactories != null && _pageFactories.TryGetValue(viewId, out Func<Page> factory))
+            if (_pageFactories.TryGetValue(viewId, out Func<Page> factory))
             {
                 MainWindow mainWindow = FindMainWindow();
                 if (mainWindow != null)
@@ -164,7 +129,7 @@ namespace View.Services
 
         private void ShowDialogCore(int dialogId)
         {
-            if (_dialogFactories != null && _dialogFactories.TryGetValue(dialogId, out Func<Window> factory))
+            if (_dialogFactories.TryGetValue(dialogId, out Func<Window> factory))
             {
                 Window dialog = factory();
                 Window owner = ResolveDialogOwner(dialog);

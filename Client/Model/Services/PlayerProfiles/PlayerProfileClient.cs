@@ -4,6 +4,11 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.PlayerProfileService;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using PlayerLeaderboardEntryContract = Model.PlayerProfileService.PlayerLeaderboardEntry;
+using PlayerProfileDetailsContract = Model.PlayerProfileService.PlayerProfileDetails;
+using ProfileBiographyUpdateContract = Model.PlayerProfileService.ProfileBiographyUpdate;
+using PublicPlayerProfileDetailsContract = Model.PlayerProfileService.PublicPlayerProfileDetails;
+using PublicPlayerProfileLookupContract = Model.PlayerProfileService.PublicPlayerProfileLookup;
 
 namespace Model.Services
 {
@@ -22,15 +27,19 @@ namespace Model.Services
 
         public Task<PlayerProfileClientResult> GetPublicProfileAsync(PublicPlayerProfileLookup profileLookup)
         {
-            return Task.Run(() => Execute(service => service.GetPublicProfile(profileLookup), CreatePublicReadResult,
+            PublicPlayerProfileLookupContract lookupContract = PlayerProfileContractMapper.MapToContract(profileLookup);
+            return Task.Run(() => Execute(service => service.GetPublicProfile(lookupContract), CreatePublicReadResult,
                 false));
         }
 
-        private static PlayerProfileClientResult CreatePublicReadResult(PublicPlayerProfileDetails profile)
+        private static PlayerProfileClientResult CreatePublicReadResult(PublicPlayerProfileDetailsContract profile)
         {
             return profile == null
                 ? new PlayerProfileClientResult { FailureReason = PlayerProfileFailureReason.ProfileNotFound }
-                : new PlayerProfileClientResult { PublicProfile = profile };
+                : new PlayerProfileClientResult
+                {
+                    PublicProfile = PlayerProfileContractMapper.MapPublicProfile(profile)
+                };
         }
 
         public Task<PlayerProfileClientResult> GetOwnProfileAsync(string accountSessionToken)
@@ -41,7 +50,8 @@ namespace Model.Services
 
         public Task<PlayerProfileClientResult> UpdateOwnBiographyAsync(ProfileBiographyUpdate biographyUpdate)
         {
-            return Task.Run(() => Execute(service => service.UpdateOwnBiography(biographyUpdate), CreateWriteResult,
+            ProfileBiographyUpdateContract updateContract = PlayerProfileContractMapper.MapToContract(biographyUpdate);
+            return Task.Run(() => Execute(service => service.UpdateOwnBiography(updateContract), CreateWriteResult,
                 true));
         }
 
@@ -68,11 +78,13 @@ namespace Model.Services
             }
             catch (FaultException<PlayerProfileFault> ex)
             {
+                PlayerProfileFailureReason failureReason = PlayerProfileContractMapper.MapFailureReason(
+                    ex.Detail.FailureReason);
                 operationResult = new PlayerProfileClientResult
                 {
-                    FailureReason = ex.Detail.FailureReason,
+                    FailureReason = failureReason,
                     IsSaveUnconfirmed = isWriteOperation &&
-                        ex.Detail.FailureReason == PlayerProfileFailureReason.ProfileUnavailable
+                        failureReason == PlayerProfileFailureReason.ProfileUnavailable
                 };
             }
             catch (CommunicationException ex)
@@ -130,9 +142,9 @@ namespace Model.Services
             };
         }
 
-        private static PlayerProfileClientResult CreateReadResult(PlayerProfileDetails profile)
+        private static PlayerProfileClientResult CreateReadResult(PlayerProfileDetailsContract profile)
         {
-            return new PlayerProfileClientResult { Profile = profile };
+            return new PlayerProfileClientResult { Profile = PlayerProfileContractMapper.MapOwnProfile(profile) };
         }
 
         private static PlayerProfileClientResult CreateWriteResult(string biography)
@@ -140,9 +152,12 @@ namespace Model.Services
             return new PlayerProfileClientResult { SavedBiography = biography };
         }
 
-        private static PlayerProfileClientResult CreateLeaderboardResult(PlayerLeaderboardEntry[] entries)
+        private static PlayerProfileClientResult CreateLeaderboardResult(PlayerLeaderboardEntryContract[] entries)
         {
-            return new PlayerProfileClientResult { LeaderboardEntries = entries };
+            return new PlayerProfileClientResult
+            {
+                LeaderboardEntries = PlayerProfileContractMapper.MapLeaderboard(entries)
+            };
         }
     }
 }

@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.IFriendShipService;
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -424,7 +423,7 @@ namespace ViewModel.ViewModels
                 else
                 {
                     _logger.Warning(LogDeleteFriendRejected, targetFriend.UserId, result.FailureReason);
-                    int messageCode = FriendshipFailureMessageMapper.ResolveSocialFailureCode(result.FailureReason);
+                    int messageCode = FriendshipFailureMessageMapper.ResolveFailureCode(result.FailureReason);
                     _dialogService?.ShowWarning(messageCode);
                 }
             }

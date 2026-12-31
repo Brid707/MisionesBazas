@@ -5,6 +5,10 @@ using System.Threading.Tasks;
 using Model.IFriendShipService;
 using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using FriendContract = Model.IFriendShipService.Friend;
+using FriendRequestContract = Model.IFriendShipService.FriendRequest;
+using FriendshipOperationResultContract = Model.IFriendShipService.FriendshipOperationResult;
+using GameInvitationContract = Model.IFriendShipService.GameInvitation;
 
 namespace Model.Services
 {
@@ -61,39 +65,41 @@ namespace Model.Services
 
         public async Task<IList<Friend>> GetFriendsListByUserIdAsync(int userId)
         {
-            IList<Friend> friends = await ExecuteRequestAsync(() => _client.GetFriendsListByUserIdAsync(userId),
+            FriendContract[] friends = await ExecuteRequestAsync(() => _client.GetFriendsListByUserIdAsync(userId),
                 GetFriendsOperationName);
 
-            return new List<Friend>(friends ?? Array.Empty<Friend>());
+            return FriendshipContractMapper.MapFriends(friends);
         }
 
         public Task<FriendshipOperationResult> RemoveFriendAsync(int userId, int friendUserId)
         {
-            return ExecuteRequestAsync(() => _client.RemoveFriendAsync(userId, friendUserId),
+            return ExecuteOperationAsync(() => _client.RemoveFriendAsync(userId, friendUserId),
                 RemoveFriendOperationName);
         }
 
         public Task<FriendshipOperationResult> BlockPlayerAsync(int blockerUserId, int targetUserId)
         {
-            return ExecuteRequestAsync(() => _client.BlockPlayerAsync(blockerUserId, targetUserId),
+            return ExecuteOperationAsync(() => _client.BlockPlayerAsync(blockerUserId, targetUserId),
                 BlockPlayerOperationName);
         }
 
         public Task<FriendshipOperationResult> UnblockPlayerAsync(int blockerUserId, int targetUserId)
         {
-            return ExecuteRequestAsync(() => _client.UnblockPlayerAsync(blockerUserId, targetUserId),
+            return ExecuteOperationAsync(() => _client.UnblockPlayerAsync(blockerUserId, targetUserId),
                 UnblockPlayerOperationName);
         }
 
         public Task<bool> IsGameInvitationSentAsync(GameInvitation gameInvitation)
         {
-            return ExecuteRequestAsync(() => IsGameInvitationDispatchedAsync(gameInvitation),
+            return ExecuteRequestAsync(
+                () => IsGameInvitationDispatchedAsync(FriendshipContractMapper.MapToContract(gameInvitation)),
                 SendInvitationOperationName);
         }
 
-        public void OnReceiveFriendRequest(FriendRequest friendRequest)
+        public void OnReceiveFriendRequest(FriendRequestContract friendRequest)
         {
-            FriendRequestReceived?.Invoke(this, new FriendRequestReceivedEventArgs(friendRequest));
+            FriendRequestReceived?.Invoke(this, new FriendRequestReceivedEventArgs(
+                FriendshipContractMapper.MapFriendRequest(friendRequest)));
         }
 
         public void OnFriendStatusChanged(int friendUserId, bool isOnline)
@@ -111,9 +117,10 @@ namespace Model.Services
             FriendRemoved?.Invoke(this, new FriendRemovedEventArgs(friendUserId));
         }
 
-        public void OnReceiveGameInvitation(GameInvitation gameInvitation)
+        public void OnReceiveGameInvitation(GameInvitationContract gameInvitation)
         {
-            GameInvitationReceived?.Invoke(this, new GameInvitationReceivedEventArgs(gameInvitation));
+            GameInvitationReceived?.Invoke(this, new GameInvitationReceivedEventArgs(
+                FriendshipContractMapper.MapGameInvitation(gameInvitation)));
         }
 
         public void Dispose()
@@ -137,9 +144,17 @@ namespace Model.Services
             _subscribedUserId = 0;
         }
 
-        private Task<bool> IsGameInvitationDispatchedAsync(GameInvitation gameInvitation)
+        private Task<bool> IsGameInvitationDispatchedAsync(GameInvitationContract gameInvitation)
         {
             return WcfRequestRunner.IsCompletedAsync(() => _client.SendGameInvitationAsync(gameInvitation));
+        }
+
+        private async Task<FriendshipOperationResult> ExecuteOperationAsync(
+            Func<Task<FriendshipOperationResultContract>> request, string operationName)
+        {
+            FriendshipOperationResultContract operationResult = await ExecuteRequestAsync(request, operationName);
+
+            return FriendshipContractMapper.MapOperationResult(operationResult);
         }
 
         private Task ExecuteCommandAsync(Func<Task> command, string operationName)

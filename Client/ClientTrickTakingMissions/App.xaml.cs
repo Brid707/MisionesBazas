@@ -47,12 +47,11 @@ namespace View
             "Unsupported interface culture in startup settings; using {CultureCode}.";
 
         private ILoggerService _applicationLogger;
-
-        public IProfileImageCache ProfileImages { get; private set; }
+        private IProfileImageCache _profileImages;
 
         protected override void OnExit(ExitEventArgs e)
         {
-            ProfileImages?.Dispose();
+            _profileImages?.Dispose();
 
             if (_applicationLogger != null)
             {
@@ -102,7 +101,7 @@ namespace View
             InitializeComponent();
             InitializeProfileImageCache(loggerFactory);
 
-            ClientCompositionRoot compositionRoot = new ClientCompositionRoot(loggerFactory, ProfileImages);
+            ClientCompositionRoot compositionRoot = new ClientCompositionRoot(loggerFactory, _profileImages);
             base.OnStartup(startupEventArgs);
 
             MainWindow = compositionRoot.CreateMainWindow();
@@ -122,8 +121,8 @@ namespace View
 
         private void ReleaseStartupResources()
         {
-            IProfileImageCache profileImages = ProfileImages;
-            ProfileImages = null;
+            IProfileImageCache profileImages = _profileImages;
+            _profileImages = null;
             profileImages?.Dispose();
         }
 
@@ -184,7 +183,6 @@ namespace View
             Log4NetConfigurator.Configure(logsDirectory, ClientLogFileName);
 
             ILoggerFactory loggerFactory = new LoggerFactory();
-            ClientLoggingRuntime.Initialize(loggerFactory);
             LobbySession.Current.ConfigureLogging(loggerFactory);
             FriendshipSession.Current.ConfigureLogging(loggerFactory);
             ConfigureSessionClients(loggerFactory);
@@ -221,8 +219,10 @@ namespace View
             Uri profileImageEndpoint = ValidateProfileImageEndpoint(endpointAddress);
             ProfileImageClient profileImageClient = new ProfileImageClient(profileImageEndpoint.AbsoluteUri,
                 loggerFactory.CreateLogger<ProfileImageClient>());
-            ProfileImages = new ProfileImageCache(profileImageClient,
+            ProfileImageCache profileImageCache = new ProfileImageCache(profileImageClient,
                 loggerFactory.CreateLogger<ProfileImageCache>());
+            _profileImages = profileImageCache;
+            profileImageCache.ObserveAccountAvailability(FriendshipSession.Current);
         }
 
         internal static Uri ValidateProfileImageEndpoint(string endpointAddress)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Model.PlayerProfileService;
 using Model.Services;
 using ViewModel.Services;
 

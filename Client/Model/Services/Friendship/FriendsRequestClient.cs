@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using Model.IFriendsRequestService;
 using Model.Security;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using FriendRequestContract = Model.IFriendsRequestService.FriendRequest;
+using FriendshipOperationResultContract = Model.IFriendsRequestService.FriendshipOperationResult;
 
 namespace Model.Services
 {
@@ -48,25 +50,25 @@ namespace Model.Services
 
         public Task<FriendshipOperationResult> SendFriendRequestAsync(int senderUserId, string targetUserName)
         {
-            return ExecuteRequestAsync(() => _client.SendFriendRequestAsync(senderUserId, targetUserName),
+            return ExecuteOperationAsync(() => _client.SendFriendRequestAsync(senderUserId, targetUserName),
                 SendRequestOperationName);
         }
 
         public Task<FriendshipOperationResult> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            return ExecuteRequestAsync(() => _client.AcceptFriendRequestAsync(receiverUserId, senderUserId),
+            return ExecuteOperationAsync(() => _client.AcceptFriendRequestAsync(receiverUserId, senderUserId),
                 AcceptRequestOperationName);
         }
 
         public Task<FriendshipOperationResult> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
-            return ExecuteRequestAsync(() => _client.RejectFriendRequestAsync(receiverUserId, senderUserId),
+            return ExecuteOperationAsync(() => _client.RejectFriendRequestAsync(receiverUserId, senderUserId),
                 RejectRequestOperationName);
         }
 
         public Task<FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId)
         {
-            return ExecuteRequestAsync(() => _client.CancelFriendRequestAsync(senderUserId, receiverUserId),
+            return ExecuteOperationAsync(() => _client.CancelFriendRequestAsync(senderUserId, receiverUserId),
                 CancelRequestOperationName);
         }
 
@@ -76,12 +78,20 @@ namespace Model.Services
             GC.SuppressFinalize(this);
         }
 
-        private async Task<IList<FriendRequest>> GetFriendRequestsAsync(Func<Task<FriendRequest[]>> request,
+        private async Task<IList<FriendRequest>> GetFriendRequestsAsync(Func<Task<FriendRequestContract[]>> request,
             string operationName)
         {
-            FriendRequest[] serverRequests = await ExecuteRequestAsync(request, operationName);
+            FriendRequestContract[] serverRequests = await ExecuteRequestAsync(request, operationName);
 
-            return new List<FriendRequest>(serverRequests ?? Array.Empty<FriendRequest>());
+            return FriendsRequestContractMapper.MapFriendRequests(serverRequests);
+        }
+
+        private async Task<FriendshipOperationResult> ExecuteOperationAsync(
+            Func<Task<FriendshipOperationResultContract>> request, string operationName)
+        {
+            FriendshipOperationResultContract operationResult = await ExecuteRequestAsync(request, operationName);
+
+            return FriendsRequestContractMapper.MapOperationResult(operationResult);
         }
 
         private Task<TResult> ExecuteRequestAsync<TResult>(Func<Task<TResult>> request, string operationName)

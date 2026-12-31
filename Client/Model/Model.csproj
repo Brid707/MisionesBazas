@@ -291,6 +291,21 @@
     <Compile Include="Services\LobbyAndMatch\LobbyClientDependencyFactory.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\Account\AccountCredentialSubmission.cs" />
+    <Compile Include="Services\Friendship\Friend.cs" />
+    <Compile Include="Services\Friendship\FriendRequest.cs" />
+    <Compile Include="Services\Friendship\FriendsRequestContractMapper.cs" />
+    <Compile Include="Services\Friendship\FriendshipContractMapper.cs" />
+    <Compile Include="Services\Friendship\FriendshipFailureReason.cs" />
+    <Compile Include="Services\Friendship\FriendshipOperationResult.cs" />
+    <Compile Include="Services\Friendship\GameInvitation.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerLeaderboardEntry.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerProfileContractMapper.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerProfileDetails.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerProfileFailureReason.cs" />
+    <Compile Include="Services\PlayerProfiles\ProfileBiographyUpdate.cs" />
+    <Compile Include="Services\PlayerProfiles\PublicPlayerProfileDetails.cs" />
+    <Compile Include="Services\PlayerProfiles\PublicPlayerProfileLookup.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileClientResult.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileTransportErrorKind.cs" />
     <Compile Include="Services\ProfileImages\LocalProfileImageReadStatus.cs" />

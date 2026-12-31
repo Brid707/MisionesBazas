@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Model.AccountCredentialService;
 using Model.Services;
 using NSubstitute;
 using NUnit.Framework;

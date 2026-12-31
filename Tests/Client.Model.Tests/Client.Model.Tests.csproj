@@ -35,9 +35,13 @@
     <Compile Include="Authentication\TestsAuthenticationClient.cs" />
     <Compile Include="Authentication\TestsGuestSessionClient.cs" />
     <Compile Include="Account\TestsAccountManagementContract.cs" />
+    <Compile Include="Account\TestsAccountCredentialClient.cs" />
+    <Compile Include="Friendship\TestsFriendshipContractMapper.cs" />
+    <Compile Include="Friendship\TestsFriendsRequestContractMapper.cs" />
     <Compile Include="Lobby\TestsLobbyClient.cs" />
     <Compile Include="Lobby\TestsLobbyResult.cs" />
     <Compile Include="Lobby\TestsMatchClientException.cs" />
+    <Compile Include="PlayerProfiles\TestsPlayerProfileContractMapper.cs" />
     <Compile Include="ProfileImages\TestsProfileImageCache.cs" />
     <Compile Include="Session\TestsClientSessions.cs" />
     <Compile Include="Session\TestsUserSession.cs" />

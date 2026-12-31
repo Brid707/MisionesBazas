@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.AccountCredentialService;
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Rules.Rules;

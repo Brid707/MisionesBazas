@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Model.IFriendsRequestService;
-using Model.PlayerProfileService;
 using Model.Services;
 using Model.Session;
 using NSubstitute;

@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.IFriendsRequestService;
+using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
@@ -207,7 +207,7 @@ namespace ViewModel.ViewModels
             }
             else
             {
-                int messageCode = FriendshipFailureMessageMapper.ResolveRequestFailureCode(failureReason);
+                int messageCode = FriendshipFailureMessageMapper.ResolveFailureCode(failureReason);
                 _dialogService.ShowWarning(messageCode);
             }
         }
@@ -234,7 +234,7 @@ namespace ViewModel.ViewModels
                 else
                 {
                     _logger.Warning(LogCancelFriendRequestRejected, requestItem.ReceiverUserId, result.FailureReason);
-                    int messageCode = FriendshipFailureMessageMapper.ResolveRequestFailureCode(result.FailureReason);
+                    int messageCode = FriendshipFailureMessageMapper.ResolveFailureCode(result.FailureReason);
                     _dialogService.ShowWarning(messageCode);
                 }
             }

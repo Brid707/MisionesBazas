@@ -1,4 +1,4 @@
-using Model.PlayerProfileService;
+using Model.Services;
 
 namespace ViewModel.Services
 {

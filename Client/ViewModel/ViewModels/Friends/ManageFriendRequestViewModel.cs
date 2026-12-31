@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Model.IFriendsRequestService;
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -162,7 +161,7 @@ namespace ViewModel.ViewModels
 
         private void OnServerFriendRequestReceived(object sender, FriendRequestReceivedEventArgs e)
         {
-            Model.IFriendShipService.FriendRequest incomingRequest = e.FriendRequest;
+            FriendRequest incomingRequest = e.FriendRequest;
             if (incomingRequest != null)
             {
                 FriendRequestItemViewModel item = new FriendRequestItemViewModel(new FriendRequestDetail
@@ -267,7 +266,7 @@ namespace ViewModel.ViewModels
             {
                 _logger.Warning(LogFriendRequestDecisionRejected, operationName,
                     requestItem.SenderUserId, result.FailureReason);
-                int messageCode = FriendshipFailureMessageMapper.ResolveRequestFailureCode(result.FailureReason);
+                int messageCode = FriendshipFailureMessageMapper.ResolveFailureCode(result.FailureReason);
                 _dialogService?.ShowWarning(messageCode);
             }
         }

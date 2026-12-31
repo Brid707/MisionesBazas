@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
-using View.Composition;
+using System.Windows.Controls;
+using ViewModel.Models;
 using ViewModel.Services;
 using ViewModel.ViewModels;
 
@@ -12,16 +13,20 @@ namespace View.Views
     public partial class ForgotPasswordWindow : Window
     {
         private readonly ForgotPasswordViewModel _viewModel;
+        private readonly Func<AccountEmailChallengeContext, Page> _createRecoveryPage;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ForgotPasswordWindow"/> class with an injected ViewModel.
         /// </summary>
         /// <param name="viewModel">The ViewModel instance to bind to this view.</param>
-        public ForgotPasswordWindow(ForgotPasswordViewModel viewModel)
+        /// <param name="createRecoveryPage">Factory of the page shown once a recovery code is issued.</param>
+        public ForgotPasswordWindow(ForgotPasswordViewModel viewModel,
+            Func<AccountEmailChallengeContext, Page> createRecoveryPage)
         {
             InitializeComponent();
 
             _viewModel = viewModel;
+            _createRecoveryPage = createRecoveryPage;
             DataContext = _viewModel;
 
             if (_viewModel != null)
@@ -46,10 +51,7 @@ namespace View.Views
 
         private void OnEmailSubmitted(object sender, EmailSubmittedEventArgs e)
         {
-            if (ClientCompositionRoot.Current != null)
-            {
-                ContentFrame.Navigate(ClientCompositionRoot.Current.CreateRecoverPasswordPage(e.ChallengeContext));
-            }
+            ContentFrame.Navigate(_createRecoveryPage(e.ChallengeContext));
         }
     }
 }

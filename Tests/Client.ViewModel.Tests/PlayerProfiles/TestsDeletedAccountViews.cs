@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Model.IFriendsRequestService;
-using Model.PlayerProfileService;
 using Model.Services;
 using Model.Session;
 using NSubstitute;
@@ -187,10 +185,10 @@ namespace Client.ViewModel.Tests
         [Test]
         public void AccountDeleted_AcceptedFriend_RemovesDeletedPlayer()
         {
-            _session.Client.GetFriendsListByUserIdAsync(7).Returns(
-                Task.FromResult<IList<Model.IFriendShipService.Friend>>(new List<Model.IFriendShipService.Friend>
+            _session.Client.GetFriendsListByUserIdAsync(7).Returns(Task.FromResult<IList<Friend>>(
+                new List<Friend>
                 {
-                    new Model.IFriendShipService.Friend
+                    new Friend
                     {
                         UserId = DeletedAccountUserId,
                         Username = "FixturePlayer"

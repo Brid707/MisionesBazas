@@ -1,5 +1,4 @@
 using System;
-using Model.IFriendShipService;
 
 namespace Model.Services
 {

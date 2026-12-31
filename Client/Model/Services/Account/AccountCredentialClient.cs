@@ -5,6 +5,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.AccountCredentialService;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using AccountCredentialSubmissionContract = Model.AccountCredentialService.AccountCredentialSubmission;
 
 namespace Model.Services
 {
@@ -122,7 +123,7 @@ namespace Model.Services
             };
             try
             {
-                AccountCredentialNotice notice = Invoke(service, operation, submission);
+                AccountCredentialNotice notice = Invoke(service, operation, MapSubmission(submission));
                 result = MapNotice(notice);
             }
             catch (System.ServiceModel.Security.SecurityNegotiationException)
@@ -206,8 +207,24 @@ namespace Model.Services
             };
         }
 
+        private static AccountCredentialSubmissionContract MapSubmission(AccountCredentialSubmission submission)
+        {
+            return new AccountCredentialSubmissionContract
+            {
+                Email = submission.Email,
+                Username = submission.Username,
+                CurrentPassword = submission.CurrentPassword,
+                NewPassword = submission.NewPassword,
+                EmailCultureName = submission.EmailCultureName,
+                ChallengeId = submission.ChallengeId,
+                VerificationCode = submission.VerificationCode,
+                PasswordResetAuthorizationToken = submission.PasswordResetAuthorizationToken,
+                AccountSessionToken = submission.AccountSessionToken
+            };
+        }
+
         private static AccountCredentialNotice Invoke(IAccountCredentialService service,
-            AccountCredentialOperation operation, AccountCredentialSubmission submission)
+            AccountCredentialOperation operation, AccountCredentialSubmissionContract submission)
         {
             AccountCredentialNotice notice;
             switch (operation)
