@@ -4,7 +4,18 @@
     xmlns:controls="clr-namespace:View.Controls"
     xmlns:language="clr-namespace:View.Properties.Langs"
     Title="{x:Static language:CredentialResources.Credential_Title_VerifyEmail}"
-    Width="650" Height="680" MinWidth="520" MinHeight="480"
-    WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBurgundySurface}">
-    <controls:EmailChallengeView />
+    Width="580"
+    MinWidth="480"
+    MaxHeight="680"
+    SizeToContent="Height"
+    WindowStyle="None"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    AllowsTransparency="True"
+    Background="{StaticResource BrushTransparent}"
+    WindowStartupLocation="CenterOwner"
+    MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
+    <ContentControl Style="{StaticResource RoyalDialogFrameStyle}">
+        <controls:EmailChallengeView />
+    </ContentControl>
 </Window>

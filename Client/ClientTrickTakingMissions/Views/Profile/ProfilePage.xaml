@@ -13,10 +13,84 @@
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="ProfileBooleanVisibilityConverter" />
         <converters:ProfileFeedbackKeyToStringConverter x:Key="ProfileFeedbackConverter" />
+
+        <Style x:Key="ProfileStatLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.SmallFontSize}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushEmptyStateText}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="ProfileStatValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.ActionButtonFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+
+        <Style x:Key="ProfileBiographyEditorStyle" TargetType="TextBox">
+            <Setter Property="MinHeight" Value="108" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Background" Value="{StaticResource BrushScorePillSurface}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushLightBodyText}" />
+            <Setter Property="CaretBrush" Value="{StaticResource BrushGoldAccent}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushGoldDivider}" />
+            <Setter Property="BorderThickness" Value="1.6" />
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.BodyFontSize}" />
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="EditorBorder"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}">
+                                <ScrollViewer.Resources>
+                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                                </ScrollViewer.Resources>
+                            </ScrollViewer>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="EditorBorder"
+                                        Property="BorderBrush"
+                                        Value="{StaticResource BrushSubmitButtonBackground}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="EditorBorder"
+                                        Property="BorderBrush"
+                                        Value="{StaticResource BrushGoldAccent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding BiographyEditor.IsBusy, Mode=OneWay}" Value="True">
+                    <Setter Property="IsReadOnly" Value="True" />
+                    <Setter Property="Opacity" Value="0.7" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Page.Resources>
-    <Grid Background="{StaticResource BrushBurgundySurface}">
+
+    <Grid Background="{StaticResource RoyalPageSurfaceBrush}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Margin="48,32,48,40" MaxWidth="1240" HorizontalAlignment="Stretch">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+            </ScrollViewer.Resources>
+            <Grid Margin="48,28,48,40" MaxWidth="1120" HorizontalAlignment="Stretch">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -24,194 +98,327 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{x:Static language:Resources.Profile_Page_Title}"
-                           FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                           FontSize="{x:Static styles:FontTypography.DisplayTitleFontSize}"
-                           Foreground="{StaticResource BrushGoldAccent}"
-                           Margin="0,0,64,24" TextWrapping="Wrap" />
-                <Button x:Name="CloseButton"
-                        Style="{StaticResource CloseIconButtonStyle}"
-                        Width="48"
-                        Height="48"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Command="{Binding CloseCommand, Mode=OneWay}" />
-                <Grid Grid.Row="1" Margin="0,0,0,28">
+
+                <!-- Header -->
+                <Grid Grid.Row="0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <Grid Width="144" Height="144" HorizontalAlignment="Left">
-                            <ContentControl Content="{Binding ProfileImage, Mode=OneWay}" Margin="0,0,8,8"
-                                            ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
-                            <Button x:Name="ChangeProfilePhotoButton"
-                                    Style="{StaticResource ProfileActionButtonStyle}"
-                                    Command="{Binding ChangeProfilePhotoCommand, Mode=OneWay}"
-                                    Width="48" Height="44" Padding="8"
-                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                    ToolTip="{x:Static language:Resources.Profile_Label_ChangePhoto}"
-                                    AutomationProperties.Name="{x:Static language:Resources.Profile_Label_ChangePhoto}">
-                                <Viewbox Width="26" Height="22" Stretch="Uniform">
-                                    <Canvas Width="28" Height="24">
-                                        <Path Stroke="{StaticResource BrushTextDark}" StrokeThickness="2"
-                                              StrokeLineJoin="Round"
-                                              Data="M 2 6 L 8 6 L 10 2 L 18 2 L 20 6 L 26 6 L 26 22 L 2 22 Z" />
-                                        <Ellipse Width="10" Height="10" Canvas.Left="9" Canvas.Top="9"
-                                                 Stroke="{StaticResource BrushTextDark}" StrokeThickness="2" />
-                                    </Canvas>
-                                </Viewbox>
+                    <TextBlock Text="{x:Static language:Resources.Profile_Page_Title}"
+                               FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                               FontSize="{x:Static styles:FontTypography.ProfileTitleFontSize}"
+                               Foreground="{StaticResource BrushGoldAccent}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                              BlurRadius="8"
+                                              ShadowDepth="2"
+                                              Opacity="0.6" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <Button x:Name="CloseButton"
+                            Grid.Column="1"
+                            Style="{StaticResource CloseIconButtonStyle}"
+                            Width="46"
+                            Height="46"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            IsCancel="True"
+                            Command="{Binding CloseCommand, Mode=OneWay}" />
+                </Grid>
+
+                <Control Grid.Row="1" Style="{StaticResource RoyalGoldDividerStyle}" Margin="0,12,0,22" />
+
+                <!-- Identity & Stats Card -->
+                <Border Grid.Row="2"
+                        Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                        Padding="26,24"
+                        Margin="0,0,0,18">
+                    <Border.Effect>
+                        <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                          BlurRadius="14"
+                                          ShadowDepth="3"
+                                          Opacity="0.45" />
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" HorizontalAlignment="Center" Width="168">
+                            <Grid Width="148" Height="148" HorizontalAlignment="Center">
+                                <Border CornerRadius="74"
+                                        Padding="4"
+                                        Background="{StaticResource BrushScorePillSurface}"
+                                        BorderBrush="{StaticResource BrushGoldDivider}"
+                                        BorderThickness="2.2">
+                                    <ContentControl Content="{Binding ProfileImage, Mode=OneWay}"
+                                                    ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                </Border>
+                                <Button x:Name="ChangeProfilePhotoButton"
+                                        Style="{StaticResource ProfileActionButtonStyle}"
+                                        Command="{Binding ChangeProfilePhotoCommand, Mode=OneWay}"
+                                        Width="46"
+                                        Height="42"
+                                        Padding="8"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom"
+                                        ToolTip="{x:Static language:Resources.Profile_Label_ChangePhoto}"
+                                        AutomationProperties.Name="{x:Static language:Resources.Profile_Label_ChangePhoto}">
+                                    <Viewbox Width="24" Height="20" Stretch="Uniform">
+                                        <Canvas Width="28" Height="24">
+                                            <Path Stroke="{StaticResource BrushTextDark}" StrokeThickness="2.1"
+                                                  StrokeLineJoin="Round"
+                                                  Data="M 2 6 L 8 6 L 10 2 L 18 2 L 20 6 L 26 6 L 26 22 L 2 22 Z" />
+                                            <Ellipse Width="10" Height="10" Canvas.Left="9" Canvas.Top="9"
+                                                     Stroke="{StaticResource BrushTextDark}" StrokeThickness="2.1" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="{x:Static language:Resources.Profile_Label_ChangePhoto}"
+                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                       Foreground="{StaticResource BrushEmptyStateText}"
+                                       TextAlignment="Center"
+                                       Margin="0,10,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="28,0,0,0">
+                            <TextBlock x:Name="UsernameTextBlock"
+                                       Text="{Binding Username, Mode=OneWay}"
+                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource BrushGoldAccent}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,16" />
+
+                            <UniformGrid Columns="3">
+                                <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource ProfileStatLabelStyle}"
+                                                   Text="{x:Static language:PlayerProfileResources.Profile_Label_Level}" />
+                                        <TextBlock Style="{StaticResource ProfileStatValueStyle}"
+                                                   Text="{Binding BiographyEditor.ProfileDetails.Level, Mode=OneWay,
+                                                       TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                                       FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="4,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource ProfileStatLabelStyle}"
+                                                   Text="{x:Static language:PlayerProfileResources.Profile_Label_Experience}" />
+                                        <TextBlock Style="{StaticResource ProfileStatValueStyle}"
+                                                   Text="{Binding BiographyEditor.ProfileDetails.TotalXp, Mode=OneWay,
+                                                       TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                                       FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="8,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource ProfileStatLabelStyle}"
+                                                   Text="{x:Static language:Resources.Profile_Label_AccountCreation}" />
+                                        <TextBlock Style="{StaticResource ProfileStatValueStyle}"
+                                                   FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                                   Text="{Binding BiographyEditor.ProfileDetails.AccountCreatedAtUtc, Mode=OneWay,
+                                                       StringFormat={}{0:d},
+                                                       TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                                       FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <TextBlock Text="{Binding ProfileImageFeedbackCode, Mode=OneWay,
+                                           Converter={StaticResource ProfileImageFeedbackToStringConverter}}"
+                                       Foreground="{StaticResource BrushLightBodyText}"
+                                       TextWrapping="Wrap"
+                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                       Margin="2,12,0,0"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Biography Card -->
+                <Border Grid.Row="3"
+                        Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                        Padding="26,22"
+                        Margin="0,0,0,18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static language:Resources.Profile_Label_Biography}"
+                                       FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushGoldAccent}"
+                                       VerticalAlignment="Center" />
+                            <Button x:Name="EditBiographyButton"
+                                    Grid.Column="1"
+                                    Style="{StaticResource RoyalPrimaryButtonStyle}"
+                                    MinHeight="40"
+                                    Padding="16,8"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                    Command="{Binding BiographyEditor.EditBiographyCommand, Mode=OneWay}"
+                                    Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
+                                        Converter={StaticResource ProfileBooleanVisibilityConverter}}"
+                                    AutomationProperties.Name="{x:Static language:Resources.Profile_Button_EditBiography}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="16" Height="16" Margin="0,0,8,0">
+                                        <Path Fill="{StaticResource BrushTextDark}"
+                                              Data="M 2 16 L 0 24 L 8 22 L 22 8 L 16 2 Z M 18 0 L 24 6 L 26 4 L 20 -2 Z" />
+                                    </Viewbox>
+                                    <TextBlock Text="{x:Static language:Resources.Profile_Button_EditBiography}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
                             </Button>
                         </Grid>
-                        <TextBlock Text="{x:Static language:Resources.Profile_Label_ChangePhoto}"
-                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                   Foreground="{StaticResource BrushTextLight}" Margin="0,8,0,0"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="24,0,0,28">
-                        <TextBlock x:Name="UsernameTextBlock"
-                                   Text="{Binding Username, Mode=OneWay}"
-                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.ProfileTitleFontSize}"
-                                   FontWeight="SemiBold" Foreground="{StaticResource BrushTextLight}"
-                                   VerticalAlignment="Center" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding ProfileImageFeedbackCode, Mode=OneWay,
-                                       Converter={StaticResource ProfileImageFeedbackToStringConverter}}"
-                                   Foreground="{StaticResource BrushTextLight}" TextWrapping="Wrap"
-                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                   FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                   Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite" />
-                    </StackPanel>
-                </Grid>
-                <WrapPanel Grid.Row="2" Margin="0,0,0,28">
-                    <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,44,12">
-                        <Run Text="{x:Static language:Resources.Profile_Label_AccountCreation}" />
-                        <Run Text="{Binding BiographyEditor.ProfileDetails.AccountCreatedAtUtc, Mode=OneWay,
-                                   StringFormat={}{0:d}, TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                                   FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" FontWeight="SemiBold" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,44,12">
-                        <Run Text="{x:Static language:PlayerProfileResources.Profile_Label_Level}" />
-                        <Run Text="{Binding BiographyEditor.ProfileDetails.Level, Mode=OneWay,
-                                   TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                                   FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" FontWeight="SemiBold" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,0,12">
-                        <Run Text="{x:Static language:PlayerProfileResources.Profile_Label_Experience}" />
-                        <Run Text="{Binding BiographyEditor.ProfileDetails.TotalXp, Mode=OneWay,
-                                   TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                                   FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" FontWeight="SemiBold" />
-                    </TextBlock>
-                </WrapPanel>
-                <Grid Grid.Row="3" Margin="0,0,0,28">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{x:Static language:Resources.Profile_Label_Biography}"
-                               Style="{StaticResource ProfileLabelStyle}" FontWeight="SemiBold"
-                               VerticalAlignment="Center" Margin="0,0,160,12" />
-                    <Button x:Name="EditBiographyButton" HorizontalAlignment="Right"
-                            Style="{StaticResource ProfileActionButtonStyle}"
-                            Command="{Binding BiographyEditor.EditBiographyCommand, Mode=OneWay}"
-                            Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
-                                Converter={StaticResource ProfileBooleanVisibilityConverter}}" Margin="0,0,0,12"
-                            AutomationProperties.Name="{x:Static language:Resources.Profile_Button_EditBiography}">
-                        <StackPanel Orientation="Horizontal">
-                            <Viewbox Width="18" Height="18" Margin="0,0,8,0">
-                                <Path Fill="{StaticResource BrushTextDark}"
-                                      Data="M 2 16 L 0 24 L 8 22 L 22 8 L 16 2 Z M 18 0 L 24 6 L 26 4 L 20 -2 Z" />
-                            </Viewbox>
-                            <TextBlock Text="{x:Static language:Resources.Profile_Button_EditBiography}" />
-                        </StackPanel>
-                    </Button>
-                    <Border Grid.Row="1" Background="{StaticResource BrushBurgundyDark}"
-                            CornerRadius="6" Padding="20" MinHeight="132">
-                        <StackPanel>
-                        <TextBlock x:Name="BiographyTextBlock">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock" BasedOn="{StaticResource ProfileLabelStyle}">
-                                    <Setter Property="Text" Value="{Binding BiographyEditor.Biography, Mode=OneWay}" />
+
+                        <Border Grid.Row="1"
+                                Background="{StaticResource BrushBurgundyDark}"
+                                BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                BorderThickness="1.2"
+                                CornerRadius="8"
+                                Padding="20"
+                                MinHeight="126">
+                            <StackPanel>
+                                <TextBlock x:Name="BiographyTextBlock">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource ProfileLabelStyle}">
+                                            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.BodyFontSize}" />
+                                            <Setter Property="Foreground" Value="{StaticResource BrushLightBodyText}" />
+                                            <Setter Property="Text" Value="{Binding BiographyEditor.Biography, Mode=OneWay}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding BiographyEditor.IsBiographyEditing, Mode=OneWay}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding BiographyEditor.Biography, Mode=OneWay}" Value="">
+                                                    <Setter Property="Text"
+                                                            Value="{x:Static language:Resources.Profile_Label_EmptyBiography}" />
+                                                    <Setter Property="Foreground" Value="{StaticResource BrushEmptyStateText}" />
+                                                    <Setter Property="FontStyle" Value="Italic" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding BiographyEditor.HasLoadedProfile, Mode=OneWay}" Value="False">
+                                                    <Setter Property="Text" Value="{x:Static language:PlayerProfileResources.Profile_Label_Unavailable}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel Visibility="{Binding BiographyEditor.IsBiographyEditing, Mode=OneWay,
+                                                Converter={StaticResource ProfileBooleanVisibilityConverter}}">
+                                    <TextBox x:Name="BiographyDraftTextBox"
+                                             Style="{StaticResource ProfileBiographyEditorStyle}"
+                                             MaxLength="{Binding BiographyEditor.MaximumBiographyLength, Mode=OneWay}"
+                                             Text="{Binding BiographyEditor.BiographyDraft, Mode=TwoWay,
+                                                            UpdateSourceTrigger=PropertyChanged}" />
+                                    <WrapPanel Margin="0,14,0,0">
+                                        <Button x:Name="SaveBiographyButton"
+                                                Margin="0,0,12,0"
+                                                Style="{StaticResource RoyalPrimaryButtonStyle}"
+                                                MinHeight="42"
+                                                FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                Command="{Binding BiographyEditor.SaveBiographyCommand, Mode=OneWay}"
+                                                Content="{x:Static language:PlayerProfileResources.Profile_Button_SaveChanges}" />
+                                        <Button x:Name="CancelBiographyButton"
+                                                Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                                MinHeight="42"
+                                                FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                Command="{Binding BiographyEditor.CancelBiographyCommand, Mode=OneWay}"
+                                                Content="{x:Static language:CommonResources.Common_Button_Cancel}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Account & Security Card -->
+                <Border Grid.Row="4"
+                        Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                        Padding="26,22">
+                    <StackPanel>
+                        <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static language:Resources.Profile_Label_Email}"
+                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                           FontSize="{x:Static styles:FontTypography.SmallFontSize}"
+                                           Foreground="{StaticResource BrushEmptyStateText}" />
+                                <TextBlock x:Name="EmailValueTextBlock"
+                                           Text="{Binding Email, Mode=OneWay}"
+                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                           FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource BrushLightBodyText}"
+                                           Margin="0,4,0,0"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,0,0,16">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource RoyalStatPillBorderStyle}">
+                                    <Setter Property="BorderBrush" Value="{StaticResource BrushGoldDivider}" />
+                                    <Setter Property="Visibility" Value="Visible" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding BiographyEditor.IsBiographyEditing, Mode=OneWay}" Value="True">
+                                        <DataTrigger Binding="{Binding BiographyEditor.FeedbackResourceKey, Mode=OneWay}" Value="{x:Null}">
                                             <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
-                                        <DataTrigger Binding="{Binding BiographyEditor.Biography, Mode=OneWay}" Value="">
-                                            <Setter Property="Text"
-                                                    Value="{x:Static language:Resources.Profile_Label_EmptyBiography}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding BiographyEditor.HasLoadedProfile, Mode=OneWay}" Value="False">
-                                            <Setter Property="Text" Value="{x:Static language:PlayerProfileResources.Profile_Label_Unavailable}" />
+                                        <DataTrigger Binding="{Binding BiographyEditor.FeedbackResourceKey, Mode=OneWay}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <StackPanel Visibility="{Binding BiographyEditor.IsBiographyEditing, Mode=OneWay,
-                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}">
-                            <TextBox x:Name="BiographyDraftTextBox" AcceptsReturn="True" TextWrapping="Wrap"
-                                     MinHeight="100" VerticalScrollBarVisibility="Auto"
-                                     FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                     FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                                     Foreground="{StaticResource BrushTextLight}"
-                                     Background="{StaticResource BrushBurgundyDark}"
-                                     MaxLength="{Binding BiographyEditor.MaximumBiographyLength, Mode=OneWay}"
-                                     Text="{Binding BiographyEditor.BiographyDraft, Mode=TwoWay,
-                                                    UpdateSourceTrigger=PropertyChanged}">
-                                <TextBox.Style>
-                                    <Style TargetType="TextBox">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding BiographyEditor.IsBusy, Mode=OneWay}" Value="True">
-                                                <Setter Property="IsReadOnly" Value="True" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBox.Style>
-                            </TextBox>
-                            <WrapPanel Margin="0,12,0,0">
-                                <Button x:Name="SaveBiographyButton" Margin="0,0,12,0"
-                                        Style="{StaticResource ProfileActionButtonStyle}"
-                                        Command="{Binding BiographyEditor.SaveBiographyCommand, Mode=OneWay}"
-                                        Content="{x:Static language:PlayerProfileResources.Profile_Button_SaveChanges}" />
-                                <Button x:Name="CancelBiographyButton"
-                                        Style="{StaticResource ProfileActionButtonStyle}"
-                                        Command="{Binding BiographyEditor.CancelBiographyCommand, Mode=OneWay}"
-                                        Content="{x:Static language:CommonResources.Common_Button_Cancel}" />
-                            </WrapPanel>
-                        </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <StackPanel Grid.Row="4">
-                    <TextBlock Margin="0,0,0,12" Style="{StaticResource ProfileLabelStyle}"
-                               Text="{Binding BiographyEditor.FeedbackResourceKey, Mode=OneWay,
-                                      Converter={StaticResource ProfileFeedbackConverter}}"
-                               AutomationProperties.LiveSetting="Polite" />
-                    <Button x:Name="ReloadProfileButton" HorizontalAlignment="Left" Margin="0,0,0,20"
-                            Style="{StaticResource ProfileActionButtonStyle}"
-                            Command="{Binding BiographyEditor.ReloadProfileCommand, Mode=OneWay}"
-                            Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
-                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}"
-                            Content="{x:Static language:PlayerProfileResources.Profile_Button_RetryLoad}" />
+                            </Border.Style>
+                            <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                       Foreground="{StaticResource BrushTextLight}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Text="{Binding BiographyEditor.FeedbackResourceKey, Mode=OneWay,
+                                              Converter={StaticResource ProfileFeedbackConverter}}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </Border>
 
-                    <Button Margin="0,0,0,16" HorizontalAlignment="Left"
-                            Style="{StaticResource ProfileActionButtonStyle}"
-                            Command="{Binding ChangeOwnPasswordCommand, Mode=OneWay}"
-                            Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
-                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}"
-                            Content="{x:Static language:CredentialResources.Credential_Title_Change}" />
-                    <Button Margin="0,0,0,16" HorizontalAlignment="Left"
-                            Style="{StaticResource ProfileActionButtonStyle}"
-                            Command="{Binding DeleteOwnAccountCommand, Mode=OneWay}"
-                            Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
-                                         Converter={StaticResource ProfileBooleanVisibilityConverter}}"
-                            Content="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}" />
-                    <TextBlock Text="{x:Static language:Resources.Profile_Label_Email}"
-                               Style="{StaticResource ProfileLabelStyle}" FontWeight="SemiBold" />
-                    <TextBlock x:Name="EmailValueTextBlock" Text="{Binding Email, Mode=OneWay}"
-                               Style="{StaticResource ProfileLabelStyle}" Margin="0,8,0,0" />
-                </StackPanel>
+                        <WrapPanel Visibility="{Binding BiographyEditor.IsRegisteredAccount, Mode=OneWay,
+                                       Converter={StaticResource ProfileBooleanVisibilityConverter}}">
+                            <Button x:Name="ReloadProfileButton"
+                                    Margin="0,0,12,8"
+                                    Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                    MinHeight="44"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                    Command="{Binding BiographyEditor.ReloadProfileCommand, Mode=OneWay}"
+                                    Content="{x:Static language:PlayerProfileResources.Profile_Button_RetryLoad}" />
+                            <Button Margin="0,0,12,8"
+                                    Style="{StaticResource RoyalPrimaryButtonStyle}"
+                                    MinHeight="44"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                    Command="{Binding ChangeOwnPasswordCommand, Mode=OneWay}"
+                                    Content="{x:Static language:CredentialResources.Credential_Title_Change}" />
+                            <Button Margin="0,0,0,8"
+                                    Style="{StaticResource RoyalDangerButtonStyle}"
+                                    MinHeight="44"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                    Command="{Binding DeleteOwnAccountCommand, Mode=OneWay}"
+                                    Content="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
             </Grid>
         </ScrollViewer>
     </Grid>

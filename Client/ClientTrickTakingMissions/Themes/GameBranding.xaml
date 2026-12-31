@@ -4,6 +4,83 @@
     xmlns:language="clr-namespace:View.Properties.Langs"
     xmlns:styles="clr-namespace:View.Styles"
     xmlns:branding="clr-namespace:View.Controls">
+    <RadialGradientBrush x:Key="RoyalPageSurfaceBrush" Center="0.52,0.42" GradientOrigin="0.5,0.35" RadiusX="0.78" RadiusY="0.78">
+        <GradientStop Color="{StaticResource ColorWindowBackgroundGradientEnd}" Offset="0.0" />
+        <GradientStop Color="{StaticResource ColorDialogBackgroundGradientStep1}" Offset="0.58" />
+        <GradientStop Color="{StaticResource ColorLobbyBackdropOuter}" Offset="1.0" />
+    </RadialGradientBrush>
+
+    <LinearGradientBrush x:Key="RoyalBrandPanelBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource ColorAuthBackgroundGradientStart}" Offset="0.0" />
+        <GradientStop Color="{StaticResource ColorDialogBackgroundGradientStep1}" Offset="0.55" />
+        <GradientStop Color="{StaticResource ColorWindowBackgroundGradientStart}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <Style x:Key="RoyalAuthLabelStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+        <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+        <Setter Property="FontSize" Value="{x:Static styles:FontTypography.FormLabelFontSize}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="2,0,0,6" />
+    </Style>
+
+    <Style x:Key="RoyalAuthTextBoxStyle"
+           TargetType="TextBox"
+           BasedOn="{StaticResource RoyalInputTextBoxStyle}">
+        <Setter Property="Height" Value="50" />
+        <Setter Property="MinHeight" Value="50" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+
+    <Style x:Key="RoyalAuthPasswordBoxStyle"
+           TargetType="PasswordBox"
+           BasedOn="{StaticResource RoyalPasswordBoxStyle}">
+        <Setter Property="Height" Value="50" />
+        <Setter Property="MinHeight" Value="50" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+
+    <Style x:Key="RoyalBackButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource RoyalSecondaryButtonStyle}">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="MinHeight" Value="46" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="{x:Static styles:FontTypography.PrimaryActionFontSize}" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style x:Key="RoyalMenuActionButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource RoyalPrimaryButtonStyle}">
+        <Setter Property="FontSize" Value="{x:Static styles:FontTypography.PrimaryActionFontSize}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                  BlurRadius="10"
+                                  ShadowDepth="2"
+                                  Opacity="0.45" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RoyalMenuDangerButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource RoyalDangerButtonStyle}">
+        <Setter Property="FontSize" Value="{x:Static styles:FontTypography.SecondaryButtonFontSize}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                  BlurRadius="8"
+                                  ShadowDepth="2"
+                                  Opacity="0.4" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="AuthInputStyle" TargetType="Control">
         <Setter Property="Background" Value="{StaticResource BrushInputFieldBackground}"/>
         <Setter Property="Foreground" Value="{StaticResource BrushTextDark}"/>
@@ -57,6 +134,8 @@
         <Setter Property="Focusable" Value="False"/>
     </Style>
     <Style x:Key="AuthSubmitButtonStyle" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -72,6 +151,9 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="SubmitBorder" Property="Opacity" Value="0.9"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="SubmitBorder" Property="Opacity" Value="0.8"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="SubmitBorder" Property="Opacity" Value="0.55"/>

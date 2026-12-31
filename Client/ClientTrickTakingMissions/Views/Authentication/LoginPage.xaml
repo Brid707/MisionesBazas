@@ -13,13 +13,44 @@
     Title="{x:Static language:Resources.Common_Title_Application}">
     <Page.Resources>
         <converters:ProfileFeedbackKeyToStringConverter x:Key="CredentialTextConverter" />
+        <Style x:Key="LinkButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BrushTransparent}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.CaptionFontSize}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock x:Name="LinkText"
+                                   Text="{TemplateBinding Content}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   FontFamily="{TemplateBinding FontFamily}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="LinkText" Property="TextDecorations" Value="Underline" />
+                                <Setter TargetName="LinkText" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="LinkText" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
-    <Grid Background="{StaticResource BrushTextDark}">
+    <Grid Background="{StaticResource RoyalPageSurfaceBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
             <ColumnDefinition Width="0.55*"/>
         </Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="{StaticResource BrushBurgundySurface}"/>
+        <Border Grid.Column="0" Background="{StaticResource RoyalBrandPanelBrush}"/>
         <Viewbox Grid.ColumnSpan="2" Stretch="Uniform">
             <Grid Width="1365" Height="768" Background="{StaticResource BrushTransparent}">
                 <Grid.ColumnDefinitions>
@@ -47,92 +78,130 @@
                     </Grid.RowDefinitions>
                     <Button
                         x:Name="BackButton"
+                        Style="{StaticResource RoyalBackButtonStyle}"
                         Content="{x:Static language:Resources.Common_Button_Back}"
-                        Width="40"
-                        Height="40"
-                        Margin="90,12,0,0"
+                        Margin="116,28,0,0"
                         HorizontalAlignment="Left"
                         VerticalAlignment="Top"
-                        FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                        FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
+                        IsCancel="True"
                         Command="{Binding BackCommand, Mode=OneWay}"/>
-                    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
-                        <TextBlock
-                            x:Name="LoginTitleTextBlock"
-                            Text="{x:Static language:Resources.Login_Section_Title}"
-                            Foreground="{StaticResource BrushTextLight}"
-                            FontFamily="{x:Static styles:FontTypography.AuthenticationHeadingFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.AuthenticationHeadingFontSize}"
-                            FontWeight="Bold"
-                            TextAlignment="Center"
-                            Margin="0,0,0,18"/>
-                        <TextBlock
-                            Text="{x:Static language:Resources.Common_Label_Email}"
-                            Foreground="{StaticResource BrushTextLight}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                            Margin="6,0,0,6"/>
-                        <TextBox
-                            Style="{StaticResource AuthInputStyle}"
-                            x:Name="EmailTextBox"
-                            Height="56"
-                            Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Padding="12"
-                            Margin="0,0,0,12"/>
-                        <TextBlock
-                            Text="{x:Static language:Resources.Common_Label_Password}"
-                            Foreground="{StaticResource BrushTextLight}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                            Margin="6,0,0,6"/>
-                        <PasswordBox
-                            Style="{StaticResource AuthInputStyle}"
-                            x:Name="PasswordBox"
-                            Height="56"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Padding="12"
-                            Margin="0,0,0,8"
-                            PasswordChanged="PasswordBox_PasswordChanged"/>
-                        <TextBlock
-                            Text="{Binding AccountBanFeedbackText, Mode=OneWay}"
-                            TextWrapping="Wrap"
-                            Margin="0,0,0,12"
-                            Foreground="{StaticResource BrushGoldAccent}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"/>
-                        <TextBlock Text="{Binding EmailVerificationFeedbackKey, Mode=OneWay,
-                                           Converter={StaticResource CredentialTextConverter}}"
-                                   TextWrapping="Wrap" Margin="0,0,0,12"
-                                   Foreground="{StaticResource BrushGoldAccent}"
-                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}" />
-                        <Button
-                            x:Name="LoginButton"
-                            Style="{StaticResource AuthSubmitButtonStyle}"
-                            Content="{x:Static language:Resources.Login_Button_Enter}"
-                            Height="64"
-                            Width="220"
-                            Background="{StaticResource BrushSubmitButtonBackground}"
-                            Foreground="{StaticResource BrushTextDark}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
-                            FontWeight="Bold"
-                            Command="{Binding LoginCommand, Mode=OneWay}"/>
-                        <Button
-                            x:Name="ForgotPasswordButton"
-                            Content="{x:Static language:Resources.Login_Button_ForgotPassword}"
-                            Height="32"
-                            Width="220"
-                            Background="{StaticResource BrushTransparent}"
-                            Foreground="{StaticResource BrushSecondaryButtonBackground}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                            BorderThickness="0"
+                    <Border Grid.Row="1"
+                            Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                            Width="480"
+                            Padding="36,30"
+                            Margin="64,0,0,24"
                             HorizontalAlignment="Center"
-                            Margin="0,8,0,0"
-                            Command="{Binding ForgotPasswordCommand, Mode=OneWay}"/>
-                    </StackPanel>
+                            VerticalAlignment="Center">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                              BlurRadius="18"
+                                              ShadowDepth="4"
+                                              Opacity="0.55" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock
+                                x:Name="LoginTitleTextBlock"
+                                Text="{x:Static language:Resources.Login_Section_Title}"
+                                Foreground="{StaticResource BrushGoldAccent}"
+                                FontFamily="{x:Static styles:FontTypography.AuthenticationHeadingFontFamily}"
+                                FontSize="{x:Static styles:FontTypography.AuthenticationHeadingFontSize}"
+                                FontWeight="Bold"
+                                TextAlignment="Center">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                                      BlurRadius="6"
+                                                      ShadowDepth="2"
+                                                      Opacity="0.6" />
+                                </TextBlock.Effect>
+                            </TextBlock>
+                            <Control Style="{StaticResource RoyalGoldDividerStyle}"
+                                     Margin="18,8,18,18" />
+
+                            <TextBlock Style="{StaticResource RoyalAuthLabelStyle}"
+                                       Text="{x:Static language:Resources.Common_Label_Email}" />
+                            <TextBox
+                                Style="{StaticResource RoyalAuthTextBoxStyle}"
+                                x:Name="EmailTextBox"
+                                Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource RoyalAuthLabelStyle}"
+                                       Text="{x:Static language:Resources.Common_Label_Password}" />
+                            <PasswordBox
+                                Style="{StaticResource RoyalAuthPasswordBoxStyle}"
+                                x:Name="PasswordBox"
+                                Margin="0,0,0,14"
+                                PasswordChanged="PasswordBox_PasswordChanged"/>
+
+                            <Border Margin="0,0,0,12">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource RoyalDangerBannerBorderStyle}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AccountBanFeedbackText, Mode=OneWay}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding AccountBanFeedbackText, Mode=OneWay}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock
+                                    Text="{Binding AccountBanFeedbackText, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    TextAlignment="Center"
+                                    Foreground="{StaticResource BrushTextLight}"
+                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}" />
+                            </Border>
+
+                            <Border Margin="0,0,0,12">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource RoyalStatPillBorderStyle}">
+                                        <Setter Property="BorderBrush" Value="{StaticResource BrushGoldDivider}" />
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EmailVerificationFeedbackKey, Mode=OneWay}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding EmailVerificationFeedbackKey, Mode=OneWay}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock
+                                    Text="{Binding EmailVerificationFeedbackKey, Mode=OneWay,
+                                               Converter={StaticResource CredentialTextConverter}}"
+                                    TextWrapping="Wrap"
+                                    TextAlignment="Center"
+                                    Foreground="{StaticResource BrushGoldAccent}"
+                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}" />
+                            </Border>
+
+                            <Button
+                                x:Name="LoginButton"
+                                Style="{StaticResource RoyalMenuActionButtonStyle}"
+                                Content="{x:Static language:Resources.Login_Button_Enter}"
+                                Height="58"
+                                Width="250"
+                                Margin="0,6,0,0"
+                                IsDefault="True"
+                                HorizontalAlignment="Center"
+                                Command="{Binding LoginCommand, Mode=OneWay}"/>
+
+                            <Button
+                                x:Name="ForgotPasswordButton"
+                                Style="{StaticResource LinkButtonStyle}"
+                                Content="{x:Static language:Resources.Login_Button_ForgotPassword}"
+                                Height="34"
+                                HorizontalAlignment="Center"
+                                Margin="0,10,0,0"
+                                Command="{Binding ForgotPasswordCommand, Mode=OneWay}"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
                 <Border
                     Grid.ColumnSpan="2"

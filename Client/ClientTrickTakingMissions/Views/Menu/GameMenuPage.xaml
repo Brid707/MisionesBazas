@@ -15,56 +15,87 @@
     <Page.Resources>
         <converters:MatchFeedbackKeyToStringConverter x:Key="OfflineTextConverter" />
     </Page.Resources>
-    <Grid Background="{StaticResource BrushBurgundySurface}">
+    <Grid Background="{StaticResource RoyalPageSurfaceBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="260"/>
         </Grid.ColumnDefinitions>
         <Viewbox Grid.Column="0" Stretch="Uniform">
-            <Grid Width="1105" Height="768" Background="{StaticResource BrushBurgundySurface}">
+            <Grid Width="1105" Height="768" Background="{StaticResource BrushTransparent}">
                 <Border
                     Width="180"
                     Height="768"
                     HorizontalAlignment="Left"
                     Style="{StaticResource CardStripDecorationStyle}"/>
                 <Grid>
-                    <StackPanel
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Margin="192,30,0,0">
-                        <Button
-                            x:Name="ProfileButton"
-                            Width="64"
-                            Height="64"
-                            Background="{StaticResource BrushTransparent}"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            Command="{Binding ProfileCommand, Mode=OneWay}"
-                            ToolTip="{x:Static language:Resources.GameMenu_Button_Profile}">
-                            <ContentControl
-                                Content="{Binding CurrentPlayerProfileImage, Mode=OneWay}"
-                                Width="56"
-                                Height="56"
-                                ContentTemplate="{StaticResource ProfileAvatarTemplate}"/>
-                        </Button>
-                        <TextBlock
-                            x:Name="UsernameTextBlock"
-                            Text="{Binding Username, Mode=OneWay}"
-                            Foreground="{StaticResource BrushTextLight}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            FontWeight="SemiBold"
-                            VerticalAlignment="Center"
-                            Margin="14,0,0,0"/>
-                    </StackPanel>
+                    <Border HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="192,24,0,0"
+                            CornerRadius="36"
+                            Padding="6,6,20,6"
+                            Background="{StaticResource BrushScoreBoardPanelSurface}"
+                            BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                            BorderThickness="1.2">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button
+                                x:Name="ProfileButton"
+                                Width="58"
+                                Height="58"
+                                Background="{StaticResource BrushTransparent}"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                FocusVisualStyle="{x:Null}"
+                                Command="{Binding ProfileCommand, Mode=OneWay}"
+                                ToolTip="{x:Static language:Resources.GameMenu_Button_Profile}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="AvatarRing"
+                                                CornerRadius="30"
+                                                Padding="2"
+                                                Background="{StaticResource BrushScorePillSurface}"
+                                                BorderBrush="{StaticResource BrushGoldDivider}"
+                                                BorderThickness="1.8">
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="AvatarRing"
+                                                        Property="BorderBrush"
+                                                        Value="{StaticResource BrushGoldAccent}" />
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="AvatarRing"
+                                                        Property="Opacity"
+                                                        Value="0.82" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <ContentControl
+                                    Content="{Binding CurrentPlayerProfileImage, Mode=OneWay}"
+                                    Width="48"
+                                    Height="48"
+                                    ContentTemplate="{StaticResource ProfileAvatarTemplate}"/>
+                            </Button>
+                            <TextBlock
+                                x:Name="UsernameTextBlock"
+                                Text="{Binding Username, Mode=OneWay}"
+                                Foreground="{StaticResource BrushGoldAccent}"
+                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
+                                FontWeight="SemiBold"
+                                VerticalAlignment="Center"
+                                Margin="14,0,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <Button
                         x:Name="TrophyButton"
                         Width="64"
                         Height="64"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Margin="0,30,120,0"
+                        Margin="0,24,44,0"
                         Background="{StaticResource BrushTransparent}"
                         BorderThickness="0"
                         Cursor="Hand"
@@ -108,16 +139,13 @@
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="180,0,0,0">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="180,32,0,0">
                         <Border
                             x:Name="OfflineStatusBorder"
-                            Background="{StaticResource BrushDanger}"
-                            CornerRadius="4"
-                            Padding="12,8"
-                            Margin="0,0,0,16"
+                            Margin="0,0,0,14"
                             HorizontalAlignment="Center">
                             <Border.Style>
-                                <Style TargetType="Border">
+                                <Style TargetType="Border" BasedOn="{StaticResource RoyalDangerBannerBorderStyle}">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsOffline, Mode=OneWay}" Value="True">
@@ -131,7 +159,7 @@
                                     Converter={StaticResource OfflineTextConverter}}"
                                 Foreground="{StaticResource BrushTextLight}"
                                 FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="14"
+                                FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
                                 FontWeight="SemiBold"
                                 TextAlignment="Center"/>
                         </Border>
@@ -139,61 +167,56 @@
                             Content="{x:Static language:Resources.Common_Title_Game}"
                             ContentTemplate="{StaticResource GameTitleTemplate}"
                             Width="640"
-                            Height="200"
-                            Margin="0,0,0,24"/>
-                        <StackPanel HorizontalAlignment="Center" Width="440">
-                            <Button
-                                x:Name="CreateRoomButton"
-                                Content="{x:Static language:Resources.GameMenu_Button_CreateRoom}"
-                                Width="440"
-                                Height="72"
-                                Background="{StaticResource BrushGoldAccent}"
-                                Foreground="{StaticResource BrushDarkText}"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
-                                FontWeight="SemiBold"
-                                BorderThickness="0"
-                                Margin="0,0,0,24"
-                                Command="{Binding CreateRoomCommand, Mode=OneWay}"/>
-                            <Button
-                                x:Name="JoinLobbyButton"
-                                Content="{x:Static language:Resources.GameMenu_Button_JoinLobby}"
-                                Width="440"
-                                Height="72"
-                                Background="{StaticResource BrushGoldAccent}"
-                                Foreground="{StaticResource BrushDarkText}"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
-                                FontWeight="SemiBold"
-                                BorderThickness="0"
-                                Margin="0,0,0,24"
-                                Command="{Binding JoinLobbyCommand, Mode=OneWay}"/>
-                            <Button
-                                x:Name="HowToPlayButton"
-                                Content="{x:Static language:Resources.GameMenu_Button_HowToPlay}"
-                                Width="440"
-                                Height="72"
-                                Background="{StaticResource BrushGoldAccent}"
-                                Foreground="{StaticResource BrushDarkText}"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
-                                FontWeight="SemiBold"
-                                BorderThickness="0"
-                                Command="{Binding HowToPlayCommand, Mode=OneWay}"/>
-                            <Button
-                                x:Name="SignOutButton"
-                                Content="{x:Static language:Resources.GameMenu_Button_SignOut}"
-                                Width="440"
-                                Height="72"
-                                Background="{StaticResource BrushDanger}"
-                                Foreground="{StaticResource BrushTextLight}"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                FontWeight="SemiBold"
-                                BorderThickness="2"
-                                Margin="0,24,0,0"
-                                Command="{Binding SignOutCommand, Mode=OneWay}"/>
-                        </StackPanel>
+                            Height="185"
+                            Margin="0,0,0,18"/>
+                        <Border Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                                Width="480"
+                                Padding="30,26"
+                                HorizontalAlignment="Center">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                                  BlurRadius="18"
+                                                  ShadowDepth="4"
+                                                  Opacity="0.55" />
+                            </Border.Effect>
+                            <StackPanel>
+                                <Button
+                                    x:Name="CreateRoomButton"
+                                    Style="{StaticResource RoyalMenuActionButtonStyle}"
+                                    Content="{x:Static language:Resources.GameMenu_Button_CreateRoom}"
+                                    Height="66"
+                                    Margin="0,0,0,14"
+                                    Command="{Binding CreateRoomCommand, Mode=OneWay}"/>
+                                <Button
+                                    x:Name="JoinLobbyButton"
+                                    Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                    Content="{x:Static language:Resources.GameMenu_Button_JoinLobby}"
+                                    Height="62"
+                                    BorderThickness="1.8"
+                                    FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
+                                    FontWeight="SemiBold"
+                                    Margin="0,0,0,14"
+                                    Command="{Binding JoinLobbyCommand, Mode=OneWay}"/>
+                                <Button
+                                    x:Name="HowToPlayButton"
+                                    Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                    Content="{x:Static language:Resources.GameMenu_Button_HowToPlay}"
+                                    Height="58"
+                                    Background="{StaticResource BrushBurgundyDark}"
+                                    BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                    Foreground="{StaticResource BrushLightBodyText}"
+                                    FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
+                                    Command="{Binding HowToPlayCommand, Mode=OneWay}"/>
+                                <Control Style="{StaticResource RoyalGoldDividerStyle}"
+                                         Margin="16,16,16,16" />
+                                <Button
+                                    x:Name="SignOutButton"
+                                    Style="{StaticResource RoyalMenuDangerButtonStyle}"
+                                    Content="{x:Static language:Resources.GameMenu_Button_SignOut}"
+                                    Height="58"
+                                    Command="{Binding SignOutCommand, Mode=OneWay}"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Grid>
             </Grid>

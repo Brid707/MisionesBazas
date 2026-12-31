@@ -10,12 +10,20 @@
     d:DesignHeight="768"
     d:DesignWidth="1365"
     Title="{x:Static language:Resources.Common_Title_Application}">
-    <Grid Background="{StaticResource BrushTextDark}">
+    <Page.Resources>
+        <Geometry x:Key="GlobeIconGeometry">
+            M 12,2 A 10,10 0 1 0 12,22 A 10,10 0 1 0 12,2 Z
+            M 2,12 H 22
+            M 12,2 C 15,5 16.5,8.5 16.5,12 C 16.5,15.5 15,19 12,22
+            M 12,2 C 9,5 7.5,8.5 7.5,12 C 7.5,15.5 9,19 12,22
+        </Geometry>
+    </Page.Resources>
+    <Grid Background="{StaticResource RoyalPageSurfaceBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
             <ColumnDefinition Width="0.55*"/>
         </Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="{StaticResource BrushBurgundySurface}"/>
+        <Border Grid.Column="0" Background="{StaticResource RoyalBrandPanelBrush}"/>
         <Viewbox Grid.ColumnSpan="2" Stretch="Uniform">
             <Grid Width="1365" Height="768" Background="{StaticResource BrushTransparent}">
                 <Grid.ColumnDefinitions>
@@ -33,65 +41,75 @@
                                 Content="{x:Static language:Resources.Common_Title_Game}"
                                 ContentTemplate="{StaticResource GameTitleTemplate}"
                                 Height="230"/>
-                            <Grid Margin="0,0,0,16"/>
                             <Button
                                 x:Name="LanguageButton"
-                                Width="260"
-                                Height="56"
-                                Content="{x:Static language:Resources.HomeScreen_Button_Language}"
-                                Background="{StaticResource BrushGoldAccent}"
-                                Foreground="{StaticResource BrushDarkText}"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                                FontWeight="SemiBold"
-                                BorderThickness="0"
+                                Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                MinWidth="240"
+                                Height="54"
+                                Padding="20,8"
                                 HorizontalAlignment="Left"
-                                Margin="4,40,0,0"
-                                Command="{Binding SelectLanguageCommand, Mode=OneWay}"/>
+                                Margin="6,36,0,0"
+                                Command="{Binding SelectLanguageCommand, Mode=OneWay}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource GlobeIconGeometry}"
+                                          Stroke="{StaticResource BrushGoldAccent}"
+                                          StrokeThickness="1.8"
+                                          Stretch="Uniform"
+                                          Width="20"
+                                          Height="20"
+                                          Margin="0,0,10,0"
+                                          VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Static language:Resources.HomeScreen_Button_Language}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Grid>
                 </Border>
                 <Grid Grid.Column="1" Background="{StaticResource BrushTransparent}">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
-                        <Button
-                            x:Name="SignUpButton"
-                            Width="420"
-                            Height="84"
-                            Content="{x:Static language:Resources.HomeScreen_Button_SignUp}"
-                            Background="{StaticResource BrushSecondaryButtonBackground}"
-                            Foreground="{StaticResource BrushDarkText}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Margin="0,0,0,36"
-                            Command="{Binding SignUpCommand, Mode=OneWay}"/>
-                        <Button
-                            x:Name="LoginButton"
-                            Width="420"
-                            Height="84"
-                            Content="{x:Static language:Resources.HomeScreen_Button_Login}"
-                            Background="{StaticResource BrushDeleteButtonBackground}"
-                            Foreground="{StaticResource BrushDarkText}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Margin="0,0,0,36"
-                            Command="{Binding LoginCommand, Mode=OneWay}"/>
-                        <Button
-                            x:Name="GuestButton"
-                            Width="420"
-                            Height="84"
-                            Content="{x:Static language:Resources.HomeScreen_Button_Guest}"
-                            Background="{StaticResource BrushDeleteButtonBackground}"
-                            Foreground="{StaticResource BrushDarkText}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Command="{Binding GuestCommand, Mode=OneWay}"/>
-                    </StackPanel>
+                    <Border Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                            Width="480"
+                            Padding="36,40"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="64,0,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                              BlurRadius="18"
+                                              ShadowDepth="4"
+                                              Opacity="0.55" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <Button
+                                x:Name="SignUpButton"
+                                Style="{StaticResource RoyalMenuActionButtonStyle}"
+                                Height="76"
+                                Content="{x:Static language:Resources.HomeScreen_Button_SignUp}"
+                                Margin="0,0,0,18"
+                                Command="{Binding SignUpCommand, Mode=OneWay}"/>
+                            <Button
+                                x:Name="LoginButton"
+                                Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                Height="72"
+                                BorderThickness="1.8"
+                                FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
+                                FontWeight="SemiBold"
+                                Content="{x:Static language:Resources.HomeScreen_Button_Login}"
+                                Command="{Binding LoginCommand, Mode=OneWay}"/>
+                            <Control Style="{StaticResource RoyalGoldDividerStyle}"
+                                     Margin="16,22,16,22" />
+                            <Button
+                                x:Name="GuestButton"
+                                Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                Height="66"
+                                Background="{StaticResource BrushBurgundyDark}"
+                                BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                Foreground="{StaticResource BrushLightBodyText}"
+                                FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
+                                Content="{x:Static language:Resources.HomeScreen_Button_Guest}"
+                                Command="{Binding GuestCommand, Mode=OneWay}"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
                 <Border
                     Grid.ColumnSpan="2"

@@ -3,78 +3,167 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:language="clr-namespace:View.Properties.Langs"
     xmlns:converters="clr-namespace:View.Converters"
+    xmlns:styles="clr-namespace:View.Styles"
     Title="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}"
-    Width="670" Height="490" MinWidth="520" MinHeight="420"
-    WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBurgundySurface}">
+    Width="600"
+    MinWidth="480"
+    MaxHeight="620"
+    SizeToContent="Height"
+    WindowStyle="None"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    AllowsTransparency="True"
+    Background="{StaticResource BrushTransparent}"
+    WindowStartupLocation="CenterOwner"
+    MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
     <Window.Resources>
         <converters:ProfileFeedbackKeyToStringConverter x:Key="AccountDeletionTextConverter" />
     </Window.Resources>
-    <Grid Margin="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource CredentialTitleStyle}"
-                   Text="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}" />
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel>
-                <TextBlock Style="{StaticResource CredentialFeedbackStyle}"
-                           AutomationProperties.LiveSetting="Polite"
-                           Text="{Binding FeedbackResourceKey, Mode=OneWay,
-                                  Converter={StaticResource AccountDeletionTextConverter}}" />
+
+    <ContentControl Style="{StaticResource RoyalDialogFrameStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="44" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                    <Border Style="{StaticResource RoyalDangerIconBadgeBorderStyle}">
+                        <Image Source="/View;component/Assets/Images/Icons/Icon_Notice_Warning.png"
+                               Width="28"
+                               Height="28"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{x:Static language:AccountDeletionResources.AccountDeletion_Label_Title}"
+                               Style="{StaticResource RoyalDialogTitleStyle}" />
+                </StackPanel>
+
+                <Button x:Name="CloseButton"
+                        Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        IsCancel="True"
+                        Command="{Binding CloseCommand, Mode=OneWay}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CloseIconButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBusy, Mode=OneWay}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+
+            <Control Grid.Row="1" Style="{StaticResource RoyalGoldDividerStyle}" />
+
+            <ScrollViewer Grid.Row="2"
+                          MaxHeight="340"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                </ScrollViewer.Resources>
                 <StackPanel>
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
+                    <Border Margin="0,0,0,14">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RoyalDangerBannerBorderStyle}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                   Foreground="{StaticResource BrushTextLight}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   Text="{Binding FeedbackResourceKey, Mode=OneWay,
+                                          Converter={StaticResource AccountDeletionTextConverter}}" />
+                    </Border>
+
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RoyalSurfaceCardBorderStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushGoldAccent}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,8"
+                                       Text="{x:Static language:CredentialResources.Credential_Label_CurrentPassword}" />
+                            <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="OnCurrentPasswordChanged">
+                                <PasswordBox.Style>
+                                    <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsBusy, Mode=OneWay}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </PasswordBox.Style>
+                            </PasswordBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <WrapPanel Grid.Row="3" HorizontalAlignment="Center" Margin="0,20,0,0">
+                <Button Command="{Binding ConfirmCommand, Mode=OneWay}"
+                        Content="{x:Static language:AccountDeletionResources.AccountDeletion_Button_Confirm}"
+                        Margin="6,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource RoyalDangerButtonStyle}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </StackPanel.Style>
-                    <TextBlock Style="{StaticResource CredentialLabelStyle}"
-                               Text="{x:Static language:CredentialResources.Credential_Label_CurrentPassword}" />
-                    <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="OnCurrentPasswordChanged">
-                        <PasswordBox.Style>
-                            <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsBusy, Mode=OneWay}" Value="True">
-                                        <Setter Property="IsEnabled" Value="False" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </PasswordBox.Style>
-                    </PasswordBox>
-                </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
-        <WrapPanel Grid.Row="2" HorizontalAlignment="Center">
-            <Button Command="{Binding ConfirmCommand, Mode=OneWay}"
-                    Content="{x:Static language:AccountDeletionResources.AccountDeletion_Button_Confirm}">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource CredentialActionButtonStyle}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-            <Button Command="{Binding CloseCommand, Mode=OneWay}">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource CredentialActionButtonStyle}">
-                        <Setter Property="Content" Value="{x:Static language:CommonResources.Common_Button_Cancel}" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
-                                <Setter Property="Content"
-                                    Value="{x:Static language:AccountDeletionResources.AccountDeletion_Button_ReturnHome}" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-        </WrapPanel>
-    </Grid>
+                    </Button.Style>
+                </Button>
+                <Button Command="{Binding CloseCommand, Mode=OneWay}" Margin="6,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource RoyalSecondaryButtonStyle}">
+                            <Setter Property="Content" Value="{x:Static language:CommonResources.Common_Button_Cancel}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasUnconfirmedResult, Mode=OneWay}" Value="True">
+                                    <Setter Property="Content"
+                                        Value="{x:Static language:AccountDeletionResources.AccountDeletion_Button_ReturnHome}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </WrapPanel>
+        </Grid>
+    </ContentControl>
 </Window>

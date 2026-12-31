@@ -3,11 +3,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:rules="clr-namespace:TrickTakingMissions.Rules.Rules;assembly=TrickTakingMissions.Rules"
     xmlns:language="clr-namespace:View.Properties.Langs"
-    xmlns:converters="clr-namespace:View.Converters">
+    xmlns:converters="clr-namespace:View.Converters"
+    xmlns:styles="clr-namespace:View.Styles">
     <UserControl.Resources>
         <converters:ProfileFeedbackKeyToStringConverter x:Key="CredentialTextConverter" />
+        <Geometry x:Key="ShieldMailIconGeometry">
+            M 12,2 L 4,5.5 V 11.5 C 4,16.5 7.4,20.9 12,22 C 16.6,20.9 20,16.5 20,11.5 V 5.5 Z
+            M 8.5,12 L 11,14.5 L 15.5,9.5
+        </Geometry>
     </UserControl.Resources>
-    <Grid Margin="16" VerticalAlignment="Top">
+    <Grid>
         <Grid.Resources>
             <Style TargetType="PasswordBox" BasedOn="{StaticResource CredentialPasswordBoxStyle}">
                 <Style.Triggers>
@@ -19,37 +24,149 @@
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource CredentialTitleStyle}"
-            Text="{Binding TitleResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel>
-                <TextBlock Style="{StaticResource CredentialLabelStyle}" Text="{Binding MaskedEmail, Mode=OneWay}" />
-                <TextBlock Style="{StaticResource CredentialLabelStyle}"
-                    Text="{x:Static language:CredentialResources.Credential_Label_VerificationCode}" />
-                <PasswordBox x:Name="VerificationCodePasswordBox" MaxLength="{x:Static rules:AccountCredentialRules.VerificationCodeDigitCount}"
-                    PasswordChanged="OnVerificationCodeChanged" />
-                <TextBlock Style="{StaticResource CredentialLabelStyle}">
-                    <Run Text="{x:Static language:CredentialResources.Credential_Label_ResendWait}" />
-                    <Run Text="{Binding RemainingResendSeconds, Mode=OneWay}" />
-                </TextBlock>
-                <Button Style="{StaticResource CredentialActionButtonStyle}" HorizontalAlignment="Left"
-                    Content="{x:Static language:CredentialResources.Credential_Button_ResendCode}"
-                    Command="{Binding ResendCodeCommand, Mode=OneWay}" />
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="44" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="44" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                <Border Style="{StaticResource RoyalIconBadgeBorderStyle}">
+                    <Path Data="{StaticResource ShieldMailIconGeometry}"
+                          Stroke="{StaticResource BrushGoldAccent}"
+                          StrokeThickness="1.9"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Stretch="Uniform"
+                          Width="20"
+                          Height="20"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Style="{StaticResource RoyalDialogTitleStyle}"
+                           Text="{Binding TitleResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
             </StackPanel>
+
+            <Button Grid.Column="2"
+                    Style="{StaticResource CloseIconButtonStyle}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    IsCancel="True"
+                    Command="{Binding CloseCommand, Mode=OneWay}" />
+        </Grid>
+
+        <Control Grid.Row="1" Style="{StaticResource RoyalGoldDividerStyle}" />
+
+        <ScrollViewer Grid.Row="2"
+                      MaxHeight="340"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+            </ScrollViewer.Resources>
+            <Border Style="{StaticResource RoyalSurfaceCardBorderStyle}">
+                <StackPanel>
+                    <Border Style="{StaticResource RoyalStatPillBorderStyle}"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,14">
+                        <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushGoldAccent}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding MaskedEmail, Mode=OneWay}" />
+                    </Border>
+
+                    <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                               FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource BrushGoldAccent}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,6"
+                               Text="{x:Static language:CredentialResources.Credential_Label_VerificationCode}" />
+
+                    <PasswordBox x:Name="VerificationCodePasswordBox"
+                                 MaxLength="{x:Static rules:AccountCredentialRules.VerificationCodeDigitCount}"
+                                 PasswordChanged="OnVerificationCodeChanged" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Style="{StaticResource RoyalStatPillBorderStyle}"
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center">
+                            <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                       Foreground="{StaticResource BrushLightBodyText}"
+                                       TextWrapping="Wrap">
+                                <Run Text="{x:Static language:CredentialResources.Credential_Label_ResendWait}" />
+                                <Run Text=" " />
+                                <Run Text="{Binding RemainingResendSeconds, Mode=OneWay}"
+                                     FontWeight="Bold"
+                                     Foreground="{StaticResource BrushGoldAccent}" />
+                            </TextBlock>
+                        </Border>
+
+                        <Button Grid.Column="1"
+                                Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                VerticalAlignment="Center"
+                                Padding="16,8"
+                                MinHeight="40"
+                                FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                Content="{x:Static language:CredentialResources.Credential_Button_ResendCode}"
+                                Command="{Binding ResendCodeCommand, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
         </ScrollViewer>
-        <TextBlock Grid.Row="2" Style="{StaticResource CredentialFeedbackStyle}" AutomationProperties.LiveSetting="Polite"
-            Text="{Binding FeedbackResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
-        <WrapPanel Grid.Row="3">
-            <Button Style="{StaticResource CredentialActionButtonStyle}"
-                Content="{x:Static language:CredentialResources.Credential_Button_ConfirmCode}"
-                Command="{Binding ConfirmCodeCommand, Mode=OneWay}" />
-            <Button Style="{StaticResource CredentialActionButtonStyle}"
-                Content="{x:Static language:Resources.Common_Button_CloseText}"
-                Command="{Binding CloseCommand, Mode=OneWay}" />
+
+        <Border Grid.Row="3" Margin="0,14,0,0">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource RoyalStatPillBorderStyle}">
+                    <Setter Property="BorderBrush" Value="{StaticResource BrushGoldDivider}" />
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                       FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                       Foreground="{StaticResource BrushTextLight}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"
+                       Text="{Binding FeedbackResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
+        </Border>
+
+        <WrapPanel Grid.Row="4" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Button Style="{StaticResource RoyalPrimaryButtonStyle}"
+                    Margin="6,0"
+                    IsDefault="True"
+                    Content="{x:Static language:CredentialResources.Credential_Button_ConfirmCode}"
+                    Command="{Binding ConfirmCodeCommand, Mode=OneWay}" />
+            <Button Style="{StaticResource RoyalSecondaryButtonStyle}"
+                    Margin="6,0"
+                    Content="{x:Static language:Resources.Common_Button_CloseText}"
+                    Command="{Binding CloseCommand, Mode=OneWay}" />
         </WrapPanel>
     </Grid>
 </UserControl>

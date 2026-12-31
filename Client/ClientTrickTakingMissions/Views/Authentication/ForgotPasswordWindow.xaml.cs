@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using ViewModel.Models;
 using ViewModel.Services;
 using ViewModel.ViewModels;
@@ -52,6 +53,14 @@ namespace View.Views
         private void OnEmailSubmitted(object sender, EmailSubmittedEventArgs e)
         {
             ContentFrame.Navigate(_createRecoveryPage(e.ChallengeContext));
+        }
+
+        private void OnWindowMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                DragMove();
+            }
         }
     }
 }

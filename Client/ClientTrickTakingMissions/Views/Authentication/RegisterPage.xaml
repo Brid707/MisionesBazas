@@ -14,12 +14,12 @@
     <Page.Resources>
         <converters:ProfileFeedbackKeyToStringConverter x:Key="CredentialTextConverter" />
     </Page.Resources>
-    <Grid Background="{StaticResource BrushTextDark}">
+    <Grid Background="{StaticResource RoyalPageSurfaceBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.45*"/>
             <ColumnDefinition Width="0.55*"/>
         </Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="{StaticResource BrushBurgundySurface}"/>
+        <Border Grid.Column="0" Background="{StaticResource RoyalBrandPanelBrush}"/>
         <Viewbox Grid.ColumnSpan="2" Stretch="Uniform">
             <Grid Width="1365" Height="768" Background="{StaticResource BrushTransparent}">
                 <Grid.ColumnDefinitions>
@@ -37,14 +37,18 @@
                                 Content="{x:Static language:Resources.Common_Title_Game}"
                                 ContentTemplate="{StaticResource GameTitleTemplate}"
                                 Height="230"/>
-                            <TextBlock
-                                x:Name="RestrictionsTextBlock"
-                                Text="{x:Static language:Resources.Register_Label_Restrictions}"
-                                TextWrapping="Wrap"
-                                Foreground="{StaticResource BrushGoldAccent}"
-                                Margin="0,28,0,0"
-                                FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"/>
+                            <Border Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                                    Padding="20,16"
+                                    Margin="0,24,0,0">
+                                <TextBlock
+                                    x:Name="RestrictionsTextBlock"
+                                    Text="{x:Static language:Resources.Register_Label_Restrictions}"
+                                    TextWrapping="Wrap"
+                                    Foreground="{StaticResource BrushLightBodyText}"
+                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                    FontSize="{x:Static styles:FontTypography.BodyFontSize}"
+                                    LineHeight="22"/>
+                            </Border>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -53,102 +57,114 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Grid Grid.Row="0">
-                        <Button
-                            x:Name="BackButton"
-                            Content="{x:Static language:Resources.Common_Button_Back}"
-                            Width="48"
-                            Height="48"
-                            Margin="90,12,0,0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Top"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Command="{Binding BackCommand, Mode=OneWay}"/>
-                    </Grid>
-                    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
-                        <TextBlock
-                            Text="{x:Static language:Resources.Register_Page_Title}"
-                            TextAlignment="Center"
-                            Foreground="{StaticResource BrushTextLight}"
-                            Margin="0,0,0,24"
-                            FontFamily="{x:Static styles:FontTypography.AuthenticationHeadingFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.AuthenticationHeadingFontSize}"/>
-                        <TextBlock
-                            Text="{x:Static language:Resources.Common_Label_Email}"
-                            Foreground="{StaticResource BrushGoldAccent}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                            Margin="0,0,0,4"/>
-                        <TextBox
-                            Style="{StaticResource AuthInputStyle}"
-                            x:Name="EmailTextBox"
-                            Height="50"
-                            Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Padding="8"
-                            Margin="0,0,0,12"/>
-                        <TextBlock
-                            Text="{x:Static language:Resources.Register_Label_Username}"
-                            Foreground="{StaticResource BrushGoldAccent}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                            Margin="0,0,0,4"/>
-                        <TextBox
-                            Style="{StaticResource AuthInputStyle}"
-                            x:Name="UsernameTextBox"
-                            Height="50"
-                            Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Padding="8"
-                            Margin="0,0,0,12"/>
-                        <TextBlock
-                            Text="{x:Static language:Resources.Common_Label_Password}"
-                            Foreground="{StaticResource BrushGoldAccent}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                            Margin="0,0,0,4"/>
-                        <PasswordBox
-                            Style="{StaticResource AuthInputStyle}"
-                            x:Name="PasswordBox"
-                            Height="50"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Padding="8"
-                            Margin="0,0,0,12"
-                            PasswordChanged="PasswordBox_PasswordChanged"/>
-                        <TextBlock
-                            Text="{x:Static language:Resources.Register_Label_ConfirmPassword}"
-                            Foreground="{StaticResource BrushGoldAccent}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
-                            Margin="0,0,0,4"/>
-                        <PasswordBox
-                            Style="{StaticResource AuthInputStyle}"
-                            x:Name="ConfirmPasswordBox"
-                            Height="50"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.SecondaryButtonFontSize}"
-                            Padding="8"
-                            Margin="0,0,0,18"
-                            PasswordChanged="ConfirmPasswordBox_PasswordChanged"/>
-                        <Button
-                            x:Name="SubmitButton"
-                            Style="{StaticResource AuthSubmitButtonStyle}"
-                            Content="{x:Static language:Resources.Register_Button_Submit}"
-                            Height="64"
-                            Width="220"
-                            Background="{StaticResource BrushSubmitButtonBackground}"
-                            Foreground="{StaticResource BrushTextDark}"
-                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                            FontSize="{x:Static styles:FontTypography.PrimaryActionFontSize}"
-                            FontWeight="Bold"
-                            Command="{Binding SubmitCommand, Mode=OneWay}"/>
-                        <TextBlock Style="{StaticResource CredentialFeedbackStyle}"
-                            Text="{Binding FeedbackResourceKey, Mode=OneWay, Converter={StaticResource CredentialTextConverter}}" />
-                    </StackPanel>
+                    <Button
+                        x:Name="BackButton"
+                        Style="{StaticResource RoyalBackButtonStyle}"
+                        Content="{x:Static language:Resources.Common_Button_Back}"
+                        Margin="116,28,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        IsCancel="True"
+                        Command="{Binding BackCommand, Mode=OneWay}"/>
+                    <Border Grid.Row="1"
+                            Style="{StaticResource RoyalSurfaceCardBorderStyle}"
+                            Width="480"
+                            Padding="34,24"
+                            Margin="64,0,0,18"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                              BlurRadius="18"
+                                              ShadowDepth="4"
+                                              Opacity="0.55" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock
+                                Text="{x:Static language:Resources.Register_Page_Title}"
+                                TextAlignment="Center"
+                                Foreground="{StaticResource BrushGoldAccent}"
+                                FontFamily="{x:Static styles:FontTypography.AuthenticationHeadingFontFamily}"
+                                FontSize="{x:Static styles:FontTypography.AuthenticationHeadingFontSize}"
+                                FontWeight="Bold">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                                      BlurRadius="6"
+                                                      ShadowDepth="2"
+                                                      Opacity="0.6" />
+                                </TextBlock.Effect>
+                            </TextBlock>
+                            <Control Style="{StaticResource RoyalGoldDividerStyle}"
+                                     Margin="18,6,18,14" />
+
+                            <TextBlock Style="{StaticResource RoyalAuthLabelStyle}"
+                                       Text="{x:Static language:Resources.Common_Label_Email}" />
+                            <TextBox
+                                Style="{StaticResource RoyalAuthTextBoxStyle}"
+                                x:Name="EmailTextBox"
+                                Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,0,10"/>
+
+                            <TextBlock Style="{StaticResource RoyalAuthLabelStyle}"
+                                       Text="{x:Static language:Resources.Register_Label_Username}" />
+                            <TextBox
+                                Style="{StaticResource RoyalAuthTextBoxStyle}"
+                                x:Name="UsernameTextBox"
+                                Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,0,10"/>
+
+                            <TextBlock Style="{StaticResource RoyalAuthLabelStyle}"
+                                       Text="{x:Static language:Resources.Common_Label_Password}" />
+                            <PasswordBox
+                                Style="{StaticResource RoyalAuthPasswordBoxStyle}"
+                                x:Name="PasswordBox"
+                                Margin="0,0,0,10"
+                                PasswordChanged="PasswordBox_PasswordChanged"/>
+
+                            <TextBlock Style="{StaticResource RoyalAuthLabelStyle}"
+                                       Text="{x:Static language:Resources.Register_Label_ConfirmPassword}" />
+                            <PasswordBox
+                                Style="{StaticResource RoyalAuthPasswordBoxStyle}"
+                                x:Name="ConfirmPasswordBox"
+                                Margin="0,0,0,14"
+                                PasswordChanged="ConfirmPasswordBox_PasswordChanged"/>
+
+                            <Border Margin="0,0,0,12">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource RoyalStatPillBorderStyle}">
+                                        <Setter Property="BorderBrush" Value="{StaticResource BrushGoldDivider}" />
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock
+                                    Text="{Binding FeedbackResourceKey, Mode=OneWay,
+                                               Converter={StaticResource CredentialTextConverter}}"
+                                    TextWrapping="Wrap"
+                                    TextAlignment="Center"
+                                    Foreground="{StaticResource BrushTextLight}"
+                                    FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                    FontSize="{x:Static styles:FontTypography.CaptionFontSize}" />
+                            </Border>
+
+                            <Button
+                                x:Name="SubmitButton"
+                                Style="{StaticResource RoyalMenuActionButtonStyle}"
+                                Content="{x:Static language:Resources.Register_Button_Submit}"
+                                Height="56"
+                                Width="250"
+                                HorizontalAlignment="Center"
+                                IsDefault="True"
+                                Command="{Binding SubmitCommand, Mode=OneWay}"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
                 <Border
                     Grid.ColumnSpan="2"

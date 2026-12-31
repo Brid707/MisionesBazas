@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Input;
 using ViewModel.ViewModels;
 
 namespace View.Views
@@ -26,11 +27,29 @@ namespace View.Views
             {
                 _viewModel.CloseRequested += OnCloseRequested;
             }
+
+            Closed += OnWindowClosed;
         }
 
         private void OnCloseRequested(object sender, EventArgs e)
         {
             Close();
+        }
+
+        private void OnWindowClosed(object sender, EventArgs e)
+        {
+            if (_viewModel != null)
+            {
+                _viewModel.CloseRequested -= OnCloseRequested;
+            }
+        }
+
+        private void OnWindowMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                DragMove();
+            }
         }
     }
 }

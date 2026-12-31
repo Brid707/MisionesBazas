@@ -5,13 +5,14 @@
         <Style x:Key="ProfileActionButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource BrushGoldAccent}" />
             <Setter Property="Foreground" Value="{StaticResource BrushTextDark}" />
-            <Setter Property="BorderBrush" Value="{StaticResource BrushTextDark}" />
-            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{StaticResource BrushSubmitButtonBackground}" />
+            <Setter Property="BorderThickness" Value="1.5" />
             <Setter Property="Padding" Value="18,10" />
             <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
             <Setter Property="FontSize" Value="{x:Static styles:FontTypography.ActionButtonFontSize}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -24,13 +25,18 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="ActionBorder" Property="Opacity" Value="0.9" />
+                                <Setter TargetName="ActionBorder" Property="BorderBrush"
+                                        Value="{StaticResource BrushTextLight}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="ActionBorder" Property="BorderBrush"
                                         Value="{StaticResource BrushTextLight}" />
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.8" />
+                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.7" />
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.55" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

@@ -3,82 +3,242 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:language="clr-namespace:View.Properties.Langs"
         xmlns:converters="clr-namespace:View.Converters"
+        xmlns:styles="clr-namespace:View.Styles"
         Title="{x:Static language:PlayerProfileResources.Profile_Window_Title}"
         Language="{x:Static language:PlayerProfileResources.InterfaceLanguage}"
-        Width="760" Height="700" MinWidth="540" MinHeight="480"
-        WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBurgundySurface}">
+        Width="700"
+        MinWidth="540"
+        MaxHeight="680"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        AllowsTransparency="True"
+        Background="{StaticResource BrushTransparent}"
+        WindowStartupLocation="CenterOwner"
+        MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
     <Window.Resources>
         <converters:ProfileFeedbackKeyToStringConverter x:Key="PublicProfileFeedbackConverter" />
+
+        <Geometry x:Key="PlayerProfileIconGeometry">
+            M 12,12 A 4.5,4.5 0 1 0 12,3 A 4.5,4.5 0 1 0 12,12 Z
+            M 4,21 C 4,16.5 7.6,14 12,14 C 16.4,14 20,16.5 20,21
+        </Geometry>
+
+        <Style x:Key="StatPillLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.SmallFontSize}" />
+            <Setter Property="Foreground" Value="{StaticResource BrushEmptyStateText}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="StatPillValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{x:Static styles:FontTypography.BodyFontFamily}" />
+            <Setter Property="FontSize" Value="{x:Static styles:FontTypography.ActionButtonFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource BrushGoldAccent}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
     </Window.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                  Background="{StaticResource BrushBurgundySurface}">
-        <StackPanel Margin="28">
-            <DockPanel Margin="0,0,0,20">
-                <Button x:Name="ClosePlayerProfileButton" DockPanel.Dock="Right"
-                        Style="{StaticResource ProfileActionButtonStyle}"
-                        Content="{x:Static language:Resources.Common_Button_CloseText}"
-                        Command="{Binding CloseCommand, Mode=OneWay}" />
-                <TextBlock Text="{x:Static language:PlayerProfileResources.Profile_Window_Title}"
-                           Style="{StaticResource ProfileLabelStyle}" FontWeight="Bold" />
-            </DockPanel>
-            <Grid Margin="0,0,0,20">
+
+    <ContentControl Style="{StaticResource RoyalDialogFrameStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="44" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="44" />
                 </Grid.ColumnDefinitions>
-                <ContentControl Width="112" Height="112" Content="{Binding ProfileImage, Mode=OneWay}"
-                                ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
-                <TextBlock Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center"
-                           TextWrapping="Wrap"
-                           Text="{Binding ProfileDetails.Username, Mode=OneWay,
-                           TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                           FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}"
-                           Style="{StaticResource ProfileLabelStyle}" FontWeight="Bold" />
+
+                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                    <Border Style="{StaticResource RoyalIconBadgeBorderStyle}">
+                        <Path Data="{StaticResource PlayerProfileIconGeometry}"
+                              Stroke="{StaticResource BrushGoldAccent}"
+                              StrokeThickness="1.9"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Stretch="Uniform"
+                              Width="20"
+                              Height="20"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{x:Static language:PlayerProfileResources.Profile_Window_Title}"
+                               Style="{StaticResource RoyalDialogTitleStyle}" />
+                </StackPanel>
+
+                <Button x:Name="ClosePlayerProfileButton"
+                        Grid.Column="2"
+                        Style="{StaticResource CloseIconButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        IsCancel="True"
+                        Command="{Binding CloseCommand, Mode=OneWay}" />
             </Grid>
-            <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,0,12">
-                <Run Text="{x:Static language:Resources.Profile_Label_AccountCreation}" />
-                <Run Text="{Binding ProfileDetails.AccountCreatedAtUtc, Mode=OneWay, StringFormat={}{0:d},
-                           TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                           FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
-            </TextBlock>
-            <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,0,12">
-                <Run Text="{x:Static language:PlayerProfileResources.Profile_Label_Level}" />
-                <Run Text="{Binding ProfileDetails.Level, Mode=OneWay,
-                           TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                           FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
-            </TextBlock>
-            <TextBlock Style="{StaticResource ProfileLabelStyle}" Margin="0,0,0,20">
-                <Run Text="{x:Static language:PlayerProfileResources.Profile_Label_Experience}" />
-                <Run Text="{Binding ProfileDetails.TotalXp, Mode=OneWay,
-                           TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                           FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
-            </TextBlock>
-            <TextBlock Text="{x:Static language:Resources.Profile_Label_Biography}"
-                       Style="{StaticResource ProfileLabelStyle}" FontWeight="Bold" Margin="0,0,0,10" />
-            <Border Background="{StaticResource BrushBurgundyDark}" Padding="18" CornerRadius="6" MinHeight="125">
-                <TextBlock x:Name="PublicBiographyTextBlock">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource ProfileLabelStyle}">
-                            <Setter Property="Text" Value="{Binding ProfileDetails.Biography, Mode=OneWay,
-                                TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
-                                FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ProfileDetails.Biography, Mode=OneWay}" Value="">
-                                    <Setter Property="Text" Value="{x:Static language:Resources.Profile_Label_EmptyBiography}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </Border>
-            <TextBlock Margin="0,18,0,14" Style="{StaticResource ProfileLabelStyle}"
-                       Text="{Binding FeedbackResourceKey, Mode=OneWay,
-                              Converter={StaticResource PublicProfileFeedbackConverter}}"
-                       AutomationProperties.LiveSetting="Polite" />
-            <Button x:Name="ReloadPlayerProfileButton" HorizontalAlignment="Left"
-                    Style="{StaticResource ProfileActionButtonStyle}"
+
+            <Control Grid.Row="1" Style="{StaticResource RoyalGoldDividerStyle}" />
+
+            <ScrollViewer Grid.Row="2"
+                          MaxHeight="430"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                </ScrollViewer.Resources>
+                <StackPanel Margin="0,0,4,0">
+                    <Border Style="{StaticResource RoyalSurfaceCardBorderStyle}" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border CornerRadius="58"
+                                        Padding="4"
+                                        Background="{StaticResource BrushScorePillSurface}"
+                                        BorderBrush="{StaticResource BrushGoldDivider}"
+                                        BorderThickness="2">
+                                    <ContentControl Width="96"
+                                                    Height="96"
+                                                    Content="{Binding ProfileImage, Mode=OneWay}"
+                                                    ContentTemplate="{StaticResource ProfileAvatarTemplate}" />
+                                </Border>
+
+                                <TextBlock Grid.Column="1"
+                                           Margin="20,0,0,0"
+                                           VerticalAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                           FontSize="{x:Static styles:FontTypography.SectionTitleFontSize}"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource BrushTextLight}"
+                                           Text="{Binding ProfileDetails.Username, Mode=OneWay,
+                                               TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                               FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                            </Grid>
+
+                            <UniformGrid Grid.Row="1" Columns="3">
+                                <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatPillLabelStyle}"
+                                                   Text="{x:Static language:PlayerProfileResources.Profile_Label_Level}" />
+                                        <TextBlock Style="{StaticResource StatPillValueStyle}"
+                                                   Text="{Binding ProfileDetails.Level, Mode=OneWay,
+                                                       TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                                       FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="3,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatPillLabelStyle}"
+                                                   Text="{x:Static language:PlayerProfileResources.Profile_Label_Experience}" />
+                                        <TextBlock Style="{StaticResource StatPillValueStyle}"
+                                                   Text="{Binding ProfileDetails.TotalXp, Mode=OneWay,
+                                                       TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                                       FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource RoyalStatPillBorderStyle}" Margin="6,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatPillLabelStyle}"
+                                                   Text="{x:Static language:Resources.Profile_Label_AccountCreation}" />
+                                        <TextBlock Style="{StaticResource StatPillValueStyle}"
+                                                   FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                                   Text="{Binding ProfileDetails.AccountCreatedAtUtc, Mode=OneWay,
+                                                       StringFormat={}{0:d},
+                                                       TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                                       FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{x:Static language:Resources.Profile_Label_Biography}"
+                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                               FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource BrushGoldAccent}"
+                               Margin="4,0,0,8" />
+
+                    <Border Background="{StaticResource BrushBurgundyDark}"
+                            BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                            BorderThickness="1.2"
+                            Padding="18"
+                            CornerRadius="8"
+                            MinHeight="110">
+                        <TextBlock x:Name="PublicBiographyTextBlock">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource ProfileLabelStyle}">
+                                    <Setter Property="FontSize" Value="{x:Static styles:FontTypography.BodyFontSize}" />
+                                    <Setter Property="Foreground" Value="{StaticResource BrushLightBodyText}" />
+                                    <Setter Property="Text" Value="{Binding ProfileDetails.Biography, Mode=OneWay,
+                                        TargetNullValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable},
+                                        FallbackValue={x:Static language:PlayerProfileResources.Profile_Label_Unavailable}}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ProfileDetails.Biography, Mode=OneWay}" Value="">
+                                            <Setter Property="Text" Value="{x:Static language:Resources.Profile_Label_EmptyBiography}" />
+                                            <Setter Property="Foreground" Value="{StaticResource BrushEmptyStateText}" />
+                                            <Setter Property="FontStyle" Value="Italic" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+
+                    <Border Margin="0,12,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RoyalDangerBannerBorderStyle}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding FeedbackResourceKey, Mode=OneWay}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                   Foreground="{StaticResource BrushTextLight}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Text="{Binding FeedbackResourceKey, Mode=OneWay,
+                                          Converter={StaticResource PublicProfileFeedbackConverter}}"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Button x:Name="ReloadPlayerProfileButton"
+                    Grid.Row="3"
+                    Margin="0,18,0,0"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource RoyalPrimaryButtonStyle}"
                     Content="{x:Static language:PlayerProfileResources.Profile_Button_RetryLoad}"
                     Command="{Binding ReloadProfileCommand, Mode=OneWay}" />
-        </StackPanel>
-    </ScrollViewer>
+        </Grid>
+    </ContentControl>
 </Window>
