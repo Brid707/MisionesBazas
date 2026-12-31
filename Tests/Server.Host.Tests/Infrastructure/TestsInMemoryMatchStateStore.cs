@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Application.Models;
+using Application.Ports;
 using Infrastructure.Gameplay;
+using NSubstitute;
 using NUnit.Framework;
 
 namespace Server.Host.Tests.Infrastructure
@@ -28,7 +30,7 @@ namespace Server.Host.Tests.Infrastructure
         public void GetOrCreateMatch_NewLobbyCode_CreatesAndReturnsMatchState()
         {
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
-            MatchState createdMatch = new MatchState();
+            MatchState createdMatch = CreateMatch();
 
             MatchState storedMatch = store.GetOrCreateMatch(PrimaryLobbyCode, () => createdMatch);
 
@@ -54,7 +56,7 @@ namespace Server.Host.Tests.Infrastructure
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
             FillStoreToCapacity(store);
 
-            TestDelegate createBeyondCapacity = () => store.GetOrCreateMatch(OverflowLobbyCode, () => new MatchState());
+            TestDelegate createBeyondCapacity = () => store.GetOrCreateMatch(OverflowLobbyCode, CreateMatch);
 
             Assert.That(createBeyondCapacity,
                 Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo(MatchCapacityReachedMessage));
@@ -66,7 +68,7 @@ namespace Server.Host.Tests.Infrastructure
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
             FillStoreToCapacity(store);
             store.HasRemovedMatch(LobbyCodePrefix + ZeroIndex);
-            MatchState replacementMatch = new MatchState();
+            MatchState replacementMatch = CreateMatch();
 
             MatchState storedMatch = store.GetOrCreateMatch(OverflowLobbyCode, () => replacementMatch);
 
@@ -87,7 +89,7 @@ namespace Server.Host.Tests.Infrastructure
         public void FindMatch_ExistingLobbyCodeDifferentCasing_ReturnsStoredMatch()
         {
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
-            MatchState expectedMatch = store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+            MatchState expectedMatch = store.GetOrCreateMatch(PrimaryLobbyCode, CreateMatch);
 
             MatchState foundMatch = store.FindMatch(LowercaseLobbyCode);
 
@@ -98,8 +100,8 @@ namespace Server.Host.Tests.Infrastructure
         public void GetMatches_MultipleStoredMatches_ReturnsDetachedSnapshot()
         {
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
-            store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
-            store.GetOrCreateMatch(OverflowLobbyCode, () => new MatchState());
+            store.GetOrCreateMatch(PrimaryLobbyCode, CreateMatch);
+            store.GetOrCreateMatch(OverflowLobbyCode, CreateMatch);
 
             IReadOnlyList<KeyValuePair<string, MatchState>> storedMatches = store.GetMatches();
 
@@ -110,7 +112,7 @@ namespace Server.Host.Tests.Infrastructure
         public void HasRemovedMatch_NullOrWhitespaceLobbyCode_ReturnsFalse()
         {
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
-            store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+            store.GetOrCreateMatch(PrimaryLobbyCode, CreateMatch);
 
             bool isRemoved = store.HasRemovedMatch(WhitespaceLobbyCode);
 
@@ -131,7 +133,7 @@ namespace Server.Host.Tests.Infrastructure
         public void HasRemovedMatch_ExistingLobbyCodeDifferentCasing_RemovesMatchAndReturnsTrue()
         {
             InMemoryMatchStateStore store = new InMemoryMatchStateStore();
-            store.GetOrCreateMatch(PrimaryLobbyCode, () => new MatchState());
+            store.GetOrCreateMatch(PrimaryLobbyCode, CreateMatch);
 
             bool isRemoved = store.HasRemovedMatch(LowercaseLobbyCode);
 
@@ -141,14 +143,19 @@ namespace Server.Host.Tests.Infrastructure
         private MatchState CreateTrackedMatch()
         {
             _factoryCallCount++;
-            return new MatchState();
+            return CreateMatch();
+        }
+
+        private static MatchState CreateMatch()
+        {
+            return new MatchState(new MatchStartContext(), Substitute.For<IIdentifierGenerator>());
         }
 
         private static void FillStoreToCapacity(InMemoryMatchStateStore store)
         {
             for (int matchIndex = ZeroIndex; matchIndex < MaximumRetainedMatches; matchIndex++)
             {
-                store.GetOrCreateMatch(LobbyCodePrefix + matchIndex, () => new MatchState());
+                store.GetOrCreateMatch(LobbyCodePrefix + matchIndex, CreateMatch);
             }
         }
     }

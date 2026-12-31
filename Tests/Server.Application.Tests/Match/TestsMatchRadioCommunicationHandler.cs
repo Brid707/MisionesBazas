@@ -35,6 +35,7 @@ namespace Server.Application.Tests.Match
         private const int VersionOffsetOne = 1;
         private const int ThreePlayerTotalTricks = 13;
         private const int MaximumRadioRequestsPerSecond = 4;
+        private const int RequestsBeforeLastAllowed = MaximumRadioRequestsPerSecond - 1;
         private const int ZeroIndex = 0;
         private const int InvalidMarkerValue = 99;
 
@@ -45,8 +46,10 @@ namespace Server.Application.Tests.Match
         private const int ClubEightCardId = 17;
         private const int HeartFourCardId = 22;
         private const int SpecialRocketFourCardId = 40;
+        private const long NextWindowMilliseconds = 1000;
 
         private MatchState _matchState;
+        private IMatchClock _matchClock;
         private MatchUseCase _matchUseCase;
 
         [Test]
@@ -164,23 +167,40 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
+        public void SubmitRadioCommunication_LastAllowedRequest_AcceptsRequest()
+        {
+            StartPlayingPhaseMatch();
+            ConsumeRequests(RequestsBeforeLastAllowed);
+            RadioCommunicationRequest request = CreateRadioRequest(DiamondFiveCardId, RadioPublicMarker.Highest);
+
+            RadioCommunicationCommit commit = _matchUseCase.SubmitRadioCommunication(request, FirstUserId);
+
+            Assert.That(commit.Rejection, Is.EqualTo(RadioCommunicationRejection.None));
+        }
+
+        [Test]
         public void SubmitRadioCommunication_ExceedingRateLimit_ReturnsRequestLimitReached()
         {
             StartPlayingPhaseMatch();
-            for (int requestIndex = ZeroIndex; requestIndex < MaximumRadioRequestsPerSecond; requestIndex++)
-            {
-                RadioCommunicationRequest staleRequest = CreateRadioRequest(DiamondFiveCardId,
-                    RadioPublicMarker.Highest) with
-                {
-                    ExpectedMatchStateVersion = _matchState.MatchStateVersion + VersionOffsetOne
-                };
-                _matchUseCase.SubmitRadioCommunication(staleRequest, FirstUserId);
-            }
+            ConsumeRequests(MaximumRadioRequestsPerSecond);
             RadioCommunicationRequest excessRequest = CreateRadioRequest(DiamondFiveCardId, RadioPublicMarker.Highest);
 
             RadioCommunicationCommit commit = _matchUseCase.SubmitRadioCommunication(excessRequest, FirstUserId);
 
             Assert.That(commit.Rejection, Is.EqualTo(RadioCommunicationRejection.RequestLimitReached));
+        }
+
+        [Test]
+        public void SubmitRadioCommunication_NextRequestWindow_AcceptsRequest()
+        {
+            StartPlayingPhaseMatch();
+            ConsumeRequests(MaximumRadioRequestsPerSecond);
+            _matchClock.GetTimestampMilliseconds().Returns(NextWindowMilliseconds);
+            RadioCommunicationRequest request = CreateRadioRequest(DiamondFiveCardId, RadioPublicMarker.Highest);
+
+            RadioCommunicationCommit commit = _matchUseCase.SubmitRadioCommunication(request, FirstUserId);
+
+            Assert.That(commit.Rejection, Is.EqualTo(RadioCommunicationRejection.None));
         }
 
         [Test]
@@ -378,6 +398,19 @@ namespace Server.Application.Tests.Match
             Assert.That(commit.Rejection, Is.EqualTo(RadioCommunicationRejection.SubmissionIdentityReused));
         }
 
+        private void ConsumeRequests(int requestCount)
+        {
+            for (int requestIndex = ZeroIndex; requestIndex < requestCount; requestIndex++)
+            {
+                RadioCommunicationRequest staleRequest = CreateRadioRequest(DiamondFiveCardId,
+                    RadioPublicMarker.Highest) with
+                {
+                    ExpectedMatchStateVersion = _matchState.MatchStateVersion + VersionOffsetOne
+                };
+                _matchUseCase.SubmitRadioCommunication(staleRequest, FirstUserId);
+            }
+        }
+
         private void StartControlledMatch()
         {
             _matchState = null;
@@ -406,9 +439,11 @@ namespace Server.Application.Tests.Match
             {
                 new MissionObjective { CardId = DiamondOneCardId, IsRevealed = true }
             });
+            _matchClock = Substitute.For<IMatchClock>();
             _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
-                MatchClock = Substitute.For<IMatchClock>(),
+                MatchClock = _matchClock,
+                IdentifierGenerator = new SequentialIdentifierGenerator(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
                 ExperienceRepository = Substitute.For<IExperienceRepository>(),
                 Logger = NullLoggerService.Instance

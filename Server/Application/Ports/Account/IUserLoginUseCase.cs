@@ -32,5 +32,12 @@ namespace Application.Ports
         /// <param name="passwordHash">The hashed password.</param>
         /// <returns>True only if credentials match and the email is verified; otherwise, false.</returns>
         bool IsLoginSuccessful(string email, string passwordHash);
+
+        /// <summary>
+        /// Builds the display name of a guest from the temporary identifier issued to it.
+        /// </summary>
+        /// <param name="guestUserId">The temporary guest identifier.</param>
+        /// <returns>The same display name that the guest receives when entering a lobby.</returns>
+        string BuildGuestUsername(int guestUserId);
     }
 }

@@ -697,6 +697,7 @@ namespace Server.Application.Tests.Match
             _matchUseCase = new MatchUseCase(_stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = matchClock,
+                IdentifierGenerator = new SequentialIdentifierGenerator(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
                 ExperienceRepository = Substitute.For<IExperienceRepository>(),
                 Logger = NullLoggerService.Instance

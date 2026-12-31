@@ -1,5 +1,6 @@
 using Application.Ports;
 using Services.Security;
+using Services.Services;
 
 namespace Host
 {
@@ -11,5 +12,7 @@ namespace Host
         public IExperienceRepository ExperienceRepository { get; set; }
 
         public IGuestParticipantCredentialRegistry GuestCredentialRegistry { get; set; }
+
+        public ILobbyCallbackRegistry CallbackRegistry { get; set; }
     }
 }

@@ -49,13 +49,15 @@ namespace Host
 
         internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
         {
+            var playerProfileRepository = new PlayerProfileRepository(
+                loggerFactory.CreateLogger<PlayerProfileRepository>());
             var useCase = new ProfileImageUseCase(
                 new ProfileImageDependencyContext
                 {
                     ProfileImageProcessor = new ProfileImageProcessor(),
                     ProfileImageStorage = CreateStorage(loggerFactory),
-                    PlayerProfileRepository = new PlayerProfileRepository(
-                        loggerFactory.CreateLogger<PlayerProfileRepository>()),
+                    PlayerProfileRepository = playerProfileRepository,
+                    ActiveProfileImageLookup = playerProfileRepository,
                     IdentifierGenerator = new GuidIdentifierGenerator()
                 },
                 loggerFactory.CreateLogger<ProfileImageUseCase>());

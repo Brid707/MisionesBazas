@@ -550,6 +550,7 @@ namespace Server.Application.Tests.Match
             _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = Substitute.For<IMatchClock>(),
+                IdentifierGenerator = new SequentialIdentifierGenerator(),
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
                 ExperienceRepository = Substitute.For<IExperienceRepository>(),
                 Logger = NullLoggerService.Instance

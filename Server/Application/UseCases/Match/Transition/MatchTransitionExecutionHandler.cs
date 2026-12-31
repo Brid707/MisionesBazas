@@ -12,16 +12,17 @@ namespace Application.UseCases
         private const string ScheduledTransitionCompletedTemplate =
             "Match {MatchId} applied mission attempt {MissionAttemptId} automatically.";
         private readonly Ports.IMatchStateStore _matchStateStore;
-        private readonly Ports.IMissionDeckDealer _missionDeckDealer;
+        private readonly MissionAttemptPreparation _missionAttemptPreparation;
         private readonly Ports.IMatchClock _matchClock;
         private readonly Ports.IMatchParticipantPresence _participantPresence;
         private readonly TrickTakingMissions.Logging.Abstractions.Ports.ILoggerService _logger;
 
         public MatchTransitionExecutionHandler(MatchTransitionExecutionDependencyContext dependencies,
+            MissionAttemptPreparation missionAttemptPreparation,
             TrickTakingMissions.Logging.Abstractions.Ports.ILoggerService logger)
         {
             _matchStateStore = dependencies.MatchStateStore;
-            _missionDeckDealer = dependencies.MissionDeckDealer;
+            _missionAttemptPreparation = missionAttemptPreparation;
             _matchClock = dependencies.MatchClock;
             _participantPresence = dependencies.ParticipantPresence;
             _logger = logger;
@@ -80,8 +81,7 @@ namespace Application.UseCases
             if (query != null && !cancellationToken.IsCancellationRequested &&
                 _participantPresence.IsPresenceConfirmed(query))
             {
-                PreparedMissionAttempt preparedAttempt = MissionAttemptPreparation.Prepare(preparationContext,
-                    _missionDeckDealer);
+                PreparedMissionAttempt preparedAttempt = _missionAttemptPreparation.Prepare(preparationContext);
                 result = CommitReservedTransition(transitionWork, preparedAttempt, cancellationToken);
             }
             else if (query != null)

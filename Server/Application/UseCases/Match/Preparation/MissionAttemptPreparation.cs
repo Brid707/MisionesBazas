@@ -13,16 +13,25 @@ namespace Application.UseCases
     /// <summary>
     /// Prepares initial, repeated and sequential mission attempts through the same private dealing path.
     /// </summary>
-    internal static class MissionAttemptPreparation
+    internal sealed class MissionAttemptPreparation
     {
         internal const int InitialMissionAttemptId = 1;
 
-        internal static PreparedMissionAttempt Prepare(MissionAttemptPreparationContext preparationContext,
-            IMissionDeckDealer missionDeckDealer)
+        private readonly IMissionDeckDealer _missionDeckDealer;
+        private readonly IIdentifierGenerator _identifierGenerator;
+
+        public MissionAttemptPreparation(IMissionDeckDealer missionDeckDealer, IIdentifierGenerator identifierGenerator)
+        {
+            _missionDeckDealer = missionDeckDealer;
+            _identifierGenerator = identifierGenerator;
+        }
+
+        public PreparedMissionAttempt Prepare(MissionAttemptPreparationContext preparationContext)
         {
             MissionDefinition missionDefinition = MissionCatalog.GetMission(preparationContext.MissionNumber);
-            MissionDeal missionDeal = missionDeckDealer.CreateMissionDeal(preparationContext.ParticipantUserIds.Length);
-            IReadOnlyList<MissionObjective> objectives = missionDeckDealer.CreateMissionObjectives(missionDefinition);
+            int participantCount = preparationContext.ParticipantUserIds.Length;
+            MissionDeal missionDeal = _missionDeckDealer.CreateMissionDeal(participantCount);
+            IReadOnlyList<MissionObjective> objectives = _missionDeckDealer.CreateMissionObjectives(missionDefinition);
             return CreatePreparedAttempt(preparationContext, missionDeal, objectives);
         }
 
@@ -31,7 +40,7 @@ namespace Application.UseCases
             return MissionImplementationPolicy.CanPrepare(missionNumber);
         }
 
-        private static PreparedMissionAttempt CreatePreparedAttempt(MissionAttemptPreparationContext preparationContext,
+        private PreparedMissionAttempt CreatePreparedAttempt(MissionAttemptPreparationContext preparationContext,
             MissionDeal missionDeal, IReadOnlyList<MissionObjective> objectives)
         {
             return new PreparedMissionAttempt
@@ -65,9 +74,9 @@ namespace Application.UseCases
                 WonCardIdsBySeat = preparationContext.ParticipantUserIds.Select(_ => new List<int>()).ToArray(),
                 WonTrickCountsBySeat = new int[preparationContext.ParticipantUserIds.Length],
                 MaximumMissionTrickCount = missionDeal.TotalTricksInMission,
-                ObjectiveCardIdsByObjectiveId = objectives.ToDictionary(_ => Guid.NewGuid(),
+                ObjectiveCardIdsByObjectiveId = objectives.ToDictionary(_ => _identifierGenerator.GenerateGuid(),
                     objective => objective.CardId),
-                ObjectiveDraftSubmissionId = Guid.NewGuid()
+                ObjectiveDraftSubmissionId = _identifierGenerator.GenerateGuid()
             };
         }
 

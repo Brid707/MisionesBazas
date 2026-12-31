@@ -68,7 +68,8 @@
     <Compile Include="Contracts\Lobby\ILobbyCallback.cs" />
     <Compile Include="Contracts\Lobby\ILobbyService.cs" />
     <Compile Include="Services\Lobby\ILobbyCallbackRegistry.cs" />
-    <Compile Include="Services\Lobby\LobbyCallbackRegistry.cs" />
+    <Compile Include="Services\Lobby\ILobbyConnectionRegistry.cs" />
+    <Compile Include="Services\Lobby\LobbyConnectionRegistry.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionConfirmation.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionFailureReason.cs" />
     <Compile Include="DataContracts\Match\Departure\DepartureResolutionFault.cs" />

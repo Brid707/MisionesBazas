@@ -8,6 +8,8 @@ namespace Application.Models
     {
         public IMatchClock MatchClock { get; init; }
 
+        public IIdentifierGenerator IdentifierGenerator { get; init; }
+
         public IMatchParticipantPresence ParticipantPresence { get; init; }
 
         public ILoggerService Logger { get; init; }

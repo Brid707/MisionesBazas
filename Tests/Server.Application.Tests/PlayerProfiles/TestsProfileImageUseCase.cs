@@ -6,6 +6,7 @@ using Application.Ports;
 using Application.UseCases;
 using NSubstitute;
 using NUnit.Framework;
+using ProfileImages;
 using TestSupport;
 
 namespace Server.Application.Tests
@@ -24,10 +25,13 @@ namespace Server.Application.Tests
         private const string DeleteOperation = "delete";
         private static readonly byte[] SelectedImage = { 1 };
         private static readonly byte[] NormalizedImage = { 7, 8 };
+        private static readonly byte[] StoredImage = { 5, 6, 9 };
+        private static readonly Guid RequestedImageId = new Guid("8f6d2c51-3b7e-4a90-9c14-5e2d7a1b6f38");
         private static readonly string[] ExpectedOperations = { SaveOperation, ReplaceOperation, DeleteOperation };
         private IProfileImageProcessor _processor;
         private IProfileImageStorage _storage;
         private IPlayerProfileRepository _repository;
+        private IActiveProfileImageLookup _activeImageLookup;
         private ProfileImageUseCase _imageUseCase;
 
         [SetUp]
@@ -36,6 +40,7 @@ namespace Server.Application.Tests
             _processor = Substitute.For<IProfileImageProcessor>();
             _storage = Substitute.For<IProfileImageStorage>();
             _repository = Substitute.For<IPlayerProfileRepository>();
+            _activeImageLookup = Substitute.For<IActiveProfileImageLookup>();
             IIdentifierGenerator identifierGenerator = Substitute.For<IIdentifierGenerator>();
             identifierGenerator.GenerateGuid().Returns(_ => Guid.NewGuid());
             _imageUseCase = new ProfileImageUseCase(new ProfileImageDependencyContext
@@ -43,6 +48,7 @@ namespace Server.Application.Tests
                 ProfileImageProcessor = _processor,
                 ProfileImageStorage = _storage,
                 PlayerProfileRepository = _repository,
+                ActiveProfileImageLookup = _activeImageLookup,
                 IdentifierGenerator = identifierGenerator
             });
         }
@@ -141,6 +147,38 @@ namespace Server.Application.Tests
             _imageUseCase.ChangeOwnProfileImage(RegisteredAccountId, SelectedImage);
 
             Assert.That(recordedOperations, Is.EqualTo(ExpectedOperations));
+        }
+
+        [Test]
+        public void GetProfileImage_ActiveImage_ReturnsStoredBytes()
+        {
+            _activeImageLookup.IsProfileImageAvailable(RequestedImageId).Returns(true);
+            _storage.ReadProfileImage(RequestedImageId).Returns(StoredImage);
+
+            byte[] imageBytes = _imageUseCase.GetProfileImage(RequestedImageId);
+
+            Assert.That(imageBytes, Is.EqualTo(StoredImage));
+        }
+
+        [Test]
+        public void GetProfileImage_InactiveImage_ReportsImageNotFound()
+        {
+            _activeImageLookup.IsProfileImageAvailable(RequestedImageId).Returns(false);
+
+            ProfileImageException failure =
+                ExceptionCapture.Capture<ProfileImageException>(() => _imageUseCase.GetProfileImage(RequestedImageId));
+
+            Assert.That(failure.FailureCode, Is.EqualTo(ProfileImageFailureCodeCatalog.ImageNotFound));
+        }
+
+        [Test]
+        public void GetProfileImage_EmptyIdentifier_DoesNotQueryActiveImages()
+        {
+            Guid emptyImageId = Guid.Empty;
+
+            ExceptionCapture.Capture<ProfileImageException>(() => _imageUseCase.GetProfileImage(emptyImageId));
+
+            Assert.That(_activeImageLookup.ReceivedCalls(), Is.Empty);
         }
 
         private Guid GetSavedImageId()

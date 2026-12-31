@@ -44,6 +44,7 @@ namespace Server.Application.Tests.Lobby
         private ILobbyHostSelection _lobbyHostSelection;
         private IMatchUseCase _matchUseCase;
         private ILobbyCodeGenerator _lobbyCodeGenerator;
+        private SequentialIdentifierGenerator _identifierGenerator;
         private ILoggerService _logger;
         private LobbyUseCase _useCase;
 
@@ -54,6 +55,7 @@ namespace Server.Application.Tests.Lobby
             _lobbyHostSelection = Substitute.For<ILobbyHostSelection>();
             _matchUseCase = Substitute.For<IMatchUseCase>();
             _lobbyCodeGenerator = Substitute.For<ILobbyCodeGenerator>();
+            _identifierGenerator = new SequentialIdentifierGenerator();
             _logger = Substitute.For<ILoggerService>();
             _lobbyCodeGenerator.GenerateCode().Returns(PrimaryLobbyCode, SecondaryLobbyCode);
             RegisterUserAccount(HostUserId, HostUsername);
@@ -68,7 +70,8 @@ namespace Server.Application.Tests.Lobby
                 UserRepository = _userRepository,
                 LobbyHostSelection = _lobbyHostSelection,
                 MatchUseCase = _matchUseCase,
-                LobbyCodeGenerator = _lobbyCodeGenerator
+                LobbyCodeGenerator = _lobbyCodeGenerator,
+                IdentifierGenerator = _identifierGenerator
             };
             _useCase = new LobbyUseCase(dependencies, _logger);
         }
@@ -81,6 +84,16 @@ namespace Server.Application.Tests.Lobby
             LobbyActionOutcome outcome = _useCase.CreateLobby(HostUserId, configuration);
 
             Assert.That(outcome.IsSuccess, Is.True);
+        }
+
+        [Test]
+        public void CreateLobby_ValidHostAccount_AssignsGeneratedInstanceIdentifier()
+        {
+            LobbyConfiguration configuration = CreateConfiguration();
+
+            LobbyActionOutcome outcome = _useCase.CreateLobby(HostUserId, configuration);
+
+            Assert.That(outcome.Lobby.LobbyInstanceId, Is.EqualTo(_identifierGenerator.GeneratedIdentifiers.Last()));
         }
 
         [Test]
@@ -539,6 +552,19 @@ namespace Server.Application.Tests.Lobby
             LobbyMatchStartOutcome outcome = _useCase.StartMatchFromLobby(PrimaryLobbyCode, HostUserId);
 
             Assert.That(outcome.IsStarted, Is.True);
+        }
+
+        [Test]
+        public void StartMatchFromLobby_HostWithThreeReadyPlayers_StartsMatchWithLobbyInstanceIdentifier()
+        {
+            Guid startedInstanceId = Guid.Empty;
+            _matchUseCase.When(match => match.StartMatch(Arg.Any<MatchStartContext>()))
+                .Do(callInfo => startedInstanceId = callInfo.Arg<MatchStartContext>().LobbyInstanceId);
+            CreateThreeReadyPlayersWaitingLobby();
+
+            _useCase.StartMatchFromLobby(PrimaryLobbyCode, HostUserId);
+
+            Assert.That(startedInstanceId, Is.EqualTo(_identifierGenerator.GeneratedIdentifiers.Last()));
         }
 
         [Test]

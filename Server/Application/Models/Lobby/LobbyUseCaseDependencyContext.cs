@@ -14,5 +14,7 @@ namespace Application.Models
         public IMatchUseCase MatchUseCase { get; init; }
 
         public ILobbyCodeGenerator LobbyCodeGenerator { get; init; }
+
+        public IIdentifierGenerator IdentifierGenerator { get; init; }
     }
 }

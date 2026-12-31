@@ -13,10 +13,12 @@ namespace Application.UseCases
         private const int MaximumPreparationRequestsPerSecond = 4;
         private const int MaximumPreparationLobbyCodeLength = 16;
         private readonly Ports.IMatchStateStore _matchStateStore;
+        private readonly MatchActionRequestLimitPolicy _requestLimitPolicy;
 
-        public MatchSpecialPreparationHandler(Ports.IMatchStateStore matchStateStore)
+        public MatchSpecialPreparationHandler(Ports.IMatchStateStore matchStateStore, Ports.IMatchClock matchClock)
         {
             _matchStateStore = matchStateStore;
+            _requestLimitPolicy = new MatchActionRequestLimitPolicy(matchClock, MaximumPreparationRequestsPerSecond);
         }
 
         public MissionPreparationCommit ProcessMissionPreparation(MissionPreparationRequest request,
@@ -39,7 +41,7 @@ namespace Application.UseCases
             return commit;
         }
 
-        private static MissionPreparationCommit ResolveMissionPreparation(MatchState matchState,
+        private MissionPreparationCommit ResolveMissionPreparation(MatchState matchState,
             MissionPreparationRequest request, int participantUserId)
         {
             MissionPreparationRejection rejection = ValidatePreparationIdentity(matchState, request, participantUserId);
@@ -130,8 +132,8 @@ namespace Application.UseCases
                 request.LastTrickWinnerParticipantUserId != 0;
         }
 
-        private static MissionPreparationCommit ProcessNewPreparation(MatchState matchState,
-            MissionPreparationRequest request, int participantUserId)
+        private MissionPreparationCommit ProcessNewPreparation(MatchState matchState, MissionPreparationRequest request,
+            int participantUserId)
         {
             MissionPreparationRejection rejection = ValidatePreparationWindow(matchState, request, participantUserId);
             MissionPreparationCommit commit = RejectPreparation(request, rejection);
@@ -169,12 +171,12 @@ namespace Application.UseCases
             return commit;
         }
 
-        private static MissionPreparationRejection ValidatePreparationWindow(MatchState matchState,
+        private MissionPreparationRejection ValidatePreparationWindow(MatchState matchState,
             MissionPreparationRequest request, int participantUserId)
         {
             MissionPreparationRejection rejection = MissionPreparationRejection.RequestLimitReached;
-            if (MatchActionRequestLimitPolicy.ConsumeParticipantWindow(matchState.PreparationBudgetsByParticipant,
-                participantUserId, MaximumPreparationRequestsPerSecond) != null)
+            if (_requestLimitPolicy.ConsumeParticipantWindow(matchState.PreparationBudgetsByParticipant,
+                participantUserId) != null)
             {
                 rejection = ValidatePreparationStage(matchState, request);
             }

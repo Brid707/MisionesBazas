@@ -1,10 +1,10 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
+using Domain;
 using Services.Contracts;
 using Services.DataContracts;
 using Services.Mapping;
@@ -59,6 +59,7 @@ namespace Services.Services
         private readonly ILobbyChatMessageUseCase _lobbyChatMessageUseCase;
         private readonly IAccountAccessPolicy _accountAccessPolicy;
         private readonly IGuestParticipantCredentialRegistry _guestCredentialRegistry;
+        private readonly ILobbyConnectionRegistry _connectionRegistry;
         private readonly ILoggerService _logger;
 
         private readonly LobbyDistressSignalService _distressSignalService;
@@ -70,6 +71,7 @@ namespace Services.Services
         private readonly LobbySpecialPreparationService _specialPreparationService;
 
         private readonly object _matchActionRequestGate = new object();
+        private readonly MatchActionRequestLimitPolicy _matchActionRequestLimitPolicy;
         private MatchActionRequestBudget _matchActionSessionBudget;
 
         public LobbyService(LobbyServiceDependencyContext dependencies, ILoggerService logger)
@@ -78,7 +80,10 @@ namespace Services.Services
             _lobbyChatMessageUseCase = dependencies.ChatMessageUseCase;
             _accountAccessPolicy = dependencies.AccountAccessPolicy;
             _guestCredentialRegistry = dependencies.GuestCredentialRegistry;
+            _connectionRegistry = dependencies.ConnectionRegistry;
             _logger = logger;
+            _matchActionRequestLimitPolicy = new MatchActionRequestLimitPolicy(dependencies.MatchClock,
+                MaximumMatchActionMessagesPerSecond);
 
             var actionCallbacks = new LobbyMatchActionCallbackSet
             {
@@ -93,10 +98,10 @@ namespace Services.Services
                 BroadcastMatchStateChanged = PublishMatchStateChange,
                 EnsureSessionBudget = EnsureMatchActionSessionBudget,
                 EnsureParticipantAllowed = EnsureMatchParticipantAllowed,
-                ForgetCallbackRoom = ForgetCallbackRoom,
+                ForgetCallbackRoom = _connectionRegistry.ForgetRoom,
                 NotifyMatchReturnedToLobby = NotifyMatchReturnedToLobby,
                 PublishLobbyState = PublishLobbyState,
-                UnregisterParticipantCallback = UnregisterCallback
+                UnregisterParticipantCallback = _connectionRegistry.UnregisterCallback
             }, operationExecutor);
             _matchGameplayService = new LobbyMatchGameplayService(_lobbyUseCase, actionCallbacks, operationExecutor);
             _missionRetryService = new LobbyMissionRetryService(_lobbyUseCase, actionCallbacks, operationExecutor);
@@ -106,9 +111,6 @@ namespace Services.Services
             _specialPreparationService = new LobbySpecialPreparationService(_lobbyUseCase, actionCallbacks,
                 operationExecutor);
         }
-
-        private static ConcurrentDictionary<string, ConcurrentDictionary<int, ILobbyCallback>> RoomCallbacks =>
-            LobbyCallbackRegistry.Shared.Rooms;
 
         public LobbyResult UpdateLobbySettings(string lobbyCode, int requesterUserId,
             LobbyConfigurationRequest settings)
@@ -136,18 +138,21 @@ namespace Services.Services
             };
         }
 
-        private static void EnsureRegisteredRoomChannel(string lobbyCode, int requesterUserId)
+        private void EnsureRegisteredRoomChannel(string lobbyCode, int requesterUserId)
         {
-            ILobbyCallback requesterCallback = null;
-            bool hasRegisteredChannel = RoomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
-                out ConcurrentDictionary<int, ILobbyCallback> participants) &&
-                participants.TryGetValue(requesterUserId, out requesterCallback);
+            ILobbyCallback requesterCallback = FindParticipantCallback(lobbyCode, requesterUserId);
             IContextChannel callbackChannel = requesterCallback as IContextChannel;
 
-            if (!hasRegisteredChannel || callbackChannel?.SessionId != OperationContext.Current?.SessionId)
+            if (requesterCallback == null || callbackChannel?.SessionId != OperationContext.Current?.SessionId)
             {
                 throw new FaultException(FaultLobbyHostRequired);
             }
+        }
+
+        private ILobbyCallback FindParticipantCallback(string lobbyCode, int participantUserId)
+        {
+            return _connectionRegistry.GetRoomCallbacks(lobbyCode)
+                .FirstOrDefault(entry => entry.Key == participantUserId).Value;
         }
 
         private void PublishLobbyState(LobbyActionOutcome lobbyActionOutcome)
@@ -174,62 +179,31 @@ namespace Services.Services
 
         private void OnParticipantChannelDisconnected(object sender, EventArgs e)
         {
-            foreach (KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>> room
-                in RoomCallbacks.ToArray())
+            foreach (string lobbyCode in _connectionRegistry.GetRoomCodes())
             {
-                RemoveMatchingDisconnectedChannel(room, sender);
+                RemoveMatchingDisconnectedChannel(lobbyCode, sender);
             }
         }
 
-        private void RemoveMatchingDisconnectedChannel(KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>>
-            room, object disconnectedChannel)
+        private void RemoveMatchingDisconnectedChannel(string lobbyCode, object disconnectedChannel)
         {
-            foreach (KeyValuePair<int, ILobbyCallback> participant in room.Value.ToArray())
+            foreach (KeyValuePair<int, ILobbyCallback> participant in _connectionRegistry.GetRoomCallbacks(lobbyCode))
             {
                 if (ReferenceEquals(participant.Value, disconnectedChannel))
                 {
-                    HandleParticipantChannelLoss(room.Key, participant.Key, participant.Value);
+                    HandleParticipantChannelLoss(lobbyCode, participant);
                 }
             }
         }
 
-        private void HandleParticipantChannelLoss(string lobbyCode, int participantUserId, ILobbyCallback callback)
+        private void HandleParticipantChannelLoss(string lobbyCode, KeyValuePair<int, ILobbyCallback> participant)
         {
-            if (RoomCallbacks.TryGetValue(NormalizeRoomKey(lobbyCode),
-                out ConcurrentDictionary<int, ILobbyCallback> participants))
+            if (_connectionRegistry.HasRemovedDisconnectedCallback(lobbyCode, participant))
             {
-                RemoveCurrentDisconnectedChannel(participants, participantUserId, callback);
+                LobbyActionOutcome participantDeparture = _lobbyUseCase.DisconnectLobbyParticipant(lobbyCode,
+                    participant.Key);
+                NotifyPlayerDeparture(participantDeparture, participant.Key, ReasonConnectionLost);
             }
-        }
-
-        private void RemoveCurrentDisconnectedChannel(ConcurrentDictionary<int, ILobbyCallback> participants,
-            int participantUserId, ILobbyCallback callback)
-        {
-            bool hasRemovedCurrentChannel;
-
-            lock (LobbyMatchPresence.RegistryGate)
-            {
-                hasRemovedCurrentChannel = ((ICollection<KeyValuePair<int, ILobbyCallback>>)participants)
-                    .Remove(new KeyValuePair<int, ILobbyCallback>(participantUserId, callback));
-                if (hasRemovedCurrentChannel)
-                {
-                    LobbyMatchPresence.MarkConnectionsChanged(FindCallbackRoomCode(participants));
-                }
-            }
-
-            if (hasRemovedCurrentChannel)
-            {
-                string lobbyCode = FindCallbackRoomCode(participants);
-                LobbyActionOutcome participantDeparture = _lobbyUseCase.DisconnectLobbyParticipant(
-                    lobbyCode, participantUserId);
-                NotifyPlayerDeparture(participantDeparture, participantUserId, ReasonConnectionLost);
-            }
-        }
-
-        private static string FindCallbackRoomCode(ConcurrentDictionary<int, ILobbyCallback> participants)
-        {
-            return RoomCallbacks.FirstOrDefault(room => ReferenceEquals(room.Value, participants)).Key ??
-                string.Empty;
         }
 
         public LobbyResult CreateLobby(int hostUserId, LobbyConfigurationRequest settings)
@@ -345,7 +319,7 @@ namespace Services.Services
             {
                 BroadcastToRoom(lobbyCode, excludedUserId: null, callback => callback.OnPlayerLeftLobby(targetUserId,
                     PlayerKickedReason));
-                UnregisterCallback(lobbyCode, targetUserId);
+                _connectionRegistry.UnregisterCallback(lobbyCode, targetUserId);
                 PublishLobbyState(lobbyActionOutcome);
             }
         }
@@ -521,15 +495,15 @@ namespace Services.Services
         private void RemoveBannedAccountFromLobbies(int accountUserId, ChatAccountBanNotice chatAccountBanNotice)
         {
             _accountAccessPolicy.RevokeAccountSessions(accountUserId);
-            foreach (KeyValuePair<string, ConcurrentDictionary<int, ILobbyCallback>> lobbyCallbacks in RoomCallbacks)
+            foreach (string lobbyCode in _connectionRegistry.GetRoomCodes())
             {
-                if (lobbyCallbacks.Value.TryGetValue(accountUserId, out ILobbyCallback accountCallback))
+                ILobbyCallback accountCallback = FindParticipantCallback(lobbyCode, accountUserId);
+                if (accountCallback != null)
                 {
-                    LobbyActionOutcome accountDepartureOutcome = _lobbyUseCase.LeaveLobby(
-                        lobbyCallbacks.Key, accountUserId);
-                    UnregisterCallback(lobbyCallbacks.Key, accountUserId);
+                    LobbyActionOutcome accountDepartureOutcome = _lobbyUseCase.LeaveLobby(lobbyCode, accountUserId);
+                    _connectionRegistry.UnregisterCallback(lobbyCode, accountUserId);
                     NotifyAccountBanSafely(accountCallback, chatAccountBanNotice);
-                    NotifyRoomOrMatchDeparture(lobbyCallbacks.Key, accountDepartureOutcome, accountUserId);
+                    NotifyRoomOrMatchDeparture(lobbyCode, accountDepartureOutcome, accountUserId);
                 }
             }
         }
@@ -626,7 +600,7 @@ namespace Services.Services
 
                 if (lobbyReturnOutcome.IsRoomDisbanded)
                 {
-                    ForgetCallbackRoom(lobbyCode);
+                    _connectionRegistry.ForgetRoom(lobbyCode);
                 }
                 else
                 {
@@ -634,16 +608,6 @@ namespace Services.Services
                     BroadcastToRoom(lobbyCode, null,
                         callback => callback.OnMatchReturnedToLobby(confirmedLobby, departedUserId));
                 }
-            }
-        }
-
-        private static void ForgetCallbackRoom(string lobbyCode)
-        {
-            lock (LobbyMatchPresence.RegistryGate)
-            {
-                RoomCallbacks.TryRemove(NormalizeRoomKey(lobbyCode),
-                    out ConcurrentDictionary<int, ILobbyCallback> _);
-                LobbyMatchPresence.ForgetRoom(NormalizeRoomKey(lobbyCode));
             }
         }
 
@@ -662,7 +626,7 @@ namespace Services.Services
 
             if (participantDeparture.IsRoomDisbanded)
             {
-                ForgetCallbackRoom(lobbyCode);
+                _connectionRegistry.ForgetRoom(lobbyCode);
             }
             else
             {
@@ -680,38 +644,8 @@ namespace Services.Services
 
             if (callback != null)
             {
-                string roomKey = NormalizeRoomKey(lobbyCode);
-                ConcurrentDictionary<int, ILobbyCallback> participants = RoomCallbacks.GetOrAdd(roomKey,
-                    _ => new ConcurrentDictionary<int, ILobbyCallback>());
-                lock (LobbyMatchPresence.RegistryGate)
-                {
-                    bool hasNewChannel = !participants.TryGetValue(userId, out ILobbyCallback previousCallback) ||
-                        !ReferenceEquals(previousCallback, callback);
-                    participants[userId] = callback;
-                    if (hasNewChannel)
-                    {
-                        LobbyMatchPresence.MarkConnectionsChanged(roomKey);
-                    }
-
-                    LobbyMatchPresence.Touch(roomKey, callback, context.SessionId);
-                }
-
+                _connectionRegistry.RegisterCallback(lobbyCode, userId, callback);
                 ObserveParticipantChannel(callback);
-            }
-        }
-
-        private static void UnregisterCallback(string lobbyCode, int userId)
-        {
-            string roomKey = NormalizeRoomKey(lobbyCode);
-            if (RoomCallbacks.TryGetValue(roomKey, out ConcurrentDictionary<int, ILobbyCallback> participants))
-            {
-                lock (LobbyMatchPresence.RegistryGate)
-                {
-                    if (participants.TryRemove(userId, out ILobbyCallback _))
-                    {
-                        LobbyMatchPresence.MarkConnectionsChanged(roomKey);
-                    }
-                }
             }
         }
 
@@ -722,27 +656,22 @@ namespace Services.Services
 
         private void BroadcastToRoom(string lobbyCode, int? excludedUserId, Action<ILobbyCallback> notificationAction)
         {
-            string roomKey = NormalizeRoomKey(lobbyCode);
+            string roomCode = LobbyCodeRules.NormalizeCode(lobbyCode);
 
-            if (RoomCallbacks.TryGetValue(roomKey, out ConcurrentDictionary<int, ILobbyCallback> participants))
+            foreach (KeyValuePair<int, ILobbyCallback> entry in _connectionRegistry.GetRoomCallbacks(roomCode))
             {
-                foreach (KeyValuePair<int, ILobbyCallback> entry in participants.ToArray())
-                {
-                    bool shouldNotify = !excludedUserId.HasValue || entry.Key != excludedUserId.Value;
+                bool shouldNotify = !excludedUserId.HasValue || entry.Key != excludedUserId.Value;
 
-                    if (shouldNotify)
-                    {
-                        TryInvokeCallback(participants, entry, notificationAction);
-                    }
+                if (shouldNotify)
+                {
+                    TryInvokeCallback(roomCode, entry, notificationAction);
                 }
             }
         }
 
-        private void TryInvokeCallback(ConcurrentDictionary<int, ILobbyCallback> participants,
-            KeyValuePair<int, ILobbyCallback> entry, Action<ILobbyCallback> notificationAction)
+        private void TryInvokeCallback(string lobbyCode, KeyValuePair<int, ILobbyCallback> entry,
+            Action<ILobbyCallback> notificationAction)
         {
-            string roomCode = FindCallbackRoomCode(participants);
-
             try
             {
                 ICommunicationObject communicationChannel = entry.Value as ICommunicationObject;
@@ -755,27 +684,20 @@ namespace Services.Services
                 }
                 else
                 {
-                    _logger.Warning(LobbyCallbackChannelClosedTemplate, entry.Key, roomCode);
-                    HandleParticipantChannelLoss(roomCode, entry.Key, entry.Value);
+                    _logger.Warning(LobbyCallbackChannelClosedTemplate, entry.Key, lobbyCode);
+                    HandleParticipantChannelLoss(lobbyCode, entry);
                 }
             }
             catch (TimeoutException)
             {
-                _logger.Warning(LobbyCallbackTimeoutTemplate, entry.Key, roomCode);
-                HandleParticipantChannelLoss(roomCode, entry.Key, entry.Value);
+                _logger.Warning(LobbyCallbackTimeoutTemplate, entry.Key, lobbyCode);
+                HandleParticipantChannelLoss(lobbyCode, entry);
             }
             catch (CommunicationException)
             {
-                _logger.Warning(LobbyCallbackCommunicationFaultedTemplate, entry.Key, roomCode);
-                HandleParticipantChannelLoss(roomCode, entry.Key, entry.Value);
+                _logger.Warning(LobbyCallbackCommunicationFaultedTemplate, entry.Key, lobbyCode);
+                HandleParticipantChannelLoss(lobbyCode, entry);
             }
-        }
-
-        private static string NormalizeRoomKey(string lobbyCode)
-        {
-            return string.IsNullOrWhiteSpace(lobbyCode)
-                ? string.Empty
-                : lobbyCode.Trim().ToUpperInvariant();
         }
 
         private LobbyResult MapToLobbyResult(LobbyActionOutcome lobbyActionOutcome)
@@ -900,18 +822,8 @@ namespace Services.Services
 
             if (departureOutcome.IsSuccess)
             {
-                UnregisterCallback(lobbyCode, participantUserId);
+                _connectionRegistry.UnregisterCallback(lobbyCode, participantUserId);
                 NotifyRoomOrMatchDeparture(lobbyCode, departureOutcome, participantUserId);
-            }
-        }
-
-        private static void RenewParticipantPresence(string roomKey, int participantUserId)
-        {
-            lock (LobbyMatchPresence.RegistryGate)
-            {
-                ILobbyCallback participantCallback = LobbyCallbackRegistry.Shared.GetRoomCallbacks(roomKey)
-                    .FirstOrDefault(entry => entry.Key == participantUserId).Value;
-                LobbyMatchPresence.Touch(roomKey, participantCallback, OperationContext.Current?.SessionId);
             }
         }
 
@@ -919,8 +831,8 @@ namespace Services.Services
         {
             lock (_matchActionRequestGate)
             {
-                MatchActionRequestBudget requestBudget = MatchActionRequestLimitPolicy.ConsumeWindow(
-                    _matchActionSessionBudget, MaximumMatchActionMessagesPerSecond);
+                MatchActionRequestBudget requestBudget =
+                    _matchActionRequestLimitPolicy.ConsumeWindow(_matchActionSessionBudget);
                 if (requestBudget == null)
                 {
                     throw new FaultException<MatchAccessFault>(new MatchAccessFault
@@ -939,7 +851,7 @@ namespace Services.Services
             {
                 EnsureParticipantOperationAllowed(participantUserId);
                 EnsureRegisteredRoomChannel(lobbyCode, participantUserId);
-                RenewParticipantPresence(NormalizeRoomKey(lobbyCode), participantUserId);
+                _connectionRegistry.RenewPresence(lobbyCode, participantUserId, OperationContext.Current?.SessionId);
             }
             catch (FaultException)
             {

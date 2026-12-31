@@ -13,10 +13,12 @@ namespace Application.UseCases
         private const int MaximumRadioRequestsPerSecond = 4;
         private const int MaximumRadioLobbyCodeLength = 16;
         private readonly Ports.IMatchStateStore _matchStateStore;
+        private readonly MatchActionRequestLimitPolicy _requestLimitPolicy;
 
-        public MatchRadioCommunicationHandler(Ports.IMatchStateStore matchStateStore)
+        public MatchRadioCommunicationHandler(Ports.IMatchStateStore matchStateStore, Ports.IMatchClock matchClock)
         {
             _matchStateStore = matchStateStore;
+            _requestLimitPolicy = new MatchActionRequestLimitPolicy(matchClock, MaximumRadioRequestsPerSecond);
         }
 
         public RadioCommunicationCommit SubmitRadioCommunication(RadioCommunicationRequest request,
@@ -39,8 +41,8 @@ namespace Application.UseCases
             return result;
         }
 
-        private static RadioCommunicationCommit ResolveRadioRequest(MatchState matchState,
-            RadioCommunicationRequest request, int participantUserId)
+        private RadioCommunicationCommit ResolveRadioRequest(MatchState matchState, RadioCommunicationRequest request,
+            int participantUserId)
         {
             RadioCommunicationRejection identityRejection =
                 ValidateRadioIdentity(matchState, request, participantUserId);
@@ -88,7 +90,7 @@ namespace Application.UseCases
             return rejection;
         }
 
-        private static RadioCommunicationCommit ProcessNewRadioRequest(MatchState matchState,
+        private RadioCommunicationCommit ProcessNewRadioRequest(MatchState matchState,
             RadioCommunicationRequest request, int participantUserId)
         {
             RadioCommunicationRejection rejection = ValidateRadioWindow(matchState, request, participantUserId);
@@ -113,12 +115,12 @@ namespace Application.UseCases
             return result;
         }
 
-        private static RadioCommunicationRejection ValidateRadioWindow(MatchState matchState,
+        private RadioCommunicationRejection ValidateRadioWindow(MatchState matchState,
             RadioCommunicationRequest request, int participantUserId)
         {
             RadioCommunicationRejection rejection = RadioCommunicationRejection.RequestLimitReached;
-            if (MatchActionRequestLimitPolicy.ConsumeParticipantWindow(matchState.RadioBudgetsByParticipantUserId,
-                participantUserId, MaximumRadioRequestsPerSecond) != null)
+            if (_requestLimitPolicy.ConsumeParticipantWindow(matchState.RadioBudgetsByParticipantUserId,
+                participantUserId) != null)
             {
                 rejection = ValidateRadioPhase(matchState, request);
             }

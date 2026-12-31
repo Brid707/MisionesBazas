@@ -34,13 +34,17 @@ namespace Server.Application.Tests.Match
         private const int VersionOffsetOne = 1;
         private const int ZeroConsecutivePasses = 0;
         private const int RateLimitBurstCount = 4;
+        private const int RequestsBeforeLastAllowed = RateLimitBurstCount - 1;
         private const int FirstCardId = 1;
         private const int SecondCardId = 2;
         private const int ThirdCardId = 3;
         private const int FourthCardId = 4;
         private const int ThreePlayerTotalTricks = 13;
+        private const long NextWindowMilliseconds = 1000;
 
         private MatchState _matchState;
+        private IMatchClock _matchClock;
+        private SequentialIdentifierGenerator _identifierGenerator;
         private MatchUseCase _matchUseCase;
 
         [SetUp]
@@ -151,18 +155,37 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
+        public void ProcessObjectiveDraftAction_LastAllowedRequest_AcceptsSubmission()
+        {
+            ConsumeRequests(RequestsBeforeLastAllowed);
+
+            ObjectiveDraftDecision decision = _matchUseCase.ProcessObjectiveDraftAction(CreatePassSubmission(),
+                FirstUserId);
+
+            Assert.That(decision.IsAccepted, Is.True);
+        }
+
+        [Test]
         public void ProcessObjectiveDraftAction_ExceedingRateLimit_ReturnsRequestLimitReached()
         {
-            for (int requestIndex = ZeroConsecutivePasses; requestIndex < RateLimitBurstCount; requestIndex++)
-            {
-                _matchUseCase.ProcessObjectiveDraftAction(
-                    CreatePassSubmission() with { ObjectiveDraftSubmissionId = Guid.NewGuid() }, FirstUserId);
-            }
+            ConsumeRequests(RateLimitBurstCount);
 
             ObjectiveDraftDecision decision = _matchUseCase.ProcessObjectiveDraftAction(CreatePassSubmission(),
                 FirstUserId);
 
             Assert.That(decision.RejectionReason, Is.EqualTo(ObjectiveDraftRejectionReason.RequestLimitReached));
+        }
+
+        [Test]
+        public void ProcessObjectiveDraftAction_NextRequestWindow_AcceptsSubmission()
+        {
+            ConsumeRequests(RateLimitBurstCount);
+            _matchClock.GetTimestampMilliseconds().Returns(NextWindowMilliseconds);
+
+            ObjectiveDraftDecision decision = _matchUseCase.ProcessObjectiveDraftAction(CreatePassSubmission(),
+                FirstUserId);
+
+            Assert.That(decision.IsAccepted, Is.True);
         }
 
         [Test]
@@ -287,6 +310,26 @@ namespace Server.Application.Tests.Match
             Assert.That(_matchState.MissionAttempt.Phase, Is.EqualTo(MissionAttemptPhase.PlayingTricks));
         }
 
+        [Test]
+        public void ProcessObjectiveDraftAction_AcceptedPass_AssignsGeneratedSubmissionIdentifier()
+        {
+            ObjectiveDraftSubmission submission = CreatePassSubmission();
+
+            _matchUseCase.ProcessObjectiveDraftAction(submission, FirstUserId);
+
+            Assert.That(_matchState.CurrentObjectiveDraftSubmissionId,
+                Is.EqualTo(_identifierGenerator.GeneratedIdentifiers.Last()));
+        }
+
+        private void ConsumeRequests(int requestCount)
+        {
+            for (int requestIndex = ZeroConsecutivePasses; requestIndex < requestCount; requestIndex++)
+            {
+                _matchUseCase.ProcessObjectiveDraftAction(
+                    CreatePassSubmission() with { ObjectiveDraftSubmissionId = Guid.NewGuid() }, FirstUserId);
+            }
+        }
+
         private void StartTwoObjectiveDraftMatch()
         {
             _matchState = null;
@@ -311,9 +354,12 @@ namespace Server.Application.Tests.Match
                 new MissionObjective { CardId = FirstCardId, IsRevealed = true },
                 new MissionObjective { CardId = SecondCardId, IsRevealed = true }
             });
+            _matchClock = Substitute.For<IMatchClock>();
+            _identifierGenerator = new SequentialIdentifierGenerator();
             _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
-                MatchClock = Substitute.For<IMatchClock>(),
+                MatchClock = _matchClock,
+                IdentifierGenerator = _identifierGenerator,
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
                 Logger = NullLoggerService.Instance
             });

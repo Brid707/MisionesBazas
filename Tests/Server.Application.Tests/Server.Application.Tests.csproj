@@ -40,6 +40,7 @@
     <Compile Include="ChatModeration\TestsChatModerationStartup.cs" />
     <Compile Include="ChatModeration\TestsLobbyChatMessageUseCase.cs" />
     <Compile Include="Lobby\TestsLobbyUseCase.cs" />
+    <Compile Include="Match\TestsMatchActionRequestLimitPolicy.cs" />
     <Compile Include="Match\TestsMatchCoreAndPlayValidation.cs" />
     <Compile Include="Match\TestsMatchDepartureHandler.cs" />
     <Compile Include="Match\TestsMatchDistressSignalHandler.cs" />
@@ -52,6 +53,8 @@
     <Compile Include="PlayerProfiles\TestsPlayerProfileUseCase.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageUseCase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Support\FakeAccountCredentialChallengeStore.cs" />
+    <Compile Include="Support\SequentialIdentifierGenerator.cs" />
     <Compile Include="UseCases\Friendship\TestsFriendshipUseCase.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -59,9 +62,6 @@
     <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>

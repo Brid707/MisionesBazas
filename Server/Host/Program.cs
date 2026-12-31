@@ -155,6 +155,8 @@ namespace Host
                 SystemClock = new SystemClock()
             }, loggerFactory.CreateLogger<AccountAccessPolicy>());
             var guestCredentialRegistry = new GuestParticipantCredentialRegistry(new SystemClock());
+            var matchClock = new MonotonicMatchClock();
+            var connectionRegistry = new LobbyConnectionRegistry(matchClock);
             ILobbyChatMessageUseCase lobbyChatMessageUseCase = CreateLobbyChatMessageUseCase(chatInfractionRepository,
                 loggerFactory);
 
@@ -167,7 +169,8 @@ namespace Host
             {
                 AccountAccessPolicy = accountAccessPolicy,
                 ExperienceRepository = experienceRepository,
-                GuestCredentialRegistry = guestCredentialRegistry
+                GuestCredentialRegistry = guestCredentialRegistry,
+                CallbackRegistry = connectionRegistry
             }, loggerFactory));
             serviceHosts.Add(ProfileImageHosting.Create(accountAccessPolicy, loggerFactory));
             IUserLoginUseCase userLoginUseCase = CreateUserLoginUseCase(userRepository, accountAccessPolicy,
@@ -180,6 +183,8 @@ namespace Host
                 ChatMessageUseCase = lobbyChatMessageUseCase,
                 AccountAccessPolicy = accountAccessPolicy,
                 GuestCredentialRegistry = guestCredentialRegistry,
+                ConnectionRegistry = connectionRegistry,
+                MatchClock = matchClock,
                 LoggerFactory = loggerFactory,
                 AccountOperations = credentialChallenges
             };
@@ -272,12 +277,14 @@ namespace Host
         {
             IUserRepository userRepository = context.UserRepository;
             ILoggerFactory loggerFactory = context.LoggerFactory;
+            var identifierGenerator = new GuidIdentifierGenerator();
             var matchUseCase = new MatchUseCase(new InMemoryMatchStateStore(), new SecureMissionDeckDealer(),
                 new MatchExecutionDependencyContext
                 {
                     Logger = loggerFactory.CreateLogger<MatchUseCase>(),
-                    MatchClock = new MonotonicMatchClock(),
-                    ParticipantPresence = new LobbyMatchPresence(LobbyCallbackRegistry.Shared,
+                    MatchClock = context.MatchClock,
+                    IdentifierGenerator = identifierGenerator,
+                    ParticipantPresence = new LobbyMatchPresence(context.ConnectionRegistry,
                         loggerFactory.CreateLogger<LobbyMatchPresence>()),
                     ExperienceRepository = context.ExperienceRepository
                 });
@@ -288,7 +295,8 @@ namespace Host
                     AccountOperations = context.AccountOperations,
                     LobbyHostSelection = new LobbyHostSelection(),
                     MatchUseCase = matchUseCase,
-                    LobbyCodeGenerator = new RandomLobbyCodeGenerator()
+                    LobbyCodeGenerator = new RandomLobbyCodeGenerator(),
+                    IdentifierGenerator = identifierGenerator
                 },
                 loggerFactory.CreateLogger<LobbyUseCase>());
             context.Participation = lobbyUseCase;
@@ -298,7 +306,9 @@ namespace Host
                 LobbyUseCase = lobbyUseCase,
                 ChatMessageUseCase = context.ChatMessageUseCase,
                 AccountAccessPolicy = context.AccountAccessPolicy,
-                GuestCredentialRegistry = context.GuestCredentialRegistry
+                GuestCredentialRegistry = context.GuestCredentialRegistry,
+                ConnectionRegistry = context.ConnectionRegistry,
+                MatchClock = context.MatchClock
             };
             Func<LobbyService> createLobbyService = () => new LobbyService(lobbyServiceDependencies,
                 lobbyServiceLogger);

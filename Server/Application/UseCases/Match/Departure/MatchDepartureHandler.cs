@@ -17,14 +17,14 @@ namespace Application.UseCases
             "Match {MatchId} resolved participant departure with status {ResolutionStatus}.";
 
         private readonly IMatchStateStore _matchStateStore;
-        private readonly IMissionDeckDealer _missionDeckDealer;
+        private readonly MissionAttemptPreparation _missionAttemptPreparation;
         private readonly ILoggerService _logger;
 
-        public MatchDepartureHandler(IMatchStateStore matchStateStore, IMissionDeckDealer missionDeckDealer,
-            ILoggerService logger)
+        public MatchDepartureHandler(IMatchStateStore matchStateStore,
+            MissionAttemptPreparation missionAttemptPreparation, ILoggerService logger)
         {
             _matchStateStore = matchStateStore;
-            _missionDeckDealer = missionDeckDealer;
+            _missionAttemptPreparation = missionAttemptPreparation;
             _logger = logger;
         }
 
@@ -274,14 +274,14 @@ namespace Application.UseCases
             int nextAttemptNumber = matchState.MissionAttempt.AttemptNumber < int.MaxValue
                 ? MissionProgressionPolicy.RestartAttempt(matchState.MissionAttempt.AttemptNumber)
                 : int.MaxValue;
-            PreparedMissionAttempt preparedAttempt = MissionAttemptPreparation.Prepare(
+            PreparedMissionAttempt preparedAttempt = _missionAttemptPreparation.Prepare(
                 new MissionAttemptPreparationContext
                 {
                     MissionNumber = matchState.MissionAttempt.MissionNumber,
                     MissionAttemptId = matchState.MissionAttempt.MissionAttemptId + 1,
                     AttemptNumber = nextAttemptNumber,
                     ParticipantUserIds = remainingParticipants
-                }, _missionDeckDealer);
+                });
             matchState.RestartAttemptWithRemainingParticipants(remainingParticipants, preparedAttempt);
         }
 

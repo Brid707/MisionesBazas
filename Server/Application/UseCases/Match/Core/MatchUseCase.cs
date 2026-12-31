@@ -29,12 +29,13 @@ namespace Application.UseCases
             "Failed to persist experience for match {MatchId}, mission {MissionNumber}.";
 
         private readonly IMatchStateStore _matchStateStore;
-        private readonly IMissionDeckDealer _missionDeckDealer;
         private readonly ILoggerService _logger;
         private readonly IMatchClock _matchClock;
+        private readonly IIdentifierGenerator _identifierGenerator;
         private readonly IMatchParticipantPresence _participantPresence;
         private readonly IExperienceRepository _experienceRepository;
 
+        private readonly MissionAttemptPreparation _missionAttemptPreparation;
         private readonly MatchDistressSignalHandler _distressSignalHandler;
         private readonly MatchObjectiveDraftHandler _objectiveDraftHandler;
         private readonly MatchRadioCommunicationHandler _radioCommunicationHandler;
@@ -49,16 +50,17 @@ namespace Application.UseCases
             MatchExecutionDependencyContext executionDependencies)
         {
             _matchStateStore = matchStateStore;
-            _missionDeckDealer = missionDeckDealer;
             _logger = executionDependencies.Logger;
             _matchClock = executionDependencies.MatchClock;
+            _identifierGenerator = executionDependencies.IdentifierGenerator;
             _participantPresence = executionDependencies.ParticipantPresence;
             _experienceRepository = executionDependencies.ExperienceRepository;
 
+            _missionAttemptPreparation = new MissionAttemptPreparation(missionDeckDealer, _identifierGenerator);
             _distressSignalHandler = new MatchDistressSignalHandler(_matchStateStore);
-            _objectiveDraftHandler = new MatchObjectiveDraftHandler(_matchStateStore);
-            _radioCommunicationHandler = new MatchRadioCommunicationHandler(_matchStateStore);
-            _specialPreparationHandler = new MatchSpecialPreparationHandler(_matchStateStore);
+            _objectiveDraftHandler = new MatchObjectiveDraftHandler(_matchStateStore, _matchClock);
+            _radioCommunicationHandler = new MatchRadioCommunicationHandler(_matchStateStore, _matchClock);
+            _specialPreparationHandler = new MatchSpecialPreparationHandler(_matchStateStore, _matchClock);
             _missionRetryHandler = new MatchMissionRetryHandler(_matchStateStore);
             _transitionSchedulingHandler = new MatchTransitionSchedulingHandler(_matchStateStore, _matchClock,
                 _participantPresence);
@@ -66,11 +68,10 @@ namespace Application.UseCases
                 new MatchTransitionExecutionDependencyContext
                 {
                     MatchStateStore = _matchStateStore,
-                    MissionDeckDealer = _missionDeckDealer,
                     MatchClock = _matchClock,
                     ParticipantPresence = _participantPresence
-                }, _logger);
-            _departureHandler = new MatchDepartureHandler(_matchStateStore, _missionDeckDealer, _logger);
+                }, _missionAttemptPreparation, _logger);
+            _departureHandler = new MatchDepartureHandler(_matchStateStore, _missionAttemptPreparation, _logger);
             _reconnectionHandler = new MatchReconnectionHandler(_matchStateStore, _matchClock, _participantPresence);
         }
 
@@ -220,15 +221,15 @@ namespace Application.UseCases
 
         private MatchState CreateMatchState(MatchStartContext startContext)
         {
-            var matchState = new MatchState(startContext);
-            PreparedMissionAttempt preparedAttempt = MissionAttemptPreparation.Prepare(
+            var matchState = new MatchState(startContext, _identifierGenerator);
+            PreparedMissionAttempt preparedAttempt = _missionAttemptPreparation.Prepare(
                 new MissionAttemptPreparationContext
                 {
                     MissionNumber = MissionCatalog.MinimumMissionNumber,
                     MissionAttemptId = MissionAttemptPreparation.InitialMissionAttemptId,
                     AttemptNumber = Domain.MissionProgressionPolicy.InitialAttemptNumber,
                     ParticipantUserIds = matchState.ParticipantUserIds
-                }, _missionDeckDealer);
+                });
             matchState.InitializePreparedMissionAttempt(preparedAttempt);
             return matchState;
         }

@@ -38,8 +38,11 @@
     <Compile Include="Friends\TestsFriendshipNotificationDispatcher.cs" />
     <Compile Include="Friends\TestsFriendshipService.cs" />
     <Compile Include="Friends\TestsFriendsRequestService.cs" />
+    <Compile Include="Lobby\TestsLobbyConnectionRegistry.cs" />
     <Compile Include="Lobby\TestsLobbyService.cs" />
+    <Compile Include="Lobby\TestsLobbyServiceChannels.cs" />
     <Compile Include="Mapping\TestsContractEnumMappers.cs" />
+    <Compile Include="Match\TestsLobbyMatchPresence.cs" />
     <Compile Include="Match\TestsMatchOperationExecutor.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileService.cs" />
     <Compile Include="Security\TestsAccountCredentialAdmissionGate.cs" />
@@ -48,16 +51,18 @@
     <Compile Include="Security\TestsGuestLobbyProfileAccess.cs" />
     <Compile Include="Security\TestsGuestParticipantCredentialRegistry.cs" />
     <Compile Include="Security\TestsSessionTokenGenerator.cs" />
+    <Compile Include="Support\LobbyCallbackChannel.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Server\Services\Services.csproj" />
     <ProjectReference Include="..\..\Server\Application\Application.csproj" />
     <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
-    <ProjectReference Include="..\..\Server\Infrastructure.Email\Infrastructure.Email.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\Server\Host\DependencyInjection\DependencyInjectionServiceBehavior.cs"><Link>Support\DependencyInjectionServiceBehavior.cs</Link></Compile>
+    <Compile Include="..\..\Server\Host\DependencyInjection\FuncInstanceProvider.cs"><Link>Support\FuncInstanceProvider.cs</Link></Compile>
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

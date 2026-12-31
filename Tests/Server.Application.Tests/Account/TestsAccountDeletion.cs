@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
-using Infrastructure.Email;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -21,6 +21,8 @@ namespace Server.Application.Tests
         private const int ChallengeLifetimeMinutes = 10;
         private const int DefaultTargetMissionCount = 1;
         private const int ExpectedSingleCallCount = 1;
+        private const int ConcurrentRequestCount = 2;
+        private const int OverlapWaitMilliseconds = 250;
         private const byte ActiveAccountStatus = 1;
         private const string ResetAuthorizationToken = "fixture-reset";
         private static readonly string PasswordHash = new string('A', 64);
@@ -34,7 +36,7 @@ namespace Server.Application.Tests
             _dependencies = new AccountDeletionDependencyContext
             {
                 AccountAccess = Substitute.For<IAccountAccessPolicy>(),
-                Challenges = new MemoryAccountCredentialChallengeStore(),
+                Challenges = new FakeAccountCredentialChallengeStore(),
                 Repository = Substitute.For<IAccountDeletionRepository>(),
                 Participation = Substitute.For<IAccountParticipationGuard>(),
                 Publisher = Substitute.For<IAccountDeletionPublisher>(),
@@ -199,15 +201,16 @@ namespace Server.Application.Tests
         public async Task DeleteOwnAccount_ConcurrentRequests_CommitsOnlyOnceAsync()
         {
             bool isSessionAllowed = true;
+            using var pendingRequests = new CountdownEvent(ConcurrentRequestCount);
             _dependencies.AccountAccess.IsAccountOperationAllowed(AccountUserId, _request.AccountSessionToken)
-                .Returns(_ => isSessionAllowed);
+                .Returns(_ => ReadDuringOverlap(() => isSessionAllowed, pendingRequests));
             _dependencies.AccountAccess.When(access => access.RevokeAccountSessions(AccountUserId))
                 .Do(_ => isSessionAllowed = false);
 
             await Task.WhenAll(Task.Run(() => _useCase.DeleteOwnAccount(_request)),
                 Task.Run(() => _useCase.DeleteOwnAccount(_request)));
 
-            Assert.That(_dependencies.Repository.ReceivedCalls().Count(), Is.EqualTo(1));
+            Assert.That(_dependencies.Repository.ReceivedCalls().Count(), Is.EqualTo(ExpectedSingleCallCount));
         }
 
         [TestCase((byte)3)]
@@ -228,6 +231,7 @@ namespace Server.Application.Tests
                 UserRepository = users,
                 LobbyCodeGenerator = codes,
                 LobbyHostSelection = Substitute.For<ILobbyHostSelection>(),
+                IdentifierGenerator = new SequentialIdentifierGenerator(),
                 AccountOperations = _dependencies.Challenges
             }, Substitute.For<ILoggerService>());
             lobby.CreateLobby(AccountUserId, new LobbyConfiguration
@@ -285,10 +289,10 @@ namespace Server.Application.Tests
         [Test]
         public void GetProfileImage_NoActiveReference_DoesNotReadStorage()
         {
-            IPlayerProfileRepository profiles = Substitute.For<IPlayerProfileRepository, IActiveProfileImageLookup>();
             var images = new ProfileImageUseCase(new ProfileImageDependencyContext
             {
-                PlayerProfileRepository = profiles,
+                PlayerProfileRepository = Substitute.For<IPlayerProfileRepository>(),
+                ActiveProfileImageLookup = Substitute.For<IActiveProfileImageLookup>(),
                 ProfileImageStorage = _dependencies.ProfileImages,
                 ProfileImageProcessor = Substitute.For<IProfileImageProcessor>(),
                 IdentifierGenerator = Substitute.For<IIdentifierGenerator>()
@@ -337,6 +341,15 @@ namespace Server.Application.Tests
             string session = policy.CreateAllowedAccountSession(AccountUserId);
 
             Assert.That(session, Is.Null);
+        }
+
+        private static bool ReadDuringOverlap(Func<bool> readSessionAllowance, CountdownEvent pendingRequests)
+        {
+            bool isSessionAllowed = readSessionAllowance();
+            // Holds the first request until the second one arrives, which can only happen without the account lock.
+            pendingRequests.Signal();
+            pendingRequests.Wait(OverlapWaitMilliseconds);
+            return isSessionAllowed;
         }
 
         private void AddResetAuthorization()

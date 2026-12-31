@@ -27,6 +27,7 @@ namespace Server.Services.Tests.Account
         public void SetUp()
         {
             _loginUseCase = Substitute.For<IUserLoginUseCase>();
+            _loginUseCase.BuildGuestUsername(GuestUserId).Returns(ExpectedGuestUsername);
             _guestCredentialRegistry = Substitute.For<IGuestParticipantCredentialRegistry>();
             _guestCredentialRegistry.ResolveOrIssueCredential(Arg.Any<string>())
                 .Returns(new GuestParticipantCredential(GuestUserId, GuestToken, default));

@@ -1,17 +1,27 @@
 using System.Collections.Generic;
-using System.Diagnostics;
+using Application.Ports;
 
 namespace Application.Models
 {
     /// <summary>Applies the same monotonic request window before service and application work.</summary>
-    public static class MatchActionRequestLimitPolicy
+    public sealed class MatchActionRequestLimitPolicy
     {
-        public static MatchActionRequestBudget ConsumeParticipantWindow(
-            IDictionary<int, MatchActionRequestBudget> budgetsByParticipant, int participantUserId,
-            int maximumRequestsPerSecond)
+        private const int WindowMilliseconds = 1000;
+
+        private readonly IMatchClock _matchClock;
+        private readonly int _maximumRequestsPerSecond;
+
+        public MatchActionRequestLimitPolicy(IMatchClock matchClock, int maximumRequestsPerSecond)
+        {
+            _matchClock = matchClock;
+            _maximumRequestsPerSecond = maximumRequestsPerSecond;
+        }
+
+        public MatchActionRequestBudget ConsumeParticipantWindow(
+            IDictionary<int, MatchActionRequestBudget> budgetsByParticipant, int participantUserId)
         {
             budgetsByParticipant.TryGetValue(participantUserId, out MatchActionRequestBudget previousBudget);
-            MatchActionRequestBudget consumedBudget = ConsumeWindow(previousBudget, maximumRequestsPerSecond);
+            MatchActionRequestBudget consumedBudget = ConsumeWindow(previousBudget);
             if (consumedBudget != null)
             {
                 budgetsByParticipant[participantUserId] = consumedBudget;
@@ -20,18 +30,18 @@ namespace Application.Models
             return consumedBudget;
         }
 
-        public static MatchActionRequestBudget ConsumeWindow(MatchActionRequestBudget previousBudget,
-            int maximumRequestsPerSecond)
+        public MatchActionRequestBudget ConsumeWindow(MatchActionRequestBudget previousBudget)
         {
-            MatchActionRequestBudget requestBudget = previousBudget ?? new MatchActionRequestBudget();
-            long requestTimestamp = Stopwatch.GetTimestamp();
-            if (requestTimestamp - requestBudget.WindowStartedTimestamp >= Stopwatch.Frequency)
+            MatchActionRequestBudget requestBudget = previousBudget;
+            long requestMilliseconds = _matchClock.GetTimestampMilliseconds();
+            if (requestBudget == null ||
+                requestMilliseconds - requestBudget.WindowStartedMilliseconds >= WindowMilliseconds)
             {
-                requestBudget = requestBudget with { WindowStartedTimestamp = requestTimestamp, RequestsInWindow = 0 };
+                requestBudget = new MatchActionRequestBudget { WindowStartedMilliseconds = requestMilliseconds };
             }
 
             MatchActionRequestBudget consumedBudget = null;
-            if (requestBudget.RequestsInWindow < maximumRequestsPerSecond)
+            if (requestBudget.RequestsInWindow < _maximumRequestsPerSecond)
             {
                 consumedBudget = requestBudget with { RequestsInWindow = requestBudget.RequestsInWindow + 1 };
             }

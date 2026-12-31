@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Application.Models;
 using Application.Ports;
@@ -58,6 +59,7 @@ namespace Server.Application.Tests.Match
         private IMatchClock _matchClock;
         private IMatchParticipantPresence _participantPresence;
         private IMissionDeckDealer _deckDealer;
+        private SequentialIdentifierGenerator _identifierGenerator;
         private MatchUseCase _matchUseCase;
         private long _currentTimestampMilliseconds;
 
@@ -168,6 +170,18 @@ namespace Server.Application.Tests.Match
 
             Assert.That(_matchState.MissionTransitionStatus,
                 Is.EqualTo(MissionTransitionScheduleStatus.WaitingForParticipants));
+        }
+
+        [Test]
+        public void TakeDueMissionTransitions_NewSchedule_AssignsGeneratedScheduleIdentifier()
+        {
+            StartControlledMatch();
+            FinishCurrentMission(MissionAttemptStatus.Failed);
+
+            _matchUseCase.TakeDueMissionTransitions(SinglePreparationLimit);
+
+            Assert.That(_matchState.MissionTransitionScheduleId,
+                Is.EqualTo(_identifierGenerator.GeneratedIdentifiers.Last()));
         }
 
         [Test]
@@ -502,9 +516,11 @@ namespace Server.Application.Tests.Match
             _participantPresence = Substitute.For<IMatchParticipantPresence>();
             ConfigurePresence(InitialConnectionVersion, Array.Empty<int>());
             _participantPresence.IsPresenceConfirmed(Arg.Any<MatchPresenceQuery>()).Returns(true);
+            _identifierGenerator = new SequentialIdentifierGenerator();
             _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = _matchClock,
+                IdentifierGenerator = _identifierGenerator,
                 ParticipantPresence = _participantPresence,
                 ExperienceRepository = Substitute.For<IExperienceRepository>(),
                 Logger = NullLoggerService.Instance

@@ -71,6 +71,11 @@ namespace Application
             return user != null && user.IsEmailVerified;
         }
 
+        public string BuildGuestUsername(int guestUserId)
+        {
+            return GuestIdentityRules.BuildGuestUsername(guestUserId);
+        }
+
         private LoginAuthenticationOutcome EvaluateAuthenticatedAccountAccess(AuthenticatedUserData user)
         {
             LoginAuthenticationOutcome outcome = LoginAuthenticationOutcome.CreateEmailVerificationRequired(user);

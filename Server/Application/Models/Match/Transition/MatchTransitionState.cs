@@ -1,10 +1,18 @@
 using System;
+using Application.Ports;
 
 namespace Application.Models
 {
     /// <summary>Tracks countdown scheduling and participant readiness between consecutive mission attempts.</summary>
     public sealed class MatchTransitionState
     {
+        private readonly IIdentifierGenerator _identifierGenerator;
+
+        public MatchTransitionState(IIdentifierGenerator identifierGenerator)
+        {
+            _identifierGenerator = identifierGenerator;
+        }
+
         public MissionTransitionScheduleStatus MissionTransitionStatus { get; private set; }
 
         public MissionTransitionAction TransitionAction { get; private set; }
@@ -32,7 +40,7 @@ namespace Application.Models
         {
             MissionTransitionStatus = status;
             HasStartedTransitionExecution = false;
-            MissionTransitionScheduleId = Guid.NewGuid();
+            MissionTransitionScheduleId = _identifierGenerator.GenerateGuid();
             MissionTransitionConnectionVersion = presence.ConnectionVersion;
             MissingTransitionParticipantUserIds = (int[])presence.MissingParticipantUserIds.Clone();
             MissionTransitionDeadlineMilliseconds = deadlineMilliseconds;

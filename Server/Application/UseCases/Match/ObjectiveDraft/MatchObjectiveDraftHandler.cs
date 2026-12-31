@@ -14,10 +14,12 @@ namespace Application.UseCases
         private const int MaximumObjectiveDraftRequestsPerSecond = 4;
         private const int MaximumRetainedObjectiveDraftDecisionsPerParticipant = 128;
         private readonly Ports.IMatchStateStore _matchStateStore;
+        private readonly MatchActionRequestLimitPolicy _requestLimitPolicy;
 
-        public MatchObjectiveDraftHandler(Ports.IMatchStateStore matchStateStore)
+        public MatchObjectiveDraftHandler(Ports.IMatchStateStore matchStateStore, Ports.IMatchClock matchClock)
         {
             _matchStateStore = matchStateStore;
+            _requestLimitPolicy = new MatchActionRequestLimitPolicy(matchClock, MaximumObjectiveDraftRequestsPerSecond);
         }
 
         public ObjectiveDraftDecision ProcessObjectiveDraftAction(ObjectiveDraftSubmission objectiveDraftSubmission,
@@ -50,7 +52,7 @@ namespace Application.UseCases
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftDecision ProcessObjectiveDraftUnderLock(MatchState matchState,
+        private ObjectiveDraftDecision ProcessObjectiveDraftUnderLock(MatchState matchState,
             ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             var objectiveDraftDecision = new ObjectiveDraftDecision
@@ -68,7 +70,7 @@ namespace Application.UseCases
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftDecision ResolveObjectiveDraftSubmission(MatchState matchState,
+        private ObjectiveDraftDecision ResolveObjectiveDraftSubmission(MatchState matchState,
             ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             ObjectiveDraftDecision objectiveDraftDecision;
@@ -95,7 +97,7 @@ namespace Application.UseCases
             return objectiveDraftDecision;
         }
 
-        private static ObjectiveDraftDecision ProcessNewObjectiveDraft(MatchState matchState,
+        private ObjectiveDraftDecision ProcessNewObjectiveDraft(MatchState matchState,
             ObjectiveDraftSubmission objectiveDraftSubmission, int participantUserId)
         {
             ObjectiveDraftRejectionReason draftRejection =
@@ -155,12 +157,10 @@ namespace Application.UseCases
                 ObjectiveDraftRejectionReason.InvalidSubmission;
         }
 
-        private static ObjectiveDraftRejectionReason ConsumeObjectiveDraftBudget(MatchState matchState,
-            int participantUserId)
+        private ObjectiveDraftRejectionReason ConsumeObjectiveDraftBudget(MatchState matchState, int participantUserId)
         {
-            MatchActionRequestBudget requestBudget = MatchActionRequestLimitPolicy.ConsumeParticipantWindow(
-                matchState.ObjectiveDraftBudgetsByParticipant, participantUserId,
-                MaximumObjectiveDraftRequestsPerSecond);
+            MatchActionRequestBudget requestBudget = _requestLimitPolicy.ConsumeParticipantWindow(
+                matchState.ObjectiveDraftBudgetsByParticipant, participantUserId);
             return requestBudget == null ? ObjectiveDraftRejectionReason.RequestLimitReached :
                 ObjectiveDraftRejectionReason.None;
         }

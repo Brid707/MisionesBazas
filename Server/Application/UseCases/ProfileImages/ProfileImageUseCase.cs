@@ -28,6 +28,7 @@ namespace Application.UseCases
         private readonly IProfileImageProcessor _profileImageProcessor;
         private readonly IProfileImageStorage _profileImageStorage;
         private readonly IPlayerProfileRepository _playerProfileRepository;
+        private readonly IActiveProfileImageLookup _activeProfileImageLookup;
         private readonly IIdentifierGenerator _identifierGenerator;
         private readonly ILoggerService _logger;
         private readonly object[] _accountUpdateLocks =
@@ -40,6 +41,7 @@ namespace Application.UseCases
             _profileImageProcessor = dependencies.ProfileImageProcessor;
             _profileImageStorage = dependencies.ProfileImageStorage;
             _playerProfileRepository = dependencies.PlayerProfileRepository;
+            _activeProfileImageLookup = dependencies.ActiveProfileImageLookup;
             _identifierGenerator = dependencies.IdentifierGenerator;
             _logger = logger ?? NullLoggerService.Instance;
         }
@@ -115,9 +117,7 @@ namespace Application.UseCases
 
         public byte[] GetProfileImage(Guid profileImageId)
         {
-            if (profileImageId == Guid.Empty ||
-                !(_playerProfileRepository is IActiveProfileImageLookup activeImages &&
-                    activeImages.IsProfileImageAvailable(profileImageId)))
+            if (profileImageId == Guid.Empty || !_activeProfileImageLookup.IsProfileImageAvailable(profileImageId))
             {
                 throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageNotFound);
             }

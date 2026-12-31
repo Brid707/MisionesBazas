@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Application.Ports;
 using Domain;
 using TrickTakingMissions.Rules.Enums;
 using TrickTakingMissions.Rules.Models;
@@ -13,17 +14,19 @@ namespace Application.Models
         private const long InitialMatchStateVersion = 1;
         private const int InitialTrickNumber = 1;
 
-        public MatchState()
-        {
-        }
+        private readonly IIdentifierGenerator _identifierGenerator;
 
-        public MatchState(MatchStartContext startContext)
+        public MatchState(MatchStartContext startContext, IIdentifierGenerator identifierGenerator)
         {
             if (startContext == null)
             {
                 throw new ArgumentNullException(nameof(startContext));
             }
 
+            _identifierGenerator = identifierGenerator;
+            MatchId = identifierGenerator.GenerateGuid();
+            SpecialPreparationState = new MatchSpecialPreparationState(identifierGenerator);
+            TransitionState = new MatchTransitionState(identifierGenerator);
             LobbyInstanceId = startContext.LobbyInstanceId;
             TargetMissionCount = startContext.TargetMissionCount;
             ParticipantUserIds = startContext.ParticipantUserIds != null
@@ -60,7 +63,7 @@ namespace Application.Models
 
         public int TargetMissionCount { get; init; }
 
-        public Guid MatchId { get; } = Guid.NewGuid();
+        public Guid MatchId { get; }
 
         public long MatchStateVersion { get; private set; } = InitialMatchStateVersion;
 
@@ -116,9 +119,9 @@ namespace Application.Models
 
         public MatchRadioCommunicationState RadioState { get; } = new MatchRadioCommunicationState();
 
-        public MatchSpecialPreparationState SpecialPreparationState { get; } = new MatchSpecialPreparationState();
+        public MatchSpecialPreparationState SpecialPreparationState { get; }
 
-        public MatchTransitionState TransitionState { get; } = new MatchTransitionState();
+        public MatchTransitionState TransitionState { get; }
 
         public MatchDepartureResolutionState DepartureState { get; } = new MatchDepartureResolutionState();
 
@@ -419,7 +422,7 @@ namespace Application.Models
         private void SetMissionAttempt(MissionAttemptState missionAttempt)
         {
             MissionAttempt = missionAttempt;
-            CurrentObjectiveDraftSubmissionId = Guid.NewGuid();
+            CurrentObjectiveDraftSubmissionId = _identifierGenerator.GenerateGuid();
         }
     }
 }

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
@@ -11,119 +9,24 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Services.Services
 {
-    /// <summary>Adapts registered callbacks to bounded leases and automatic response probes.</summary>
+    /// <summary>Probes the registered callbacks and records which participants still respond.</summary>
     public sealed class LobbyMatchPresence : IMatchParticipantPresence
     {
         private const string PresenceProbeFailedTemplate =
             "Match presence probe failed. ExceptionType={ExceptionType}.";
-        private static readonly ConditionalWeakTable<ILobbyCallback, LobbyCallbackPresenceLease> Leases =
-            new ConditionalWeakTable<ILobbyCallback, LobbyCallbackPresenceLease>();
-        private static readonly Dictionary<string, long> RoomVersions =
-            new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        private static long _connectionVersion;
-        private readonly ILobbyCallbackRegistry _callbackRegistry;
+
+        private readonly ILobbyConnectionRegistry _connectionRegistry;
         private readonly ILoggerService _logger;
 
-        public LobbyMatchPresence(ILobbyCallbackRegistry callbackRegistry, ILoggerService logger)
+        public LobbyMatchPresence(ILobbyConnectionRegistry connectionRegistry, ILoggerService logger)
         {
-            _callbackRegistry = callbackRegistry;
+            _connectionRegistry = connectionRegistry;
             _logger = logger;
-        }
-
-        internal static object RegistryGate { get; } = new object();
-
-        internal static void MarkConnectionsChanged(string lobbyCode)
-        {
-            lock (RegistryGate)
-            {
-                _connectionVersion++;
-                RoomVersions[lobbyCode] = _connectionVersion;
-            }
-        }
-
-        internal static void ForgetRoom(string lobbyCode)
-        {
-            lock (RegistryGate)
-            {
-                RoomVersions.Remove(lobbyCode);
-            }
-        }
-
-        /// <summary>Renews the lease only when the request arrived through the registered channel.</summary>
-        internal static void Touch(string lobbyCode, ILobbyCallback callback, string sessionId)
-        {
-            lock (RegistryGate)
-            {
-                if (callback is IContextChannel channel && channel.SessionId == sessionId)
-                {
-                    TouchCallback(lobbyCode, callback);
-                }
-            }
-        }
-
-        private static LobbyCallbackPresenceLease GetLease(ILobbyCallback callback)
-        {
-            return Leases.GetValue(callback, _ => CreatePresenceLease());
-        }
-
-        private static LobbyCallbackPresenceLease CreatePresenceLease()
-        {
-            return new LobbyCallbackPresenceLease { LastSeenTimestamp = Stopwatch.GetTimestamp() };
-        }
-
-        private static void TouchCallback(string lobbyCode, ILobbyCallback callback)
-        {
-            LobbyCallbackPresenceLease lease = GetLease(callback);
-            long timestamp = Stopwatch.GetTimestamp();
-            if (lease.IsUnavailable || HasLeaseExpired(lease, timestamp))
-            {
-                MarkConnectionsChanged(lobbyCode);
-            }
-            lease.LastSeenTimestamp = timestamp;
-            lease.IsUnavailable = false;
         }
 
         public MatchParticipantPresence ReadPresence(MatchPresenceQuery query)
         {
-            MatchParticipantPresence presence;
-            lock (RegistryGate)
-            {
-                Dictionary<int, ILobbyCallback> callbacks = _callbackRegistry.GetRoomCallbacks(query.LobbyCode)
-                    .ToDictionary(entry => entry.Key, entry => entry.Value);
-                int[] missingParticipants = query.ParticipantUserIds.Where(participantUserId =>
-                    !HasLiveCallback(query.LobbyCode, callbacks, participantUserId)).ToArray();
-                RoomVersions.TryGetValue(query.LobbyCode, out long connectionVersion);
-                presence = new MatchParticipantPresence
-                {
-                    ConnectionVersion = connectionVersion,
-                    MissingParticipantUserIds = missingParticipants
-                };
-            }
-            return presence;
-        }
-
-        private static bool HasLiveCallback(string lobbyCode, IDictionary<int, ILobbyCallback> callbacks,
-            int participantUserId)
-        {
-            bool isLive = false;
-            if (callbacks.TryGetValue(participantUserId, out ILobbyCallback callback) &&
-                callback is IContextChannel channel && channel.State == CommunicationState.Opened)
-            {
-                LobbyCallbackPresenceLease lease = GetLease(callback);
-                if (HasLeaseExpired(lease, Stopwatch.GetTimestamp()) && !lease.IsUnavailable)
-                {
-                    lease.IsUnavailable = true;
-                    MarkConnectionsChanged(lobbyCode);
-                }
-                isLive = !lease.IsUnavailable;
-            }
-            return isLive;
-        }
-
-        private static bool HasLeaseExpired(LobbyCallbackPresenceLease lease, long timestamp)
-        {
-            return timestamp - lease.LastSeenTimestamp >=
-                Stopwatch.Frequency * MissionTransitionPolicy.PresenceLeaseSeconds;
+            return _connectionRegistry.ReadPresence(query);
         }
 
         public bool IsPresenceConfirmed(MatchPresenceQuery query)
@@ -143,12 +46,8 @@ namespace Services.Services
 
         private bool AreCallbacksResponsive(MatchPresenceQuery query)
         {
-            KeyValuePair<int, ILobbyCallback>[] callbacks;
-            lock (RegistryGate)
-            {
-                callbacks = _callbackRegistry.GetRoomCallbacks(query.LobbyCode)
-                    .Where(entry => query.ParticipantUserIds.Contains(entry.Key)).ToArray();
-            }
+            KeyValuePair<int, ILobbyCallback>[] callbacks = _connectionRegistry.GetRoomCallbacks(query.LobbyCode)
+                .Where(entry => query.ParticipantUserIds.Contains(entry.Key)).ToArray();
             bool hasAllResponses = callbacks.Length == query.ParticipantUserIds.Length;
             foreach (KeyValuePair<int, ILobbyCallback> entry in callbacks)
             {
@@ -184,7 +83,7 @@ namespace Services.Services
                     RestoreCallbackTimeout(channel, originalTimeout);
                 }
             }
-            UpdateProbeLease(query.LobbyCode, entry, hasResponse);
+            _connectionRegistry.RecordProbeResult(query.LobbyCode, entry, hasResponse);
             return hasResponse;
         }
 
@@ -204,27 +103,6 @@ namespace Services.Services
             catch (CommunicationException ex)
             {
                 _logger.Warning(PresenceProbeFailedTemplate, ex.GetType().Name);
-            }
-        }
-
-        private void UpdateProbeLease(string lobbyCode, KeyValuePair<int, ILobbyCallback> entry, bool hasResponse)
-        {
-            lock (RegistryGate)
-            {
-                ILobbyCallback currentCallback = _callbackRegistry.GetRoomCallbacks(lobbyCode)
-                    .FirstOrDefault(candidate => candidate.Key == entry.Key).Value;
-                if (ReferenceEquals(currentCallback, entry.Value))
-                {
-                    if (hasResponse)
-                    {
-                        TouchCallback(lobbyCode, currentCallback);
-                    }
-                    else
-                    {
-                        GetLease(currentCallback).IsUnavailable = true;
-                        MarkConnectionsChanged(lobbyCode);
-                    }
-                }
             }
         }
     }

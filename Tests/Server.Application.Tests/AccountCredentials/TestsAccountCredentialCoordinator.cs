@@ -3,7 +3,6 @@ using System.Linq;
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
-using Infrastructure.Email;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Rules.Rules;
@@ -131,7 +130,7 @@ namespace Server.Application.Tests
             IAccountCredentialCryptography cryptography = Substitute.For<IAccountCredentialCryptography>();
             cryptography.GenerateVerificationCode().Returns(TestVerificationCode);
             cryptography.ComputeDigest(Arg.Any<string>()).Returns(new[] { MatchingDigestByte });
-            var store = new MemoryAccountCredentialChallengeStore();
+            var store = new FakeAccountCredentialChallengeStore();
             _sender.IsConfigured.Returns(true);
             _sender.HasEnqueued(Arg.Any<TransactionalEmailMessage>()).Returns(isAccepted);
             ISystemClock systemClock = Substitute.For<ISystemClock>();

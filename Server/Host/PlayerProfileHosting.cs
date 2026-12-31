@@ -25,7 +25,7 @@ namespace Host
             var repository = new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>());
             var profileUseCase = new PlayerProfileUseCase(repository, context.ExperienceRepository);
             var service = new PlayerProfileService(profileUseCase, context.AccountAccessPolicy,
-                new GuestLobbyProfileAccess(LobbyCallbackRegistry.Shared, context.GuestCredentialRegistry));
+                new GuestLobbyProfileAccess(context.CallbackRegistry, context.GuestCredentialRegistry));
             var profileHost = new ServiceHost(service, new Uri(ProfileEndpointAddress));
             profileHost.AddServiceEndpoint(typeof(IPlayerProfileService), CreateBinding(), string.Empty);
             HostTlsCertificateConfigurator.Configure(profileHost);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Application.Ports;
 using Domain;
 using TrickTakingMissions.Rules.Enums;
 
@@ -7,6 +8,13 @@ namespace Application.Models
 {
     public sealed class MatchSpecialPreparationState
     {
+        private readonly IIdentifierGenerator _identifierGenerator;
+
+        public MatchSpecialPreparationState(IIdentifierGenerator identifierGenerator)
+        {
+            _identifierGenerator = identifierGenerator;
+        }
+
         public Guid MissionPreparationStageId { get; private set; }
 
         public long PreparationStageOpenedVersion { get; private set; }
@@ -35,7 +43,7 @@ namespace Application.Models
                 Commit = commit
             };
             Guid nextStageId = context.PreparedChange.HasStageChanged
-                ? Guid.NewGuid()
+                ? _identifierGenerator.GenerateGuid()
                 : MissionPreparationStageId;
             ProcessedPreparationSubmissions.Add(context.Request.MissionPreparationSubmissionId, retained);
             BlindResponsesBySeat = context.PreparedChange.ResponsesBySeat;
@@ -49,7 +57,7 @@ namespace Application.Models
 
         public void ResetSpecialPreparationState(long matchStateVersion, bool isInitialAttempt)
         {
-            MissionPreparationStageId = Guid.NewGuid();
+            MissionPreparationStageId = _identifierGenerator.GenerateGuid();
             PreparationStageOpenedVersion = matchStateVersion + (isInitialAttempt ? 0 : 1);
             BlindResponsesBySeat = new Dictionary<byte, BlindObjectiveCapableResponse>();
             ProcessedPreparationSubmissions.Clear();

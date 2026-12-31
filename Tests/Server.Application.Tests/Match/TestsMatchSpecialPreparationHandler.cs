@@ -44,6 +44,7 @@ namespace Server.Application.Tests.Match
         private const int VersionOffsetOne = 1;
         private const int ZeroRequests = 0;
         private const int RateLimitBurstCount = 4;
+        private const int RequestsBeforeLastAllowed = RateLimitBurstCount - 1;
         private const int InvalidActionValue = 999;
         private const int ThreePlayerTotalTricks = 13;
         private const int FourPlayerTotalTricks = 10;
@@ -53,8 +54,11 @@ namespace Server.Application.Tests.Match
         private const int ClubOneCardId = 10;
         private const int HeartNineCardId = MissionObjectiveDealRuleSet.HeartNineCardId;
         private const int SpadeOneCardId = 28;
+        private const long NextWindowMilliseconds = 1000;
 
         private MatchState _matchState;
+        private IMatchClock _matchClock;
+        private SequentialIdentifierGenerator _identifierGenerator;
         private MatchUseCase _matchUseCase;
 
         [Test]
@@ -196,20 +200,51 @@ namespace Server.Application.Tests.Match
         }
 
         [Test]
+        public void ProcessMissionPreparation_LastAllowedRequest_AcceptsRequest()
+        {
+            StartPreparationMatch(Mission11);
+            ConsumeRequests(RequestsBeforeLastAllowed);
+
+            MissionPreparationCommit commit = _matchUseCase.ProcessMissionPreparation(
+                CreateAssignRoleRequest(SecondUserId), FirstUserId);
+
+            Assert.That(commit.Rejection, Is.EqualTo(MissionPreparationRejection.None));
+        }
+
+        [Test]
         public void ProcessMissionPreparation_ExceedingRateLimit_ReturnsRequestLimitReached()
         {
             StartPreparationMatch(Mission11);
-            for (int requestIndex = ZeroRequests; requestIndex < RateLimitBurstCount; requestIndex++)
-            {
-                _matchUseCase.ProcessMissionPreparation(
-                    CreateAssignRoleRequest(SecondUserId) with { MissionPreparationStageId = Guid.NewGuid() },
-                    FirstUserId);
-            }
+            ConsumeRequests(RateLimitBurstCount);
 
             MissionPreparationCommit commit = _matchUseCase.ProcessMissionPreparation(
                 CreateAssignRoleRequest(SecondUserId), FirstUserId);
 
             Assert.That(commit.Rejection, Is.EqualTo(MissionPreparationRejection.RequestLimitReached));
+        }
+
+        [Test]
+        public void ProcessMissionPreparation_NextRequestWindow_AcceptsRequest()
+        {
+            StartPreparationMatch(Mission11);
+            ConsumeRequests(RateLimitBurstCount);
+            _matchClock.GetTimestampMilliseconds().Returns(NextWindowMilliseconds);
+
+            MissionPreparationCommit commit = _matchUseCase.ProcessMissionPreparation(
+                CreateAssignRoleRequest(SecondUserId), FirstUserId);
+
+            Assert.That(commit.Rejection, Is.EqualTo(MissionPreparationRejection.None));
+        }
+
+        [Test]
+        public void ProcessMissionPreparation_AcceptedRole_AssignsGeneratedStageIdentifier()
+        {
+            StartPreparationMatch(Mission11);
+
+            _matchUseCase.ProcessMissionPreparation(CreateAssignRoleRequest(SecondUserId), FirstUserId);
+
+            Assert.That(_matchState.MissionPreparationStageId,
+                Is.EqualTo(_identifierGenerator.GeneratedIdentifiers.Last()));
         }
 
         [Test]
@@ -406,6 +441,16 @@ namespace Server.Application.Tests.Match
             Assert.That(replay.Rejection, Is.EqualTo(MissionPreparationRejection.SubmissionIdentityReused));
         }
 
+        private void ConsumeRequests(int requestCount)
+        {
+            for (int requestIndex = ZeroRequests; requestIndex < requestCount; requestIndex++)
+            {
+                _matchUseCase.ProcessMissionPreparation(
+                    CreateAssignRoleRequest(SecondUserId) with { MissionPreparationStageId = Guid.NewGuid() },
+                    FirstUserId);
+            }
+        }
+
         private void StartPreparationMatch(int missionNumber, MissionRoleConfiguration initialRoles = null,
             int playerCount = ThreePlayers)
         {
@@ -420,9 +465,12 @@ namespace Server.Application.Tests.Match
             {
                 new MissionObjective { CardId = DiamondOneCardId, IsRevealed = false }
             });
+            _matchClock = Substitute.For<IMatchClock>();
+            _identifierGenerator = new SequentialIdentifierGenerator();
             _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
-                MatchClock = Substitute.For<IMatchClock>(),
+                MatchClock = _matchClock,
+                IdentifierGenerator = _identifierGenerator,
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
                 Logger = NullLoggerService.Instance
             });

@@ -34,7 +34,6 @@ namespace Application.Models
                 throw new ArgumentNullException(nameof(configuration));
             }
 
-            LobbyInstanceId = Guid.NewGuid();
             LobbyCode = lobbyCode;
             HostUserId = hostParticipant.IdUser;
             TargetMissionCount = configuration.TargetMissionCount;
@@ -60,7 +59,7 @@ namespace Application.Models
             _players = source._players.Select(CloneParticipant).ToList();
         }
 
-        public Guid LobbyInstanceId { get; }
+        public Guid LobbyInstanceId { get; init; }
 
         public string LobbyCode { get; }
 

@@ -13,5 +13,9 @@ namespace Services.Services
         public IAccountAccessPolicy AccountAccessPolicy { get; set; }
 
         public IGuestParticipantCredentialRegistry GuestCredentialRegistry { get; set; }
+
+        public ILobbyConnectionRegistry ConnectionRegistry { get; set; }
+
+        public IMatchClock MatchClock { get; set; }
     }
 }

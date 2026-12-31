@@ -13,10 +13,12 @@ namespace Server.Application.Tests.Account
     public sealed class TestsUserLoginUseCase
     {
         private const int AccountUserId = 15;
+        private const int GuestUserId = -23;
         private const int SevenDaysOffset = 7;
         private const string EmptyText = "";
         private const string WhitespaceText = "   ";
         private const string ValidUsername = "Captain_01";
+        private const string ExpectedGuestUsername = "Guest_0023";
         private const string ValidEmail = "captain@example.com";
         private const string StoredLowerHash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         private const string SubmittedUpperHash = "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
@@ -257,6 +259,16 @@ namespace Server.Application.Tests.Account
             LoginAuthenticationOutcome outcome = _useCase.AuthenticateSession(ValidEmail, StoredLowerHash);
 
             Assert.That(outcome.EvaluatedAtUtc, Is.EqualTo(ReferenceUtc));
+        }
+
+        [Test]
+        public void BuildGuestUsername_GuestIdentifier_ReturnsGuestDisplayName()
+        {
+            int guestUserId = GuestUserId;
+
+            string guestUsername = _useCase.BuildGuestUsername(guestUserId);
+
+            Assert.That(guestUsername, Is.EqualTo(ExpectedGuestUsername));
         }
 
         private static UserAccount CreateAccount()

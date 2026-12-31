@@ -35,6 +35,7 @@ namespace Server.Application.Tests
         private MatchUseCase _matchUseCase;
         private MatchState _matchState;
         private IMissionDeckDealer _deckDealer;
+        private SequentialIdentifierGenerator _identifierGenerator;
         private MatchStartContext _startContext;
         private ObjectiveDraftDecision _draftDecision;
 
@@ -133,6 +134,46 @@ namespace Server.Application.Tests
             PlayerMatchSnapshot snapshot = _matchUseCase.GetPlayerMatch(TestLobbyCode, UnknownUserId);
 
             Assert.That(snapshot, Is.Null);
+        }
+
+        [Test]
+        public void StartMatch_NewMatch_AssignsGeneratedMatchIdentifier()
+        {
+            StartTestMatch(ThreePlayers);
+
+            Guid matchId = _matchState.MatchId;
+
+            Assert.That(_identifierGenerator.GeneratedIdentifiers, Does.Contain(matchId));
+        }
+
+        [Test]
+        public void StartMatch_NewMatch_AssignsGeneratedObjectiveIdentifiers()
+        {
+            StartTestMatch(ThreePlayers);
+
+            Guid[] objectiveIds = _matchState.ObjectiveCardIdsByObjectiveId.Keys.ToArray();
+
+            Assert.That(objectiveIds, Is.Not.Empty.And.SubsetOf(_identifierGenerator.GeneratedIdentifiers));
+        }
+
+        [Test]
+        public void StartMatch_NewMatch_AssignsGeneratedPreparationStageIdentifier()
+        {
+            StartTestMatch(ThreePlayers);
+
+            Guid preparationStageId = _matchState.MissionPreparationStageId;
+
+            Assert.That(_identifierGenerator.GeneratedIdentifiers, Does.Contain(preparationStageId));
+        }
+
+        [Test]
+        public void StartMatch_NewMatch_AssignsGeneratedDraftSubmissionIdentifier()
+        {
+            StartTestMatch(ThreePlayers);
+
+            Guid draftSubmissionId = _matchState.CurrentObjectiveDraftSubmissionId;
+
+            Assert.That(_identifierGenerator.GeneratedIdentifiers, Does.Contain(draftSubmissionId));
         }
 
         [TestCase(ThreePlayers)]
@@ -300,9 +341,11 @@ namespace Server.Application.Tests
                     new Random(DeterministicSeed)));
             _deckDealer.CreateMissionDeal(participantCount).Returns(_ => DeckDealRuleSet.DealCards(DeckRuleSet
                 .CreateStandardDeck(), participantCount));
+            _identifierGenerator = new SequentialIdentifierGenerator();
             _matchUseCase = new MatchUseCase(stateStore, _deckDealer, new MatchExecutionDependencyContext
             {
                 MatchClock = Substitute.For<IMatchClock>(),
+                IdentifierGenerator = _identifierGenerator,
                 ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
                 Logger = NullLoggerService.Instance
             });

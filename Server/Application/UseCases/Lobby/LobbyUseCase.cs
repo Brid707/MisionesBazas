@@ -33,6 +33,7 @@ namespace Application
         private readonly IUserRepository _userRepository;
         private readonly ILobbyHostSelection _lobbyHostSelection;
         private readonly ILobbyCodeGenerator _lobbyCodeGenerator;
+        private readonly IIdentifierGenerator _identifierGenerator;
         private readonly ILoggerService _logger;
         private readonly ConcurrentDictionary<string, LobbyRoomData> _activeLobbies;
 
@@ -43,6 +44,7 @@ namespace Application
             _userRepository = dependencies.UserRepository;
             _lobbyHostSelection = dependencies.LobbyHostSelection;
             _lobbyCodeGenerator = dependencies.LobbyCodeGenerator;
+            _identifierGenerator = dependencies.IdentifierGenerator;
             _logger = logger;
             _activeLobbies = new ConcurrentDictionary<string, LobbyRoomData>(StringComparer.OrdinalIgnoreCase);
         }
@@ -417,7 +419,10 @@ namespace Application
                 PlayerLimit = sanitizedLimit,
                 IsPrivate = lobbyConfiguration.IsPrivate
             };
-            var newLobby = new LobbyRoomData(generatedCode, hostParticipant, sanitizedConfiguration);
+            var newLobby = new LobbyRoomData(generatedCode, hostParticipant, sanitizedConfiguration)
+            {
+                LobbyInstanceId = _identifierGenerator.GenerateGuid()
+            };
             LobbyRoomData roomSnapshot = newLobby.CreateSnapshot();
             LobbyParticipantData hostSnapshot = CloneParticipant(hostParticipant);
 
