@@ -34,9 +34,14 @@ namespace Server.Services.Tests.Lobby
         private const string ConnectionLostReason = "ConnectionLost";
         private const string OtherSessionId = "session-foreign";
         private const string UnnormalizedLobbyCode = "\r\n gst22 ";
+        private const string ForgedLobbyCode = "GST22\r\nWARN Forged log entry";
+        private const string LobbyCodeWithInnerLineBreak = "GS\r\n2";
+        private const string MatchUnavailableFault = "MatchUnavailable";
+        private const string UnrecognizedLobbyCodeText = "unrecognized";
 
         private static readonly Exception[] CallbackFailures = { new TimeoutException(), new CommunicationException() };
 
+        private IAccountAccessPolicy _accountAccessPolicy;
         private ILobbyUseCase _lobbyUseCase;
         private IMatchClock _matchClock;
         private LobbyConnectionRegistry _connectionRegistry;
@@ -51,8 +56,8 @@ namespace Server.Services.Tests.Lobby
             _lobbyUseCase = Substitute.For<ILobbyUseCase>();
             _lobbyUseCase.JoinLobby(Arg.Any<string>(), Arg.Any<int>()).Returns(rejection);
             _lobbyUseCase.CreateLobby(Arg.Any<int>(), Arg.Any<LobbyConfiguration>()).Returns(rejection);
-            IAccountAccessPolicy accountAccessPolicy = Substitute.For<IAccountAccessPolicy>();
-            accountAccessPolicy.IsAccountOperationAllowed(AccountUserId, Arg.Any<string>()).Returns(true);
+            _accountAccessPolicy = Substitute.For<IAccountAccessPolicy>();
+            _accountAccessPolicy.IsAccountOperationAllowed(AccountUserId, Arg.Any<string>()).Returns(true);
             IGuestParticipantCredentialRegistry credentialRegistry =
                 Substitute.For<IGuestParticipantCredentialRegistry>();
             credentialRegistry.ResolveOrIssueCredential(Arg.Any<string>())
@@ -66,7 +71,7 @@ namespace Server.Services.Tests.Lobby
             {
                 LobbyUseCase = _lobbyUseCase,
                 ChatMessageUseCase = Substitute.For<ILobbyChatMessageUseCase>(),
-                AccountAccessPolicy = accountAccessPolicy,
+                AccountAccessPolicy = _accountAccessPolicy,
                 GuestCredentialRegistry = credentialRegistry,
                 ConnectionRegistry = _connectionRegistry,
                 MatchClock = _matchClock
@@ -292,6 +297,96 @@ namespace Server.Services.Tests.Lobby
 
             Assert.That(kickFromOtherSession,
                 Throws.TypeOf<FaultException>().With.Message.EqualTo(LobbyHostRequiredFault));
+        }
+
+        [TestCase(ForgedLobbyCode, UnrecognizedLobbyCodeText)]
+        [TestCase(LobbyCodeWithInnerLineBreak, UnrecognizedLobbyCodeText)]
+        [TestCase(null, UnrecognizedLobbyCodeText)]
+        [TestCase(UnnormalizedLobbyCode, LobbyCode)]
+        public void GetPlayerMatch_ParticipantNotInRoom_LogsSafeCode(string receivedCode, string loggedCode)
+        {
+            ExceptionCapture.Capture<FaultException<MatchAccessFault>>(
+                () => _service.GetPlayerMatch(receivedCode, AccountUserId));
+
+            Assert.That(() => _logger.Received().Warning(Arg.Any<string>(), AccountUserId, loggedCode),
+                Throws.Nothing);
+        }
+
+        [Test]
+        public void SendLobbyChatMessage_StorageFailsWithForgedCode_LogsUnrecognizedCode()
+        {
+            var storageFailure = new InvalidOperationException();
+            _accountAccessPolicy.ResolveAllowedAccountUserId(Arg.Any<string>()).Returns(_ => throw storageFailure);
+
+            _service.SendLobbyChatMessage(new LobbyChatMessageSubmission { LobbyCode = ForgedLobbyCode });
+
+            Assert.That(() => _logger.Received().Error(storageFailure, Arg.Any<string>(), UnrecognizedLobbyCodeText),
+                Throws.Nothing);
+        }
+
+        [Test]
+        public void SendLobbyChatMessage_InvalidArgumentsWithForgedCode_LogsUnrecognizedCode()
+        {
+            _accountAccessPolicy.ResolveAllowedAccountUserId(Arg.Any<string>())
+                .Returns(_ => throw new ArgumentException());
+
+            _service.SendLobbyChatMessage(new LobbyChatMessageSubmission { LobbyCode = ForgedLobbyCode });
+
+            Assert.That(() => _logger.Received().Warning(Arg.Any<string>(), UnrecognizedLobbyCodeText),
+                Throws.Nothing);
+        }
+
+        [Test]
+        public void SendLobbyChatMessage_StorageFails_ReportsStorageUnavailable()
+        {
+            _accountAccessPolicy.ResolveAllowedAccountUserId(Arg.Any<string>())
+                .Returns(_ => throw new InvalidOperationException());
+
+            LobbyChatMessageSubmissionOutcome outcome = _service.SendLobbyChatMessage(
+                new LobbyChatMessageSubmission { LobbyCode = ForgedLobbyCode });
+
+            Assert.That(outcome.ChatMessageRejectionReason,
+                Is.EqualTo(LobbyChatMessageRejectionReason.ChatStorageUnavailable));
+        }
+
+        [Test]
+        public void SendLobbyChatMessage_InvalidArguments_ReportsInvalidMessage()
+        {
+            _accountAccessPolicy.ResolveAllowedAccountUserId(Arg.Any<string>())
+                .Returns(_ => throw new ArgumentException());
+
+            LobbyChatMessageSubmissionOutcome outcome = _service.SendLobbyChatMessage(
+                new LobbyChatMessageSubmission { LobbyCode = ForgedLobbyCode });
+
+            Assert.That(outcome.ChatMessageRejectionReason,
+                Is.EqualTo(LobbyChatMessageRejectionReason.InvalidChatMessage));
+        }
+
+        [Test]
+        public void StartGameFromLobby_StorageFails_ThrowsMatchUnavailable()
+        {
+            RegisterCallback(CommunicationState.Opened);
+            _lobbyUseCase.StartMatchFromLobby(LobbyCode, AccountUserId)
+                .Returns(_ => throw new InvalidOperationException());
+
+            TestDelegate startWithoutStorage = () => _service.StartGameFromLobby(LobbyCode, AccountUserId);
+
+            Assert.That(startWithoutStorage,
+                Throws.TypeOf<FaultException>().With.Message.EqualTo(MatchUnavailableFault));
+        }
+
+        [Test]
+        public void StartGameFromLobby_StorageFailsWithUnnormalizedCode_LogsCanonicalCode()
+        {
+            var storageFailure = new InvalidOperationException();
+            RegisterCallback(CommunicationState.Opened);
+            _lobbyUseCase.StartMatchFromLobby(UnnormalizedLobbyCode, AccountUserId)
+                .Returns(_ => throw storageFailure);
+
+            ExceptionCapture.Capture<FaultException>(
+                () => _service.StartGameFromLobby(UnnormalizedLobbyCode, AccountUserId));
+
+            Assert.That(() => _logger.Received().Error(storageFailure, Arg.Any<string>(), LobbyCode), Throws.Nothing);
         }
 
         private static LobbyRoomData CreateRoom()

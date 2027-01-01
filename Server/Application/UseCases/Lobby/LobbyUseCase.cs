@@ -21,16 +21,12 @@ namespace Application
         private const string LobbyDisbandedTemplate =
             "Lobby {LobbyCode} closed and disbanded.";
         private const string CreateLobbyHostNotFoundTemplate =
-            "Host user {HostUserId} not found when creating lobby.";
-        private const string CreateLobbyPersistenceFailureTemplate =
-            "Aborted lobby creation for host user {HostUserId} due to database failure.";
-        private const string JoinLobbyPersistenceFailureTemplate =
-            "Aborted join to lobby {LobbyCode} for user {UserId} due to database failure.";
+            "Host user {HostUserId} has no active session when creating lobby.";
         private const string ParticipantKickedFromLobbyTemplate =
             "Player {TargetUserId} was kicked from lobby {LobbyCode} by host {HostUserId}.";
 
         private readonly IAccountOperationLock _accountOperations;
-        private readonly IUserRepository _userRepository;
+        private readonly IAuthenticatedAccountSessionRegistry _accountSessions;
         private readonly ILobbyHostSelection _lobbyHostSelection;
         private readonly ILobbyCodeGenerator _lobbyCodeGenerator;
         private readonly IIdentifierGenerator _identifierGenerator;
@@ -41,7 +37,7 @@ namespace Application
         {
             _accountOperations = dependencies.AccountOperations;
             Match = dependencies.MatchUseCase;
-            _userRepository = dependencies.UserRepository;
+            _accountSessions = dependencies.AccountSessions;
             _lobbyHostSelection = dependencies.LobbyHostSelection;
             _lobbyCodeGenerator = dependencies.LobbyCodeGenerator;
             _identifierGenerator = dependencies.IdentifierGenerator;
@@ -89,21 +85,16 @@ namespace Application
         private LobbyActionOutcome CreateLobbyUnderAccountLock(int hostUserId, LobbyConfiguration lobbyConfiguration)
         {
             LobbyActionOutcome outcome;
-            UserAccountLookupResult hostLookup = FindUserById(hostUserId);
+            LobbyParticipantData host = FindEntrant(hostUserId);
 
-            if (hostLookup.HasDatabaseError)
-            {
-                _logger.Error(hostLookup.FailureException, CreateLobbyPersistenceFailureTemplate, hostUserId);
-                outcome = CreateErrorOutcome(LobbyFailureReason.PersistenceFailure);
-            }
-            else if (hostLookup.Account == null)
+            if (host == null)
             {
                 _logger.Warning(CreateLobbyHostNotFoundTemplate, hostUserId);
                 outcome = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
             }
             else
             {
-                outcome = InitializeNewLobby(hostLookup.Account, lobbyConfiguration);
+                outcome = InitializeNewLobby(host, lobbyConfiguration);
             }
 
             return outcome;
@@ -399,19 +390,14 @@ namespace Application
             return actionFailure;
         }
 
-        private LobbyActionOutcome InitializeNewLobby(UserAccount hostAccount, LobbyConfiguration lobbyConfiguration)
+        private LobbyActionOutcome InitializeNewLobby(LobbyParticipantData host, LobbyConfiguration lobbyConfiguration)
         {
             byte sanitizedMissions = LobbyRoomRules.ResolveTargetMissionCount(lobbyConfiguration.TargetMissionCount);
             byte sanitizedLimit = LobbyRoomRules.ResolvePlayerLimit(lobbyConfiguration.PlayerLimit);
             string generatedCode = GenerateUniqueLobbyCode();
 
-            LobbyParticipantData hostParticipant = new LobbyParticipantData
-            {
-                IdUser = hostAccount.IdUser,
-                Username = hostAccount.Username,
-                IsHost = true,
-                IsReady = true
-            };
+            host.IsHost = true;
+            host.IsReady = true;
 
             var sanitizedConfiguration = new LobbyConfiguration
             {
@@ -419,15 +405,15 @@ namespace Application
                 PlayerLimit = sanitizedLimit,
                 IsPrivate = lobbyConfiguration.IsPrivate
             };
-            var newLobby = new LobbyRoomData(generatedCode, hostParticipant, sanitizedConfiguration)
+            var newLobby = new LobbyRoomData(generatedCode, host, sanitizedConfiguration)
             {
                 LobbyInstanceId = _identifierGenerator.GenerateGuid()
             };
             LobbyRoomData roomSnapshot = newLobby.CreateSnapshot();
-            LobbyParticipantData hostSnapshot = CloneParticipant(hostParticipant);
+            LobbyParticipantData hostSnapshot = CloneParticipant(host);
 
             _activeLobbies[generatedCode] = newLobby;
-            _logger.Information(LobbyCreatedSuccessfullyTemplate, generatedCode, hostAccount.IdUser);
+            _logger.Information(LobbyCreatedSuccessfullyTemplate, generatedCode, host.IdUser);
 
             return LobbyActionOutcome.CreateSucceeded(roomSnapshot, hostSnapshot);
         }
@@ -472,15 +458,9 @@ namespace Application
         private LobbyActionOutcome TryAddParticipantToLobby(LobbyRoomData lobby, int userId)
         {
             LobbyActionOutcome outcome;
-            UserAccountLookupResult userLookup = FindUserById(userId);
+            LobbyParticipantData entrant = FindEntrant(userId);
 
-            if (userLookup.HasDatabaseError)
-            {
-                _logger.Error(userLookup.FailureException, JoinLobbyPersistenceFailureTemplate, lobby.LobbyCode,
-                    userId);
-                outcome = CreateErrorOutcome(LobbyFailureReason.PersistenceFailure);
-            }
-            else if (userLookup.Account == null)
+            if (entrant == null)
             {
                 outcome = CreateErrorOutcome(LobbyFailureReason.UserNotFound);
             }
@@ -488,33 +468,34 @@ namespace Application
             {
                 lock (lobby)
                 {
-                    outcome = AddOrRefreshParticipantUnderLock(lobby, userLookup.Account);
+                    outcome = AddOrRefreshParticipantUnderLock(lobby, entrant);
                 }
             }
 
             return outcome;
         }
 
-        private static LobbyActionOutcome AddOrRefreshParticipantUnderLock(LobbyRoomData lobby, UserAccount userAccount)
+        private static LobbyActionOutcome AddOrRefreshParticipantUnderLock(LobbyRoomData lobby,
+            LobbyParticipantData entrant)
         {
             LobbyActionOutcome lobbyEntryDecision;
-            if (lobby.IsParticipantKicked(userAccount.IdUser))
+            if (lobby.IsParticipantKicked(entrant.IdUser))
             {
                 lobbyEntryDecision = CreateErrorOutcome(LobbyFailureReason.KickedParticipantReentryDenied);
             }
             else
             {
-                lobbyEntryDecision = AddUnrestrictedParticipantUnderLock(lobby, userAccount);
+                lobbyEntryDecision = AddUnrestrictedParticipantUnderLock(lobby, entrant);
             }
 
             return lobbyEntryDecision;
         }
 
         private static LobbyActionOutcome AddUnrestrictedParticipantUnderLock(LobbyRoomData lobby,
-            UserAccount userAccount)
+            LobbyParticipantData entrant)
         {
             LobbyActionOutcome outcome;
-            LobbyParticipantData existing = FindParticipantById(lobby, userAccount.IdUser);
+            LobbyParticipantData existing = FindParticipantById(lobby, entrant.IdUser);
 
             if (existing != null)
             {
@@ -530,16 +511,8 @@ namespace Application
             }
             else
             {
-                LobbyParticipantData newParticipant = new LobbyParticipantData
-                {
-                    IdUser = userAccount.IdUser,
-                    Username = userAccount.Username,
-                    IsHost = false,
-                    IsReady = false
-                };
-
-                lobby.AddParticipant(newParticipant);
-                outcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot(), CloneParticipant(newParticipant));
+                lobby.AddParticipant(entrant);
+                outcome = LobbyActionOutcome.CreateSucceeded(lobby.CreateSnapshot(), CloneParticipant(entrant));
             }
 
             return outcome;
@@ -608,32 +581,19 @@ namespace Application
             return lobby.Players.FirstOrDefault(player => player.IdUser == userId);
         }
 
-        private UserAccountLookupResult FindUserById(int userId)
+        private LobbyParticipantData FindEntrant(int userId)
         {
-            UserAccountLookupResult lookupResult = UserAccountLookupResult.CreateCompleted(null);
-
+            string username = null;
             if (userId > 0)
             {
-                try
-                {
-                    lookupResult = UserAccountLookupResult.CreateCompleted(_userRepository.GetUserById(userId));
-                }
-                catch (InvalidOperationException ex)
-                {
-                    lookupResult = UserAccountLookupResult.CreateFailed(ex);
-                }
+                username = _accountSessions.FindActiveUsername(userId);
             }
             else if (GuestIdentityRules.IsGuestUserId(userId))
             {
-                lookupResult = UserAccountLookupResult.CreateCompleted(new UserAccount
-                {
-                    IdUser = userId,
-                    Username = GuestIdentityRules.BuildGuestUsername(userId),
-                    Email = string.Empty
-                });
+                username = GuestIdentityRules.BuildGuestUsername(userId);
             }
 
-            return lookupResult;
+            return username == null ? null : new LobbyParticipantData { IdUser = userId, Username = username };
         }
 
         private string GenerateUniqueLobbyCode()

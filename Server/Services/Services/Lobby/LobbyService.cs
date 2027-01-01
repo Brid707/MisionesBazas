@@ -51,6 +51,7 @@ namespace Services.Services
             "Match startup rejected due to storage failure in room {LobbyCode}.";
         private const string MatchAccessRejectedTemplate =
             "Match access rejected for participant {UserId} in room {LobbyCode}.";
+        private const string UnrecognizedLobbyCodeText = "unrecognized";
 
         private const byte UnspecifiedSettingValue = 0;
         private const int UnassignedUserId = 0;
@@ -364,13 +365,15 @@ namespace Services.Services
             }
             catch (InvalidOperationException ex)
             {
-                _logger.Error(ex, ChatStorageFailureTemplate, chatMessageSubmission?.LobbyCode);
+                _logger.Error(ex, ChatStorageFailureTemplate,
+                    SanitizeLoggedLobbyCode(chatMessageSubmission?.LobbyCode));
                 chatMessageSubmissionOutcome = LobbyChatMessageSubmissionOutcome.CreateRejected(Guid.Empty,
                     LobbyChatMessageRejectionReason.ChatStorageUnavailable);
             }
             catch (ArgumentException)
             {
-                _logger.Warning(ChatSubmissionInvalidTemplate, chatMessageSubmission?.LobbyCode);
+                _logger.Warning(ChatSubmissionInvalidTemplate,
+                    SanitizeLoggedLobbyCode(chatMessageSubmission?.LobbyCode));
                 chatMessageSubmissionOutcome = LobbyChatMessageSubmissionOutcome.CreateRejected(Guid.Empty,
                     LobbyChatMessageRejectionReason.InvalidChatMessage);
             }
@@ -559,7 +562,7 @@ namespace Services.Services
             }
             catch (InvalidOperationException ex)
             {
-                _logger.Error(ex, MatchStartupPersistenceFailureTemplate, lobbyCode);
+                _logger.Error(ex, MatchStartupPersistenceFailureTemplate, SanitizeLoggedLobbyCode(lobbyCode));
                 throw new FaultException(FaultMatchUnavailable);
             }
 
@@ -874,12 +877,20 @@ namespace Services.Services
             }
             catch (FaultException)
             {
-                _logger.Warning(MatchAccessRejectedTemplate, participantUserId, lobbyCode);
+                _logger.Warning(MatchAccessRejectedTemplate, participantUserId, SanitizeLoggedLobbyCode(lobbyCode));
                 throw new FaultException<MatchAccessFault>(new MatchAccessFault
                 {
                     FailureReason = MatchAccessFailureReason.ParticipantNotAllowed
                 });
             }
+        }
+
+        private static string SanitizeLoggedLobbyCode(string lobbyCode)
+        {
+            // Client text could otherwise forge log entries, because the logger writes line breaks unescaped.
+            return LobbyCodeRules.IsCodeFormatValid(lobbyCode)
+                ? LobbyCodeRules.NormalizeCode(lobbyCode)
+                : UnrecognizedLobbyCodeText;
         }
     }
 }

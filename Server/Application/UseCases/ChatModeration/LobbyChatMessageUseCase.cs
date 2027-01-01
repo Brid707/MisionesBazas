@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -9,7 +10,7 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Application
 {
-    /// <summary>Moderates both languages and persists the sanction decision before permitting publication.</summary>
+    /// <summary>Moderates both languages and persists every infraction before permitting publication.</summary>
     public sealed class LobbyChatMessageUseCase : ILobbyChatMessageUseCase
     {
         private const int MinimumAuditableInfractionPoints = 0;
@@ -31,6 +32,11 @@ namespace Application
         private readonly ChatMessageModerator _chatMessageModerator;
         private readonly IChatInfractionRepository _chatInfractionRepository;
         private readonly ILoggerService _moderationLogger;
+        private readonly object _cleanSubmissionGate = new object();
+
+        // One entry per account is enough to detect replays: a client only resends its latest pending message.
+        private readonly Dictionary<int, ChatInfractionSubmission> _latestCleanSubmissions =
+            new Dictionary<int, ChatInfractionSubmission>();
 
         public LobbyChatMessageUseCase(ChatModerationPreparation moderationPreparation,
             IChatInfractionRepository chatInfractionRepository, ILoggerService moderationLogger)
@@ -112,14 +118,15 @@ namespace Application
                 DetectedInfractionCategory = moderationDecision.DetectedInfractionCategory
             };
 
-            if (moderationDecision.DetectedInfractionCategory != ChatInfractionCategory.None)
+            ChatInfractionRecord recordedChatInfraction;
+            if (moderationDecision.DetectedInfractionCategory == ChatInfractionCategory.None)
+            {
+                recordedChatInfraction = RegisterCleanSubmission(infractionSubmission);
+            }
+            else
             {
                 infractionSubmission.OriginalChatMessageText = chatMessageSubmission.OriginalChatMessageText;
-            }
-
-            ChatInfractionRecord recordedChatInfraction = RecordChatMessageInfraction(infractionSubmission);
-            if (moderationDecision.DetectedInfractionCategory != ChatInfractionCategory.None)
-            {
+                recordedChatInfraction = RecordChatMessageInfraction(infractionSubmission);
                 _moderationLogger.Warning(ChatInfractionDetectedTemplate, moderationDecision.DetectedInfractionCategory,
                     chatMessageSubmission.AccountUserId, chatMessageSubmission.LobbyCode);
             }
@@ -138,6 +145,33 @@ namespace Application
 
             return LobbyChatMessageProcessing.CreateEvaluated(chatMessageRejectionReason,
                 moderationDecision.CensoredChatMessageText, recordedChatInfraction);
+        }
+
+        private ChatInfractionRecord RegisterCleanSubmission(ChatInfractionSubmission cleanSubmission)
+        {
+            var cleanRecord = new ChatInfractionRecord
+            {
+                ChatInfractionPointThreshold = ChatInfractionRules.ChatInfractionPointThreshold,
+                RemainingChatInfractionPointsBeforeBan = ChatInfractionRules.ChatInfractionPointThreshold
+            };
+
+            lock (_cleanSubmissionGate)
+            {
+                _latestCleanSubmissions.TryGetValue(cleanSubmission.AccountUserId,
+                    out ChatInfractionSubmission latestSubmission);
+                if (latestSubmission?.ChatMessageSubmissionId == cleanSubmission.ChatMessageSubmissionId)
+                {
+                    cleanRecord.IsRepeatedChatMessageSubmission = true;
+                    cleanRecord.HasConflictingChatMessageIdentifier = latestSubmission.ChatMessageContentDigest !=
+                        cleanSubmission.ChatMessageContentDigest;
+                }
+                else
+                {
+                    _latestCleanSubmissions[cleanSubmission.AccountUserId] = cleanSubmission;
+                }
+            }
+
+            return cleanRecord;
         }
 
         private ChatInfractionRecord RecordChatMessageInfraction(ChatInfractionSubmission infractionSubmission)

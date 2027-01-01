@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using Application.Ports;
 
 namespace Services.Security
@@ -12,13 +13,14 @@ namespace Services.Security
         private readonly ConcurrentDictionary<string, AuthenticatedAccountSession> _authenticatedAccountSessions =
             new ConcurrentDictionary<string, AuthenticatedAccountSession>(StringComparer.Ordinal);
 
-        public string CreateAccountSession(int accountUserId)
+        public string CreateAccountSession(int accountUserId, string username)
         {
             RemoveExpiredAccountSessions();
             string accountSessionToken = SessionTokenGenerator.CreateToken();
             _authenticatedAccountSessions[accountSessionToken] = new AuthenticatedAccountSession
             {
                 AccountUserId = accountUserId,
+                Username = username,
                 AccountSessionExpiresAtUtc = DateTime.UtcNow.AddHours(AccountSessionLifetimeHours)
             };
             return accountSessionToken;
@@ -42,6 +44,16 @@ namespace Services.Security
             }
 
             return accountUserId;
+        }
+
+        public string FindActiveUsername(int accountUserId)
+        {
+            DateTime evaluatedAtUtc = DateTime.UtcNow;
+            return _authenticatedAccountSessions.Values
+                .Where(accountSession => accountSession.AccountUserId == accountUserId)
+                .Where(accountSession => accountSession.AccountSessionExpiresAtUtc > evaluatedAtUtc)
+                .Select(accountSession => accountSession.Username)
+                .FirstOrDefault();
         }
 
         public void RevokeAccountSessions(int accountUserId)

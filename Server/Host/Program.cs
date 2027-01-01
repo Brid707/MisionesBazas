@@ -146,9 +146,10 @@ namespace Host
             var chatInfractionRepository = new ChatInfractionRepository(
                 loggerFactory.CreateLogger<ChatInfractionRepository>());
             var credentialChallenges = new MemoryAccountCredentialChallengeStore();
+            var accountSessions = new AuthenticatedAccountSessionRegistry();
             var accountAccessPolicy = new AccountAccessPolicy(new AccountAccessDependencyContext
             {
-                AccountSessionRegistry = new AuthenticatedAccountSessionRegistry(),
+                AccountSessionRegistry = accountSessions,
                 UserRepository = userRepository,
                 AccountOperations = credentialChallenges,
                 ChatInfractionRepository = chatInfractionRepository,
@@ -178,7 +179,7 @@ namespace Host
             serviceHosts.Add(CreateUserLoginServiceHost(userLoginUseCase, guestCredentialRegistry, loggerFactory));
             var lobbyContext = new LobbyHostingContext
             {
-                UserRepository = userRepository,
+                AccountSessions = accountSessions,
                 ExperienceRepository = experienceRepository,
                 ChatMessageUseCase = lobbyChatMessageUseCase,
                 AccountAccessPolicy = accountAccessPolicy,
@@ -275,7 +276,6 @@ namespace Host
 
         private static ServiceHost CreateLobbyServiceHost(LobbyHostingContext context)
         {
-            IUserRepository userRepository = context.UserRepository;
             ILoggerFactory loggerFactory = context.LoggerFactory;
             var identifierGenerator = new GuidIdentifierGenerator();
             var matchUseCase = new MatchUseCase(new InMemoryMatchStateStore(), new SecureMissionDeckDealer(),
@@ -291,7 +291,7 @@ namespace Host
             var lobbyUseCase = new LobbyUseCase(
                 new LobbyUseCaseDependencyContext
                 {
-                    UserRepository = userRepository,
+                    AccountSessions = context.AccountSessions,
                     AccountOperations = context.AccountOperations,
                     LobbyHostSelection = new LobbyHostSelection(),
                     MatchUseCase = matchUseCase,

@@ -60,7 +60,6 @@
     <Compile Include="TrickTakingMissionsBDEntities.Connection.cs" />
     <Compile Include="Repository\AccountDeletionRepository.cs" />
     <Compile Include="Repository\BlockedAccountEmailRepository.cs" />
-    <Compile Include="Repository\ModerationDatabaseConnection.cs" />
     <Compile Include="Repository\PersistenceSqlConnection.cs" />
     <Compile Include="Experience.cs">
       <DependentUpon>TrickTakingMissionsModel.tt</DependentUpon>

@@ -25,7 +25,7 @@ namespace Persistence.Repository
         private readonly ILoggerService _logger;
         private readonly Func<SqlConnection> _openModerationConnection;
 
-        public ChatInfractionRepository(ILoggerService logger) : this(logger, ModerationDatabaseConnection.Open)
+        public ChatInfractionRepository(ILoggerService logger) : this(logger, PersistenceSqlConnection.OpenBounded)
         {
         }
 

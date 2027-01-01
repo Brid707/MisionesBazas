@@ -8,6 +8,8 @@ namespace Services.Security
     {
         public int AccountUserId { get; set; }
 
+        public string Username { get; set; }
+
         public DateTime AccountSessionExpiresAtUtc { get; set; }
     }
 }

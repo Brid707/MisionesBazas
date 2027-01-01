@@ -19,6 +19,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         private const int SenderUserId = 1;
         private const int ReceiverUserId = 2;
         private const int ThirdUserId = 3;
+        private const int ExpectedSingleFriendCount = 1;
 
         private const byte PendingFriendshipStatus = 1;
         private const byte AcceptedFriendshipStatus = 2;
@@ -33,6 +34,7 @@ namespace Server.Application.Tests.UseCases.Friendship
         private IUserRepository _userRepository;
         private ILoggerService _loggerService;
         private FriendshipUseCase _friendshipUseCase;
+        private bool _isStorageAvailable;
 
         [SetUp]
         public void SetUp()
@@ -115,6 +117,47 @@ namespace Server.Application.Tests.UseCases.Friendship
         {
             _friendshipRepository.When(repository => repository.GetFriendsListByUserId(SenderUserId))
                 .Throw<InvalidOperationException>();
+
+            bool canSend = _friendshipUseCase.CanSendGameInvitation(SenderUserId, ReceiverUserId);
+
+            Assert.That(canSend, Is.False);
+        }
+
+        [Test]
+        public void CanSendGameInvitation_StorageFailsWithLastKnownFriend_ReturnsTrue()
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId);
+            ConfigureBlockQueryOutage();
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _isStorageAvailable = false;
+
+            bool canSend = _friendshipUseCase.CanSendGameInvitation(SenderUserId, ReceiverUserId);
+
+            Assert.That(canSend, Is.True);
+        }
+
+        [Test]
+        public void CanSendGameInvitation_StorageFailsWithoutFriendship_ReturnsFalse()
+        {
+            ConfigureStoredFriends(SenderUserId, ThirdUserId);
+            ConfigureBlockQueryOutage();
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _isStorageAvailable = false;
+
+            bool canSend = _friendshipUseCase.CanSendGameInvitation(SenderUserId, ReceiverUserId);
+
+            Assert.That(canSend, Is.False);
+        }
+
+        [TestCase(SenderUserId, ReceiverUserId)]
+        [TestCase(ReceiverUserId, SenderUserId)]
+        public void CanSendGameInvitation_StorageFailsAfterBlock_ReturnsFalse(int blockerUserId, int targetUserId)
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId);
+            ConfigureBlockQueryOutage();
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _friendshipUseCase.BlockPlayer(blockerUserId, targetUserId);
+            _isStorageAvailable = false;
 
             bool canSend = _friendshipUseCase.CanSendGameInvitation(SenderUserId, ReceiverUserId);
 
@@ -518,6 +561,100 @@ namespace Server.Application.Tests.UseCases.Friendship
         }
 
         [Test]
+        public void GetFriendsListByUserId_StorageFailsAfterSuccessfulRead_ReturnsLastKnownFriends()
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId, ThirdUserId);
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _isStorageAvailable = false;
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+
+            Assert.That(friends.ConvertAll(friend => friend.IdUser),
+                Is.EqualTo(new[] { ReceiverUserId, ThirdUserId }));
+        }
+
+        [Test]
+        public void GetFriendsListByUserId_StorageFailsForAnotherAccount_ReturnsEmptyList()
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId);
+            ConfigureStoredFriends(ThirdUserId, ReceiverUserId);
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _isStorageAvailable = false;
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(ThirdUserId);
+
+            Assert.That(friends, Is.Empty);
+        }
+
+        [Test]
+        public void GetFriendsListByUserId_CallerChangesReturnedList_PreservesLastKnownFriends()
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId);
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId).Clear();
+            _isStorageAvailable = false;
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+
+            Assert.That(friends, Has.Count.EqualTo(ExpectedSingleFriendCount));
+        }
+
+        [TestCase(SenderUserId, ReceiverUserId)]
+        [TestCase(ReceiverUserId, SenderUserId)]
+        public void RemoveFriend_StorageFailsAfterwards_ExcludesRemovedFriend(int requesterUserId, int friendUserId)
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId, ThirdUserId);
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _friendshipUseCase.RemoveFriend(requesterUserId, friendUserId);
+            _isStorageAvailable = false;
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+
+            Assert.That(friends.ConvertAll(friend => friend.IdUser), Is.EqualTo(new[] { ThirdUserId }));
+        }
+
+        [TestCase(SenderUserId, ReceiverUserId)]
+        [TestCase(ReceiverUserId, SenderUserId)]
+        public void BlockPlayer_StorageFailsAfterwards_ExcludesBlockedFriend(int blockerUserId, int targetUserId)
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId, ThirdUserId);
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _friendshipUseCase.BlockPlayer(blockerUserId, targetUserId);
+            _isStorageAvailable = false;
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+
+            Assert.That(friends.ConvertAll(friend => friend.IdUser), Is.EqualTo(new[] { ThirdUserId }));
+        }
+
+        [Test]
+        public void RemoveFriend_StorageFails_PreservesLastKnownFriend()
+        {
+            ConfigureStoredFriends(SenderUserId, ReceiverUserId);
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _isStorageAvailable = false;
+            _friendshipRepository.When(repository => repository.RemoveFriendship(SenderUserId, ReceiverUserId))
+                .Throw<InvalidOperationException>();
+            _friendshipUseCase.RemoveFriend(SenderUserId, ReceiverUserId);
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+
+            Assert.That(friends, Has.Count.EqualTo(ExpectedSingleFriendCount));
+        }
+
+        [Test]
+        public void GetFriendsListByUserId_FriendRemovedDuringRead_DoesNotRestoreRemovedFriend()
+        {
+            _isStorageAvailable = true;
+            _friendshipRepository.GetFriendsListByUserId(SenderUserId).Returns(_ => ReadFriendsDuringRemoval());
+            _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+            _isStorageAvailable = false;
+
+            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
+
+            Assert.That(friends, Is.Empty);
+        }
+
+        [Test]
         public async Task GetPendingFriendRequestsByUserIdAsync_ValidUserId_ReturnsRepositoryRequestsAsync()
         {
             List<FriendRequestData> expectedRequests = new List<FriendRequestData>
@@ -589,6 +726,46 @@ namespace Server.Application.Tests.UseCases.Friendship
                 IsRequestedByLow = isRequestedByLow,
                 Status = status
             };
+        }
+
+        private void ConfigureStoredFriends(int userId, params int[] friendUserIds)
+        {
+            _isStorageAvailable = true;
+            _friendshipRepository.GetFriendsListByUserId(userId).Returns(_ => ReadStoredFriends(friendUserIds));
+        }
+
+        private List<FriendSummaryData> ReadStoredFriends(params int[] friendUserIds)
+        {
+            ThrowWhenStorageUnavailable();
+            return new List<int>(friendUserIds).ConvertAll(
+                friendUserId => new FriendSummaryData { IdUser = friendUserId });
+        }
+
+        private List<FriendSummaryData> ReadFriendsDuringRemoval()
+        {
+            List<FriendSummaryData> friends = ReadStoredFriends(ReceiverUserId);
+            _friendshipUseCase.RemoveFriend(ReceiverUserId, SenderUserId);
+            return friends;
+        }
+
+        private void ConfigureBlockQueryOutage()
+        {
+            _friendshipRepository.IsPlayerBlockedByPlayerA(Arg.Any<int>(), Arg.Any<int>())
+                .Returns(_ => IsPlayerBlockedInStorage());
+        }
+
+        private bool IsPlayerBlockedInStorage()
+        {
+            ThrowWhenStorageUnavailable();
+            return false;
+        }
+
+        private void ThrowWhenStorageUnavailable()
+        {
+            if (!_isStorageAvailable)
+            {
+                throw new InvalidOperationException();
+            }
         }
     }
 }

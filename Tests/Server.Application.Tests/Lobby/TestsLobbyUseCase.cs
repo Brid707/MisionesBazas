@@ -40,7 +40,7 @@ namespace Server.Application.Tests.Lobby
         private const string UnknownLobbyCode = "ZZ9Y8";
         private const string InvalidLobbyCode = "BAD";
 
-        private IUserRepository _userRepository;
+        private IAuthenticatedAccountSessionRegistry _accountSessions;
         private ILobbyHostSelection _lobbyHostSelection;
         private IMatchUseCase _matchUseCase;
         private ILobbyCodeGenerator _lobbyCodeGenerator;
@@ -51,29 +51,34 @@ namespace Server.Application.Tests.Lobby
         [SetUp]
         public void SetUp()
         {
-            _userRepository = Substitute.For<IUserRepository>();
+            _accountSessions = Substitute.For<IAuthenticatedAccountSessionRegistry>();
             _lobbyHostSelection = Substitute.For<ILobbyHostSelection>();
             _matchUseCase = Substitute.For<IMatchUseCase>();
             _lobbyCodeGenerator = Substitute.For<ILobbyCodeGenerator>();
             _identifierGenerator = new SequentialIdentifierGenerator();
             _logger = Substitute.For<ILoggerService>();
             _lobbyCodeGenerator.GenerateCode().Returns(PrimaryLobbyCode, SecondaryLobbyCode);
-            RegisterUserAccount(HostUserId, HostUsername);
-            RegisterUserAccount(SecondUserId, SecondUsername);
-            RegisterUserAccount(ThirdUserId, ThirdUsername);
-            RegisterUserAccount(FourthUserId, FourthUsername);
+            RegisterActiveSession(HostUserId, HostUsername);
+            RegisterActiveSession(SecondUserId, SecondUsername);
+            RegisterActiveSession(ThirdUserId, ThirdUsername);
+            RegisterActiveSession(FourthUserId, FourthUsername);
             _lobbyHostSelection.SelectHostUserId(Arg.Any<IReadOnlyList<int>>())
                 .Returns(callInfo => callInfo.Arg<IReadOnlyList<int>>()[FirstParticipantIndex]);
+            _useCase = CreateUseCase(new PassThroughAccountOperationLock());
+        }
+
+        private LobbyUseCase CreateUseCase(IAccountOperationLock accountOperations)
+        {
             LobbyUseCaseDependencyContext dependencies = new LobbyUseCaseDependencyContext
             {
-                AccountOperations = new PassThroughAccountOperationLock(),
-                UserRepository = _userRepository,
+                AccountOperations = accountOperations,
+                AccountSessions = _accountSessions,
                 LobbyHostSelection = _lobbyHostSelection,
                 MatchUseCase = _matchUseCase,
                 LobbyCodeGenerator = _lobbyCodeGenerator,
                 IdentifierGenerator = _identifierGenerator
             };
-            _useCase = new LobbyUseCase(dependencies, _logger);
+            return new LobbyUseCase(dependencies, _logger);
         }
 
         [Test]
@@ -133,23 +138,13 @@ namespace Server.Application.Tests.Lobby
         }
 
         [Test]
-        public void CreateLobby_HostAccountNotFound_ReturnsUserNotFoundErrorCode()
+        public void CreateLobby_HostWithoutActiveSession_ReturnsUserNotFoundErrorCode()
         {
-            _userRepository.GetUserById(HostUserId).Returns((UserAccount)null);
+            _accountSessions.FindActiveUsername(HostUserId).Returns((string)null);
 
             LobbyActionOutcome outcome = _useCase.CreateLobby(HostUserId, CreateConfiguration());
 
             Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
-        }
-
-        [Test]
-        public void CreateLobby_RepositoryThrowsInvalidOperation_ReturnsPersistenceFailureErrorCode()
-        {
-            _userRepository.When(repository => repository.GetUserById(HostUserId)).Throw<InvalidOperationException>();
-
-            LobbyActionOutcome outcome = _useCase.CreateLobby(HostUserId, CreateConfiguration());
-
-            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.PersistenceFailure));
         }
 
         [Test]
@@ -226,24 +221,25 @@ namespace Server.Application.Tests.Lobby
         }
 
         [Test]
-        public void JoinLobby_RepositoryThrowsInvalidOperation_ReturnsPersistenceFailureErrorCode()
+        public void JoinLobby_PlayerWithoutActiveSession_ReturnsUserNotFoundErrorCode()
         {
             _useCase.CreateLobby(HostUserId, CreateConfiguration());
-            _userRepository.When(repository => repository.GetUserById(SecondUserId))
-                .Throw<InvalidOperationException>();
+            _accountSessions.FindActiveUsername(SecondUserId).Returns((string)null);
 
             LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
 
-            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.PersistenceFailure));
+            Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
 
         [Test]
-        public void JoinLobby_UserNotFound_ReturnsUserNotFoundErrorCode()
+        public void CreateLobby_SessionRevokedBeforeAccountLock_ReturnsUserNotFoundErrorCode()
         {
-            _useCase.CreateLobby(HostUserId, CreateConfiguration());
-            _userRepository.GetUserById(SecondUserId).Returns((UserAccount)null);
+            IAccountOperationLock accountOperations = Substitute.For<IAccountOperationLock>();
+            accountOperations.ExecuteUnderAccountLock(HostUserId, Arg.Any<Func<LobbyActionOutcome>>())
+                .Returns(callInfo => ExecuteAfterHostRevocation(callInfo.Arg<Func<LobbyActionOutcome>>()));
+            LobbyUseCase useCase = CreateUseCase(accountOperations);
 
-            LobbyActionOutcome outcome = _useCase.JoinLobby(PrimaryLobbyCode, SecondUserId);
+            LobbyActionOutcome outcome = useCase.CreateLobby(HostUserId, CreateConfiguration());
 
             Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.UserNotFound));
         }
@@ -631,13 +627,15 @@ namespace Server.Application.Tests.Lobby
             Assert.That(outcome.FailureReason, Is.EqualTo(LobbyFailureReason.LobbyInProgress));
         }
 
-        private void RegisterUserAccount(int userId, string username)
+        private LobbyActionOutcome ExecuteAfterHostRevocation(Func<LobbyActionOutcome> operation)
         {
-            _userRepository.GetUserById(userId).Returns(new UserAccount
-            {
-                IdUser = userId,
-                Username = username
-            });
+            _accountSessions.FindActiveUsername(HostUserId).Returns((string)null);
+            return operation();
+        }
+
+        private void RegisterActiveSession(int userId, string username)
+        {
+            _accountSessions.FindActiveUsername(userId).Returns(username);
         }
 
         private static LobbyConfiguration CreateConfiguration(

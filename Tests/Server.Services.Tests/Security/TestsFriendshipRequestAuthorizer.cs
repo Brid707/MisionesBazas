@@ -1,4 +1,3 @@
-using Application.Models;
 using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
@@ -30,15 +29,6 @@ namespace Server.Services.Tests.Security
                 .Returns(isAllowedByPolicy);
 
             Assert.That(_authorizer.IsRequestAllowed(RequesterUserId), Is.EqualTo(isAllowedByPolicy));
-        }
-
-        [Test]
-        public void IsRequestAllowed_PolicyStorageFails_ReturnsFalse()
-        {
-            _accountAccessPolicy.IsAccountOperationAllowed(RequesterUserId, Arg.Any<string>())
-                .Returns(_ => throw new ChatModerationPersistenceException());
-
-            Assert.That(_authorizer.IsRequestAllowed(RequesterUserId), Is.False);
         }
     }
 }

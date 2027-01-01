@@ -12,7 +12,7 @@ namespace Host
 
         public IAccountParticipationGuard Participation { get; set; }
 
-        public IUserRepository UserRepository { get; set; }
+        public IAuthenticatedAccountSessionRegistry AccountSessions { get; set; }
 
         public IExperienceRepository ExperienceRepository { get; set; }
 

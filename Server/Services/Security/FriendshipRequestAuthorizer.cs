@@ -1,19 +1,15 @@
-using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Services.Security
 {
     /// <summary>
-    /// Validates the <see cref="AccountSessionHeader"/> token through the account access policy. Requests are rejected
-    /// when the policy cannot be evaluated.
+    /// Validates the <see cref="AccountSessionHeader"/> token through the account access policy.
     /// </summary>
     public sealed class FriendshipRequestAuthorizer : IFriendshipRequestAuthorizer
     {
         private const string RequestRejectedTemplate =
             "Social request rejected because the session does not belong to user {UserId}.";
-        private const string PolicyUnavailableTemplate =
-            "Social request rejected because the access policy could not be evaluated for user {UserId}.";
 
         private readonly IAccountAccessPolicy _accountAccessPolicy;
         private readonly ILoggerService _logger;
@@ -26,19 +22,11 @@ namespace Services.Security
 
         public bool IsRequestAllowed(int requesterUserId)
         {
-            bool isAllowed = false;
-            try
+            bool isAllowed = _accountAccessPolicy.IsAccountOperationAllowed(requesterUserId,
+                AccountSessionHeader.ReadCurrentAccountSessionToken());
+            if (!isAllowed)
             {
-                isAllowed = _accountAccessPolicy.IsAccountOperationAllowed(requesterUserId,
-                    AccountSessionHeader.ReadCurrentAccountSessionToken());
-                if (!isAllowed)
-                {
-                    _logger.Warning(RequestRejectedTemplate, requesterUserId);
-                }
-            }
-            catch (ChatModerationPersistenceException ex)
-            {
-                _logger.Error(ex, PolicyUnavailableTemplate, requesterUserId);
+                _logger.Warning(RequestRejectedTemplate, requesterUserId);
             }
 
             return isAllowed;

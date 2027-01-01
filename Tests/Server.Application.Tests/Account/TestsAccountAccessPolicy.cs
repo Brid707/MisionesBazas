@@ -17,6 +17,8 @@ namespace Server.Application.Tests.Account
         private const int AccountUserId = 42;
         private const int DifferentUserId = 99;
         private const int OneHourOffset = 1;
+        private const string AccountUsername = "SessionOwner";
+        private const string StorageFailureMessage = "Simulated storage failure.";
         private const string ValidSessionToken = "session-token-42";
         private const string UnknownSessionToken = "unknown-session-token";
 
@@ -35,7 +37,7 @@ namespace Server.Application.Tests.Account
             _sessionRegistry = Substitute.For<IAuthenticatedAccountSessionRegistry>();
             _infractionRepository = Substitute.For<IChatInfractionRepository>();
             _userRepository = Substitute.For<IUserRepository>();
-            _userRepository.GetUserById(AccountUserId).Returns(new UserAccount());
+            _userRepository.GetUserById(AccountUserId).Returns(new UserAccount { Username = AccountUsername });
             _systemClock = Substitute.For<ISystemClock>();
             _logger = Substitute.For<ILoggerService>();
             _systemClock.UtcNow.Returns(ReferenceUtc);
@@ -65,7 +67,7 @@ namespace Server.Application.Tests.Account
         public void CreateAllowedAccountSession_CleanAccount_ReturnsCreatedSessionToken()
         {
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(new ChatAccountInfractionState());
-            _sessionRegistry.CreateAccountSession(AccountUserId).Returns(ValidSessionToken);
+            _sessionRegistry.CreateAccountSession(AccountUserId, AccountUsername).Returns(ValidSessionToken);
 
             string sessionToken = _policy.CreateAllowedAccountSession(AccountUserId);
 
@@ -78,7 +80,7 @@ namespace Server.Application.Tests.Account
             ChatAccountInfractionState expiredState =
                 ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(expiredState);
-            _sessionRegistry.CreateAccountSession(AccountUserId).Returns(ValidSessionToken);
+            _sessionRegistry.CreateAccountSession(AccountUserId, AccountUsername).Returns(ValidSessionToken);
 
             string sessionToken = _policy.CreateAllowedAccountSession(AccountUserId);
 
@@ -104,7 +106,7 @@ namespace Server.Application.Tests.Account
             ChatAccountInfractionState bannedState =
                 ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset));
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
-            _sessionRegistry.When(registry => registry.CreateAccountSession(AccountUserId))
+            _sessionRegistry.When(registry => registry.CreateAccountSession(AccountUserId, Arg.Any<string>()))
                 .Do(_ => hasCreatedSession = true);
 
             _policy.CreateAllowedAccountSession(AccountUserId);
@@ -124,14 +126,23 @@ namespace Server.Application.Tests.Account
         }
 
         [Test]
-        public void ResolveAllowedAccountUserId_ValidSessionCleanAccount_ReturnsAccountUserId()
+        public void ResolveAllowedAccountUserId_ValidSession_ReturnsAccountUserId()
         {
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
-            _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(new ChatAccountInfractionState());
 
             int resolvedUserId = _policy.ResolveAllowedAccountUserId(ValidSessionToken);
 
             Assert.That(resolvedUserId, Is.EqualTo(AccountUserId));
+        }
+
+        [Test]
+        public void ResolveAllowedAccountUserId_ValidSession_DoesNotQueryStorage()
+        {
+            _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
+
+            _policy.ResolveAllowedAccountUserId(ValidSessionToken);
+
+            Assert.That(_infractionRepository.ReceivedCalls(), Is.Empty);
         }
 
         [Test]
@@ -145,48 +156,70 @@ namespace Server.Application.Tests.Account
         }
 
         [Test]
-        public void ResolveAllowedAccountUserId_UnknownSessionToken_DoesNotQueryInfractionRepository()
+        public void ResolveUnbannedAccountUserId_UnknownSessionToken_DoesNotQueryInfractionRepository()
         {
             bool hasQueriedInfractions = false;
             _sessionRegistry.ResolveAccountUserId(UnknownSessionToken).Returns(UnauthenticatedUserId);
             _infractionRepository.When(repository => repository.GetAccountInfractionState(Arg.Any<int>()))
                 .Do(_ => hasQueriedInfractions = true);
 
-            _policy.ResolveAllowedAccountUserId(UnknownSessionToken);
+            _policy.ResolveUnbannedAccountUserId(UnknownSessionToken);
 
             Assert.That(hasQueriedInfractions, Is.False);
         }
 
         [Test]
-        public void ResolveAllowedAccountUserId_ValidSessionActiveTemporaryBan_ReturnsUnauthenticatedUserId()
+        public void ResolveUnbannedAccountUserId_ValidSessionActiveTemporaryBan_ReturnsUnauthenticatedUserId()
         {
             ChatAccountInfractionState bannedState =
                 ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset));
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 
-            int resolvedUserId = _policy.ResolveAllowedAccountUserId(ValidSessionToken);
+            int resolvedUserId = _policy.ResolveUnbannedAccountUserId(ValidSessionToken);
 
             Assert.That(resolvedUserId, Is.EqualTo(UnauthenticatedUserId));
         }
 
         [Test]
-        public void ResolveAllowedAccountUserId_ValidSessionPermanentBan_ReturnsUnauthenticatedUserId()
+        public void ResolveUnbannedAccountUserId_ValidSessionPermanentBan_ReturnsUnauthenticatedUserId()
         {
             ChatAccountInfractionState bannedState = ChatAccountInfractionState.CreatePermanentlyBanned();
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
             _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(bannedState);
 
-            int resolvedUserId = _policy.ResolveAllowedAccountUserId(ValidSessionToken);
+            int resolvedUserId = _policy.ResolveUnbannedAccountUserId(ValidSessionToken);
 
             Assert.That(resolvedUserId, Is.EqualTo(UnauthenticatedUserId));
+        }
+
+        [Test]
+        public void ResolveUnbannedAccountUserId_ValidSessionCleanAccount_ReturnsAccountUserId()
+        {
+            _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
+            _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(new ChatAccountInfractionState());
+
+            int resolvedUserId = _policy.ResolveUnbannedAccountUserId(ValidSessionToken);
+
+            Assert.That(resolvedUserId, Is.EqualTo(AccountUserId));
+        }
+
+        [Test]
+        public void ResolveUnbannedAccountUserId_StorageUnavailable_PropagatesFailure()
+        {
+            _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
+            _infractionRepository.GetAccountInfractionState(AccountUserId)
+                .Returns(_ => throw new ChatModerationPersistenceException(StorageFailureMessage));
+
+            TestDelegate resolution = () => _policy.ResolveUnbannedAccountUserId(ValidSessionToken);
+
+            Assert.That(resolution, Throws.TypeOf<ChatModerationPersistenceException>());
         }
 
         [Test]
         public void IsAccountOperationAllowed_MatchingAllowedSession_ReturnsTrue()
         {
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
-            _infractionRepository.GetAccountInfractionState(AccountUserId).Returns(new ChatAccountInfractionState());
 
             bool isAllowed = _policy.IsAccountOperationAllowed(AccountUserId, ValidSessionToken);
 
@@ -208,7 +241,6 @@ namespace Server.Application.Tests.Account
         public void IsAccountOperationAllowed_SessionBelongsToDifferentUser_ReturnsFalse()
         {
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(DifferentUserId);
-            _infractionRepository.GetAccountInfractionState(DifferentUserId).Returns(new ChatAccountInfractionState());
 
             bool isAllowed = _policy.IsAccountOperationAllowed(AccountUserId, ValidSessionToken);
 
@@ -216,7 +248,7 @@ namespace Server.Application.Tests.Account
         }
 
         [Test]
-        public void IsAccountOperationAllowed_BannedAccountWithValidSession_ReturnsFalse()
+        public void IsAccountOperationAllowed_BannedAccountWithValidSession_ReturnsTrue()
         {
             ChatAccountInfractionState bannedState = ChatAccountInfractionState.CreatePermanentlyBanned();
             _sessionRegistry.ResolveAccountUserId(ValidSessionToken).Returns(AccountUserId);
@@ -224,7 +256,7 @@ namespace Server.Application.Tests.Account
 
             bool isAllowed = _policy.IsAccountOperationAllowed(AccountUserId, ValidSessionToken);
 
-            Assert.That(isAllowed, Is.False);
+            Assert.That(isAllowed, Is.True);
         }
 
         [Test]

@@ -88,7 +88,6 @@
     <Compile Include="Models\Lobby\LobbyParticipantData.cs" />
     <Compile Include="Models\Lobby\LobbyRoomData.cs" />
     <Compile Include="Models\Account\UserAccount.cs" />
-    <Compile Include="Models\Account\UserAccountLookupResult.cs" />
     <Compile Include="Models\Account\AccountOperationFailureReason.cs" />
     <Compile Include="Models\Account\UserRegistrationOutcome.cs" />
     <Compile Include="Models\Account\UserDeactivationOutcome.cs" />
@@ -114,6 +113,7 @@
     <Compile Include="Ports\Account\IAccountManagementUseCase.cs" />
     <Compile Include="Ports\Account\IUserRepository.cs" />
     <Compile Include="UseCases\Friends\FriendshipUseCase.cs" />
+    <Compile Include="UseCases\Friends\LastKnownFriendListRegistry.cs" />
     <Compile Include="UseCases\Lobby\LobbyUseCase.cs" />
     <Compile Include="UseCases\Account\AccountManagementUseCase.cs" />
     <Compile Include="UseCases\Account\AccountCredentialChallengePolicy.cs" />

@@ -13,6 +13,8 @@ namespace Server.Services.Tests.Security
         private const string ExpiresAtPropertyName = "AccountSessionExpiresAtUtc";
         private const string UnknownToken = "unknown-session-token";
         private const string EmptyToken = "";
+        private const string PrimaryUsername = "PrimaryPlayer";
+        private const string SecondaryUsername = "SecondaryPlayer";
 
         private const int PrimaryUserId = 101;
         private const int SecondaryUserId = 202;
@@ -25,7 +27,7 @@ namespace Server.Services.Tests.Security
         {
             AuthenticatedAccountSessionRegistry registry = new AuthenticatedAccountSessionRegistry();
 
-            string sessionToken = registry.CreateAccountSession(PrimaryUserId);
+            string sessionToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
 
             Assert.That(Convert.FromBase64String(sessionToken).Length, Is.EqualTo(ExpectedTokenByteLength));
         }
@@ -34,9 +36,9 @@ namespace Server.Services.Tests.Security
         public void CreateAccountSession_ConsecutiveCalls_ReturnsDistinctTokens()
         {
             AuthenticatedAccountSessionRegistry registry = new AuthenticatedAccountSessionRegistry();
-            string firstToken = registry.CreateAccountSession(PrimaryUserId);
+            string firstToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
 
-            string secondToken = registry.CreateAccountSession(PrimaryUserId);
+            string secondToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
 
             Assert.That(secondToken, Is.Not.EqualTo(firstToken));
         }
@@ -45,7 +47,7 @@ namespace Server.Services.Tests.Security
         public void ResolveAccountUserId_IssuedToken_ReturnsAssociatedUserId()
         {
             AuthenticatedAccountSessionRegistry registry = new AuthenticatedAccountSessionRegistry();
-            string sessionToken = registry.CreateAccountSession(PrimaryUserId);
+            string sessionToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
 
             int resolvedUserId = registry.ResolveAccountUserId(sessionToken);
 
@@ -86,9 +88,9 @@ namespace Server.Services.Tests.Security
         public void RevokeAccountSessions_TargetUserWithMultipleTokens_RevokesOnlyTargetUserSessions()
         {
             AuthenticatedAccountSessionRegistry registry = new AuthenticatedAccountSessionRegistry();
-            string firstPrimaryToken = registry.CreateAccountSession(PrimaryUserId);
-            string secondPrimaryToken = registry.CreateAccountSession(PrimaryUserId);
-            string secondaryToken = registry.CreateAccountSession(SecondaryUserId);
+            string firstPrimaryToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
+            string secondPrimaryToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
+            string secondaryToken = registry.CreateAccountSession(SecondaryUserId, SecondaryUsername);
 
             registry.RevokeAccountSessions(PrimaryUserId);
 
@@ -101,7 +103,7 @@ namespace Server.Services.Tests.Security
         public void ResolveAccountUserId_ExpiredSessionToken_ReturnsZeroAndRemovesSession()
         {
             AuthenticatedAccountSessionRegistry registry = new AuthenticatedAccountSessionRegistry();
-            string expiredToken = registry.CreateAccountSession(PrimaryUserId);
+            string expiredToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
             ExpireSession(registry, expiredToken);
 
             int resolvedUserId = registry.ResolveAccountUserId(expiredToken);
@@ -114,12 +116,57 @@ namespace Server.Services.Tests.Security
         public void CreateAccountSession_WithExistingExpiredSession_PurgesExpiredEntries()
         {
             AuthenticatedAccountSessionRegistry registry = new AuthenticatedAccountSessionRegistry();
-            string expiredToken = registry.CreateAccountSession(PrimaryUserId);
+            string expiredToken = registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
             ExpireSession(registry, expiredToken);
 
-            registry.CreateAccountSession(SecondaryUserId);
+            registry.CreateAccountSession(SecondaryUserId, SecondaryUsername);
 
             Assert.That(GetSessionDictionary(registry).Contains(expiredToken), Is.False);
+        }
+
+        [Test]
+        public void FindActiveUsername_ActiveSession_ReturnsUsernameOfAccount()
+        {
+            var registry = new AuthenticatedAccountSessionRegistry();
+            registry.CreateAccountSession(SecondaryUserId, SecondaryUsername);
+            registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
+
+            string username = registry.FindActiveUsername(PrimaryUserId);
+
+            Assert.That(username, Is.EqualTo(PrimaryUsername));
+        }
+
+        [Test]
+        public void FindActiveUsername_ExpiredSession_ReturnsNull()
+        {
+            var registry = new AuthenticatedAccountSessionRegistry();
+            ExpireSession(registry, registry.CreateAccountSession(PrimaryUserId, PrimaryUsername));
+
+            string username = registry.FindActiveUsername(PrimaryUserId);
+
+            Assert.That(username, Is.Null);
+        }
+
+        [Test]
+        public void FindActiveUsername_RevokedSession_ReturnsNull()
+        {
+            var registry = new AuthenticatedAccountSessionRegistry();
+            registry.CreateAccountSession(PrimaryUserId, PrimaryUsername);
+            registry.RevokeAccountSessions(PrimaryUserId);
+
+            string username = registry.FindActiveUsername(PrimaryUserId);
+
+            Assert.That(username, Is.Null);
+        }
+
+        [Test]
+        public void FindActiveUsername_AccountWithoutSession_ReturnsNull()
+        {
+            var registry = new AuthenticatedAccountSessionRegistry();
+
+            string username = registry.FindActiveUsername(PrimaryUserId);
+
+            Assert.That(username, Is.Null);
         }
 
         private static IDictionary GetSessionDictionary(AuthenticatedAccountSessionRegistry registry)

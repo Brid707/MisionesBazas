@@ -9,6 +9,9 @@ namespace Application.Ports
     /// </summary>
     public interface IFriendshipUseCase
     {
+        /// <summary>Gets the stored friends, or the last list read if storage is unavailable.</summary>
+        /// <param name="userId">The account that owns the list.</param>
+        /// <returns>The friends, or an empty list when none were read before the outage.</returns>
         List<FriendSummaryData> GetFriendsListByUserId(int userId);
 
         FriendshipActionOutcome BlockPlayer(int blockerUserId, int targetUserId);

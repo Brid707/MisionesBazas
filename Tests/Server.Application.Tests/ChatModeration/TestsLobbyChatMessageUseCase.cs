@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using Application;
 using Application.Models;
 using Application.Ports;
@@ -19,6 +20,8 @@ namespace Server.Application.Tests.ChatModeration
         private const int AccountUserId = 31;
         private const int LengthOverflowDelta = 1;
         private const int OneHourOffset = 1;
+        private const int ConcurrentSubmissionCount = 32;
+        private const int ExpectedPublicationCount = 1;
         private const int FirstDigestIndex = 0;
         private const int SecondDigestIndex = 1;
         private const int OnePointBelowThreshold =
@@ -33,6 +36,7 @@ namespace Server.Application.Tests.ChatModeration
         private const string EmptyText = "";
         private const string WhitespaceText = "   ";
         private const string CleanMessage = "Listo para la siguiente misión";
+        private const string OtherCleanMessage = "Vamos por otra ronda";
         private const string ProfanityExpression = "badword";
         private const string ThreatExpression = "menace";
         private const string ProfaneMessage = "hola badword amigo";
@@ -42,6 +46,7 @@ namespace Server.Application.Tests.ChatModeration
 
         private static readonly DateTime ReferenceUtc = new DateTime(2026, 12, 3, 22, 0, 0, DateTimeKind.Utc);
         private static readonly Guid SubmissionId = new Guid("11111111-2222-3333-4444-555555555555");
+        private static readonly Guid NextSubmissionId = new Guid("66666666-7777-8888-9999-000000000000");
 
         private IChatInfractionRepository _infractionRepository;
         private IChatInfractionTransactionContext _transactionContext;
@@ -182,28 +187,62 @@ namespace Server.Application.Tests.ChatModeration
         }
 
         [Test]
-        public void ProcessChatMessage_CleanMessage_OmitsOriginalTextFromPersistedSubmission()
+        public void ProcessChatMessage_CleanMessage_DoesNotUseStorage()
         {
-            ChatInfractionSubmission persistedSubmission = null;
-            _transactionContext.When(context => context.SaveSubmission(Arg.Any<ChatInfractionSubmission>(),
-                Arg.Any<ChatInfractionRecord>()))
-                .Do(callInfo => persistedSubmission = callInfo.Arg<ChatInfractionSubmission>());
-
             _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
 
-            Assert.That(persistedSubmission.OriginalChatMessageText, Is.Null);
+            Assert.That(_infractionRepository.ReceivedCalls(), Is.Empty);
         }
 
         [Test]
-        public void ProcessChatMessage_CleanMessage_DoesNotSaveSanctionAudit()
+        public void ProcessChatMessage_CleanMessage_ReportsNoInfractionPoints()
         {
-            bool hasSavedSanctionAudit = false;
-            _transactionContext.When(context => context.SaveSanctionAudit(Arg.Any<ChatInfractionSubmission>(),
-                Arg.Any<ChatInfractionRecord>())).Do(_ => hasSavedSanctionAudit = true);
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
 
+            Assert.That(processing.RecordedChatInfraction.CurrentMessageInfractionPoints, Is.Zero);
+        }
+
+        [Test]
+        public void ProcessChatMessage_RepeatedCleanMessage_DisablesRepublishing()
+        {
             _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
 
-            Assert.That(hasSavedSanctionAudit, Is.False);
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+
+            Assert.That(processing.CanPublishChatMessage, Is.False);
+        }
+
+        [Test]
+        public void ProcessChatMessage_NextCleanMessage_AllowsMessagePublication()
+        {
+            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            AuthenticatedChatMessageSubmission nextSubmission = CreateSubmission(CleanMessage);
+            nextSubmission.ChatMessageSubmissionId = NextSubmissionId;
+
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(nextSubmission);
+
+            Assert.That(processing.CanPublishChatMessage, Is.True);
+        }
+
+        [Test]
+        public void ProcessChatMessage_CleanIdentifierReusedWithOtherText_ReturnsConflictingIdentifierReason()
+        {
+            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(OtherCleanMessage));
+
+            Assert.That(processing.ChatMessageRejectionReason,
+                Is.EqualTo(ChatMessageRejectionReason.ConflictingChatMessageIdentifier));
+        }
+
+        [Test]
+        public void ProcessChatMessage_ConcurrentIdenticalCleanMessages_PublishesOnlyOnce()
+        {
+            var publicationDecisions = new bool[ConcurrentSubmissionCount];
+
+            Parallel.For(0, ConcurrentSubmissionCount, index => publicationDecisions[index] = CanPublishCleanMessage());
+
+            Assert.That(publicationDecisions, Has.Exactly(ExpectedPublicationCount).True);
         }
 
         [Test]
@@ -245,7 +284,7 @@ namespace Server.Application.Tests.ChatModeration
             _transactionContext.FindPreviousSubmission(Arg.Any<ChatInfractionSubmission>())
                 .Returns(new ChatInfractionRecord { IsRepeatedChatMessageSubmission = true });
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.CanPublishChatMessage, Is.False);
         }
@@ -270,7 +309,7 @@ namespace Server.Application.Tests.ChatModeration
             _transactionContext.FindPreviousSubmission(Arg.Any<ChatInfractionSubmission>())
                 .Returns(new ChatInfractionRecord { HasConflictingChatMessageIdentifier = true });
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.ChatMessageRejectionReason,
                 Is.EqualTo(ChatMessageRejectionReason.ConflictingChatMessageIdentifier));
@@ -282,20 +321,20 @@ namespace Server.Application.Tests.ChatModeration
             _transactionContext.LoadAccountState(AccountUserId).Returns(
                 ChatAccountInfractionState.CreateTemporarilyBanned(ReferenceUtc.AddHours(OneHourOffset)));
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.ChatMessageRejectionReason,
                 Is.EqualTo(ChatMessageRejectionReason.ChatAccountBanned));
         }
 
         [Test]
-        public void ProcessChatMessage_ExpiredTemporaryBanWithCleanMessage_ResetsCycleAndAllowsPublication()
+        public void ProcessChatMessage_ExpiredTemporaryBanWithProfaneMessage_ResetsCycleAndAllowsPublication()
         {
             _transactionContext.LoadAccountState(AccountUserId).Returns(
                 new ChatAccountInfractionState(ChatInfractionRules.ChatInfractionPointThreshold)
                     .RestoreBanState(false, ReferenceUtc.AddHours(-OneHourOffset)));
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.CanPublishChatMessage, Is.True);
         }
@@ -333,8 +372,8 @@ namespace Server.Application.Tests.ChatModeration
             _transactionContext.When(context => context.FindPreviousSubmission(Arg.Any<ChatInfractionSubmission>()))
                 .Do(callInfo => digests.Add(callInfo.Arg<ChatInfractionSubmission>().ChatMessageContentDigest));
 
-            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage, LobbyCode));
-            _useCase.ProcessChatMessage(CreateSubmission(CleanMessage, LowercasePaddedLobbyCode));
+            _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage, LobbyCode));
+            _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage, LowercasePaddedLobbyCode));
 
             Assert.That(digests[SecondDigestIndex], Is.EqualTo(digests[FirstDigestIndex]));
         }
@@ -346,7 +385,7 @@ namespace Server.Application.Tests.ChatModeration
                 Arg.Any<Func<IChatInfractionTransactionContext, ChatInfractionRecord>>()))
                 .Throw(new ChatModerationPersistenceException(PersistenceFailureMessage, null));
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.ChatMessageRejectionReason,
                 Is.EqualTo(ChatMessageRejectionReason.ChatModerationUnavailable));
@@ -359,7 +398,7 @@ namespace Server.Application.Tests.ChatModeration
                 Arg.Any<Func<IChatInfractionTransactionContext, ChatInfractionRecord>>()))
                 .Throw(new InvalidOperationException(PersistenceFailureMessage));
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.ChatMessageRejectionReason,
                 Is.EqualTo(ChatMessageRejectionReason.ChatModerationUnavailable));
@@ -372,7 +411,7 @@ namespace Server.Application.Tests.ChatModeration
                 Arg.Any<Func<IChatInfractionTransactionContext, ChatInfractionRecord>>()))
                 .Throw(new RegexMatchTimeoutException());
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.ChatMessageRejectionReason,
                 Is.EqualTo(ChatMessageRejectionReason.ChatModerationUnavailable));
@@ -385,7 +424,7 @@ namespace Server.Application.Tests.ChatModeration
                 Arg.Any<Func<IChatInfractionTransactionContext, ChatInfractionRecord>>()))
                 .Throw(new TimeoutException(PersistenceFailureMessage));
 
-            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(CleanMessage));
+            LobbyChatMessageProcessing processing = _useCase.ProcessChatMessage(CreateSubmission(ProfaneMessage));
 
             Assert.That(processing.ChatMessageRejectionReason,
                 Is.EqualTo(ChatMessageRejectionReason.ChatModerationUnavailable));
@@ -415,6 +454,11 @@ namespace Server.Application.Tests.ChatModeration
                 Expressions = expressions,
                 MessageModerator = new ChatMessageModerator(expressions)
             };
+        }
+
+        private bool CanPublishCleanMessage()
+        {
+            return _useCase.ProcessChatMessage(CreateSubmission(CleanMessage)).CanPublishChatMessage;
         }
 
         private static AuthenticatedChatMessageSubmission CreateSubmission(string messageText,

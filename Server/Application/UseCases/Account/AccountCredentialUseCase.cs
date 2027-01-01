@@ -250,7 +250,7 @@ namespace Application.UseCases
                 !string.IsNullOrEmpty(request.AccountSessionToken) &&
                 request.AccountSessionToken.Length <= AccountCredentialRules.MaximumAccountSessionTokenLength)
             {
-                int userId = _dependencies.AccountAccess.ResolveAllowedAccountUserId(request.AccountSessionToken);
+                int userId = _dependencies.AccountAccess.ResolveUnbannedAccountUserId(request.AccountSessionToken);
                 if (userId > UnassignedAccountUserId)
                 {
                     AccountPasswordReplacement replacement = new AccountPasswordReplacement

@@ -68,6 +68,7 @@ namespace Application.UseCases
         private readonly IFriendshipRepository _friendshipRepository;
         private readonly IUserRepository _userRepository;
         private readonly ILoggerService _logger;
+        private readonly LastKnownFriendListRegistry _lastKnownFriendLists = new LastKnownFriendListRegistry();
 
         public FriendshipUseCase(IFriendshipRepository friendshipRepository, IUserRepository userRepository,
             ILoggerService logger)
@@ -99,6 +100,10 @@ namespace Application.UseCases
                 catch (InvalidOperationException ex)
                 {
                     _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, senderUserId);
+
+                    // Blocking a player also removes the friendship, so a last known friend is not blocked.
+                    canSendInvitation = _lastKnownFriendLists.Find(senderUserId)
+                        .Exists(friend => friend.IdUser == receiverUserId);
                 }
             }
 
@@ -135,11 +140,14 @@ namespace Application.UseCases
             {
                 try
                 {
+                    long observedRemovalVersion = _lastKnownFriendLists.ReadRemovalVersion();
                     friends = _friendshipRepository.GetFriendsListByUserId(userId);
+                    _lastKnownFriendLists.Save(userId, friends, observedRemovalVersion);
                 }
                 catch (InvalidOperationException ex)
                 {
                     _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, userId);
+                    friends = _lastKnownFriendLists.Find(userId);
                 }
             }
 
@@ -288,6 +296,7 @@ namespace Application.UseCases
         private FriendshipActionOutcome ProcessBlockPlayer(int blockerUserId, int targetUserId)
         {
             _friendshipRepository.BlockPlayer(blockerUserId, targetUserId);
+            _lastKnownFriendLists.RemoveFriendship(blockerUserId, targetUserId);
             _logger.Information(PlayerBlockedSuccessfullyTemplate, targetUserId, blockerUserId);
             return CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
         }
@@ -295,6 +304,7 @@ namespace Application.UseCases
         private FriendshipActionOutcome ProcessRemoveFriend(int userId, int friendUserId)
         {
             _friendshipRepository.RemoveFriendship(userId, friendUserId);
+            _lastKnownFriendLists.RemoveFriendship(userId, friendUserId);
             _logger.Information(FriendRemovedSuccessfullyTemplate, userId, friendUserId);
             return CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
         }

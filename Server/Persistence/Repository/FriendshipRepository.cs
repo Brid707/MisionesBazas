@@ -134,7 +134,7 @@ namespace Persistence.Repository
         public FriendshipRepository(ILoggerService logger, Func<TrickTakingMissionsBDEntities> createContext = null)
         {
             _logger = logger;
-            _createContext = createContext ?? (() => new TrickTakingMissionsBDEntities());
+            _createContext = createContext ?? PersistenceSqlConnection.CreateBoundedContext;
         }
 
         public void BlockPlayer(int blockerId, int blockedId)

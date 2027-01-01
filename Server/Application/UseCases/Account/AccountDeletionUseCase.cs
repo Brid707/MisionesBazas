@@ -38,7 +38,7 @@ namespace Application.UseCases
             int accountUserId = 0;
             try
             {
-                accountUserId = _dependencies.AccountAccess.ResolveAllowedAccountUserId(request.AccountSessionToken);
+                accountUserId = _dependencies.AccountAccess.ResolveUnbannedAccountUserId(request.AccountSessionToken);
                 if (accountUserId > 0)
                 {
                     AccountAnonymizationOutcome receipt = _dependencies.Challenges.ExecuteUnderAccountLock(

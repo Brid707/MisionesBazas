@@ -4,7 +4,7 @@ using Persistence.Entities;
 namespace Persistence.Repository
 {
     /// <summary>
-    /// Opens SQL Server connections configured from the EF context with bounded connection timeout and no retries.
+    /// Configures SQL Server connections and EF contexts with bounded connection timeout and no retries.
     /// </summary>
     internal static class PersistenceSqlConnection
     {
@@ -35,18 +35,24 @@ namespace Persistence.Repository
         internal static string ReadBoundedConnectionString()
         {
             string connectionString;
-            using (TrickTakingMissionsBDEntities context = new TrickTakingMissionsBDEntities())
+            using (TrickTakingMissionsBDEntities context = CreateBoundedContext())
             {
-                SqlConnectionStringBuilder builder = new SqlConnectionStringBuilder(
-                    context.Database.Connection.ConnectionString)
-                {
-                    ConnectTimeout = DefaultConnectionTimeoutSeconds,
-                    ConnectRetryCount = DefaultConnectionRetryCount
-                };
-                connectionString = builder.ConnectionString;
+                connectionString = context.Database.Connection.ConnectionString;
             }
 
             return connectionString;
+        }
+
+        internal static TrickTakingMissionsBDEntities CreateBoundedContext()
+        {
+            var context = new TrickTakingMissionsBDEntities();
+            var builder = new SqlConnectionStringBuilder(context.Database.Connection.ConnectionString)
+            {
+                ConnectTimeout = DefaultConnectionTimeoutSeconds,
+                ConnectRetryCount = DefaultConnectionRetryCount
+            };
+            context.Database.Connection.ConnectionString = builder.ConnectionString;
+            return context;
         }
     }
 }

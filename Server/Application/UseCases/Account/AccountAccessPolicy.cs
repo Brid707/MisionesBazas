@@ -62,11 +62,12 @@ namespace Application
         private string CreateSessionUnderAccountLock(int accountUserId)
         {
             string accountSessionToken = null;
-            if ((_userRepository != null && _userRepository.GetUserById(accountUserId) != null) &&
+            UserAccount account = _userRepository?.GetUserById(accountUserId);
+            if (account != null &&
                 !ChatInfractionRules.IsAccountBanned(
                 _chatInfractionRepository.GetAccountInfractionState(accountUserId), _systemClock.UtcNow))
             {
-                accountSessionToken = _accountSessionRegistry.CreateAccountSession(accountUserId);
+                accountSessionToken = _accountSessionRegistry.CreateAccountSession(accountUserId, account.Username);
                 _logger.Information(SessionCreatedTemplate, accountUserId);
             }
             else
@@ -85,7 +86,12 @@ namespace Application
 
         public int ResolveAllowedAccountUserId(string accountSessionToken)
         {
-            int accountUserId = _accountSessionRegistry.ResolveAccountUserId(accountSessionToken);
+            return _accountSessionRegistry.ResolveAccountUserId(accountSessionToken);
+        }
+
+        public int ResolveUnbannedAccountUserId(string accountSessionToken)
+        {
+            int accountUserId = ResolveAllowedAccountUserId(accountSessionToken);
             if (accountUserId > UnauthenticatedAccountUserId && ChatInfractionRules.IsAccountBanned(
                 _chatInfractionRepository.GetAccountInfractionState(accountUserId), _systemClock.UtcNow))
             {

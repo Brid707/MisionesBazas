@@ -7,7 +7,7 @@ namespace Application.Models
     {
         public IAccountOperationLock AccountOperations { get; init; }
 
-        public IUserRepository UserRepository { get; init; }
+        public IAuthenticatedAccountSessionRegistry AccountSessions { get; init; }
 
         public ILobbyHostSelection LobbyHostSelection { get; init; }
 

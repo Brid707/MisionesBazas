@@ -23,7 +23,7 @@ namespace Server.Application.Tests
         private const int ExpectedSingleCallCount = 1;
         private const int ConcurrentRequestCount = 2;
         private const int OverlapWaitMilliseconds = 250;
-        private const byte ActiveAccountStatus = 1;
+        private const string AccountUsername = "FixtureOwner";
         private const string ResetAuthorizationToken = "fixture-reset";
         private static readonly string PasswordHash = new string('A', 64);
         private AccountDeletionDependencyContext _dependencies;
@@ -47,7 +47,7 @@ namespace Server.Application.Tests
                 AccountSessionToken = "fixture-session",
                 CurrentPasswordHash = PasswordHash
             };
-            _dependencies.AccountAccess.ResolveAllowedAccountUserId(_request.AccountSessionToken)
+            _dependencies.AccountAccess.ResolveUnbannedAccountUserId(_request.AccountSessionToken)
                 .Returns(AccountUserId);
             _dependencies.AccountAccess.IsAccountOperationAllowed(AccountUserId, _request.AccountSessionToken)
                 .Returns(true);
@@ -81,7 +81,7 @@ namespace Server.Application.Tests
         [Test]
         public void DeleteOwnAccount_GuestSession_RejectsWithoutPersistence()
         {
-            _dependencies.AccountAccess.ResolveAllowedAccountUserId(_request.AccountSessionToken)
+            _dependencies.AccountAccess.ResolveUnbannedAccountUserId(_request.AccountSessionToken)
                 .Returns(UnauthenticatedUserId);
 
             _useCase.DeleteOwnAccount(_request);
@@ -217,18 +217,13 @@ namespace Server.Application.Tests
         [TestCase((byte)4)]
         public void DeleteOwnAccount_AuthoritativeLobby_RejectsActiveParticipant(byte participantLimit)
         {
-            IUserRepository users = Substitute.For<IUserRepository>();
-            users.GetUserById(AccountUserId).Returns(new UserAccount
-            {
-                IdUser = AccountUserId,
-                Username = "FixtureOwner",
-                Status = ActiveAccountStatus
-            });
+            IAuthenticatedAccountSessionRegistry sessions = Substitute.For<IAuthenticatedAccountSessionRegistry>();
+            sessions.FindActiveUsername(AccountUserId).Returns(AccountUsername);
             ILobbyCodeGenerator codes = Substitute.For<ILobbyCodeGenerator>();
             codes.GenerateCode().Returns("ABCDE");
             var lobby = new global::Application.LobbyUseCase(new LobbyUseCaseDependencyContext
             {
-                UserRepository = users,
+                AccountSessions = sessions,
                 LobbyCodeGenerator = codes,
                 LobbyHostSelection = Substitute.For<ILobbyHostSelection>(),
                 IdentifierGenerator = new SequentialIdentifierGenerator(),

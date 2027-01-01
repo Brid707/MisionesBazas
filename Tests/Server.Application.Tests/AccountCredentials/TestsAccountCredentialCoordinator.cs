@@ -13,6 +13,7 @@ namespace Server.Application.Tests
     public sealed class TestsAccountCredentialCoordinator
     {
         private const int TestAccountUserId = 1;
+        private const int BannedAccountResolution = 0;
         private const int ZeroRemainingAttempts = 0;
         private const int ActiveRemainingAttempts = 2;
         private const int ExpiredOffsetMinutes = -1;
@@ -21,6 +22,8 @@ namespace Server.Application.Tests
         private const byte DifferentDigestByte = 2;
         private const int ExpectedSingleCallCount = 1;
         private const string TestVerificationCode = "123456";
+        private const string TestSessionToken = "fixture-session";
+        private const string TestPassword = "Fixture#Pass2026";
         private const string TestEmail = "player@example.com";
         private const string EnglishCultureName = "en-US";
         private const string TestRequestOrigin = "origin";
@@ -119,6 +122,35 @@ namespace Server.Application.Tests
             return isRegistration
                 ? coordinator.RequestRegistrationVerification(request, TestRequestOrigin)
                 : coordinator.RequestRecovery(request, TestRequestOrigin);
+        }
+
+        [TestCase(TestAccountUserId, AccountCredentialStatus.PasswordUpdated)]
+        [TestCase(BannedAccountResolution, AccountCredentialStatus.NotAllowed)]
+        public void ChangeOwnPassword_ActiveSession_RequiresUnbannedAccount(int unbannedAccountUserId,
+            AccountCredentialStatus expectedStatus)
+        {
+            IAccountAccessPolicy accountAccess = Substitute.For<IAccountAccessPolicy>();
+            accountAccess.ResolveAllowedAccountUserId(TestSessionToken).Returns(TestAccountUserId);
+            accountAccess.ResolveUnbannedAccountUserId(TestSessionToken).Returns(unbannedAccountUserId);
+            IAccountCredentialRepository repository = Substitute.For<IAccountCredentialRepository>();
+            repository.HasReplacedPassword(Arg.Any<AccountPasswordReplacement>()).Returns(true);
+            var coordinator = new AccountCredentialUseCase(new AccountCredentialDependencyContext
+            {
+                AccountAccess = accountAccess,
+                Challenges = new FakeAccountCredentialChallengeStore(),
+                Repository = repository,
+                Cryptography = Substitute.For<IAccountCredentialCryptography>(),
+                SystemClock = Substitute.For<ISystemClock>()
+            }, _sender);
+
+            AccountCredentialOutcome outcome = coordinator.ChangeOwnPassword(new AccountCredentialRequest
+            {
+                AccountSessionToken = TestSessionToken,
+                CurrentPassword = TestPassword,
+                NewPassword = TestPassword
+            });
+
+            Assert.That(outcome.Status, Is.EqualTo(expectedStatus));
         }
 
         private AccountCredentialUseCase CreateCoordinatorForRequest(bool isAccepted, bool hasAccount,
