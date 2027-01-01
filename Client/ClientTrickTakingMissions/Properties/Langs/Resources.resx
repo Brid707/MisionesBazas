@@ -870,6 +870,7 @@
   <data name="Profile_Label_Level" xml:space="preserve"><value>Nivel:</value></data>
   <data name="Profile_Label_Experience" xml:space="preserve"><value>Experiencia total:</value></data>
   <data name="MissionEvaluation_Label_EarnedXp" xml:space="preserve"><value>Experiencia ganada:</value></data>
+  <data name="MissionEvaluation_Message_ExperienceMayNotBeSaved" xml:space="preserve"><value>Hay problemas para guardar la puntuación. Es posible que esta experiencia no se registre.</value></data>
   <data name="Profile_Message_StatisticsPending" xml:space="preserve"><value>El contador de misiones completadas no está disponible.</value></data>
 
   <data name="Credential_Title_VerifyEmail" xml:space="preserve"><value>Verifica tu correo</value></data>

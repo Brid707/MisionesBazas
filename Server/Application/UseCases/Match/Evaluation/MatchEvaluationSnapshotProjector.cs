@@ -19,7 +19,8 @@ namespace Application.UseCases
                     : MissionEvaluationMapper.MapFailureReason(matchState.LastMissionEvaluation.FailureCode),
                 EarnedXp = matchState.MissionAttempt.Status == MissionAttemptStatus.Succeeded
                     ? matchState.LastMissionEarnedXp
-                    : 0
+                    : 0,
+                HasExperienceStorageIssue = matchState.HasExperienceStorageIssue
             };
         }
     }

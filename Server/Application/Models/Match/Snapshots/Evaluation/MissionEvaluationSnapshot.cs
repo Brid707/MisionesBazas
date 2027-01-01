@@ -12,5 +12,7 @@ namespace Application.Models
         public MissionEvaluationFailureReason MissionFailureReason { get; set; }
 
         public int EarnedXp { get; set; }
+
+        public bool HasExperienceStorageIssue { get; set; }
     }
 }

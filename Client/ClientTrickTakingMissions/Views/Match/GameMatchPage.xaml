@@ -1419,6 +1419,18 @@
                                        Foreground="{StaticResource BrushGoldAccent}" FontWeight="Bold" />
                         </StackPanel>
 
+                        <TextBlock Text="{Binding Mode=OneWay, Source=MissionEvaluation_Message_ExperienceMayNotBeSaved,
+                                       Converter={StaticResource MatchTextConverter}}"
+                                   Foreground="{StaticResource BrushEmptyStateText}"
+                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                   FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   Visibility="{Binding IsExperienceStorageWarningVisible, Mode=OneWay,
+                                       Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         <Border CornerRadius="14"
                                 Padding="14,2"
                                 Margin="0,3,0,0"

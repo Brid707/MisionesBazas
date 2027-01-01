@@ -43,6 +43,7 @@
     <Compile Include="Lobby\TestsLobbyServiceChannels.cs" />
     <Compile Include="Lobby\TestsLobbyServiceStorageOutage.cs" />
     <Compile Include="Mapping\TestsContractEnumMappers.cs" />
+    <Compile Include="Mapping\TestsMatchGameplayMapper.cs" />
     <Compile Include="Match\TestsLobbyMatchPresence.cs" />
     <Compile Include="Match\TestsMatchOperationExecutor.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileService.cs" />

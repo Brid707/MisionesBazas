@@ -41,6 +41,7 @@
     <Compile Include="AccountCredentials\TestsRegistrationCommitBoundary.cs" />
     <Compile Include="ChatModeration\TestsChatModerationStartup.cs" />
     <Compile Include="ChatModeration\TestsLobbyChatMessageUseCase.cs" />
+    <Compile Include="Experience\TestsDeferredExperienceRepository.cs" />
     <Compile Include="Lobby\TestsLobbyUseCase.cs" />
     <Compile Include="Match\TestsMatchActionRequestLimitPolicy.cs" />
     <Compile Include="Match\TestsMatchCoreAndPlayValidation.cs" />

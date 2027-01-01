@@ -175,7 +175,8 @@ namespace Services.Mapping
                         evaluation.MissionAttemptStatus),
                     MissionFailureReason = MissionEvaluationContractMapper.MapFailureReason(
                         evaluation.MissionFailureReason),
-                    EarnedXp = evaluation.EarnedXp
+                    EarnedXp = evaluation.EarnedXp,
+                    HasExperienceStorageIssue = evaluation.HasExperienceStorageIssue
                 };
             }
 

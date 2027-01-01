@@ -2833,6 +2833,15 @@ namespace View.Properties.Langs {
         }
 
         /// <summary>
+        ///   Busca una cadena traducida similar a Hay problemas para guardar la puntuación. Es posible que esta experiencia no se registre..
+        /// </summary>
+        public static string MissionEvaluation_Message_ExperienceMayNotBeSaved {
+            get {
+                return ResourceManager.GetString("MissionEvaluation_Message_ExperienceMayNotBeSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Busca una cadena traducida similar a Cumplido.
         /// </summary>
         public static string MissionEvaluation_Status_ObjectiveCompleted {

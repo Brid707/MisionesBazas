@@ -46,6 +46,8 @@ namespace Application.Models
 
         public int LastMissionEarnedXp { get; private set; }
 
+        public bool HasExperienceStorageIssue { get; private set; }
+
         public Guid CurrentObjectiveDraftSubmissionId { get; private set; }
 
         public Dictionary<int, Queue<Guid>> ObjectiveDraftHistoriesByParticipant { get; } =
@@ -246,6 +248,14 @@ namespace Application.Models
             }
         }
 
+        internal void RecordExperienceStorageIssue(int missionNumber)
+        {
+            if (MissionAttempt.MissionNumber == missionNumber)
+            {
+                HasExperienceStorageIssue = true;
+            }
+        }
+
         internal void RestartAttemptWithRemainingParticipants(int[] remainingParticipantUserIds,
             PreparedMissionAttempt preparedAttempt)
         {
@@ -282,6 +292,7 @@ namespace Application.Models
             LastEvaluatedTrickNumber = 0;
             LastMissionEvaluation = null;
             LastMissionEarnedXp = 0;
+            HasExperienceStorageIssue = false;
             IsDealCompleted = false;
             TransitionState.Reset(MissionAttempt.MissionNumber);
             LastCompletedTrickCardPlays = Array.Empty<MatchCardPlay>();

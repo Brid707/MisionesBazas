@@ -114,6 +114,7 @@
     <Compile Include="Models\Lobby\LobbyUseCaseDependencyContext.cs" />
     <Compile Include="Ports\Account\IAccountManagementUseCase.cs" />
     <Compile Include="Ports\Account\IUserRepository.cs" />
+    <Compile Include="UseCases\Experience\DeferredExperienceRepository.cs" />
     <Compile Include="UseCases\Friends\FriendshipUseCase.cs" />
     <Compile Include="UseCases\LastKnown\LastKnownAccountDataRegistry.cs" />
     <Compile Include="UseCases\LastKnown\LastKnownRegistry.cs" />
@@ -311,7 +312,10 @@
     <Compile Include="Models\PlayerProfiles\PublicPlayerProfile.cs" />
     <Compile Include="Models\PlayerProfiles\GuestLobbyProfileAccessRequest.cs" />
     <Compile Include="Ports\Account\IGuestLobbyProfileAccess.cs" />
+    <Compile Include="Models\Experience\DeferredExperienceDependencyContext.cs" />
+    <Compile Include="Models\Experience\ExperienceReplayStatus.cs" />
     <Compile Include="Models\Experience\MissionExperienceGrantRequest.cs" />
+    <Compile Include="Models\Experience\MissionExperienceRejectedException.cs" />
     <Compile Include="Models\Experience\PlayerLevelRankingEntry.cs" />
     <Compile Include="Models\Match\Tricks\PlayProcessingOutcome.cs" />
     <Compile Include="Ports\Experience\IExperienceRepository.cs" />

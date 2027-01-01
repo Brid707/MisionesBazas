@@ -122,9 +122,10 @@ namespace Application.UseCases
                 CardPlaySubmissionId = cardPlaySubmission?.CardPlaySubmissionId ?? Guid.Empty,
                 RejectionReason = MatchRejectionReason.MatchUnavailable
             });
+            MatchState matchState = null;
             if (cardPlaySubmission != null && !string.IsNullOrWhiteSpace(cardPlaySubmission.LobbyCode))
             {
-                MatchState matchState = _matchStateStore.FindMatch(cardPlaySubmission.LobbyCode);
+                matchState = _matchStateStore.FindMatch(cardPlaySubmission.LobbyCode);
                 if (matchState != null)
                 {
                     lock (matchState)
@@ -135,7 +136,7 @@ namespace Application.UseCases
             }
             if (playOutcome.PendingExperienceGrant != null)
             {
-                PersistMissionExperienceSafely(playOutcome.PendingExperienceGrant);
+                PersistMissionExperienceSafely(matchState, playOutcome.PendingExperienceGrant);
             }
             return playOutcome.Decision;
         }
@@ -394,7 +395,7 @@ namespace Application.UseCases
             return grantRequest;
         }
 
-        private void PersistMissionExperienceSafely(MissionExperienceGrantRequest grantRequest)
+        private void PersistMissionExperienceSafely(MatchState matchState, MissionExperienceGrantRequest grantRequest)
         {
             if (_experienceRepository != null)
             {
@@ -406,6 +407,10 @@ namespace Application.UseCases
                 {
                     _logger.Error(ex, MissionExperiencePersistenceFailedTemplate, grantRequest.MatchId,
                         grantRequest.MissionNumber);
+                    lock (matchState)
+                    {
+                        matchState.RecordExperienceStorageIssue(grantRequest.MissionNumber);
+                    }
                 }
             }
         }

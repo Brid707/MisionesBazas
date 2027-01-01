@@ -177,6 +177,23 @@ namespace Client.Model.Tests.Match
                 EarnedXp }));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MapMatch_FinishedAttempt_PreservesExperienceStorageIssue(bool hasStorageIssue)
+        {
+            var match = new PlayerMatchSnapshotContract
+            {
+                MissionEvaluation = new MissionEvaluationSnapshotContract
+                {
+                    HasExperienceStorageIssue = hasStorageIssue
+                }
+            };
+
+            MissionEvaluationSnapshot evaluation = PlayerMatchContractMapper.MapMatch(match).MissionEvaluation;
+
+            Assert.That(evaluation.HasExperienceStorageIssue, Is.EqualTo(hasStorageIssue));
+        }
+
         [Test]
         public void MapMatch_ScheduledTransition_PreservesTransition()
         {

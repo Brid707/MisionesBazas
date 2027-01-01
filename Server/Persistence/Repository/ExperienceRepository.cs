@@ -24,6 +24,9 @@ namespace Persistence.Repository
         private const int LevelOrdinal = 3;
         private const int XpInLevelOrdinal = 4;
         private const int RemainingXpOrdinal = 5;
+        private const int NoErrorNumber = 0;
+        private const int FirstGrantRejectionErrorNumber = 51110;
+        private const int LastGrantRejectionErrorNumber = 51115;
 
         private const string GrantExperienceProcedureName = "dbo.usp_Experience_GrantMissionReward";
         private const string GetLeaderboardProcedureName = "dbo.usp_Experience_GetLeaderboard";
@@ -38,14 +41,23 @@ namespace Persistence.Repository
             "Leaderboard query failed with {ExceptionType}.";
         private const string ExperiencePersistenceUnavailableMessage =
             "Experience persistence is unavailable.";
+        private const string ExperienceGrantRejectedMessage = "Experience storage rejected the grant.";
 
         private readonly ILoggerService _logger;
         private readonly IDatabaseRecoveryMonitor _recoveryMonitor;
+        private readonly Func<SqlConnection> _openConnection;
 
         public ExperienceRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor)
+            : this(logger, recoveryMonitor, () => PersistenceSqlConnection.OpenBounded(recoveryMonitor))
+        {
+        }
+
+        internal ExperienceRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor,
+            Func<SqlConnection> openConnection)
         {
             _logger = logger;
             _recoveryMonitor = recoveryMonitor;
+            _openConnection = openConnection;
         }
 
         public void GrantMissionExperience(MissionExperienceGrantRequest request)
@@ -65,12 +77,12 @@ namespace Persistence.Repository
                 catch (EntityException ex)
                 {
                     _logger.Error(ex, GrantFailureTemplate, request.MatchId, request.MissionNumber);
-                    throw new InvalidOperationException(ExperiencePersistenceUnavailableMessage, ex);
+                    throw TranslateFailure(ex, NoErrorNumber);
                 }
                 catch (SqlException ex)
                 {
                     _logger.Error(ex, GrantFailureTemplate, request.MatchId, request.MissionNumber);
-                    throw new InvalidOperationException(ExperiencePersistenceUnavailableMessage, ex);
+                    throw TranslateFailure(ex, ex.Number);
                 }
             }
         }
@@ -85,20 +97,41 @@ namespace Persistence.Repository
             catch (EntityException ex)
             {
                 _logger.Error(ex, ReadLeaderboardFailureTemplate, ex.GetType().Name);
-                throw new InvalidOperationException(ExperiencePersistenceUnavailableMessage, ex);
+                throw TranslateFailure(ex, NoErrorNumber);
             }
             catch (SqlException ex)
             {
                 _logger.Error(ex, ReadLeaderboardFailureTemplate, ex.GetType().Name);
-                throw new InvalidOperationException(ExperiencePersistenceUnavailableMessage, ex);
+                throw TranslateFailure(ex, ex.Number);
             }
 
             return rankings;
         }
 
+        internal static bool IsGrantRejection(int errorNumber)
+        {
+            return errorNumber >= FirstGrantRejectionErrorNumber && errorNumber <= LastGrantRejectionErrorNumber;
+        }
+
+        private InvalidOperationException TranslateFailure(Exception failure, int errorNumber)
+        {
+            _recoveryMonitor.ReportFailure(failure);
+            InvalidOperationException translatedFailure;
+            if (IsGrantRejection(errorNumber))
+            {
+                translatedFailure = new MissionExperienceRejectedException(ExperienceGrantRejectedMessage, failure);
+            }
+            else
+            {
+                translatedFailure = new InvalidOperationException(ExperiencePersistenceUnavailableMessage, failure);
+            }
+
+            return translatedFailure;
+        }
+
         private void ExecuteGrantBatch(MissionExperienceGrantRequest request, int[] orderedRegisteredUserIds)
         {
-            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded(_recoveryMonitor))
+            using (SqlConnection connection = _openConnection())
             using (SqlTransaction transaction = connection.BeginTransaction())
             {
                 foreach (int userId in orderedRegisteredUserIds)
@@ -130,7 +163,7 @@ namespace Persistence.Repository
         private IReadOnlyList<PlayerLevelRankingEntry> ReadLeaderboardEntries(int maxEntries)
         {
             List<PlayerLevelRankingEntry> rankings;
-            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded(_recoveryMonitor))
+            using (SqlConnection connection = _openConnection())
             using (SqlCommand command = new SqlCommand(GetLeaderboardProcedureName, connection))
             {
                 command.CommandType = CommandType.StoredProcedure;

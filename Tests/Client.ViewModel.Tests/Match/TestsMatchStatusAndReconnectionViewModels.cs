@@ -119,6 +119,25 @@ namespace Client.ViewModel.Tests.Match
                 viewModel.MissionEvaluationFeedbackResourceKey == ExpectedFailedKey, Is.True);
         }
 
+        [TestCase(MissionAttemptEvaluationStatus.Succeeded, true, true)]
+        [TestCase(MissionAttemptEvaluationStatus.Succeeded, false, false)]
+        [TestCase(MissionAttemptEvaluationStatus.Failed, true, false)]
+        public void ApplyEvaluation_ExperienceStorageIssue_WarnsOnlyAboutEarnedExperience(
+            MissionAttemptEvaluationStatus attemptStatus, bool hasStorageIssue, bool isWarningExpected)
+        {
+            MatchEvaluationViewModel viewModel = new MatchEvaluationViewModel();
+            MissionEvaluationSnapshot evaluation = new MissionEvaluationSnapshot
+            {
+                MissionAttemptStatus = attemptStatus,
+                EarnedXp = EarnedXpAmount,
+                HasExperienceStorageIssue = hasStorageIssue
+            };
+
+            viewModel.ApplyEvaluation(evaluation, true);
+
+            Assert.That(viewModel.IsExperienceStorageWarningVisible, Is.EqualTo(isWarningExpected));
+        }
+
         [TestCase(MatchAccessFailureReason.RequestLimitReached, PendingMatchRequest.None, DraftLimitKey)]
         [TestCase(MatchAccessFailureReason.MissionEvaluationUnavailable, PendingMatchRequest.None,
             EvaluationUnavailableKey)]

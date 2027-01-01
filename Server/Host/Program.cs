@@ -146,8 +146,12 @@ namespace Host
             IAccountDeletionRepository accountDeletionRepository = new AccountDeletionRepository();
             IUserRepository userRepository = new UserRepository(loggerFactory.CreateLogger<UserRepository>(),
                 accountDeletionRepository, databaseRecoveryMonitor);
-            IExperienceRepository experienceRepository = new ExperienceRepository(
-                loggerFactory.CreateLogger<ExperienceRepository>(), databaseRecoveryMonitor);
+            var experienceRepository = new DeferredExperienceRepository(new DeferredExperienceDependencyContext
+            {
+                ExperienceRepository = new ExperienceRepository(loggerFactory.CreateLogger<ExperienceRepository>(),
+                    databaseRecoveryMonitor),
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor
+            }, loggerFactory.CreateLogger<DeferredExperienceRepository>());
             var chatInfractionRepository = new ChatInfractionRepository(
                 loggerFactory.CreateLogger<ChatInfractionRepository>(), databaseRecoveryMonitor);
             var credentialChallenges = new MemoryAccountCredentialChallengeStore();
@@ -209,7 +213,9 @@ namespace Host
                 LoggerFactory = loggerFactory,
                 AccountOperations = credentialChallenges
             };
-            serviceHosts.Add(CreateLobbyServiceHost(lobbyContext));
+            ServiceHost lobbyServiceHost = CreateLobbyServiceHost(lobbyContext);
+            lobbyServiceHost.Closed += experienceRepository.OnHostStopped;
+            serviceHosts.Add(lobbyServiceHost);
             var notificationDispatcher = new FriendshipNotificationDispatcher(
                 loggerFactory.CreateLogger<FriendshipNotificationDispatcher>());
             serviceHosts.Add(CreateAccountManagementServiceHost(new AccountDeletionDependencyContext

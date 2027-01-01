@@ -262,6 +262,8 @@ namespace ViewModel.ViewModels
 
         public bool HasMissionEarnedXp => Evaluation.HasMissionEarnedXp;
 
+        public bool IsExperienceStorageWarningVisible => Evaluation.IsExperienceStorageWarningVisible;
+
         public string MissionEarnedXpDisplay => Evaluation.MissionEarnedXpDisplay;
 
         public string MissionEvaluationFeedbackResourceKey => Evaluation.MissionEvaluationFeedbackResourceKey;

@@ -20,5 +20,8 @@ namespace Services.DataContracts
 
         [DataMember(Order = 5)]
         public int EarnedXp { get; set; }
+
+        [DataMember(Order = 6)]
+        public bool HasExperienceStorageIssue { get; set; }
     }
 }

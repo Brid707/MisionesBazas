@@ -21,6 +21,7 @@ namespace ViewModel.ViewModels
         private string _failureReason;
         private bool _isPreparationComplete;
         private int _earnedXp;
+        private bool _hasExperienceStorageIssue;
 
         public bool IsMissionAttemptFinished => IsMissionAttemptSucceeded || IsMissionAttemptFailed;
 
@@ -33,6 +34,8 @@ namespace ViewModel.ViewModels
         public int EarnedXp => _earnedXp;
 
         public bool HasMissionEarnedXp => IsMissionAttemptSucceeded && _earnedXp > 0;
+
+        public bool IsExperienceStorageWarningVisible => HasMissionEarnedXp && _hasExperienceStorageIssue;
 
         public string MissionEarnedXpDisplay => HasMissionEarnedXp
             ? string.Format(CultureInfo.InvariantCulture, XpGainDisplayFormat, _earnedXp)
@@ -65,6 +68,7 @@ namespace ViewModel.ViewModels
             _earnedXp = evaluation?.MissionAttemptStatus == MissionAttemptEvaluationStatus.Succeeded
                 ? evaluation.EarnedXp
                 : 0;
+            _hasExperienceStorageIssue = evaluation?.HasExperienceStorageIssue ?? false;
             NotifyMissionEvaluationProperties();
         }
 
@@ -114,6 +118,7 @@ namespace ViewModel.ViewModels
             OnPropertyChanged(nameof(IsTrickTurnVisible));
             OnPropertyChanged(nameof(EarnedXp));
             OnPropertyChanged(nameof(HasMissionEarnedXp));
+            OnPropertyChanged(nameof(IsExperienceStorageWarningVisible));
             OnPropertyChanged(nameof(MissionEarnedXpDisplay));
             OnPropertyChanged(nameof(MissionEvaluationFeedbackResourceKey));
         }

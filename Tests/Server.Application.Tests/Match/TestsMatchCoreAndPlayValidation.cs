@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Application.Models;
 using Application.Ports;
 using Application.UseCases;
@@ -49,9 +50,12 @@ namespace Server.Application.Tests.Match
 
         private const int FirstMissionBaseXp = MissionExperiencePolicy.BaseMissionXp;
         private const int ThreePlayerTotalTricks = 13;
+        private const int SinglePreparationLimit = 1;
 
         private MatchState _matchState;
         private IExperienceRepository _experienceRepository;
+        private IMatchClock _matchClock;
+        private IMatchParticipantPresence _participantPresence;
         private MatchUseCase _matchUseCase;
         private MatchStartContext _startContext;
 
@@ -359,6 +363,92 @@ namespace Server.Application.Tests.Match
             Assert.That(decision.IsAccepted, Is.True);
         }
 
+        [Test]
+        public void PlayCard_ExperienceStorageFails_WarnsParticipants()
+        {
+            StartPlayingPhaseMatch(objectiveCardId: DiamondOneCardId, objectiveAssignedSeat: SecondSeat);
+            FailExperienceStorage(() => { });
+
+            CompleteMission();
+
+            Assert.That(ReadMissionEvaluation(ThirdUserId).HasExperienceStorageIssue, Is.True);
+        }
+
+        [Test]
+        public void PlayCard_ExperienceSaved_DoesNotWarnParticipants()
+        {
+            StartPlayingPhaseMatch(objectiveCardId: DiamondOneCardId, objectiveAssignedSeat: SecondSeat);
+
+            CompleteMission();
+
+            Assert.That(ReadMissionEvaluation(FirstUserId).HasExperienceStorageIssue, Is.False);
+        }
+
+        [Test]
+        public void PlayCard_ExperienceStorageFailsAfterNextMissionStarted_DoesNotWarnParticipants()
+        {
+            StartPlayingPhaseMatch(objectiveCardId: DiamondOneCardId, objectiveAssignedSeat: SecondSeat);
+            FailExperienceStorage(StartNextMission);
+
+            CompleteMission();
+
+            Assert.That(ReadMissionEvaluation(FirstUserId).HasExperienceStorageIssue, Is.False);
+        }
+
+        [Test]
+        public void ExecuteScheduledMissionTransition_PreviousExperienceNotSaved_ClearsWarning()
+        {
+            StartPlayingPhaseMatch(objectiveCardId: DiamondOneCardId, objectiveAssignedSeat: SecondSeat);
+            FailExperienceStorage(() => { });
+            CompleteMission();
+
+            StartNextMission();
+
+            Assert.That(ReadMissionEvaluation(FirstUserId).HasExperienceStorageIssue, Is.False);
+        }
+
+        private void FailExperienceStorage(Action onStorageFailure)
+        {
+            _experienceRepository.When(
+                repository => repository.GrantMissionExperience(Arg.Any<MissionExperienceGrantRequest>()))
+                .Do(_ => ThrowStorageFailure(onStorageFailure));
+        }
+
+        private static void ThrowStorageFailure(Action onStorageFailure)
+        {
+            onStorageFailure();
+            throw new InvalidOperationException();
+        }
+
+        private void CompleteMission()
+        {
+            _matchUseCase.PlayCard(CreatePlaySubmission(DiamondOneCardId), FirstUserId);
+            _matchUseCase.PlayCard(CreatePlaySubmission(DiamondNineCardId), SecondUserId);
+            _matchUseCase.PlayCard(CreatePlaySubmission(ClubEightCardId), ThirdUserId);
+        }
+
+        private void StartNextMission()
+        {
+            var fullPresence = new MatchParticipantPresence { MissingParticipantUserIds = Array.Empty<int>() };
+            _participantPresence.ReadPresence(Arg.Any<MatchPresenceQuery>()).Returns(fullPresence);
+            _participantPresence.IsPresenceConfirmed(Arg.Any<MatchPresenceQuery>()).Returns(true);
+            _matchUseCase.TakeDueMissionTransitions(SinglePreparationLimit);
+            _matchClock.GetTimestampMilliseconds().Returns(_matchState.MissionTransitionDeadlineMilliseconds);
+            MissionTransitionWork transitionWork =
+                _matchUseCase.TakeDueMissionTransitions(SinglePreparationLimit).Single();
+            _matchUseCase.ExecuteScheduledMissionTransition(transitionWork, CancellationToken.None);
+        }
+
+        private KeyValuePair<string, MatchState>[] ReadStoredMatches()
+        {
+            return new[] { new KeyValuePair<string, MatchState>(LobbyCode, _matchState) };
+        }
+
+        private MissionEvaluationSnapshot ReadMissionEvaluation(int participantUserId)
+        {
+            return _matchUseCase.GetPlayerMatch(LobbyCode, participantUserId).MissionEvaluation;
+        }
+
         private void StartControlledMatch(int[] participantUserIds, int objectiveCardId = DiamondOneCardId,
             int totalTricksInMission = ThreePlayerTotalTricks)
         {
@@ -367,6 +457,7 @@ namespace Server.Application.Tests.Match
             stateStore.GetOrCreateMatch(LobbyCode, Arg.Any<Func<MatchState>>())
                 .Returns(callInfo => _matchState ?? (_matchState = callInfo.ArgAt<Func<MatchState>>(SecondArgIndex)()));
             stateStore.FindMatch(LobbyCode).Returns(_ => _matchState);
+            stateStore.GetMatches().Returns(_ => ReadStoredMatches());
             IMissionDeckDealer deckDealer = Substitute.For<IMissionDeckDealer>();
             deckDealer.CreateMissionDeal(ThreePlayers).Returns(_ => new MissionDeal
             {
@@ -384,11 +475,13 @@ namespace Server.Application.Tests.Match
                 new MissionObjective { CardId = objectiveCardId, IsRevealed = true }
             });
             _experienceRepository = Substitute.For<IExperienceRepository>();
+            _matchClock = Substitute.For<IMatchClock>();
+            _participantPresence = Substitute.For<IMatchParticipantPresence>();
             _matchUseCase = new MatchUseCase(stateStore, deckDealer, new MatchExecutionDependencyContext
             {
-                MatchClock = Substitute.For<IMatchClock>(),
+                MatchClock = _matchClock,
                 IdentifierGenerator = new SequentialIdentifierGenerator(),
-                ParticipantPresence = Substitute.For<IMatchParticipantPresence>(),
+                ParticipantPresence = _participantPresence,
                 ExperienceRepository = _experienceRepository,
                 Logger = NullLoggerService.Instance
             });

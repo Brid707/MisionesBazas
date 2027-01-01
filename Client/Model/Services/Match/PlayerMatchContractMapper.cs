@@ -91,7 +91,8 @@ namespace Model.Services
                         MissionAttemptEvaluationStatus.NotEvaluated),
                     MissionFailureReason = ContractEnumMapper.Map(evaluation.MissionFailureReason,
                         MissionEvaluationFailureReason.None),
-                    EarnedXp = evaluation.EarnedXp
+                    EarnedXp = evaluation.EarnedXp,
+                    HasExperienceStorageIssue = evaluation.HasExperienceStorageIssue
                 };
             }
             return mappedEvaluation;

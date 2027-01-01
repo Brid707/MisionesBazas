@@ -700,6 +700,8 @@ namespace Model.GameServices
         
         private int EarnedXpField;
         
+        private bool HasExperienceStorageIssueField;
+        
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -774,6 +776,19 @@ namespace Model.GameServices
             set
             {
                 this.EarnedXpField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute(Order=5)]
+        public bool HasExperienceStorageIssue
+        {
+            get
+            {
+                return this.HasExperienceStorageIssueField;
+            }
+            set
+            {
+                this.HasExperienceStorageIssueField = value;
             }
         }
     }
