@@ -40,7 +40,8 @@ namespace Server.Application.Tests
                 Repository = Substitute.For<IAccountDeletionRepository>(),
                 Participation = Substitute.For<IAccountParticipationGuard>(),
                 Publisher = Substitute.For<IAccountDeletionPublisher>(),
-                ProfileImages = Substitute.For<IProfileImageStorage>()
+                ProfileImages = Substitute.For<IProfileImageStorage>(),
+                LastKnownAccountData = new LastKnownAccountDataRegistry()
             };
             _request = new AccountDeletionRequest
             {
@@ -290,7 +291,8 @@ namespace Server.Application.Tests
                 ActiveProfileImageLookup = Substitute.For<IActiveProfileImageLookup>(),
                 ProfileImageStorage = _dependencies.ProfileImages,
                 ProfileImageProcessor = Substitute.For<IProfileImageProcessor>(),
-                IdentifierGenerator = Substitute.For<IIdentifierGenerator>()
+                IdentifierGenerator = Substitute.For<IIdentifierGenerator>(),
+                LastKnownAccountData = new LastKnownAccountDataRegistry()
             });
 
             try

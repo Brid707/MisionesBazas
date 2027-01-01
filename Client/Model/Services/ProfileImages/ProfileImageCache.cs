@@ -22,6 +22,8 @@ namespace Model.Services
         private const int AllPlayersRefreshOwnerId = 0;
         private const string UploadedRefreshDeferredTemplate =
             "Uploaded profile image display refresh deferred: {FailureCode}.";
+        private const string RevalidationDeferredTemplate =
+            "Profile image revalidation deferred: {FailureCode}.";
         private const string BackgroundRefreshDeferredTemplate =
             "Profile image refresh deferred: {FailureCode}.";
 
@@ -128,7 +130,7 @@ namespace Model.Services
                     }
                     if (shouldRefresh)
                     {
-                        await RefreshActiveImagesAsync(profileOwnerUserId).ConfigureAwait(false);
+                        await RevalidateImagesAsync(profileOwnerUserId).ConfigureAwait(false);
                     }
                     lock (_entryLock)
                     {
@@ -142,6 +144,19 @@ namespace Model.Services
                 }
             }
             return imageBytes;
+        }
+
+        private async Task RevalidateImagesAsync(int profileOwnerUserId)
+        {
+            try
+            {
+                await RefreshActiveImagesAsync(profileOwnerUserId).ConfigureAwait(false);
+            }
+            catch (ProfileImageOperationException ex)
+            {
+                // The image already downloaded stays visible and is validated again on the next load.
+                _logger.Warning(RevalidationDeferredTemplate, ex.FailureCode);
+            }
         }
 
         public async Task ChangeOwnProfileImageAsync(byte[] selectedProfileImageBytes)

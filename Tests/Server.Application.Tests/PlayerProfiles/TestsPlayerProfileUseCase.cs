@@ -30,7 +30,8 @@ namespace Server.Application.Tests
         public void SetUp()
         {
             _repository = Substitute.For<IPlayerProfileRepository>();
-            _profileUseCase = new PlayerProfileUseCase(_repository);
+            _profileUseCase = new PlayerProfileUseCase(_repository, Substitute.For<IExperienceRepository>(),
+                new LastKnownAccountDataRegistry());
         }
 
         [TestCase(EmptyBiographyLength)]

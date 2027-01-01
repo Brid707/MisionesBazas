@@ -7,7 +7,7 @@ using TrickTakingMissions.Rules.Rules;
 
 namespace Application.UseCases
 {
-    /// <summary>Deletes only the authenticated account and invalidates its process-local authorizations.</summary>
+    /// <summary>Deletes only the authenticated account and its process-local authorizations and data.</summary>
     public sealed class AccountDeletionUseCase : IAccountDeletionUseCase
     {
         private const int PasswordHashCharacters = 64;
@@ -57,7 +57,7 @@ namespace Application.UseCases
                     ? AccountDeletionStatus.ResultUnconfirmed : AccountDeletionStatus.Unavailable;
                 if (ex.HasCommitStarted && accountUserId > 0)
                 {
-                    RevokeCredentials(accountUserId);
+                    ForgetAccount(accountUserId);
                 }
             }
             catch (ChatModerationPersistenceException ex)
@@ -86,7 +86,7 @@ namespace Application.UseCases
                     receipt = _dependencies.Repository.AnonymizeAccount(accountUserId, request.CurrentPasswordHash);
                     if (receipt.Status == AccountDeletionStatus.Deleted)
                     {
-                        RevokeCredentials(accountUserId);
+                        ForgetAccount(accountUserId);
                     }
                 }
             }
@@ -94,8 +94,9 @@ namespace Application.UseCases
             return receipt;
         }
 
-        private void RevokeCredentials(int accountUserId)
+        private void ForgetAccount(int accountUserId)
         {
+            _dependencies.LastKnownAccountData.RemoveAccount(accountUserId);
             _dependencies.AccountAccess.RevokeAccountSessions(accountUserId);
             _dependencies.Challenges.ExecuteUnderStateLock(() => InvalidateCredentials(accountUserId));
         }

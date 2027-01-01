@@ -30,6 +30,7 @@ namespace Application.UseCases
         private readonly IPlayerProfileRepository _playerProfileRepository;
         private readonly IActiveProfileImageLookup _activeProfileImageLookup;
         private readonly IIdentifierGenerator _identifierGenerator;
+        private readonly LastKnownAccountDataRegistry _lastKnownAccountData;
         private readonly ILoggerService _logger;
         private readonly object[] _accountUpdateLocks =
             Enumerable.Range(0, AccountUpdateLockStripeCount).Select(_ => new object()).ToArray();
@@ -43,6 +44,7 @@ namespace Application.UseCases
             _playerProfileRepository = dependencies.PlayerProfileRepository;
             _activeProfileImageLookup = dependencies.ActiveProfileImageLookup;
             _identifierGenerator = dependencies.IdentifierGenerator;
+            _lastKnownAccountData = dependencies.LastKnownAccountData;
             _logger = logger ?? NullLoggerService.Instance;
         }
 
@@ -94,6 +96,7 @@ namespace Application.UseCases
                 DiscardUnpersistedProfileImage(accountUserId, profileImageId);
                 throw;
             }
+            _lastKnownAccountData.ProfileImages.Remove(accountUserId);
             _profileImageStorage.DeleteProfileImage(previousProfileImageId);
             return new PlayerProfileImageData { ProfileOwnerUserId = accountUserId, ProfileImageId = profileImageId };
         }
@@ -112,16 +115,62 @@ namespace Application.UseCases
                 throw new ProfileImageException(ProfileImageFailureCodeCatalog.InvalidImageRequest);
             }
             int[] distinctOwnerIds = profileOwnerUserIds.Where(ownerId => ownerId > 0).Distinct().ToArray();
-            return _playerProfileRepository.GetProfileImages(distinctOwnerIds);
+            return ReadProfileImageReferences(distinctOwnerIds);
+        }
+
+        private PlayerProfileImageData[] ReadProfileImageReferences(int[] profileOwnerUserIds)
+        {
+            PlayerProfileImageData[] profileImages;
+            long observedRevision = _lastKnownAccountData.ProfileImages.ReadRevision();
+            try
+            {
+                profileImages = _playerProfileRepository.GetProfileImages(profileOwnerUserIds);
+                foreach (PlayerProfileImageData profileImage in profileImages)
+                {
+                    _lastKnownAccountData.ProfileImages.Save(profileImage.ProfileOwnerUserId, profileImage,
+                        observedRevision);
+                }
+            }
+            catch (PlayerProfileUnavailableException)
+            {
+                profileImages = profileOwnerUserIds.Select(_lastKnownAccountData.ProfileImages.Find)
+                    .Where(profileImage => profileImage != null).ToArray();
+                if (profileImages.Length == 0)
+                {
+                    throw;
+                }
+            }
+
+            return profileImages;
         }
 
         public byte[] GetProfileImage(Guid profileImageId)
         {
-            if (profileImageId == Guid.Empty || !_activeProfileImageLookup.IsProfileImageAvailable(profileImageId))
+            if (profileImageId == Guid.Empty || !IsProfileImageActive(profileImageId))
             {
                 throw new ProfileImageException(ProfileImageFailureCodeCatalog.ImageNotFound);
             }
             return _profileImageStorage.ReadProfileImage(profileImageId);
+        }
+
+        private bool IsProfileImageActive(Guid profileImageId)
+        {
+            bool isActive;
+            try
+            {
+                isActive = _activeProfileImageLookup.IsProfileImageAvailable(profileImageId);
+            }
+            catch (PlayerProfileUnavailableException)
+            {
+                isActive = _lastKnownAccountData.ProfileImages
+                    .FindFirst(profileImage => profileImage.ProfileImageId == profileImageId) != null;
+                if (!isActive)
+                {
+                    throw;
+                }
+            }
+
+            return isActive;
         }
     }
 }

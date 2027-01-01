@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -21,6 +22,7 @@ namespace Server.Services.Tests.Friends
         private const int InvalidUserId = -1;
         private const int OversizedUsernameLength = 51;
         private const char UsernameCharacter = 'a';
+        private const string TargetUsername = "pilot";
 
         private IFriendshipUseCase _friendshipUseCase;
         private FriendsRequestService _service;
@@ -38,7 +40,7 @@ namespace Server.Services.Tests.Friends
         [Test]
         public async Task SendFriendRequestAsync_SessionOfAnotherAccount_ReturnsSessionRequiredAsync()
         {
-            FriendshipOperationResult result = await _service.SendFriendRequestAsync(OtherUserId, "pilot");
+            FriendshipOperationResult result = await _service.SendFriendRequestAsync(OtherUserId, TargetUsername);
 
             Assert.That(result.FailureReason,
                 Is.EqualTo(ContractData.FriendshipFailureReason.AccountSessionRequired));
@@ -87,6 +89,39 @@ namespace Server.Services.Tests.Friends
             List<FriendRequest> requests = await _service.GetPendingFriendRequestByUserIdAsync(CallerUserId);
 
             Assert.That(requests[0].SenderUserId, Is.EqualTo(OtherUserId));
+        }
+
+        [Test]
+        public void GetPendingFriendRequestByUserIdAsync_RequestsUnavailable_ThrowsFault()
+        {
+            _friendshipUseCase.When(useCase => useCase.GetPendingFriendRequestsByUserIdAsync(CallerUserId))
+                .Throw<InvalidOperationException>();
+
+            Assert.That(async () => await _service.GetPendingFriendRequestByUserIdAsync(CallerUserId),
+                Throws.TypeOf<FaultException>());
+        }
+
+        [Test]
+        public void GetSentFriendRequestByUserIdAsync_RequestsUnavailable_ThrowsFault()
+        {
+            _friendshipUseCase.When(useCase => useCase.GetSentFriendRequestsByUserIdAsync(CallerUserId))
+                .Throw<InvalidOperationException>();
+
+            Assert.That(async () => await _service.GetSentFriendRequestByUserIdAsync(CallerUserId),
+                Throws.TypeOf<FaultException>());
+        }
+
+        [Test]
+        public async Task SendFriendRequestAsync_StorageFailsAfterRequestIsStored_ReturnsSuccessAsync()
+        {
+            _friendshipUseCase.SendFriendRequestAsync(CallerUserId, TargetUsername)
+                .Returns(FriendshipActionOutcome.CreateSucceeded());
+            _friendshipUseCase.When(useCase => useCase.GetSentFriendRequestsByUserIdAsync(CallerUserId))
+                .Throw<InvalidOperationException>();
+
+            FriendshipOperationResult result = await _service.SendFriendRequestAsync(CallerUserId, TargetUsername);
+
+            Assert.That(result.IsSuccess, Is.True);
         }
     }
 }

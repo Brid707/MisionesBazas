@@ -4,6 +4,7 @@ using System.IO;
 using System.ServiceModel;
 using Application;
 using Application.Models;
+using Application.Models.Friendship;
 using Application.Ports;
 using Application.UseCases;
 using Host.DependencyInjection;
@@ -151,6 +152,7 @@ namespace Host
                 loggerFactory.CreateLogger<ChatInfractionRepository>(), databaseRecoveryMonitor);
             var credentialChallenges = new MemoryAccountCredentialChallengeStore();
             var accountSessions = new AuthenticatedAccountSessionRegistry();
+            var lastKnownAccountData = new LastKnownAccountDataRegistry();
             var accountAccessPolicy = new AccountAccessPolicy(new AccountAccessDependencyContext
             {
                 AccountSessionRegistry = accountSessions,
@@ -177,9 +179,15 @@ namespace Host
                 ExperienceRepository = experienceRepository,
                 GuestCredentialRegistry = guestCredentialRegistry,
                 CallbackRegistry = connectionRegistry,
-                DatabaseRecoveryMonitor = databaseRecoveryMonitor
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor,
+                LastKnownAccountData = lastKnownAccountData
             }, loggerFactory));
-            serviceHosts.Add(ProfileImageHosting.Create(accountAccessPolicy, databaseRecoveryMonitor, loggerFactory));
+            serviceHosts.Add(ProfileImageHosting.Create(new ProfileImageHostingContext
+            {
+                AccountAccessPolicy = accountAccessPolicy,
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor,
+                LastKnownAccountData = lastKnownAccountData
+            }, loggerFactory));
             IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(new UserLoginDependencyContext
             {
                 UserRepository = userRepository,
@@ -211,7 +219,8 @@ namespace Host
                 Repository = accountDeletionRepository,
                 Participation = lobbyContext.Participation,
                 Publisher = new AccountDeletionPublisher(notificationDispatcher),
-                ProfileImages = ProfileImageHosting.CreateStorage(loggerFactory)
+                ProfileImages = ProfileImageHosting.CreateStorage(loggerFactory),
+                LastKnownAccountData = lastKnownAccountData
             }, new AccountManagementDependencyContext
             {
                 UserRepository = userRepository,
@@ -224,7 +233,8 @@ namespace Host
                 UserRepository = userRepository,
                 AccountAccessPolicy = accountAccessPolicy,
                 NotificationDispatcher = notificationDispatcher,
-                DatabaseRecoveryMonitor = databaseRecoveryMonitor
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor,
+                LastKnownAccountData = lastKnownAccountData
             }, loggerFactory);
         }
 
@@ -233,8 +243,12 @@ namespace Host
         {
             IFriendshipRepository friendshipRepository = new FriendshipRepository(
                 loggerFactory.CreateLogger<FriendshipRepository>(), context.DatabaseRecoveryMonitor);
-            IFriendshipUseCase friendshipUseCase = new FriendshipUseCase(friendshipRepository, context.UserRepository,
-                loggerFactory.CreateLogger<FriendshipUseCase>());
+            IFriendshipUseCase friendshipUseCase = new FriendshipUseCase(new FriendshipDependencyContext
+            {
+                FriendshipRepository = friendshipRepository,
+                UserRepository = context.UserRepository,
+                LastKnownAccountData = context.LastKnownAccountData
+            }, loggerFactory.CreateLogger<FriendshipUseCase>());
             IFriendshipRequestAuthorizer requestAuthorizer = new FriendshipRequestAuthorizer(
                 context.AccountAccessPolicy, loggerFactory.CreateLogger<FriendshipRequestAuthorizer>());
             serviceHosts.Add(CreateInjectedServiceHost(() => new FriendshipService(friendshipUseCase,

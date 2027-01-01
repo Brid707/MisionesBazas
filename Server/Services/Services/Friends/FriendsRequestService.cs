@@ -123,14 +123,31 @@ namespace Services.Services
                 throw FriendshipOperationResultMapper.CreateSessionRequiredFault();
             }
 
-            List<FriendRequestData> domainRequests = await requestQuery(userId);
+            List<FriendRequestData> domainRequests;
+            try
+            {
+                domainRequests = await requestQuery(userId);
+            }
+            catch (InvalidOperationException)
+            {
+                // The use case already logged the storage failure.
+                throw FriendshipOperationResultMapper.CreateFriendRequestsUnavailableFault();
+            }
+
             return domainRequests.Select(MapToFriendRequest).ToList();
         }
 
         private async Task NotifyReceiverOfNewRequestAsync(int senderUserId, string targetUsername)
         {
-            List<FriendRequestData> sentRequests =
-                await _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(senderUserId);
+            var sentRequests = new List<FriendRequestData>();
+            try
+            {
+                sentRequests = await _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(senderUserId);
+            }
+            catch (InvalidOperationException)
+            {
+                // The request is already stored and the use case logged the failed read, so only the notice is lost.
+            }
 
             foreach (FriendRequestData requestData in sentRequests)
             {

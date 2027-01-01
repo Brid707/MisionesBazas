@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Application.Models.Friendship;
@@ -28,8 +29,20 @@ namespace Application.Ports
 
         Task<FriendshipActionOutcome> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
 
+        /// <summary>Gets the received requests, or the last ones read if storage is unavailable.</summary>
+        /// <param name="userId">The account that received the requests.</param>
+        /// <returns>The pending requests.</returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when storage is unavailable and no requests were read before the outage.
+        /// </exception>
         Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId);
 
+        /// <summary>Gets the sent requests, or the last ones read if storage is unavailable.</summary>
+        /// <param name="userId">The account that sent the requests.</param>
+        /// <returns>The sent requests that are still pending.</returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when storage is unavailable and no requests were read before the outage.
+        /// </exception>
         Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId);
 
         bool CanSendGameInvitation(int senderUserId, int receiverUserId);

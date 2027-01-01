@@ -8,6 +8,7 @@ namespace Services.Mapping
     internal static class FriendshipOperationResultMapper
     {
         private const string MessageAccountSessionRequired = "AccountSessionRequired";
+        private const string MessageFriendRequestsUnavailable = "FriendRequestsUnavailable";
 
         internal static FriendshipOperationResult MapToOperationResult(FriendshipActionOutcome friendshipActionOutcome)
         {
@@ -32,6 +33,12 @@ namespace Services.Mapping
         internal static FaultException CreateSessionRequiredFault()
         {
             return new FaultException(MessageAccountSessionRequired);
+        }
+
+        /// <summary>Creates the fault that tells unavailable requests apart from an empty list.</summary>
+        internal static FaultException CreateFriendRequestsUnavailableFault()
+        {
+            return new FaultException(MessageFriendRequestsUnavailable);
         }
 
         private static FriendshipOperationResult CreateRejection(DataContracts.FriendshipFailureReason failureReason)

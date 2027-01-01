@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Model.ProfileImageService;
@@ -12,6 +13,8 @@ namespace Client.Model.Tests.ProfileImages
     public sealed class TestsProfileImageCache
     {
         private const int OwnerUserId = 7;
+        private static readonly byte[] DownloadedImage = { 5, 6, 9 };
+        private static readonly Guid DownloadedImageId = new Guid("8f6d2c51-3b7e-4a90-9c14-5e2d7a1b6f38");
 
         [Test]
         public async Task ChangeOwnProfileImageAsync_DisplayRefreshFails_LogsWarningAsync()
@@ -31,6 +34,64 @@ namespace Client.Model.Tests.ProfileImages
 
             Assert.That(logger.ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(ILoggerService.Warning)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task LoadProfileImageAsync_RevalidationFails_ReturnsDownloadedImageAsync()
+        {
+            byte[] imageBytes;
+            using (IProfileImageClient client = CreateClientWithImage())
+            using (var cache = new ProfileImageCache(client, Substitute.For<ILoggerService>()))
+            {
+                await cache.LoadProfileImageAsync(OwnerUserId);
+                ConfigureReferenceFailure(client);
+                client.ProfileImageChanged += Raise.EventWith(client, new ProfileImageChangedEventArgs(OwnerUserId));
+
+                imageBytes = await cache.LoadProfileImageAsync(OwnerUserId);
+            }
+
+            Assert.That(imageBytes, Is.EqualTo(DownloadedImage));
+        }
+
+        [Test]
+        public async Task LoadProfileImageAsync_FirstValidationFails_ReturnsNoImageAsync()
+        {
+            byte[] imageBytes;
+            using (IProfileImageClient client = CreateClientWithImage())
+            using (var cache = new ProfileImageCache(client, Substitute.For<ILoggerService>()))
+            {
+                ConfigureReferenceFailure(client);
+
+                imageBytes = await cache.LoadProfileImageAsync(OwnerUserId);
+            }
+
+            Assert.That(imageBytes, Is.Null);
+        }
+
+        private static IProfileImageClient CreateClientWithImage()
+        {
+            IProfileImageClient client = Substitute.For<IProfileImageClient>();
+            client.SubscribeProfileImageChangesAsync(Arg.Any<int[]>()).Returns(Task.CompletedTask);
+            client.GetPlayerProfileImagesAsync(Arg.Any<int[]>()).Returns(new[]
+            {
+                new PlayerProfileImageReference
+                {
+                    ProfileOwnerUserId = OwnerUserId,
+                    ProfileImageId = DownloadedImageId
+                }
+            });
+            client.GetProfileImageAsync(DownloadedImageId).Returns(new ProfileImageContent
+            {
+                ProfileImageId = DownloadedImageId,
+                NormalizedProfileImageBytes = DownloadedImage
+            });
+            return client;
+        }
+
+        private static void ConfigureReferenceFailure(IProfileImageClient client)
+        {
+            client.GetPlayerProfileImagesAsync(Arg.Any<int[]>()).Returns(
+                Task.FromException<PlayerProfileImageReference[]>(new ProfileImageOperationException()));
         }
     }
 }

@@ -49,7 +49,8 @@ namespace Server.Application.Tests
                 ProfileImageStorage = _storage,
                 PlayerProfileRepository = _repository,
                 ActiveProfileImageLookup = _activeImageLookup,
-                IdentifierGenerator = identifierGenerator
+                IdentifierGenerator = identifierGenerator,
+                LastKnownAccountData = new LastKnownAccountDataRegistry()
             });
         }
 

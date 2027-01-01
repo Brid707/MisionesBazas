@@ -1,4 +1,5 @@
 using Application.Ports;
+using Application.UseCases;
 using Services.Security;
 using Services.Services;
 
@@ -16,5 +17,7 @@ namespace Host
         public ILobbyCallbackRegistry CallbackRegistry { get; set; }
 
         public IDatabaseRecoveryMonitor DatabaseRecoveryMonitor { get; set; }
+
+        public LastKnownAccountDataRegistry LastKnownAccountData { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 using Application.Ports;
+using Application.UseCases;
 using Services.Services;
 
 namespace Host
@@ -13,5 +14,7 @@ namespace Host
         public IFriendshipNotificationDispatcher NotificationDispatcher { get; set; }
 
         public IDatabaseRecoveryMonitor DatabaseRecoveryMonitor { get; set; }
+
+        public LastKnownAccountDataRegistry LastKnownAccountData { get; set; }
     }
 }

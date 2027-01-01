@@ -1,9 +1,10 @@
 using Application.Ports;
+using Application.UseCases;
 
 namespace Application.Models
 {
     /// <summary>
-    /// Groups the image processing, storage, persistence, lookup, and identifier ports for profile image workflows.
+    /// Groups the image ports and the last data read that profile image workflows use.
     /// </summary>
     public sealed class ProfileImageDependencyContext
     {
@@ -16,5 +17,7 @@ namespace Application.Models
         public IActiveProfileImageLookup ActiveProfileImageLookup { get; init; }
 
         public IIdentifierGenerator IdentifierGenerator { get; init; }
+
+        public LastKnownAccountDataRegistry LastKnownAccountData { get; init; }
     }
 }

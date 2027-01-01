@@ -1,4 +1,5 @@
 using Application.Ports;
+using Application.UseCases;
 
 namespace Application.Models
 {
@@ -16,5 +17,7 @@ namespace Application.Models
         public IAccountDeletionPublisher Publisher { get; set; }
 
         public IProfileImageStorage ProfileImages { get; set; }
+
+        public LastKnownAccountDataRegistry LastKnownAccountData { get; set; }
     }
 }

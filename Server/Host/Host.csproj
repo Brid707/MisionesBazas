@@ -147,6 +147,7 @@
   <ItemGroup>
     <Compile Include="PlayerProfileHosting.cs" />
     <Compile Include="PlayerProfileHostingContext.cs" />
+    <Compile Include="ProfileImageHostingContext.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>

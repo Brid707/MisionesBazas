@@ -47,11 +47,10 @@ namespace Host
                 loggerFactory.CreateLogger<FileProfileImageStorage>());
         }
 
-        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy,
-            IDatabaseRecoveryMonitor databaseRecoveryMonitor, ILoggerFactory loggerFactory)
+        internal static ServiceHost Create(ProfileImageHostingContext context, ILoggerFactory loggerFactory)
         {
             var playerProfileRepository = new PlayerProfileRepository(
-                loggerFactory.CreateLogger<PlayerProfileRepository>(), databaseRecoveryMonitor);
+                loggerFactory.CreateLogger<PlayerProfileRepository>(), context.DatabaseRecoveryMonitor);
             var useCase = new ProfileImageUseCase(
                 new ProfileImageDependencyContext
                 {
@@ -59,13 +58,14 @@ namespace Host
                     ProfileImageStorage = CreateStorage(loggerFactory),
                     PlayerProfileRepository = playerProfileRepository,
                     ActiveProfileImageLookup = playerProfileRepository,
-                    IdentifierGenerator = new GuidIdentifierGenerator()
+                    IdentifierGenerator = new GuidIdentifierGenerator(),
+                    LastKnownAccountData = context.LastKnownAccountData
                 },
                 loggerFactory.CreateLogger<ProfileImageUseCase>());
             var service = new ProfileImageService(new ProfileImageServiceDependencyContext
             {
                 ProfileImageUseCase = useCase,
-                AccountAccessPolicy = accountAccessPolicy,
+                AccountAccessPolicy = context.AccountAccessPolicy,
                 SubscriptionHub = new ProfileImageSubscriptionHub(
                     loggerFactory.CreateLogger<ProfileImageSubscriptionHub>())
             }, loggerFactory.CreateLogger<ProfileImageService>());

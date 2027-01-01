@@ -24,7 +24,8 @@ namespace Host
         {
             var repository = new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>(),
                 context.DatabaseRecoveryMonitor);
-            var profileUseCase = new PlayerProfileUseCase(repository, context.ExperienceRepository);
+            var profileUseCase = new PlayerProfileUseCase(repository, context.ExperienceRepository,
+                context.LastKnownAccountData);
             var service = new PlayerProfileService(profileUseCase, context.AccountAccessPolicy,
                 new GuestLobbyProfileAccess(context.CallbackRegistry, context.GuestCredentialRegistry));
             var profileHost = new ServiceHost(service, new Uri(ProfileEndpointAddress));

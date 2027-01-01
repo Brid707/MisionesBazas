@@ -110,11 +110,13 @@
     <Compile Include="Models\Account\AccountAccessDependencyContext.cs" />
     <Compile Include="Models\Account\AccountManagementDependencyContext.cs" />
     <Compile Include="Models\ProfileImages\ProfileImageDependencyContext.cs" />
+    <Compile Include="Models\Friends\FriendshipDependencyContext.cs" />
     <Compile Include="Models\Lobby\LobbyUseCaseDependencyContext.cs" />
     <Compile Include="Ports\Account\IAccountManagementUseCase.cs" />
     <Compile Include="Ports\Account\IUserRepository.cs" />
     <Compile Include="UseCases\Friends\FriendshipUseCase.cs" />
-    <Compile Include="UseCases\Friends\LastKnownFriendListRegistry.cs" />
+    <Compile Include="UseCases\LastKnown\LastKnownAccountDataRegistry.cs" />
+    <Compile Include="UseCases\LastKnown\LastKnownRegistry.cs" />
     <Compile Include="UseCases\Lobby\LobbyUseCase.cs" />
     <Compile Include="UseCases\Account\AccountManagementUseCase.cs" />
     <Compile Include="UseCases\Account\AccountCredentialChallengePolicy.cs" />

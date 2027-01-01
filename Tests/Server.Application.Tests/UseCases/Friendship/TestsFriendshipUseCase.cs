@@ -7,6 +7,7 @@ using Application.Ports;
 using Application.UseCases;
 using NSubstitute;
 using NUnit.Framework;
+using TestSupport;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Server.Application.Tests.UseCases.Friendship
@@ -42,7 +43,12 @@ namespace Server.Application.Tests.UseCases.Friendship
             _friendshipRepository = Substitute.For<IFriendshipRepository>();
             _userRepository = Substitute.For<IUserRepository>();
             _loggerService = Substitute.For<ILoggerService>();
-            _friendshipUseCase = new FriendshipUseCase(_friendshipRepository, _userRepository, _loggerService);
+            _friendshipUseCase = new FriendshipUseCase(new FriendshipDependencyContext
+            {
+                FriendshipRepository = _friendshipRepository,
+                UserRepository = _userRepository,
+                LastKnownAccountData = new LastKnownAccountDataRegistry()
+            }, _loggerService);
         }
 
         [TestCase(ZeroUserId, ReceiverUserId)]
@@ -670,15 +676,15 @@ namespace Server.Application.Tests.UseCases.Friendship
         }
 
         [Test]
-        public async Task GetPendingFriendRequestsByUserIdAsync_RepositoryThrowsInvalidOperation_ReturnsEmptyAsync()
+        public async Task GetPendingFriendRequestsByUserIdAsync_StorageFailsBeforeAnyRead_PropagatesFailureAsync()
         {
             _friendshipRepository.When(repository => repository.GetPendingFriendRequestsByUserIdAsync(ReceiverUserId))
                 .Throw<InvalidOperationException>();
 
-            List<FriendRequestData> requests = await _friendshipUseCase.GetPendingFriendRequestsByUserIdAsync(
-                ReceiverUserId);
+            InvalidOperationException failure = await ExceptionCapture.CaptureAsync<InvalidOperationException>(()
+                => _friendshipUseCase.GetPendingFriendRequestsByUserIdAsync(ReceiverUserId));
 
-            Assert.That(requests, Is.Empty);
+            Assert.That(failure, Is.Not.Null);
         }
 
         [Test]
@@ -697,15 +703,15 @@ namespace Server.Application.Tests.UseCases.Friendship
         }
 
         [Test]
-        public async Task GetSentFriendRequestsByUserIdAsync_RepositoryThrowsInvalidOperation_ReturnsEmptyAsync()
+        public async Task GetSentFriendRequestsByUserIdAsync_StorageFailsBeforeAnyRead_PropagatesFailureAsync()
         {
             _friendshipRepository.When(repository => repository.GetSentFriendRequestsByUserIdAsync(SenderUserId))
                 .Throw<InvalidOperationException>();
 
-            List<FriendRequestData> requests = await _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(
-                SenderUserId);
+            InvalidOperationException failure = await ExceptionCapture.CaptureAsync<InvalidOperationException>(()
+                => _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(SenderUserId));
 
-            Assert.That(requests, Is.Empty);
+            Assert.That(failure, Is.Not.Null);
         }
 
         private void ConfigureTargetAccount(int userId, string username)

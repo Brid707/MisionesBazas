@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Application.Models;
 using Application.Models.Friendship;
@@ -68,13 +69,13 @@ namespace Application.UseCases
         private readonly IFriendshipRepository _friendshipRepository;
         private readonly IUserRepository _userRepository;
         private readonly ILoggerService _logger;
-        private readonly LastKnownFriendListRegistry _lastKnownFriendLists = new LastKnownFriendListRegistry();
+        private readonly LastKnownAccountDataRegistry _lastKnownAccountData;
 
-        public FriendshipUseCase(IFriendshipRepository friendshipRepository, IUserRepository userRepository,
-            ILoggerService logger)
+        public FriendshipUseCase(FriendshipDependencyContext dependencies, ILoggerService logger)
         {
-            _friendshipRepository = friendshipRepository;
-            _userRepository = userRepository;
+            _friendshipRepository = dependencies.FriendshipRepository;
+            _userRepository = dependencies.UserRepository;
+            _lastKnownAccountData = dependencies.LastKnownAccountData;
             _logger = logger;
         }
 
@@ -102,7 +103,7 @@ namespace Application.UseCases
                     _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, senderUserId);
 
                     // Blocking a player also removes the friendship, so a last known friend is not blocked.
-                    canSendInvitation = _lastKnownFriendLists.Find(senderUserId)
+                    canSendInvitation = FindLastKnownFriends(senderUserId)
                         .Exists(friend => friend.IdUser == receiverUserId);
                 }
             }
@@ -140,30 +141,44 @@ namespace Application.UseCases
             {
                 try
                 {
-                    long observedRemovalVersion = _lastKnownFriendLists.ReadRemovalVersion();
+                    long observedRevision = _lastKnownAccountData.FriendLists.ReadRevision();
                     friends = _friendshipRepository.GetFriendsListByUserId(userId);
-                    _lastKnownFriendLists.Save(userId, friends, observedRemovalVersion);
+                    _lastKnownAccountData.FriendLists.Save(userId, friends.ToArray(), observedRevision);
                 }
                 catch (InvalidOperationException ex)
                 {
                     _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, userId);
-                    friends = _lastKnownFriendLists.Find(userId);
+                    friends = FindLastKnownFriends(userId);
                 }
             }
 
             return friends;
         }
 
+        private List<FriendSummaryData> FindLastKnownFriends(int userId)
+        {
+            FriendSummaryData[] friends = _lastKnownAccountData.FriendLists.Find(userId);
+            return friends == null ? new List<FriendSummaryData>() : friends.ToList();
+        }
+
         public Task<List<FriendRequestData>> GetPendingFriendRequestsByUserIdAsync(int userId)
         {
-            return ExecuteFriendRequestsQueryAsync(userId, QueryPendingRequests,
-                _friendshipRepository.GetPendingFriendRequestsByUserIdAsync);
+            return ExecuteFriendRequestsQueryAsync(userId, new FriendRequestQueryContext
+            {
+                QueryType = QueryPendingRequests,
+                ReadRequestsAsync = _friendshipRepository.GetPendingFriendRequestsByUserIdAsync,
+                LastKnownRequests = _lastKnownAccountData.PendingRequests
+            });
         }
 
         public Task<List<FriendRequestData>> GetSentFriendRequestsByUserIdAsync(int userId)
         {
-            return ExecuteFriendRequestsQueryAsync(userId, QuerySentRequests,
-                _friendshipRepository.GetSentFriendRequestsByUserIdAsync);
+            return ExecuteFriendRequestsQueryAsync(userId, new FriendRequestQueryContext
+            {
+                QueryType = QuerySentRequests,
+                ReadRequestsAsync = _friendshipRepository.GetSentFriendRequestsByUserIdAsync,
+                LastKnownRequests = _lastKnownAccountData.SentRequests
+            });
         }
 
         public Task<FriendshipActionOutcome> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
@@ -273,8 +288,8 @@ namespace Application.UseCases
             return friendshipActionOutcome;
         }
 
-        private async Task<List<FriendRequestData>> ExecuteFriendRequestsQueryAsync(int userId, string queryType,
-            Func<int, Task<List<FriendRequestData>>> queryAsync)
+        private async Task<List<FriendRequestData>> ExecuteFriendRequestsQueryAsync(int userId,
+            FriendRequestQueryContext query)
         {
             List<FriendRequestData> friendRequests = new List<FriendRequestData>();
 
@@ -282,11 +297,20 @@ namespace Application.UseCases
             {
                 try
                 {
-                    friendRequests = await queryAsync(userId);
+                    long observedRevision = query.LastKnownRequests.ReadRevision();
+                    friendRequests = await query.ReadRequestsAsync(userId);
+                    query.LastKnownRequests.Save(userId, friendRequests.ToArray(), observedRevision);
                 }
                 catch (InvalidOperationException ex)
                 {
-                    _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, queryType, userId);
+                    _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, query.QueryType, userId);
+                    FriendRequestData[] lastKnownRequests = query.LastKnownRequests.Find(userId);
+                    if (lastKnownRequests == null)
+                    {
+                        throw;
+                    }
+
+                    friendRequests = lastKnownRequests.ToList();
                 }
             }
 
@@ -296,7 +320,8 @@ namespace Application.UseCases
         private FriendshipActionOutcome ProcessBlockPlayer(int blockerUserId, int targetUserId)
         {
             _friendshipRepository.BlockPlayer(blockerUserId, targetUserId);
-            _lastKnownFriendLists.RemoveFriendship(blockerUserId, targetUserId);
+            _lastKnownAccountData.RemoveFriendship(blockerUserId, targetUserId);
+            _lastKnownAccountData.RemoveFriendRequests(blockerUserId, targetUserId);
             _logger.Information(PlayerBlockedSuccessfullyTemplate, targetUserId, blockerUserId);
             return CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
         }
@@ -304,7 +329,7 @@ namespace Application.UseCases
         private FriendshipActionOutcome ProcessRemoveFriend(int userId, int friendUserId)
         {
             _friendshipRepository.RemoveFriendship(userId, friendUserId);
-            _lastKnownFriendLists.RemoveFriendship(userId, friendUserId);
+            _lastKnownAccountData.RemoveFriendship(userId, friendUserId);
             _logger.Information(FriendRemovedSuccessfullyTemplate, userId, friendUserId);
             return CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
         }
@@ -368,6 +393,7 @@ namespace Application.UseCases
             {
                 await _friendshipRepository.UpdateFriendshipStatusAsync(receiverUserId, senderUserId,
                     AcceptedFriendshipStatus);
+                _lastKnownAccountData.RemoveFriendRequests(receiverUserId, senderUserId);
                 _logger.Information(FriendRequestAcceptedTemplate, receiverUserId, senderUserId);
                 friendshipActionOutcome = CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
             }
@@ -390,6 +416,7 @@ namespace Application.UseCases
             if (IsPendingForReceiver(friendshipRecordData, receiverUserId))
             {
                 await _friendshipRepository.DeleteFriendshipAsync(receiverUserId, senderUserId);
+                _lastKnownAccountData.RemoveFriendRequests(receiverUserId, senderUserId);
                 friendshipActionOutcome = CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
             }
             else
@@ -437,6 +464,7 @@ namespace Application.UseCases
                 else
                 {
                     await _friendshipRepository.CreateFriendRequestAsync(senderUserId, targetUser.IdUser);
+                    _lastKnownAccountData.RemoveFriendRequests(senderUserId, targetUser.IdUser);
                     _logger.Information(FriendRequestSentSuccessfullyTemplate, senderUserId, targetUser.IdUser);
                     friendshipActionOutcome = CreateFriendshipActionOutcome(true, FriendshipFailureReason.None);
                 }
@@ -467,6 +495,15 @@ namespace Application.UseCases
             return isSuccess
                 ? FriendshipActionOutcome.CreateSucceeded()
                 : FriendshipActionOutcome.CreateFailed(failureReason);
+        }
+
+        private sealed class FriendRequestQueryContext
+        {
+            public string QueryType { get; set; }
+
+            public Func<int, Task<List<FriendRequestData>>> ReadRequestsAsync { get; set; }
+
+            public LastKnownRegistry<FriendRequestData[]> LastKnownRequests { get; set; }
         }
 
         private sealed class UserPairActionContext

@@ -34,6 +34,7 @@
   <ItemGroup>
     <Compile Include="Account\TestsAccountAccessPolicy.cs" />
     <Compile Include="Account\TestsAccountDeletion.cs" />
+    <Compile Include="Account\TestsAccountDeletionLastKnownData.cs" />
     <Compile Include="Account\TestsAccountManagementUseCase.cs" />
     <Compile Include="Account\TestsUserLoginUseCase.cs" />
     <Compile Include="AccountCredentials\TestsAccountCredentialCoordinator.cs" />
@@ -52,10 +53,13 @@
     <Compile Include="Match\TestsMatchSpecialPreparationHandler.cs" />
     <Compile Include="Match\TestsMatchUseCase.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileUseCase.cs" />
+    <Compile Include="PlayerProfiles\TestsPlayerProfileStorageOutage.cs" />
+    <Compile Include="PlayerProfiles\TestsProfileImageStorageOutage.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageUseCase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Support\FakeAccountCredentialChallengeStore.cs" />
     <Compile Include="Support\SequentialIdentifierGenerator.cs" />
+    <Compile Include="UseCases\Friendship\TestsFriendRequestStorageOutage.cs" />
     <Compile Include="UseCases\Friendship\TestsFriendshipUseCase.cs" />
   </ItemGroup>
   <ItemGroup>
