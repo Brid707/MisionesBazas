@@ -22,7 +22,7 @@ namespace Model.Services
     public sealed class LobbyClient : ILobbyClient, ILobbyServiceCallback
     {
         private const string ChannelDisconnectedTemplate = "Lobby duplex channel disconnected unexpectedly.";
-        private const string MatchStartRejectedTemplate = "Match start rejected with {ExceptionType}.";
+        private const string MatchStartRejectedTemplate = "Match start rejected with {FaultReason}.";
         private const string CreateLobbyOperationName = "CreateLobbyAsync";
         private const string UpdateLobbySettingsOperationName = "UpdateLobbySettingsAsync";
         private const string AuthorizeReentryOperationName = "AuthorizeKickedPlayerReentryAsync";
@@ -238,7 +238,7 @@ namespace Model.Services
             }
             catch (FaultException ex)
             {
-                _logger.Warning(MatchStartRejectedTemplate, ex.GetType().Name);
+                _logger.Warning(MatchStartRejectedTemplate, ex.Message);
             }
 
             return isStartAccepted;

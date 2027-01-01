@@ -20,6 +20,7 @@ namespace Client.ViewModel.Tests.LobbyRooms
         private const string SecondUsername = "second_pilot";
         private const string ThirdUsername = "third_pilot";
         private const string PlayerKickedReason = "Player was kicked by the host.";
+        private const string ConnectionLostReason = "ConnectionLost";
         private const string NormalLeaveReason = "Left voluntarily";
         private const string DisbandReason = "Host disconnected";
         private const string ExpectedDefaultMissionsTarget = "5";
@@ -292,6 +293,75 @@ namespace Client.ViewModel.Tests.LobbyRooms
 
             Assert.That(hasClearedLobby && shownInfoCode == MessageCode.LobbyKickedNotice &&
                 navigatedViewId == ViewId.GameMenu, Is.True);
+        }
+
+        [Test]
+        public void PlayerLeft_LocalPlayerExpired_ClearsLobbyShowsNoticeAndNavigatesToMenu()
+        {
+            bool hasClearedLobby = false;
+            int shownInfoCode = ZeroCount;
+            int navigatedViewId = ZeroCount;
+            _lobbySession.When(session => session.ClearLobby()).Do(_ => hasClearedLobby = true);
+            _dialogService.When(dialog => dialog.ShowInformation(Arg.Any<int>()))
+                .Do(callInfo => shownInfoCode = callInfo.Arg<int>());
+            _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
+                .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            _lobbyClient.PlayerLeft += Raise.EventWith(new PlayerLeftEventArgs(HostUserId, ConnectionLostReason));
+
+            Assert.That(hasClearedLobby && shownInfoCode == MessageCode.MatchDisconnectedTimeout &&
+                navigatedViewId == ViewId.GameMenu, Is.True);
+        }
+
+        [Test]
+        public void PlayerLeft_OtherPlayerExpired_KeepsLocalPlayerInLobby()
+        {
+            bool hasClearedLobby = false;
+            _lobbySession.When(session => session.ClearLobby()).Do(_ => hasClearedLobby = true);
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            _lobbyClient.PlayerLeft += Raise.EventWith(new PlayerLeftEventArgs(SecondUserId, ConnectionLostReason));
+
+            Assert.That(hasClearedLobby, Is.False);
+        }
+
+        [Test]
+        public void ProfileCommand_GameStartsWhileProfileIsOpen_NavigatesToGameMatch()
+        {
+            int navigatedViewId = ZeroCount;
+            _navigationService.When(nav => nav.NavigateTo(Arg.Any<int>()))
+                .Do(callInfo => navigatedViewId = callInfo.Arg<int>());
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            viewModel.ProfileCommand.Execute(null);
+            _lobbyClient.GameStarted += Raise.EventWith(new GameStartedEventArgs(FiveMissions));
+
+            Assert.That(navigatedViewId, Is.EqualTo(ViewId.GameMatch));
+        }
+
+        [Test]
+        public void LobbyCleared_NetworkLostAfterwards_DoesNotReportFailure()
+        {
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            _lobbySession.LobbyCleared += Raise.Event();
+            _networkMonitor.NetworkAvailabilityChanged += Raise.Event<System.EventHandler<bool>>(_networkMonitor,
+                false);
+
+            Assert.That(viewModel.HasLobbyConnectionFailure, Is.False);
+        }
+
+        [Test]
+        public void GameStarted_NetworkLostAfterwards_DoesNotReportFailure()
+        {
+            using LobbyViewModel viewModel = CreateViewModel();
+
+            _lobbyClient.GameStarted += Raise.EventWith(new GameStartedEventArgs(FiveMissions));
+            _networkMonitor.NetworkAvailabilityChanged += Raise.Event<System.EventHandler<bool>>(_networkMonitor,
+                false);
+
+            Assert.That(viewModel.HasLobbyConnectionFailure, Is.False);
         }
 
         [Test]

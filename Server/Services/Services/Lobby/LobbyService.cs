@@ -27,6 +27,7 @@ namespace Services.Services
         private const string FaultLobbyHostRequired = "LobbyHostRequired";
         private const string FaultMatchUnavailable = "MatchUnavailable";
         private const string FaultMatchStartRejected = "MatchStartRejected";
+        private const string FaultParticipantNotInLobby = "ParticipantNotInLobby";
         private const string FaultParticipantNotAllowed = "ParticipantNotAllowed";
 
         private const string LobbyCallbackChannelClosedTemplate =
@@ -143,7 +144,12 @@ namespace Services.Services
             ILobbyCallback requesterCallback = FindParticipantCallback(lobbyCode, requesterUserId);
             IContextChannel callbackChannel = requesterCallback as IContextChannel;
 
-            if (requesterCallback == null || callbackChannel?.SessionId != OperationContext.Current?.SessionId)
+            if (requesterCallback == null)
+            {
+                throw new FaultException(FaultParticipantNotInLobby);
+            }
+
+            if (callbackChannel?.SessionId != OperationContext.Current?.SessionId)
             {
                 throw new FaultException(FaultLobbyHostRequired);
             }
@@ -812,7 +818,20 @@ namespace Services.Services
         {
             if (!string.IsNullOrWhiteSpace(lobbyCode) && participantUserId != 0)
             {
+                ILobbyCallback expiredCallback = FindParticipantCallback(lobbyCode, participantUserId);
                 LeaveLobbyAndNotify(lobbyCode, participantUserId);
+                NotifyExpiredParticipant(lobbyCode, participantUserId, expiredCallback);
+            }
+        }
+
+        private void NotifyExpiredParticipant(string lobbyCode, int participantUserId, ILobbyCallback expiredCallback)
+        {
+            // Notified last because an unresponsive channel would delay the notifications to the rest of the room.
+            if (expiredCallback != null)
+            {
+                TryInvokeCallback(LobbyCodeRules.NormalizeCode(lobbyCode),
+                    new KeyValuePair<int, ILobbyCallback>(participantUserId, expiredCallback),
+                    callback => callback.OnPlayerLeftLobby(participantUserId, ReasonConnectionLost));
             }
         }
 

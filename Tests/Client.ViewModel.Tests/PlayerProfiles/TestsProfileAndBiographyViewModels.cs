@@ -39,6 +39,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         private IProfileImagePicker _profileImagePicker;
         private INavigationService _navigationService;
         private IUserSession _userSession;
+        private ILobbySession _lobbySession;
         private IAccountCredentialDialogService _credentialDialogs;
 
         [SetUp]
@@ -50,6 +51,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             _navigationService = Substitute.For<INavigationService>();
             _credentialDialogs = Substitute.For<IAccountCredentialDialogService>();
             _userSession = Substitute.For<IUserSession>();
+            _lobbySession = Substitute.For<ILobbySession>();
             _userSession.CurrentUser.Returns(new UserSessionData
             {
                 IdUser = RegisteredUserId,
@@ -231,6 +233,19 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         }
 
         [Test]
+        public void ChangeOwnPasswordCommand_DialogConfirmed_ClearsLobby()
+        {
+            bool hasClearedLobby = false;
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(true);
+            _lobbySession.When(session => session.ClearLobby()).Do(_ => hasClearedLobby = true);
+            ProfileViewModel viewModel = CreateProfileViewModel();
+
+            viewModel.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(hasClearedLobby, Is.True);
+        }
+
+        [Test]
         public void ChangeProfilePhotoCommand_ValidSelectedBytes_UploadsAndSetsUploadSucceeded()
         {
             byte[] selectedBytes = new[] { FirstSampleByte, SecondSampleByte };
@@ -337,7 +352,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             {
                 PlayerProfileClient = _profileClient,
                 ProfileImages = _profileImageCache,
-                AccountCredentials = new AccountCredentialUiContext { Dialogs = _credentialDialogs }
+                AccountCredentials = new AccountCredentialUiContext { Dialogs = _credentialDialogs },
+                LobbySession = _lobbySession
             };
             return new ProfileViewModel(navigationLogging, _profileImagePicker, interactions);
         }

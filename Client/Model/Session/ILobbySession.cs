@@ -1,4 +1,5 @@
 
+using System;
 using Model.Services;
 
 namespace Model.Session
@@ -13,6 +14,9 @@ namespace Model.Session
         bool HasActiveLobby { get; }
 
         ILobbyClient Client { get; }
+
+        /// <summary>Occurs when the local player's stay in the room ended and its client was released.</summary>
+        event EventHandler LobbyCleared;
 
         void SetLobby(Lobby lobby);
 

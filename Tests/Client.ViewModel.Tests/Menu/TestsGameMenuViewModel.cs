@@ -244,6 +244,21 @@ namespace Client.ViewModel.Tests.Menu
             }
         }
 
+        [Test]
+        public void SignOutCommand_Executed_ClearsLobby()
+        {
+            bool hasClearedLobby = false;
+            _friendshipClient.UnsubscribeSocialEventsAsync(RegisteredUserId).Returns(Task.CompletedTask);
+            _lobbySession.When(session => session.ClearLobby()).Do(_ => hasClearedLobby = true);
+
+            using (GameMenuViewModel viewModel = CreateViewModel())
+            {
+                viewModel.SignOutCommand.Execute(null);
+
+                Assert.That(hasClearedLobby, Is.True);
+            }
+        }
+
         private void RaiseNetworkAvailability(bool isAvailable)
         {
             _networkMonitor.NetworkAvailabilityChanged += Raise.Event<EventHandler<bool>>(_networkMonitor,

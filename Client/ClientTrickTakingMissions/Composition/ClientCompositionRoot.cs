@@ -186,7 +186,8 @@ namespace View.Composition
                 AccountCredentials = CreateAccountCredentialServices(),
                 ProfileImages = _profileImageCache,
                 PlayerProfileClient = CreatePlayerProfileClient(),
-                DialogService = _dialogService
+                DialogService = _dialogService,
+                LobbySession = LobbySession.Current
             };
             ProfileViewModel viewModel = new ProfileViewModel(CreateNavigationLogging<ProfileViewModel>(),
                 new WpfProfileImagePicker(new LocalProfileImageReader()), dependencies);
@@ -213,6 +214,7 @@ namespace View.Composition
                 Client = new AccountManagementClient(_loggerFactory.CreateLogger<AccountManagementClient>()),
                 UserSession = UserSession.Current,
                 FriendshipSession = FriendshipSession.Current,
+                LobbySession = LobbySession.Current,
                 Navigation = _navigationService,
                 DialogService = _dialogService
             });

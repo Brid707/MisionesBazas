@@ -1,4 +1,5 @@
 using Model.Services;
+using Model.Session;
 using ViewModel.Services;
 
 namespace ViewModel.Models
@@ -13,5 +14,7 @@ namespace ViewModel.Models
         public IPlayerProfileClient PlayerProfileClient { get; set; }
 
         public IDialogService DialogService { get; set; }
+
+        public ILobbySession LobbySession { get; set; }
     }
 }

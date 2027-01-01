@@ -13,6 +13,8 @@ namespace ViewModel.Models
 
         public IFriendshipSession FriendshipSession { get; set; }
 
+        public ILobbySession LobbySession { get; set; }
+
         public IAccountExitNavigation Navigation { get; set; }
 
         public IDialogService DialogService { get; set; }

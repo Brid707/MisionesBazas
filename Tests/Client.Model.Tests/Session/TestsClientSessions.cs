@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Model.Services;
 using Model.Session;
@@ -62,6 +63,19 @@ namespace Client.Model.Tests.Session
 
             Assert.That(client.ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(ILobbyClient.Dispose)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ClearLobby_SubscribedObserver_RaisesLobbyCleared()
+        {
+            bool hasRaisedEvent = false;
+            EventHandler onLobbyCleared = (_, __) => hasRaisedEvent = true;
+            LobbySession.Current.LobbyCleared += onLobbyCleared;
+
+            LobbySession.Current.ClearLobby();
+            LobbySession.Current.LobbyCleared -= onLobbyCleared;
+
+            Assert.That(hasRaisedEvent, Is.True);
         }
     }
 }

@@ -30,6 +30,8 @@ namespace Server.Services.Tests.Lobby
         private const string GuestToken = "guest-token";
         private const string ParticipantNotAllowedFault = "ParticipantNotAllowed";
         private const string LobbyHostRequiredFault = "LobbyHostRequired";
+        private const string ParticipantNotInLobbyFault = "ParticipantNotInLobby";
+        private const string ConnectionLostReason = "ConnectionLost";
         private const string OtherSessionId = "session-foreign";
         private const string UnnormalizedLobbyCode = "\r\n gst22 ";
 
@@ -241,6 +243,43 @@ namespace Server.Services.Tests.Lobby
             _service.ExpireDisconnectedMatchParticipant(LobbyCode, AccountUserId);
 
             Assert.That(_connectionRegistry.GetRoomCallbacks(LobbyCode), Is.Empty);
+        }
+
+        [Test]
+        public void ExpireDisconnectedMatchParticipant_OpenedChannel_NotifiesExpiredParticipant()
+        {
+            ILobbyCallback callback = RegisterCallback(CommunicationState.Opened);
+            _lobbyUseCase.LeaveLobby(LobbyCode, AccountUserId)
+                .Returns(LobbyActionOutcome.CreateSucceeded(CreateRoom()));
+
+            _service.ExpireDisconnectedMatchParticipant(LobbyCode, AccountUserId);
+
+            Assert.That(() => callback.Received(1).OnPlayerLeftLobby(AccountUserId, ConnectionLostReason),
+                Throws.Nothing);
+        }
+
+        [TestCaseSource(nameof(CallbackFailures))]
+        public void ExpireDisconnectedMatchParticipant_NotificationFails_DoesNotThrow(Exception callbackFailure)
+        {
+            ILobbyCallback callback = RegisterCallback(CommunicationState.Opened);
+            callback.When(client => client.OnPlayerLeftLobby(AccountUserId, ConnectionLostReason))
+                .Do(_ => throw callbackFailure);
+            _lobbyUseCase.LeaveLobby(LobbyCode, AccountUserId)
+                .Returns(LobbyActionOutcome.CreateSucceeded(CreateRoom()));
+
+            TestDelegate expireParticipant =
+                () => _service.ExpireDisconnectedMatchParticipant(LobbyCode, AccountUserId);
+
+            Assert.That(expireParticipant, Throws.Nothing);
+        }
+
+        [Test]
+        public void StartGameFromLobby_HostNoLongerInRoom_ThrowsParticipantNotInLobby()
+        {
+            TestDelegate startAfterRemoval = () => _service.StartGameFromLobby(LobbyCode, AccountUserId);
+
+            Assert.That(startAfterRemoval,
+                Throws.TypeOf<FaultException>().With.Message.EqualTo(ParticipantNotInLobbyFault));
         }
 
         [Test]

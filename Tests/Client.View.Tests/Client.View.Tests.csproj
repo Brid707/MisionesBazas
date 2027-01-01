@@ -37,6 +37,7 @@
     <Compile Include="Support\ElementHost.cs" />
     <Compile Include="Controls\TestsPlayerProfileAvatar.cs" />
     <Compile Include="Friends\TestsFriendsView.cs" />
+    <Compile Include="Lobby\TestsLobbyPage.cs" />
     <Compile Include="Localization\TestsFeedbackResources.cs" />
     <Compile Include="Localization\TestsResourceParity.cs" />
     <Compile Include="Localization\RecordingGameNoticePresenter.cs" />

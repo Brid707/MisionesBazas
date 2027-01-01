@@ -33,6 +33,7 @@ namespace Client.ViewModel.Tests
                 Client = Substitute.For<IAccountDeletionClient>(),
                 UserSession = Substitute.For<IUserSession>(),
                 FriendshipSession = Substitute.For<IFriendshipSession>(),
+                LobbySession = Substitute.For<ILobbySession>(),
                 Navigation = Substitute.For<IAccountExitNavigation>()
             };
             _dependencies.UserSession.CurrentUser.Returns(new UserSessionData
@@ -56,6 +57,17 @@ namespace Client.ViewModel.Tests
 
             Assert.That(_dependencies.FriendshipSession.ReceivedCalls().Count(call =>
                 call.GetMethodInfo().Name == nameof(IFriendshipSession.ClearSession)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task ConfirmDeletionAsync_ConfirmedDeletion_ClearsLobbyAsync()
+        {
+            _completion.SetResult(AccountDeletionStatus.Deleted);
+
+            await _model.ConfirmDeletionAsync();
+
+            Assert.That(_dependencies.LobbySession.ReceivedCalls().Count(call =>
+                call.GetMethodInfo().Name == nameof(ILobbySession.ClearLobby)), Is.EqualTo(1));
         }
 
         [Test]

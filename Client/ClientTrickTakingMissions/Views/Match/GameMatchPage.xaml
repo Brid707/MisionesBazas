@@ -184,7 +184,7 @@
 
         <DataTemplate x:Key="PlayerIdentityTemplate">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Viewbox MaxWidth="108" MaxHeight="164" Margin="0,0,8,0"
+                <Viewbox MaxWidth="96" MaxHeight="142" Margin="0,0,8,0"
                          Stretch="Uniform" StretchDirection="DownOnly">
                     <ItemsControl ItemsSource="{Binding MissionObjectives, Mode=OneWay}">
                         <ItemsControl.ItemsPanel>
@@ -321,12 +321,12 @@
 
         <DataTemplate x:Key="PlayedCardTemplate">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Image Width="88" Height="122" Stretch="Uniform"
+                <Image Width="70" Height="96" Stretch="Uniform"
                        Source="{Binding CardId, Mode=OneWay, Converter={StaticResource CardImageConverter}}">
                     <Image.Effect>
                         <DropShadowEffect Color="{StaticResource ColorTextDark}"
-                                          BlurRadius="10"
-                                          ShadowDepth="3"
+                                          BlurRadius="8"
+                                          ShadowDepth="2"
                                           Opacity="0.55" />
                     </Image.Effect>
                 </Image>
@@ -335,7 +335,7 @@
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="8,1"
-                        Margin="0,3,0,0"
+                        Margin="0,2,0,0"
                         HorizontalAlignment="Center">
                     <TextBlock Text="{Binding PlayerUsername, Mode=OneWay}"
                                HorizontalAlignment="Center"
@@ -379,9 +379,9 @@
         <Viewbox Stretch="Uniform">
             <Grid Width="1600" Height="900" Background="{StaticResource BrushTransparent}">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="74" />
-                    <RowDefinition Height="546" />
-                    <RowDefinition Height="280" />
+                    <RowDefinition Height="68" />
+                    <RowDefinition Height="562" />
+                    <RowDefinition Height="270" />
                 </Grid.RowDefinitions>
 
                 <!-- Row 0: Royal HUD Top Bar -->
@@ -552,192 +552,205 @@
                                     VerticalAlignment="Center"
                                     ContentTemplate="{StaticResource SidePlayerTemplate}" />
 
-                    <Border Grid.Column="1"
-                            Style="{StaticResource SeatCardBorderStyle}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Top"
-                            Padding="14,6"
-                            Visibility="{Binding HasTopPlayer, Mode=OneWay,
-                                Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <StackPanel x:Name="TopPlayerSeatPanel"
-                                    Orientation="Horizontal"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
-                            <ContentControl Content="{Binding TopPlayer, Mode=OneWay}"
-                                            ContentTemplate="{StaticResource HorizontalHiddenHandTemplate}" />
-                            <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="16,0,0,0" VerticalAlignment="Center"
-                                            ContentTemplate="{StaticResource PlayerIdentityTemplate}" />
-                            <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
-                                            ContentTemplate="{StaticResource WonCardsTemplate}" />
-                            <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
-                                            ContentTemplate="{StaticResource CommunicatedCardTemplate}"
-                                            Visibility="{Binding TopPlayer.HasCommunicatedCard, Mode=OneWay,
-                                                Converter={StaticResource BooleanToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Border>
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                    <!-- Center Trick Table + Mat -->
-                    <Grid Grid.Column="1" Width="560" Height="392" VerticalAlignment="Bottom" Margin="0,0,0,4"
-                          DataContext="{Binding MatchBoard, Mode=OneWay}">
-                        <Border CornerRadius="26"
-                                Margin="20,10"
-                                Background="{StaticResource TableMatSurfaceBrush}"
-                                BorderBrush="{StaticResource BrushGoldDivider}"
-                                BorderThickness="1.6"
-                                IsHitTestVisible="False">
-                            <Border.Effect>
-                                <DropShadowEffect Color="{StaticResource ColorTextDark}"
-                                                  BlurRadius="20"
-                                                  ShadowDepth="0"
-                                                  Opacity="0.6" />
-                            </Border.Effect>
+                        <Border Grid.Row="0"
+                                Style="{StaticResource SeatCardBorderStyle}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top"
+                                Margin="0,2,0,8"
+                                Padding="14,6"
+                                Visibility="{Binding HasTopPlayer, Mode=OneWay,
+                                    Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel x:Name="TopPlayerSeatPanel"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <ContentControl Content="{Binding TopPlayer, Mode=OneWay}"
+                                                ContentTemplate="{StaticResource HorizontalHiddenHandTemplate}" />
+                                <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                ContentTemplate="{StaticResource PlayerIdentityTemplate}" />
+                                <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                ContentTemplate="{StaticResource WonCardsTemplate}" />
+                                <ContentControl Content="{Binding TopPlayer, Mode=OneWay}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                ContentTemplate="{StaticResource CommunicatedCardTemplate}"
+                                                Visibility="{Binding TopPlayer.HasCommunicatedCard, Mode=OneWay,
+                                                    Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
                         </Border>
 
-                        <!-- Objective Draft Panel -->
-                        <ContentControl Panel.ZIndex="1"
-                                        Style="{StaticResource RoyalDialogFrameStyle}"
-                                        Padding="22,18,22,20"
-                                        Visibility="{Binding IsObjectiveDraftVisible, Mode=OneWay,
-                                            Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                        <!-- Center Trick Table + Mat -->
+                        <Grid Grid.Row="1"
+                              Width="560"
+                              MaxHeight="400"
+                              VerticalAlignment="Stretch"
+                              Margin="0,0,0,4"
+                              DataContext="{Binding MatchBoard, Mode=OneWay}">
+                            <Border CornerRadius="24"
+                                    Margin="16,2"
+                                    Padding="18,12"
+                                    Background="{StaticResource TableMatSurfaceBrush}"
+                                    BorderBrush="{StaticResource BrushGoldDivider}"
+                                    BorderThickness="1.6">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="{StaticResource ColorTextDark}"
+                                                      BlurRadius="18"
+                                                      ShadowDepth="0"
+                                                      Opacity="0.6" />
+                                </Border.Effect>
+                                <Grid>
+                                    <ItemsControl x:Name="CurrentTrickTableItemsControl"
+                                                  ItemsSource="{Binding CurrentTrickCardPlays, Mode=OneWay}"
+                                                  ItemsPanel="{StaticResource TrickTablePanel}"
+                                                  ItemTemplate="{StaticResource PlayedCardTemplate}"
+                                                  ItemContainerStyle="{StaticResource PlayedCardPositionStyle}" />
+                                    <ItemsControl x:Name="CompletedTrickTableItemsControl"
+                                                  ItemsSource="{Binding LastCompletedTrickCardPlays, Mode=OneWay}"
+                                                  ItemsPanel="{StaticResource TrickTablePanel}"
+                                                  ItemTemplate="{StaticResource PlayedCardTemplate}"
+                                                  ItemContainerStyle="{StaticResource PlayedCardPositionStyle}"
+                                                  Visibility="{Binding ShouldShowLastCompletedTrick, Mode=OneWay,
+                                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </Grid>
+                            </Border>
 
-                                <StackPanel Grid.Row="0" HorizontalAlignment="Center">
-                                    <TextBlock Foreground="{StaticResource BrushGoldAccent}"
-                                               TextAlignment="Center"
-                                               FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
-                                               FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                                               Text="{Binding Mode=OneWay, Source=MissionDraft_Title_Preparation,
-                                                   Converter={StaticResource MatchTextConverter}}" />
-                                    <TextBlock Foreground="{StaticResource BrushLightBodyText}"
-                                               FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
-                                               FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                               FontWeight="SemiBold"
-                                               TextAlignment="Center"
-                                               Margin="0,2,0,0"
-                                               Text="{Binding CurrentObjectiveDraftPlayerName, Mode=OneWay}" />
-                                </StackPanel>
+                            <!-- Objective Draft Panel -->
+                            <ContentControl Panel.ZIndex="2"
+                                            Style="{StaticResource RoyalDialogFrameStyle}"
+                                            Padding="22,18,22,20"
+                                            Visibility="{Binding IsObjectiveDraftVisible, Mode=OneWay,
+                                                Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
-                                <Control Grid.Row="1" Style="{StaticResource RoyalGoldDividerStyle}" Margin="16,6,16,8" />
+                                    <StackPanel Grid.Row="0" HorizontalAlignment="Center">
+                                        <TextBlock Foreground="{StaticResource BrushGoldAccent}"
+                                                   TextAlignment="Center"
+                                                   FontFamily="{x:Static styles:FontTypography.TitleFontFamily}"
+                                                   FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
+                                                   Text="{Binding Mode=OneWay, Source=MissionDraft_Title_Preparation,
+                                                       Converter={StaticResource MatchTextConverter}}" />
+                                        <TextBlock Foreground="{StaticResource BrushLightBodyText}"
+                                                   FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
+                                                   FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                                   FontWeight="SemiBold"
+                                                   TextAlignment="Center"
+                                                   Margin="0,2,0,0"
+                                                   Text="{Binding CurrentObjectiveDraftPlayerName, Mode=OneWay}" />
+                                    </StackPanel>
 
-                                <ScrollViewer Grid.Row="2"
-                                              Margin="0,0,0,10"
-                                              VerticalScrollBarVisibility="Auto"
-                                              HorizontalScrollBarVisibility="Disabled">
-                                    <ScrollViewer.Resources>
-                                        <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
-                                    </ScrollViewer.Resources>
-                                    <Border Background="{StaticResource BrushBurgundyDark}"
-                                            BorderBrush="{StaticResource BrushGoldSoftBorder}"
-                                            BorderThickness="1"
-                                            CornerRadius="8"
-                                            Padding="6">
-                                        <ItemsControl ItemsSource="{Binding UnassignedMissionObjectives, Mode=OneWay}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <UniformGrid>
-                                                        <UniformGrid.Style>
-                                                            <Style TargetType="UniformGrid">
-                                                                <Setter Property="Columns" Value="3" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Items.Count, Mode=OneWay,
-                                                                        RelativeSource={RelativeSource
-                                                                            AncestorType=ItemsControl}}" Value="1">
-                                                                        <Setter Property="Columns" Value="1" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding Items.Count, Mode=OneWay,
-                                                                        RelativeSource={RelativeSource
-                                                                            AncestorType=ItemsControl}}" Value="2">
-                                                                        <Setter Property="Columns" Value="2" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </UniformGrid.Style>
-                                                    </UniformGrid>
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Background="{StaticResource BrushTransparent}"
-                                                            Padding="2"
-                                                            Cursor="Hand"
-                                                            HorizontalContentAlignment="Center"
-                                                            VerticalContentAlignment="Center"
-                                                            Command="{Binding DataContext.SelectMissionObjectiveCommand, Mode=OneWay,
-                                                                RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                            CommandParameter="{Binding MissionObjectiveId, Mode=OneWay}"
-                                                            ToolTip="{Binding Mode=OneWay, Source=MissionDraft_Button_Select,
-                                                                Converter={StaticResource MatchTextConverter}}">
-                                                        <Button.Template>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="CardHoverRing"
-                                                                        CornerRadius="6"
-                                                                        BorderThickness="1.5"
-                                                                        BorderBrush="{StaticResource BrushTransparent}">
-                                                                    <ContentPresenter HorizontalAlignment="Center"
-                                                                                      VerticalAlignment="Center" />
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="CardHoverRing"
-                                                                                Property="BorderBrush"
-                                                                                Value="{StaticResource BrushGoldAccent}" />
-                                                                        <Setter TargetName="CardHoverRing"
-                                                                                Property="Background"
-                                                                                Value="{StaticResource BrushScoreRowHoverSurface}" />
-                                                                    </Trigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Button.Template>
-                                                        <Button.Style>
-                                                            <Style TargetType="Button">
-                                                                <Style.Triggers>
-                                                                    <Trigger Property="IsEnabled" Value="False">
-                                                                        <Setter Property="Opacity" Value="0.55" />
-                                                                    </Trigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </Button.Style>
-                                                        <ContentControl Content="{Binding Mode=OneWay}"
-                                                            ContentTemplate="{StaticResource
-                                                                MissionObjectiveArtworkTemplate}" />
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Border>
-                                </ScrollViewer>
+                                    <Control Grid.Row="1" Style="{StaticResource RoyalGoldDividerStyle}" Margin="16,6,16,8" />
 
-                                <Button Grid.Row="3"
-                                        Style="{StaticResource RoyalPrimaryButtonStyle}"
-                                        MinHeight="38"
-                                        Padding="26,6"
-                                        FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
-                                        HorizontalAlignment="Center"
-                                        Command="{Binding PassObjectiveDraftCommand, Mode=OneWay}">
-                                    <TextBlock Text="{Binding Mode=OneWay, Source=MissionDraft_Button_Pass,
-                                        Converter={StaticResource MatchTextConverter}}" />
-                                </Button>
-                            </Grid>
-                        </ContentControl>
+                                    <ScrollViewer Grid.Row="2"
+                                                  Margin="0,0,0,10"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <ScrollViewer.Resources>
+                                            <Style TargetType="ScrollBar" BasedOn="{StaticResource RoyalScrollBarStyle}" />
+                                        </ScrollViewer.Resources>
+                                        <Border Background="{StaticResource BrushBurgundyDark}"
+                                                BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="6">
+                                            <ItemsControl ItemsSource="{Binding UnassignedMissionObjectives, Mode=OneWay}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid>
+                                                            <UniformGrid.Style>
+                                                                <Style TargetType="UniformGrid">
+                                                                    <Setter Property="Columns" Value="3" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Items.Count, Mode=OneWay,
+                                                                            RelativeSource={RelativeSource
+                                                                                AncestorType=ItemsControl}}" Value="1">
+                                                                            <Setter Property="Columns" Value="1" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Items.Count, Mode=OneWay,
+                                                                            RelativeSource={RelativeSource
+                                                                                AncestorType=ItemsControl}}" Value="2">
+                                                                            <Setter Property="Columns" Value="2" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </UniformGrid.Style>
+                                                        </UniformGrid>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="{StaticResource BrushTransparent}"
+                                                                Padding="2"
+                                                                Cursor="Hand"
+                                                                HorizontalContentAlignment="Center"
+                                                                VerticalContentAlignment="Center"
+                                                                Command="{Binding DataContext.SelectMissionObjectiveCommand, Mode=OneWay,
+                                                                    RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding MissionObjectiveId, Mode=OneWay}"
+                                                                ToolTip="{Binding Mode=OneWay, Source=MissionDraft_Button_Select,
+                                                                    Converter={StaticResource MatchTextConverter}}">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="CardHoverRing"
+                                                                            CornerRadius="6"
+                                                                            BorderThickness="1.5"
+                                                                            BorderBrush="{StaticResource BrushTransparent}">
+                                                                        <ContentPresenter HorizontalAlignment="Center"
+                                                                                          VerticalAlignment="Center" />
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="CardHoverRing"
+                                                                                    Property="BorderBrush"
+                                                                                    Value="{StaticResource BrushGoldAccent}" />
+                                                                            <Setter TargetName="CardHoverRing"
+                                                                                    Property="Background"
+                                                                                    Value="{StaticResource BrushScoreRowHoverSurface}" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Style.Triggers>
+                                                                        <Trigger Property="IsEnabled" Value="False">
+                                                                            <Setter Property="Opacity" Value="0.55" />
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <ContentControl Content="{Binding Mode=OneWay}"
+                                                                ContentTemplate="{StaticResource
+                                                                    MissionObjectiveArtworkTemplate}" />
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                    </ScrollViewer>
 
-                        <ItemsControl x:Name="CurrentTrickTableItemsControl"
-                                      ItemsSource="{Binding CurrentTrickCardPlays, Mode=OneWay}"
-                                      ItemsPanel="{StaticResource TrickTablePanel}"
-                                      ItemTemplate="{StaticResource PlayedCardTemplate}"
-                                      ItemContainerStyle="{StaticResource PlayedCardPositionStyle}" />
-                        <ItemsControl x:Name="CompletedTrickTableItemsControl"
-                                      ItemsSource="{Binding LastCompletedTrickCardPlays, Mode=OneWay}"
-                                      ItemsPanel="{StaticResource TrickTablePanel}"
-                                      ItemTemplate="{StaticResource PlayedCardTemplate}"
-                                      ItemContainerStyle="{StaticResource PlayedCardPositionStyle}"
-                                      Visibility="{Binding ShouldShowLastCompletedTrick, Mode=OneWay,
-                                          Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <Button Grid.Row="3"
+                                            Style="{StaticResource RoyalPrimaryButtonStyle}"
+                                            MinHeight="38"
+                                            Padding="26,6"
+                                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}"
+                                            HorizontalAlignment="Center"
+                                            Command="{Binding PassObjectiveDraftCommand, Mode=OneWay}">
+                                        <TextBlock Text="{Binding Mode=OneWay, Source=MissionDraft_Button_Pass,
+                                            Converter={StaticResource MatchTextConverter}}" />
+                                    </Button>
+                                </Grid>
+                            </ContentControl>
+                        </Grid>
                     </Grid>
 
                     <!-- Distress Signal Modal -->
@@ -1540,7 +1553,7 @@
                                       Grid.Column="1"
                                       ItemsSource="{Binding OwnHandCards, Mode=OneWay}"
                                       VerticalAlignment="Bottom"
-                                      Margin="0,24,0,0">
+                                      Margin="0,4,0,0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><controls:OverlappingCardHandPanel /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>

@@ -18,17 +18,21 @@ namespace ViewModel.ViewModels
 {
     /// <summary>
     /// ViewModel for managing room state, live participant list, player readiness, and navigation from the lobby.
+    /// It stays subscribed while the player belongs to the room, even when another page is shown.
     /// </summary>
     public sealed class LobbyViewModel : ViewModelBase, IDisposable
     {
         private const byte WaitingLobbyStatus = 1;
         private const int MinimumPlayersToStart = 3;
         private const string PlayerKickedReason = "Player was kicked by the host.";
+        private const string ConnectionLostReason = "ConnectionLost";
         private const string DefaultMissionsTarget = "5";
         private const string LogLobbyConnectionFailure =
             "Lobby connection failure detected for LobbyCode={LobbyCode}.";
         private const string LogCurrentPlayerKicked =
             "Local participant UserId={UserId} was kicked from LobbyCode={LobbyCode}.";
+        private const string LogCurrentPlayerExpired =
+            "Local participant UserId={UserId} was removed from LobbyCode={LobbyCode} after losing the connection.";
         private const string LogLobbyDisbanded = "LobbyCode={LobbyCode} was disbanded by server (Reason={Reason}).";
         private const string LogOpenSettingsDialogError = "Error opening lobby settings dialog.";
 
@@ -86,6 +90,7 @@ namespace ViewModel.ViewModels
             Chat = new LobbyChatViewModel(chatNavigationLogging, lobbySession, chatModerationPresenter);
             LoadInitialLobbyState();
             SubscribeToLobbyEvents();
+            _lobbySession.LobbyCleared += OnLobbyCleared;
             _networkMonitor.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
 
             if (!_networkMonitor.IsNetworkAvailable)
@@ -183,6 +188,7 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _isDisposed = true;
+            _lobbySession.LobbyCleared -= OnLobbyCleared;
             _networkMonitor.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
             Players.CollectionChanged -= OnLobbyParticipantsChanged;
             UnsubscribeFromLobbyEvents();
@@ -192,6 +198,11 @@ namespace ViewModel.ViewModels
             {
                 player.Dispose();
             }
+        }
+
+        private void OnLobbyCleared(object sender, EventArgs e)
+        {
+            Dispose();
         }
 
         private void OnLobbyParticipantsChanged(object sender, NotifyCollectionChangedEventArgs e)
@@ -211,7 +222,7 @@ namespace ViewModel.ViewModels
 
         private void ApplyConfirmedLobbyState(Lobby confirmedLobby)
         {
-            if (confirmedLobby != null && confirmedLobby.StateVersion >= _lastAppliedLobbyVersion)
+            if (!_isDisposed && confirmedLobby != null && confirmedLobby.StateVersion >= _lastAppliedLobbyVersion)
             {
                 HasLobbyHostChanged = _lastConfirmedHostUserId != 0 &&
                     _lastConfirmedHostUserId != confirmedLobby.HostUserId;
@@ -310,17 +321,29 @@ namespace ViewModel.ViewModels
         {
             if (!_isDisposed)
             {
-                UnsubscribeFromLobbyEvents();
                 SyncSessionLobbyPlayers();
+                Dispose();
                 _navigationService.NavigateTo(ViewId.GameMatch);
             }
         }
 
         private void OnServerPlayerLeft(object sender, PlayerLeftEventArgs e)
         {
-            if (e.ParticipantUserId == _currentUserId && e.DepartureReason == PlayerKickedReason)
+            if (e.ParticipantUserId == _currentUserId)
             {
-                DispatchToUiThread(_uiSyncContext, HandleCurrentPlayerKick);
+                DispatchToUiThread(_uiSyncContext, () => HandleCurrentPlayerRemoval(e.DepartureReason));
+            }
+        }
+
+        private void HandleCurrentPlayerRemoval(string departureReason)
+        {
+            if (departureReason == PlayerKickedReason)
+            {
+                HandleCurrentPlayerKick();
+            }
+            else if (departureReason == ConnectionLostReason)
+            {
+                HandleCurrentPlayerExpiration();
             }
         }
 
@@ -329,11 +352,25 @@ namespace ViewModel.ViewModels
             if (!_isDisposed)
             {
                 _logger.Warning(LogCurrentPlayerKicked, _currentUserId, _lobbyCode);
-                UnsubscribeFromLobbyEvents();
-                _lobbySession.ClearLobby();
-                _dialogService.ShowInformation(MessageCode.LobbyKickedNotice);
-                _navigationService.NavigateTo(ViewId.GameMenu);
+                ReturnRemovedPlayerToMenu(MessageCode.LobbyKickedNotice);
             }
+        }
+
+        private void HandleCurrentPlayerExpiration()
+        {
+            if (!_isDisposed)
+            {
+                _logger.Warning(LogCurrentPlayerExpired, _currentUserId, _lobbyCode);
+                ReturnRemovedPlayerToMenu(MessageCode.MatchDisconnectedTimeout);
+            }
+        }
+
+        private void ReturnRemovedPlayerToMenu(int informationCode)
+        {
+            UnsubscribeFromLobbyEvents();
+            _lobbySession.ClearLobby();
+            _dialogService.ShowInformation(informationCode);
+            _navigationService.NavigateTo(ViewId.GameMenu);
         }
 
         private bool CanKickLobbyPlayer(int targetUserId)

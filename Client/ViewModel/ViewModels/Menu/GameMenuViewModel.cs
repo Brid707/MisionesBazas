@@ -296,6 +296,7 @@ namespace ViewModel.ViewModels
                 await _friendshipSession.Client.UnsubscribeSocialEventsAsync(currentUser.IdUser);
             }
 
+            _lobbySession.ClearLobby();
             _friendshipSession.ClearSession();
             _userSession.ClearSession();
             _navigationService.NavigateTo(ViewId.HomeScreen);

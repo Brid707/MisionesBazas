@@ -17,7 +17,6 @@ namespace View.Views
         {
             InitializeComponent();
             DataContext = viewModel;
-            Unloaded += OnLobbyUnloaded;
         }
 
         private void OnPlayerActionsButtonClick(object sender, RoutedEventArgs e)
@@ -26,14 +25,6 @@ namespace View.Views
             {
                 playerActionsButton.ContextMenu.PlacementTarget = playerActionsButton;
                 playerActionsButton.ContextMenu.IsOpen = true;
-            }
-        }
-
-        private void OnLobbyUnloaded(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is LobbyViewModel lobbyViewModel)
-            {
-                lobbyViewModel.Dispose();
             }
         }
     }

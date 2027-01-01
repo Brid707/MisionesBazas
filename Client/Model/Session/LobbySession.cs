@@ -28,6 +28,8 @@ namespace Model.Session
         {
         }
 
+        public event EventHandler LobbyCleared;
+
         public static LobbySession Current
         {
             get
@@ -117,6 +119,8 @@ namespace Model.Session
 
                 _sessionLogger?.Information(LobbySessionClearedTemplate);
             }
+
+            LobbyCleared?.Invoke(this, EventArgs.Empty);
         }
 
         private void EnsureClientConfigured()

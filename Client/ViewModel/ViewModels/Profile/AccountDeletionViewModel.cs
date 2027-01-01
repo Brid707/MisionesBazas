@@ -143,6 +143,7 @@ namespace ViewModel.ViewModels
         private void EndAccountSession()
         {
             _isCompleted = true;
+            _dependencies.LobbySession.ClearLobby();
             _dependencies.UserSession.ClearSession();
             _dependencies.FriendshipSession.ClearSession();
         }

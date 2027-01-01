@@ -32,6 +32,7 @@ namespace ViewModel.ViewModels
         private string _username;
         private string _email;
         private readonly IUserSession _userSession;
+        private readonly ILobbySession _lobbySession;
         private readonly AccountCredentialUiContext _accountCredentials;
 
         /// <summary>
@@ -50,6 +51,7 @@ namespace ViewModel.ViewModels
             _profileImagePicker = profileImagePicker;
             _profileImageCache = profileInteractions.ProfileImages;
             _dialogService = profileInteractions.DialogService;
+            _lobbySession = profileInteractions.LobbySession;
             BiographyEditor = new ProfileBiographyViewModel(profileInteractions.PlayerProfileClient,
                 _userSession?.CurrentUser?.AccountSessionToken, _dialogService);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
@@ -144,6 +146,7 @@ namespace ViewModel.ViewModels
         {
             if (CanChangeOwnPassword() && _accountCredentials.Dialogs.IsSignInRequiredAfterPasswordChange())
             {
+                _lobbySession.ClearLobby();
                 _userSession.ClearSession();
                 _navigationService.NavigateTo(ViewId.LoginPage);
             }
