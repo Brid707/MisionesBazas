@@ -6,5 +6,6 @@ namespace Host
     {
         public IAccountAccessPolicy AccountAccess { get; set; }
         public IAccountCredentialChallengeStore Challenges { get; set; }
+        public IDatabaseRecoveryMonitor DatabaseRecoveryMonitor { get; set; }
     }
 }

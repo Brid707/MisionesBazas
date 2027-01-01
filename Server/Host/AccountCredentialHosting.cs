@@ -69,21 +69,6 @@ namespace Host
             return new SmtpDeliveryOptions();
         }
 
-        internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory)
-        {
-            return Create(accessPolicy, loggerFactory, GetDefaultConfigurationDirectory());
-        }
-
-        internal static ServiceHost Create(IAccountAccessPolicy accessPolicy, ILoggerFactory loggerFactory,
-            string directory)
-        {
-            return Create(new AccountCredentialHostingContext
-            {
-                AccountAccess = accessPolicy,
-                Challenges = new MemoryAccountCredentialChallengeStore()
-            }, loggerFactory, directory);
-        }
-
         internal static ServiceHost Create(AccountCredentialHostingContext context, ILoggerFactory loggerFactory)
         {
             return Create(context, loggerFactory, GetDefaultConfigurationDirectory());
@@ -108,11 +93,11 @@ namespace Host
                 {
                     Challenges = context.Challenges,
                     Repository = new AccountCredentialRepository(
-                        loggerFactory.CreateLogger<AccountCredentialRepository>()),
+                        loggerFactory.CreateLogger<AccountCredentialRepository>(), context.DatabaseRecoveryMonitor),
                     Cryptography = new AccountCredentialCryptography(directory),
                     AccountAccess = context.AccountAccess,
                     BlockedEmails = new BlockedAccountEmailRepository(
-                        loggerFactory.CreateLogger<BlockedAccountEmailRepository>()),
+                        loggerFactory.CreateLogger<BlockedAccountEmailRepository>(), context.DatabaseRecoveryMonitor),
                     SystemClock = new SystemClock(),
                     IdentifierGenerator = new GuidIdentifierGenerator()
                 };

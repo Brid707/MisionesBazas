@@ -11,5 +11,7 @@ namespace Host
         public IAccountAccessPolicy AccountAccessPolicy { get; set; }
 
         public IFriendshipNotificationDispatcher NotificationDispatcher { get; set; }
+
+        public IDatabaseRecoveryMonitor DatabaseRecoveryMonitor { get; set; }
     }
 }

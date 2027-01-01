@@ -22,7 +22,8 @@ namespace Host
 
         internal static ServiceHost Create(PlayerProfileHostingContext context, ILoggerFactory loggerFactory)
         {
-            var repository = new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>());
+            var repository = new PlayerProfileRepository(loggerFactory.CreateLogger<PlayerProfileRepository>(),
+                context.DatabaseRecoveryMonitor);
             var profileUseCase = new PlayerProfileUseCase(repository, context.ExperienceRepository);
             var service = new PlayerProfileService(profileUseCase, context.AccountAccessPolicy,
                 new GuestLobbyProfileAccess(context.CallbackRegistry, context.GuestCredentialRegistry));

@@ -39,6 +39,10 @@
     <Compile Include="Account\TestsLoginUserRepository.cs" />
     <Compile Include="Account\TestsRegistrationStorageFailures.cs" />
     <Compile Include="Account\TestsPasswordChangeAuthorizationStorage.cs" />
+    <Compile Include="Connection\TestsDatabaseFailureReporting.cs" />
+    <Compile Include="Connection\TestsDatabaseRecoveryMonitor.cs" />
+    <Compile Include="Connection\TestsPersistenceSqlConnection.cs" />
+    <Compile Include="Connection\UnavailableDatabase.cs" />
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
     <ProjectReference Include="..\..\Server\Persistence\Persistence.csproj" />
     <ProjectReference Include="..\..\Server\Application\Application.csproj" />

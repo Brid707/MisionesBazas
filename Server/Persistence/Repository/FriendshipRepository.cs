@@ -130,10 +130,13 @@ namespace Persistence.Repository
 
         private readonly Func<TrickTakingMissionsBDEntities> _createContext;
         private readonly ILoggerService _logger;
+        private readonly IDatabaseRecoveryMonitor _recoveryMonitor;
 
-        public FriendshipRepository(ILoggerService logger, Func<TrickTakingMissionsBDEntities> createContext = null)
+        public FriendshipRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor,
+            Func<TrickTakingMissionsBDEntities> createContext = null)
         {
             _logger = logger;
+            _recoveryMonitor = recoveryMonitor;
             _createContext = createContext ?? PersistenceSqlConnection.CreateBoundedContext;
         }
 
@@ -362,6 +365,7 @@ namespace Persistence.Repository
             DatabaseFailureMetadata metadata)
         {
             _logger.Error(exception, metadata.EntityTemplate, metadata.LogArguments);
+            _recoveryMonitor.ReportFailure(exception);
             return new InvalidOperationException(DatabaseConnectionFailureMessage, exception);
         }
 
@@ -369,6 +373,7 @@ namespace Persistence.Repository
             DatabaseFailureMetadata metadata)
         {
             _logger.Error(exception, metadata.SqlTemplate, metadata.LogArguments);
+            _recoveryMonitor.ReportFailure(exception);
             return new InvalidOperationException(metadata.SqlFailureMessage, exception);
         }
 

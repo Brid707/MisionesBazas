@@ -67,10 +67,12 @@ namespace Host
             ILoggerFactory loggerFactory = new LoggerFactory();
             ILoggerService hostLogger = loggerFactory.CreateLogger(typeof(Program));
 
+            var databaseRecoveryMonitor = new DatabaseRecoveryMonitor(
+                loggerFactory.CreateLogger<DatabaseRecoveryMonitor>());
             var serviceHosts = new ServiceHostGroup();
             try
             {
-                AddServiceHosts(serviceHosts, loggerFactory);
+                AddServiceHosts(serviceHosts, databaseRecoveryMonitor, loggerFactory);
                 serviceHosts.OpenAll();
                 LogServerStarted(hostLogger);
                 Console.ReadLine();
@@ -116,6 +118,7 @@ namespace Host
             finally
             {
                 serviceHosts.AbortAll();
+                databaseRecoveryMonitor.Dispose();
             }
         }
 
@@ -136,15 +139,16 @@ namespace Host
             hostLogger.Fatal(InfrastructureFatalTemplate, failure.GetType().Name);
         }
 
-        private static void AddServiceHosts(ServiceHostGroup serviceHosts, ILoggerFactory loggerFactory)
+        private static void AddServiceHosts(ServiceHostGroup serviceHosts,
+            IDatabaseRecoveryMonitor databaseRecoveryMonitor, ILoggerFactory loggerFactory)
         {
             IAccountDeletionRepository accountDeletionRepository = new AccountDeletionRepository();
             IUserRepository userRepository = new UserRepository(loggerFactory.CreateLogger<UserRepository>(),
-                accountDeletionRepository);
+                accountDeletionRepository, databaseRecoveryMonitor);
             IExperienceRepository experienceRepository = new ExperienceRepository(
-                loggerFactory.CreateLogger<ExperienceRepository>());
+                loggerFactory.CreateLogger<ExperienceRepository>(), databaseRecoveryMonitor);
             var chatInfractionRepository = new ChatInfractionRepository(
-                loggerFactory.CreateLogger<ChatInfractionRepository>());
+                loggerFactory.CreateLogger<ChatInfractionRepository>(), databaseRecoveryMonitor);
             var credentialChallenges = new MemoryAccountCredentialChallengeStore();
             var accountSessions = new AuthenticatedAccountSessionRegistry();
             var accountAccessPolicy = new AccountAccessPolicy(new AccountAccessDependencyContext
@@ -164,18 +168,26 @@ namespace Host
             serviceHosts.Add(AccountCredentialHosting.Create(new AccountCredentialHostingContext
             {
                 AccountAccess = accountAccessPolicy,
-                Challenges = credentialChallenges
+                Challenges = credentialChallenges,
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor
             }, loggerFactory));
             serviceHosts.Add(PlayerProfileHosting.Create(new PlayerProfileHostingContext
             {
                 AccountAccessPolicy = accountAccessPolicy,
                 ExperienceRepository = experienceRepository,
                 GuestCredentialRegistry = guestCredentialRegistry,
-                CallbackRegistry = connectionRegistry
+                CallbackRegistry = connectionRegistry,
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor
             }, loggerFactory));
-            serviceHosts.Add(ProfileImageHosting.Create(accountAccessPolicy, loggerFactory));
-            IUserLoginUseCase userLoginUseCase = CreateUserLoginUseCase(userRepository, accountAccessPolicy,
-                loggerFactory);
+            serviceHosts.Add(ProfileImageHosting.Create(accountAccessPolicy, databaseRecoveryMonitor, loggerFactory));
+            IUserLoginUseCase userLoginUseCase = new UserLoginUseCase(new UserLoginDependencyContext
+            {
+                UserRepository = userRepository,
+                CredentialRepository = new AccountCredentialRepository(
+                    loggerFactory.CreateLogger<AccountCredentialRepository>(), databaseRecoveryMonitor),
+                AccountAccessPolicy = accountAccessPolicy,
+                SystemClock = new SystemClock()
+            }, loggerFactory.CreateLogger<UserLoginUseCase>());
             serviceHosts.Add(CreateUserLoginServiceHost(userLoginUseCase, guestCredentialRegistry, loggerFactory));
             var lobbyContext = new LobbyHostingContext
             {
@@ -200,12 +212,19 @@ namespace Host
                 Participation = lobbyContext.Participation,
                 Publisher = new AccountDeletionPublisher(notificationDispatcher),
                 ProfileImages = ProfileImageHosting.CreateStorage(loggerFactory)
-            }, userRepository, loggerFactory));
+            }, new AccountManagementDependencyContext
+            {
+                UserRepository = userRepository,
+                BlockedAccountEmailRepository = new BlockedAccountEmailRepository(
+                    loggerFactory.CreateLogger<BlockedAccountEmailRepository>(), databaseRecoveryMonitor),
+                SystemClock = new SystemClock()
+            }, loggerFactory));
             AddSocialServiceHosts(serviceHosts, new SocialHostingContext
             {
                 UserRepository = userRepository,
                 AccountAccessPolicy = accountAccessPolicy,
-                NotificationDispatcher = notificationDispatcher
+                NotificationDispatcher = notificationDispatcher,
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor
             }, loggerFactory);
         }
 
@@ -213,7 +232,7 @@ namespace Host
             ILoggerFactory loggerFactory)
         {
             IFriendshipRepository friendshipRepository = new FriendshipRepository(
-                loggerFactory.CreateLogger<FriendshipRepository>());
+                loggerFactory.CreateLogger<FriendshipRepository>(), context.DatabaseRecoveryMonitor);
             IFriendshipUseCase friendshipUseCase = new FriendshipUseCase(friendshipRepository, context.UserRepository,
                 loggerFactory.CreateLogger<FriendshipUseCase>());
             IFriendshipRequestAuthorizer requestAuthorizer = new FriendshipRequestAuthorizer(
@@ -245,20 +264,6 @@ namespace Host
             serviceHost.Description.Behaviors.Add(new DependencyInjectionServiceBehavior(
                 new FuncInstanceProvider<TService>(serviceFactory)));
             return serviceHost;
-        }
-
-        private static IUserLoginUseCase CreateUserLoginUseCase(IUserRepository userRepository,
-            IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
-        {
-            var loginDependencies = new UserLoginDependencyContext
-            {
-                UserRepository = userRepository,
-                CredentialRepository = new AccountCredentialRepository(
-                    loggerFactory.CreateLogger<AccountCredentialRepository>()),
-                AccountAccessPolicy = accountAccessPolicy,
-                SystemClock = new SystemClock()
-            };
-            return new UserLoginUseCase(loginDependencies, loggerFactory.CreateLogger<UserLoginUseCase>());
         }
 
         private static ServiceHost CreateUserLoginServiceHost(IUserLoginUseCase userLoginUseCase,
@@ -328,18 +333,10 @@ namespace Host
         }
 
         private static ServiceHost CreateAccountManagementServiceHost(
-            AccountDeletionDependencyContext deletionDependencies, IUserRepository userRepository,
-            ILoggerFactory loggerFactory)
+            AccountDeletionDependencyContext deletionDependencies,
+            AccountManagementDependencyContext managementDependencies, ILoggerFactory loggerFactory)
         {
-            var blockedAccountEmailRepository = new BlockedAccountEmailRepository(
-                loggerFactory.CreateLogger<BlockedAccountEmailRepository>());
-            var accountManagementUseCase = new AccountManagementUseCase(
-                new AccountManagementDependencyContext
-                {
-                    UserRepository = userRepository,
-                    BlockedAccountEmailRepository = blockedAccountEmailRepository,
-                    SystemClock = new SystemClock()
-                },
+            var accountManagementUseCase = new AccountManagementUseCase(managementDependencies,
                 loggerFactory.CreateLogger<AccountManagementUseCase>());
             ILoggerService accountManagementServiceLogger = loggerFactory.CreateLogger<AccountManagementService>();
             return CreateInjectedServiceHost(() => new AccountManagementService(accountManagementUseCase,

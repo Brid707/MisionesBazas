@@ -14,5 +14,7 @@ namespace Host
         public IGuestParticipantCredentialRegistry GuestCredentialRegistry { get; set; }
 
         public ILobbyCallbackRegistry CallbackRegistry { get; set; }
+
+        public IDatabaseRecoveryMonitor DatabaseRecoveryMonitor { get; set; }
     }
 }

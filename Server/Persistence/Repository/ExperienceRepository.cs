@@ -40,10 +40,12 @@ namespace Persistence.Repository
             "Experience persistence is unavailable.";
 
         private readonly ILoggerService _logger;
+        private readonly IDatabaseRecoveryMonitor _recoveryMonitor;
 
-        public ExperienceRepository(ILoggerService logger)
+        public ExperienceRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor)
         {
             _logger = logger;
+            _recoveryMonitor = recoveryMonitor;
         }
 
         public void GrantMissionExperience(MissionExperienceGrantRequest request)
@@ -94,9 +96,9 @@ namespace Persistence.Repository
             return rankings;
         }
 
-        private static void ExecuteGrantBatch(MissionExperienceGrantRequest request, int[] orderedRegisteredUserIds)
+        private void ExecuteGrantBatch(MissionExperienceGrantRequest request, int[] orderedRegisteredUserIds)
         {
-            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded())
+            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded(_recoveryMonitor))
             using (SqlTransaction transaction = connection.BeginTransaction())
             {
                 foreach (int userId in orderedRegisteredUserIds)
@@ -125,10 +127,10 @@ namespace Persistence.Repository
             }
         }
 
-        private static IReadOnlyList<PlayerLevelRankingEntry> ReadLeaderboardEntries(int maxEntries)
+        private IReadOnlyList<PlayerLevelRankingEntry> ReadLeaderboardEntries(int maxEntries)
         {
             List<PlayerLevelRankingEntry> rankings;
-            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded())
+            using (SqlConnection connection = PersistenceSqlConnection.OpenBounded(_recoveryMonitor))
             using (SqlCommand command = new SqlCommand(GetLeaderboardProcedureName, connection))
             {
                 command.CommandType = CommandType.StoredProcedure;

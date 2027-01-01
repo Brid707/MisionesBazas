@@ -9,9 +9,9 @@ namespace Persistence.Repository
     {
         private readonly AccountCredentialDatabase _database;
 
-        public AccountCredentialRepository(ILoggerService logger)
+        public AccountCredentialRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor)
         {
-            _database = new AccountCredentialDatabase(logger);
+            _database = new AccountCredentialDatabase(logger, recoveryMonitor);
         }
 
         public int RegisterPendingAccount(PendingAccountRegistration registration)

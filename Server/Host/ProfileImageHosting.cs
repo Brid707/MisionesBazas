@@ -47,10 +47,11 @@ namespace Host
                 loggerFactory.CreateLogger<FileProfileImageStorage>());
         }
 
-        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy, ILoggerFactory loggerFactory)
+        internal static ServiceHost Create(IAccountAccessPolicy accountAccessPolicy,
+            IDatabaseRecoveryMonitor databaseRecoveryMonitor, ILoggerFactory loggerFactory)
         {
             var playerProfileRepository = new PlayerProfileRepository(
-                loggerFactory.CreateLogger<PlayerProfileRepository>());
+                loggerFactory.CreateLogger<PlayerProfileRepository>(), databaseRecoveryMonitor);
             var useCase = new ProfileImageUseCase(
                 new ProfileImageDependencyContext
                 {

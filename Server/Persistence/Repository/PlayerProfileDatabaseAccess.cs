@@ -3,30 +3,37 @@ using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using Application.Models;
+using Application.Ports;
 using Persistence.Entities;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Persistence.Repository
 {
-    internal static class PlayerProfileDatabaseAccess
+    internal sealed class PlayerProfileDatabaseAccess
     {
         private const int ConnectionTimeoutSeconds = 4;
         private const int CommandTimeoutSeconds = 5;
         private const string DatabaseUnavailableMessage = "Profile persistence is unavailable.";
         private const string DatabaseFailureTemplate = "Profile persistence failed with {ExceptionType}.";
 
-        internal static T Execute<T>(Func<TrickTakingMissionsBDEntities, T> profileOperation, ILoggerService logger)
+        private readonly ILoggerService _logger;
+        private readonly IDatabaseRecoveryMonitor _recoveryMonitor;
+        private readonly Func<TrickTakingMissionsBDEntities> _createContext;
+
+        internal PlayerProfileDatabaseAccess(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor,
+            Func<TrickTakingMissionsBDEntities> createContext)
         {
-            return Execute(profileOperation, logger, () => new TrickTakingMissionsBDEntities());
+            _logger = logger;
+            _recoveryMonitor = recoveryMonitor;
+            _createContext = createContext;
         }
 
-        internal static T Execute<T>(Func<TrickTakingMissionsBDEntities, T> profileOperation, ILoggerService logger,
-            Func<TrickTakingMissionsBDEntities> createContext)
+        internal T Execute<T>(Func<TrickTakingMissionsBDEntities, T> profileOperation)
         {
             T profileResult;
             try
             {
-                using (TrickTakingMissionsBDEntities context = createContext())
+                using (TrickTakingMissionsBDEntities context = _createContext())
                 {
                     var sqlConnection = new SqlConnectionStringBuilder(context.Database.Connection.ConnectionString)
                     {
@@ -40,35 +47,35 @@ namespace Persistence.Repository
             }
             catch (EntityException ex)
             {
-                throw TranslateDatabaseFailure(ex, logger);
+                throw TranslateDatabaseFailure(ex);
             }
             catch (DbUpdateException ex)
             {
-                throw TranslateDatabaseFailure(ex, logger);
+                throw TranslateDatabaseFailure(ex);
             }
             catch (SqlException ex)
             {
-                throw TranslateDatabaseFailure(ex, logger);
+                throw TranslateDatabaseFailure(ex);
             }
             catch (System.Configuration.ConfigurationErrorsException ex)
             {
-                throw TranslateDatabaseFailure(ex, logger);
+                throw TranslateDatabaseFailure(ex);
             }
             catch (ArgumentException ex)
             {
-                throw TranslateDatabaseFailure(ex, logger);
+                throw TranslateDatabaseFailure(ex);
             }
             catch (InvalidOperationException ex)
             {
-                throw TranslateDatabaseFailure(ex, logger);
+                throw TranslateDatabaseFailure(ex);
             }
             return profileResult;
         }
 
-        private static PlayerProfileUnavailableException TranslateDatabaseFailure(Exception failure,
-            ILoggerService logger)
+        private PlayerProfileUnavailableException TranslateDatabaseFailure(Exception failure)
         {
-            logger.Error(failure, DatabaseFailureTemplate, failure.GetType().Name);
+            _logger.Error(failure, DatabaseFailureTemplate, failure.GetType().Name);
+            _recoveryMonitor.ReportFailure(failure);
             return new PlayerProfileUnavailableException(DatabaseUnavailableMessage, failure);
         }
     }

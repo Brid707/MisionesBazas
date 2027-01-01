@@ -25,51 +25,50 @@ namespace Persistence.Repository
             "Cannot replace profile image because authenticated user {UserId} does not exist.";
         private const string ProfileOwnerNotFoundMessage = "The profile owner does not exist.";
 
-        private readonly Func<TrickTakingMissionsBDEntities> _createContext;
+        private readonly PlayerProfileDatabaseAccess _databaseAccess;
         private readonly ILoggerService _logger;
 
-        public PlayerProfileRepository(ILoggerService logger, Func<TrickTakingMissionsBDEntities> createContext = null)
+        public PlayerProfileRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor,
+            Func<TrickTakingMissionsBDEntities> createContext = null)
         {
             _logger = logger;
-            _createContext = createContext ?? (() => new TrickTakingMissionsBDEntities());
+            _databaseAccess = new PlayerProfileDatabaseAccess(logger, recoveryMonitor,
+                createContext ?? (() => new TrickTakingMissionsBDEntities()));
         }
 
         public PublicPlayerProfile GetPublicProfile(int profileOwnerUserId, string profileOwnerUsername)
         {
-            return PlayerProfileDatabaseAccess.Execute(context => ReadPublicProfile(context, profileOwnerUserId,
-                profileOwnerUsername), _logger, _createContext);
+            return _databaseAccess.Execute(context => ReadPublicProfile(context, profileOwnerUserId,
+                profileOwnerUsername));
         }
 
         public OwnPlayerProfile GetOwnProfile(int authenticatedAccountUserId)
         {
-            return PlayerProfileDatabaseAccess.Execute(context => ReadOwnProfile(context, authenticatedAccountUserId),
-                _logger, _createContext);
+            return _databaseAccess.Execute(context => ReadOwnProfile(context, authenticatedAccountUserId));
         }
 
         public string UpdateBiography(int authenticatedAccountUserId, string biography)
         {
-            return PlayerProfileDatabaseAccess.Execute(context => SaveBiographyInTransaction(context,
-                authenticatedAccountUserId, biography), _logger, _createContext);
+            return _databaseAccess.Execute(context => SaveBiographyInTransaction(context, authenticatedAccountUserId,
+                biography));
         }
 
         public PlayerProfileImageData[] GetProfileImages(int[] profileOwnerUserIds)
         {
-            return PlayerProfileDatabaseAccess.Execute(context => ReadProfileImages(context, profileOwnerUserIds),
-                _logger, _createContext);
+            return _databaseAccess.Execute(context => ReadProfileImages(context, profileOwnerUserIds));
         }
 
         public Guid ReplaceProfileImage(int authenticatedAccountUserId, Guid profileImageId)
         {
-            return PlayerProfileDatabaseAccess.Execute(context => ReplaceProfileImageInTransaction(context,
-                authenticatedAccountUserId, profileImageId), _logger, _createContext);
+            return _databaseAccess.Execute(context => ReplaceProfileImageInTransaction(context,
+                authenticatedAccountUserId, profileImageId));
         }
 
         public bool IsProfileImageAvailable(Guid profileImageId)
         {
             string imagePath = BuildProfileImagePath(profileImageId);
-            return PlayerProfileDatabaseAccess.Execute(context => context.PlayerProfile.Any(profile =>
-                profile.User.Status == ActiveAccountStatus && profile.AvatarPath == imagePath),
-                _logger, _createContext);
+            return _databaseAccess.Execute(context => context.PlayerProfile.Any(profile =>
+                profile.User.Status == ActiveAccountStatus && profile.AvatarPath == imagePath));
         }
 
         internal static Guid ParseProfileImageId(string storedImageName)

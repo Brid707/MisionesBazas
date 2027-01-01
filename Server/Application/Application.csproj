@@ -103,6 +103,7 @@
     <Compile Include="Ports\Account\IAccountCredentialUseCase.cs" />
     <Compile Include="Ports\ProfileImages\IProfileImageUseCase.cs" />
     <Compile Include="Ports\Match\IMatchPresenceNotificationPort.cs" />
+    <Compile Include="Ports\Common\IDatabaseRecoveryMonitor.cs" />
     <Compile Include="Ports\Common\ISystemClock.cs" />
     <Compile Include="Ports\Common\IIdentifierGenerator.cs" />
     <Compile Include="Ports\Lobby\ILobbyCodeGenerator.cs" />

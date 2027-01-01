@@ -32,21 +32,24 @@ namespace Persistence.Repository
         private readonly ILoggerService _logger;
         private readonly Func<TrickTakingMissionsBDEntities> _createContext;
         private readonly IAccountDeletionRepository _accountDeletionRepository;
+        private readonly IDatabaseRecoveryMonitor _recoveryMonitor;
 
-        public UserRepository(ILoggerService logger, IAccountDeletionRepository accountDeletionRepository)
+        public UserRepository(ILoggerService logger, IAccountDeletionRepository accountDeletionRepository,
+            IDatabaseRecoveryMonitor recoveryMonitor)
         {
             _logger = logger;
+            _recoveryMonitor = recoveryMonitor;
             _accountDeletionRepository = accountDeletionRepository
                 ?? throw new ArgumentNullException(nameof(accountDeletionRepository));
             _createContext = () => new TrickTakingMissionsBDEntities();
         }
 
         internal UserRepository(ILoggerService logger, Func<TrickTakingMissionsBDEntities> createContext,
-            IAccountDeletionRepository accountDeletionRepository = null)
+            IDatabaseRecoveryMonitor recoveryMonitor)
         {
             _logger = logger;
             _createContext = createContext;
-            _accountDeletionRepository = accountDeletionRepository;
+            _recoveryMonitor = recoveryMonitor;
         }
 
         public UserAccount GetUserByEmail(string email)
@@ -183,23 +186,19 @@ namespace Persistence.Repository
             }
             catch (DbUpdateException ex)
             {
-                _logger.Error(ex, AccountStorageFailureTemplate, failurePolicy.OperationName, ex.GetType().Name);
-                throw new UserAccountStorageException(failurePolicy.UpdateFailureMessage, ex);
+                throw TranslateFailure(ex, failurePolicy.OperationName, failurePolicy.UpdateFailureMessage);
             }
             catch (EntityException ex)
             {
-                _logger.Error(ex, AccountStorageFailureTemplate, failurePolicy.OperationName, ex.GetType().Name);
-                throw new UserAccountStorageException(failurePolicy.ConnectionFailureMessage, ex);
+                throw TranslateFailure(ex, failurePolicy.OperationName, failurePolicy.ConnectionFailureMessage);
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, AccountStorageFailureTemplate, failurePolicy.OperationName, ex.GetType().Name);
-                throw new UserAccountStorageException(failurePolicy.QueryFailureMessage, ex);
+                throw TranslateFailure(ex, failurePolicy.OperationName, failurePolicy.QueryFailureMessage);
             }
             catch (ConfigurationErrorsException ex)
             {
-                _logger.Error(ex, AccountStorageFailureTemplate, failurePolicy.OperationName, ex.GetType().Name);
-                throw new UserAccountStorageException(failurePolicy.ConnectionFailureMessage, ex);
+                throw TranslateFailure(ex, failurePolicy.OperationName, failurePolicy.ConnectionFailureMessage);
             }
 
             return result;
@@ -214,11 +213,18 @@ namespace Persistence.Repository
             }
             catch (InvalidOperationException ex)
             {
-                _logger.Error(ex, AccountStorageFailureTemplate, nameof(CreateContext), ex.GetType().Name);
-                throw new UserAccountStorageException(DatabaseConnectionFailureMessage, ex);
+                throw TranslateFailure(ex, nameof(CreateContext), DatabaseConnectionFailureMessage);
             }
 
             return context;
+        }
+
+        private UserAccountStorageException TranslateFailure(Exception failure, string operationName,
+            string failureMessage)
+        {
+            _logger.Error(failure, AccountStorageFailureTemplate, operationName, failure.GetType().Name);
+            _recoveryMonitor.ReportFailure(failure);
+            return new UserAccountStorageException(failureMessage, failure);
         }
 
         private static StorageOperationFailurePolicy CreateReadFailurePolicy(string operationName)

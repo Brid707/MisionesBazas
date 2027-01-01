@@ -4,6 +4,7 @@ using System.Data.Entity.Core;
 using System.Data.SqlClient;
 
 using Application.Models;
+using Application.Ports;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace Persistence.Repository
@@ -16,7 +17,8 @@ namespace Persistence.Repository
         private readonly ILoggerService _logger;
         private readonly Func<SqlConnection> _openConnection;
 
-        internal AccountCredentialDatabase(ILoggerService logger) : this(logger, PersistenceSqlConnection.OpenBounded)
+        internal AccountCredentialDatabase(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor)
+            : this(logger, () => PersistenceSqlConnection.OpenBounded(recoveryMonitor))
         {
         }
 

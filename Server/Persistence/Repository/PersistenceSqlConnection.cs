@@ -1,4 +1,5 @@
 using System.Data.SqlClient;
+using Application.Ports;
 using Persistence.Entities;
 
 namespace Persistence.Repository
@@ -11,15 +12,24 @@ namespace Persistence.Repository
         private const int DefaultConnectionTimeoutSeconds = 4;
         private const int DefaultConnectionRetryCount = 0;
 
-        internal static SqlConnection OpenBounded()
+        internal static SqlConnection OpenBounded(IDatabaseRecoveryMonitor recoveryMonitor)
         {
-            string connectionString = ReadBoundedConnectionString();
-            SqlConnection connection = new SqlConnection(connectionString);
+            return Open(ReadBoundedConnectionString(), recoveryMonitor);
+        }
+
+        internal static SqlConnection Open(string connectionString, IDatabaseRecoveryMonitor recoveryMonitor)
+        {
+            var connection = new SqlConnection(connectionString);
             bool isOpened = false;
             try
             {
                 connection.Open();
                 isOpened = true;
+            }
+            catch (SqlException ex)
+            {
+                recoveryMonitor.ReportFailure(ex);
+                throw;
             }
             finally
             {
@@ -30,6 +40,19 @@ namespace Persistence.Repository
             }
 
             return connection;
+        }
+
+        /// <summary>Attempts a real connection outside the pool, whose blocking period would hide a recovery.</summary>
+        internal static void ProbeConnection()
+        {
+            var builder = new SqlConnectionStringBuilder(ReadBoundedConnectionString())
+            {
+                Pooling = false
+            };
+            using (var connection = new SqlConnection(builder.ConnectionString))
+            {
+                connection.Open();
+            }
         }
 
         internal static string ReadBoundedConnectionString()

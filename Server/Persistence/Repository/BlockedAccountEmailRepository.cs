@@ -37,8 +37,8 @@ namespace Persistence.Repository
         private readonly ILoggerService _logger;
         private readonly Func<SqlConnection> _openConnection;
 
-        public BlockedAccountEmailRepository(ILoggerService logger)
-            : this(logger, PersistenceSqlConnection.OpenBounded)
+        public BlockedAccountEmailRepository(ILoggerService logger, IDatabaseRecoveryMonitor recoveryMonitor)
+            : this(logger, () => PersistenceSqlConnection.OpenBounded(recoveryMonitor))
         {
         }
 

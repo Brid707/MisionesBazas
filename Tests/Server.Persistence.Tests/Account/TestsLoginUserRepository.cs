@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using Application.Models;
+using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
 using Persistence.Entities;
@@ -25,7 +26,8 @@ namespace Server.Persistence.Tests.Account
             var databaseFailure = new DbUpdateException("test storage failure");
             TrickTakingMissionsBDEntities context = CreateContext();
             context.SaveChanges().Returns(callInfo => throw databaseFailure);
-            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context);
+            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context,
+                Substitute.For<IDatabaseRecoveryMonitor>());
 
             UserAccountStorageException failure = ExceptionCapture.Capture<UserAccountStorageException>(
                 () => repository.UpdateLastLogin(UserId));
@@ -38,7 +40,8 @@ namespace Server.Persistence.Tests.Account
         {
             TrickTakingMissionsBDEntities context = CreateContext();
             context.User.Find(UserId).Returns(callInfo => throw new EntityException());
-            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context);
+            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context,
+                Substitute.For<IDatabaseRecoveryMonitor>());
 
             TestDelegate operation = () => repository.UpdateLastLogin(UserId);
 
@@ -50,7 +53,8 @@ namespace Server.Persistence.Tests.Account
         {
             TrickTakingMissionsBDEntities context = CreateContext();
             context.User.Returns(callInfo => throw new EntityException());
-            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context);
+            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context,
+                Substitute.For<IDatabaseRecoveryMonitor>());
 
             TestDelegate operation = () => repository.GetUserByEmail(Email);
 
@@ -62,7 +66,8 @@ namespace Server.Persistence.Tests.Account
         {
             TrickTakingMissionsBDEntities context = CreateContext();
             context.User.Find(UserId).Returns(callInfo => throw new EntityException());
-            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context);
+            var repository = new UserRepository(Substitute.For<ILoggerService>(), () => context,
+                Substitute.For<IDatabaseRecoveryMonitor>());
 
             TestDelegate operation = () => repository.GetUserById(UserId);
 
@@ -73,7 +78,8 @@ namespace Server.Persistence.Tests.Account
         public void GetUserByEmail_ConnectionSettingMissing_TranslatesConfigurationFailure()
         {
             var repository = new UserRepository(Substitute.For<ILoggerService>(),
-                () => throw new InvalidOperationException("missing connection setting"));
+                () => throw new InvalidOperationException("missing connection setting"),
+                Substitute.For<IDatabaseRecoveryMonitor>());
 
             TestDelegate operation = () => repository.GetUserByEmail(Email);
 
@@ -84,7 +90,7 @@ namespace Server.Persistence.Tests.Account
         public void GetUserByEmail_ConfigurationMalformed_TranslatesConfigurationFailure()
         {
             var repository = new UserRepository(Substitute.For<ILoggerService>(),
-                () => throw new ConfigurationErrorsException());
+                () => throw new ConfigurationErrorsException(), Substitute.For<IDatabaseRecoveryMonitor>());
 
             TestDelegate operation = () => repository.GetUserByEmail(Email);
 
@@ -95,7 +101,7 @@ namespace Server.Persistence.Tests.Account
         public void GetUserByEmail_ProgrammingDefect_PropagatesDefect()
         {
             var repository = new UserRepository(Substitute.For<ILoggerService>(),
-                () => throw new NullReferenceException());
+                () => throw new NullReferenceException(), Substitute.For<IDatabaseRecoveryMonitor>());
 
             TestDelegate operation = () => repository.GetUserByEmail(Email);
 
