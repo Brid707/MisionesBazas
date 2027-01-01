@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 using System.Windows.Threading;
+
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using View.Views;
 using ViewModel.Constants;
@@ -20,6 +21,9 @@ namespace View.Services
         private const string LogUnrecognizedViewId = "Unrecognized ViewId={ViewId} requested for navigation.";
         private const string LogUnrecognizedDialogId =
             "Unrecognized DialogId={DialogId} requested for modal presentation.";
+
+        private const string PasswordChangeNavigationFailureMessage =
+            "Sign-in navigation after password change could not complete.";
 
         private readonly Dictionary<int, Func<Page>> _pageFactories;
         private readonly Dictionary<int, Func<Window>> _dialogFactories;
@@ -65,6 +69,60 @@ namespace View.Services
             Application.Current?.Dispatcher?.Invoke(ReturnHomeAndClearHistoryCore);
         }
 
+        public void ReturnToSignInAndClearHistory()
+        {
+            AccountCredentialPresentationBoundary.Execute(() =>
+            {
+                Application application = Application.Current;
+                if (application?.Dispatcher == null || application.Dispatcher.HasShutdownStarted)
+                {
+                    throw new InvalidOperationException(PasswordChangeNavigationFailureMessage);
+                }
+                application.Dispatcher.Invoke(ReturnToSignInCore);
+                return true;
+            });
+        }
+
+        internal static void NavigateToSignIn(Frame frame, Func<Page> createSignInPage)
+        {
+            AccountCredentialPresentationBoundary.Execute(() =>
+            {
+                Page page = createSignInPage();
+                if (page == null)
+                {
+                    throw new InvalidOperationException(PasswordChangeNavigationFailureMessage);
+                }
+                frame.Navigated += OnAccountExitNavigated;
+                bool hasNavigated = false;
+                try
+                {
+                    hasNavigated = frame.Navigate(page);
+                    if (!hasNavigated)
+                    {
+                        throw new InvalidOperationException(PasswordChangeNavigationFailureMessage);
+                    }
+                }
+                finally
+                {
+                    if (!hasNavigated)
+                    {
+                        frame.Navigated -= OnAccountExitNavigated;
+                    }
+                }
+                return true;
+            });
+        }
+
+        private void ReturnToSignInCore()
+        {
+            MainWindow mainWindow = FindMainWindow();
+            if (mainWindow == null || !_pageFactories.TryGetValue(ViewId.LoginPage, out Func<Page> createSignInPage))
+            {
+                throw new InvalidOperationException(PasswordChangeNavigationFailureMessage);
+            }
+            NavigateToSignIn(mainWindow.MainFrame, createSignInPage);
+        }
+
         private void ReturnHomeAndClearHistoryCore()
         {
             MainWindow mainWindow = FindMainWindow();
@@ -77,10 +135,9 @@ namespace View.Services
 
         private static void OnAccountExitNavigated(object sender, NavigationEventArgs e)
         {
-            MainWindow mainWindow = FindMainWindow();
-            if (mainWindow != null)
+            Frame frame = sender as Frame;
+            if (frame != null)
             {
-                Frame frame = mainWindow.MainFrame;
                 frame.Navigated -= OnAccountExitNavigated;
                 frame.Dispatcher.BeginInvoke(new Action(() => ClearAccountNavigationHistory(frame)),
                     DispatcherPriority.Loaded);

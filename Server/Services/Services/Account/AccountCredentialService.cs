@@ -104,6 +104,11 @@ namespace Services.Services
                 // The repository has recorded the sanitized storage failure and retained its cause.
                 outcome = CreateFailureOutcome(isPasswordUpdate);
             }
+            catch (ChatModerationPersistenceException)
+            {
+                // The authorization repository has logged the failure; never bypass the account check.
+                outcome = CreateFailureOutcome(isPasswordUpdate);
+            }
             catch (AccountCredentialCryptographyException ex)
             {
                 _logger.Warning(CryptographyUnavailableTemplate,

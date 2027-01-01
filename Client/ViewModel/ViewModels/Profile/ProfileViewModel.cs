@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.Services;
 using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -20,19 +21,25 @@ namespace ViewModel.ViewModels
         private const string LogProfileImageOperationFailed =
             "Profile image update failed with FailureCode={FailureCode} (Feedback={FeedbackCode}).";
 
+        private const string PasswordChangePresentationFailureTemplate =
+            "Password change presentation failed. ExceptionType={ExceptionType}.";
+        private const string PasswordChangeExitFailureTemplate =
+            "Password change sign-in navigation failed. ExceptionType={ExceptionType}.";
+
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly IProfileImagePicker _profileImagePicker;
         private readonly IProfileImageCache _profileImageCache;
+        private readonly IUserSession _userSession;
+        private readonly AccountCredentialUiContext _accountCredentials;
+        private bool _isPasswordChangeDialogOpen;
         private bool _isProfileImageUploading;
         private ProfileImageFeedback _profileImageFeedbackCode;
         private ProfileImageViewModel _profileImage;
 
         private string _username;
         private string _email;
-        private readonly IUserSession _userSession;
-        private readonly AccountCredentialUiContext _accountCredentials;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ProfileViewModel"/> class.
@@ -54,7 +61,7 @@ namespace ViewModel.ViewModels
                 _userSession?.CurrentUser?.AccountSessionToken, _dialogService);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
             _accountCredentials = profileInteractions.AccountCredentials;
-            DeleteOwnAccountCommand = new RelayCommand(DeleteOwnAccount, CanChangeOwnPassword);
+            DeleteOwnAccountCommand = new RelayCommand(DeleteOwnAccount, CanManageOwnAccount);
             ChangeOwnPasswordCommand = new RelayCommand(ChangeOwnPassword, CanChangeOwnPassword);
             ChangeProfilePhotoCommand = new AsyncRelayCommand(ChangeProfilePhotoAsync, CanChangeProfilePhoto);
             LoadCurrentProfile();
@@ -112,14 +119,6 @@ namespace ViewModel.ViewModels
             private set => SetProperty(ref _profileImageFeedbackCode, value);
         }
 
-        private void DeleteOwnAccount()
-        {
-            if (CanChangeOwnPassword())
-            {
-                _navigationService.ShowDialog(ViewId.DeleteAccountDialog);
-            }
-        }
-
         public void ActivateProfileImage()
         {
             if (ProfileImage == null)
@@ -134,18 +133,87 @@ namespace ViewModel.ViewModels
             ProfileImage = null;
         }
 
-        private bool CanChangeOwnPassword()
+        private void DeleteOwnAccount()
+        {
+            if (CanManageOwnAccount())
+            {
+                _navigationService.ShowDialog(ViewId.DeleteAccountDialog);
+            }
+        }
+
+        private bool CanManageOwnAccount()
         {
             return _accountCredentials != null && BiographyEditor.IsRegisteredAccount &&
-                !string.IsNullOrEmpty(_userSession.CurrentUser?.AccountSessionToken);
+                _userSession.CurrentUser?.IdUser > 0 &&
+                !string.IsNullOrEmpty(_userSession.CurrentUser.AccountSessionToken);
+        }
+
+        private bool CanChangeOwnPassword()
+        {
+            return !_isPasswordChangeDialogOpen && CanManageOwnAccount() && _accountCredentials.Dialogs != null;
         }
 
         private void ChangeOwnPassword()
         {
-            if (CanChangeOwnPassword() && _accountCredentials.Dialogs.IsSignInRequiredAfterPasswordChange())
+            if (CanChangeOwnPassword())
             {
-                _userSession.ClearSession();
-                _navigationService.NavigateTo(ViewId.LoginPage);
+                _isPasswordChangeDialogOpen = true;
+                NotifyAllCommandsCanExecuteChanged();
+                try
+                {
+                    if (IsSignInRequiredAfterPasswordDialog())
+                    {
+                        ReturnToSignInAfterPasswordChange();
+                    }
+                }
+                finally
+                {
+                    _isPasswordChangeDialogOpen = false;
+                    NotifyAllCommandsCanExecuteChanged();
+                }
+            }
+        }
+
+        private bool IsSignInRequiredAfterPasswordDialog()
+        {
+            bool isSignInRequired = false;
+            try
+            {
+                isSignInRequired = _accountCredentials.Dialogs.IsSignInRequiredAfterPasswordChange();
+            }
+            catch (AccountCredentialDialogException ex)
+            {
+                _logger.Warning(PasswordChangePresentationFailureTemplate,
+                    ex.InnerException?.GetType().Name ?? ex.GetType().Name);
+                isSignInRequired = ex.IsSignInRequired;
+                if (!isSignInRequired)
+                {
+                    _dialogService.ShowError(MessageCode.PasswordChangeDialogUnavailable);
+                }
+            }
+            return isSignInRequired;
+        }
+
+        private void ReturnToSignInAfterPasswordChange()
+        {
+            _userSession.ClearSession();
+            NotifyAllCommandsCanExecuteChanged();
+            try
+            {
+                if (_navigationService is IAccountExitNavigation accountExitNavigation)
+                {
+                    accountExitNavigation.ReturnToSignInAndClearHistory();
+                }
+                else
+                {
+                    _navigationService.NavigateTo(ViewId.LoginPage);
+                }
+            }
+            catch (AccountCredentialDialogException ex)
+            {
+                _logger.Warning(PasswordChangeExitFailureTemplate,
+                    ex.InnerException?.GetType().Name ?? ex.GetType().Name);
+                _dialogService.ShowError(MessageCode.PasswordChangeSignInUnavailable);
             }
         }
 

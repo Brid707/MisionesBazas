@@ -1,4 +1,6 @@
 using System;
+using System.Configuration;
+using System.Data.Entity.Core;
 using System.Data.SqlClient;
 using Application.Models;
 using Application.Ports;
@@ -12,7 +14,8 @@ namespace Persistence.Repository
     {
         private const string AccountLockResourceParameter = "@accountLockResource";
         private const string AccountLockResourcePrefix = "ChatModerationAccount:";
-        private const string PersistenceFailureTemplate = "Chat persistence failed for {AccountOperationName}.";
+        private const string PersistenceFailureTemplate =
+            "Chat persistence failed for {AccountOperationName}. ExceptionType={ExceptionType}.";
         private const string StorageFailureMessage = "Chat moderation storage operation failed.";
         private const string AcquireAccountLockSql =
             "DECLARE @lockResult int; EXEC @lockResult=sys.sp_getapplock @Resource=@accountLockResource, " +
@@ -20,65 +23,83 @@ namespace Persistence.Repository
             "IF @lockResult < 0 THROW 51000, 'Unable to acquire account moderation lock.', 1;";
 
         private readonly ILoggerService _logger;
+        private readonly Func<SqlConnection> _openModerationConnection;
 
-        public ChatInfractionRepository(ILoggerService logger)
+        public ChatInfractionRepository(ILoggerService logger) : this(logger, ModerationDatabaseConnection.Open)
+        {
+        }
+
+        internal ChatInfractionRepository(ILoggerService logger, Func<SqlConnection> openModerationConnection)
         {
             _logger = logger;
+            _openModerationConnection = openModerationConnection;
         }
 
         public ChatAccountInfractionState GetAccountInfractionState(int accountUserId)
         {
-            ChatAccountInfractionState accountInfractionState;
-            try
-            {
-                using (SqlConnection moderationConnection = ModerationDatabaseConnection.Open())
-                {
-                    accountInfractionState = SqlChatInfractionTransactionContext.ReadAccountState(
-                        moderationConnection, null, accountUserId);
-                }
-            }
-            catch (SqlException ex)
-            {
-                _logger.Error(ex, PersistenceFailureTemplate, nameof(GetAccountInfractionState));
-                throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.Error(ex, PersistenceFailureTemplate, nameof(GetAccountInfractionState));
-                throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
-            }
-
-            return accountInfractionState;
+            return ExecutePersistenceOperation(connection => SqlChatInfractionTransactionContext.ReadAccountState(
+                connection, null, accountUserId), nameof(GetAccountInfractionState));
         }
 
         public ChatInfractionRecord ExecuteUnderAccountLock(int accountUserId,
             Func<IChatInfractionTransactionContext, ChatInfractionRecord> transactionOperation)
         {
-            ChatInfractionRecord recordedChatInfraction;
+            return ExecutePersistenceOperation(connection =>
+            {
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    AcquireAccountLock(transaction, accountUserId);
+                    IChatInfractionTransactionContext context = new SqlChatInfractionTransactionContext(transaction);
+                    ChatInfractionRecord record = transactionOperation(context);
+                    transaction.Commit();
+                    return record;
+                }
+            }, nameof(ExecuteUnderAccountLock));
+        }
+
+        private T ExecutePersistenceOperation<T>(Func<SqlConnection, T> persistenceOperation, string operationName)
+        {
+            T result;
+            bool isOpeningConnection = true;
             try
             {
-                using (SqlConnection moderationConnection = ModerationDatabaseConnection.Open())
-                using (SqlTransaction moderationTransaction = moderationConnection.BeginTransaction())
+                using (SqlConnection connection = _openModerationConnection())
                 {
-                    AcquireAccountLock(moderationTransaction, accountUserId);
-                    IChatInfractionTransactionContext transactionContext =
-                        new SqlChatInfractionTransactionContext(moderationTransaction);
-                    recordedChatInfraction = transactionOperation(transactionContext);
-                    moderationTransaction.Commit();
+                    isOpeningConnection = false;
+                    result = persistenceOperation(connection);
                 }
             }
             catch (SqlException ex)
             {
-                _logger.Error(ex, PersistenceFailureTemplate, nameof(ExecuteUnderAccountLock));
+                LogFailure(operationName, ex.GetType().Name);
+                throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
+            }
+            catch (EntityException ex)
+            {
+                LogFailure(operationName, ex.GetType().Name);
+                throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
+            }
+            catch (ConfigurationErrorsException ex)
+            {
+                LogFailure(operationName, ex.GetType().Name);
                 throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
             }
             catch (InvalidOperationException ex)
             {
-                _logger.Error(ex, PersistenceFailureTemplate, nameof(ExecuteUnderAccountLock));
+                LogFailure(operationName, ex.GetType().Name);
                 throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
             }
+            catch (ArgumentException ex) when (isOpeningConnection)
+            {
+                LogFailure(operationName, ex.GetType().Name);
+                throw new ChatModerationPersistenceException(StorageFailureMessage, ex);
+            }
+            return result;
+        }
 
-            return recordedChatInfraction;
+        private void LogFailure(string operationName, string exceptionType)
+        {
+            _logger.Error(PersistenceFailureTemplate, operationName, exceptionType);
         }
 
         private static void AcquireAccountLock(SqlTransaction moderationTransaction, int accountUserId)

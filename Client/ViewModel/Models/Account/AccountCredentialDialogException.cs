@@ -17,5 +17,13 @@ namespace ViewModel.Models
             : base(message, innerException)
         {
         }
+
+        public AccountCredentialDialogException(string message, Exception innerException, bool isSignInRequired)
+            : base(message, innerException)
+        {
+            IsSignInRequired = isSignInRequired;
+        }
+
+        public bool IsSignInRequired { get; }
     }
 }

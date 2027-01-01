@@ -49,6 +49,7 @@
   <ItemGroup>
     <Compile Include="Authentication\TestsRegistrationDialogs.cs" />
     <Compile Include="Authentication\TestsPasswordRecoveryPresentation.cs" />
+    <Compile Include="Authentication\TestsProfilePasswordChangePresentation.cs" />
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

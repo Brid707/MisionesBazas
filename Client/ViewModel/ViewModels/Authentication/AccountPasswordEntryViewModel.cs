@@ -167,7 +167,9 @@ namespace ViewModel.ViewModels
         private void ApplyPasswordNotice(AccountCredentialResult notice)
         {
             AccountCredentialClientStatus status = ResolvePasswordStatus(notice);
-            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(status);
+            FeedbackResourceKey = IsCurrentPasswordRequired && status == AccountCredentialClientStatus.NotAllowed
+                ? AccountCredentialFeedback.ChangePasswordNotAllowedKey
+                : AccountCredentialFeedback.CreateResourceKey(status);
             if (status == AccountCredentialClientStatus.PasswordUpdated)
             {
                 CompleteUpdate();

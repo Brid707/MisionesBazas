@@ -19,6 +19,7 @@ namespace ViewModel.Constants
             "Credential_Error_RegistrationVerificationUnavailable";
         public const string RecoveryViewUnavailableKey = "Credential_Error_RecoveryViewUnavailable";
         public const string RecoveryResetViewUnavailableKey = "Credential_Error_RecoveryResetViewUnavailable";
+        public const string ChangePasswordNotAllowedKey = "Credential_Error_ChangePasswordNotAllowed";
         private const string ErrorKeyPrefix = "Credential_Error_";
         private const string MessageKeyPrefix = "Credential_Message_";
 

@@ -13,7 +13,7 @@ namespace Client.ViewModel.Tests
     public sealed class TestsAccountPasswordEntryViewModel
     {
         private const string PasswordUpdatedKey = "Credential_Message_PasswordUpdated";
-        private const string NotAllowedKey = "Credential_Error_NotAllowed";
+        private const string NotAllowedKey = "Credential_Error_ChangePasswordNotAllowed";
         private const string UnavailableKey = "Credential_Error_Unavailable";
         private const string ConnectionFailedKey = "Credential_Error_ConnectionFailed";
         private const string ConnectionTimeoutKey = "Credential_Error_ConnectionTimeout";
@@ -217,6 +217,20 @@ namespace Client.ViewModel.Tests
 
                 Assert.That(client.ReceivedCalls().Count(call => call.GetMethodInfo().Name
                     == nameof(IAccountCredentialClient.ExecuteAsync)), Is.EqualTo(ExpectedSubmissionCount));
+            }
+        }
+
+        [TestCase(true, "Credential_Error_ChangePasswordNotAllowed")]
+        [TestCase(false, "Credential_Error_NotAllowed")]
+        public void ConfirmCommand_NotAllowed_UsesPurposeSpecificFeedback(bool isCurrentPasswordRequired,
+            string expectedResourceKey)
+        {
+            IAccountCredentialClient client = CreateClient(AccountCredentialClientStatus.NotAllowed);
+            using (AccountPasswordEntryViewModel model = CreateModel(client, isCurrentPasswordRequired))
+            {
+                model.ConfirmCommand.Execute(null);
+
+                Assert.That(model.FeedbackResourceKey, Is.EqualTo(expectedResourceKey));
             }
         }
 

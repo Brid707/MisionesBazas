@@ -32,6 +32,8 @@ namespace Client.View.Tests.Localization
             Resources.Culture = _previousCulture;
         }
 
+        [TestCase(MessageCode.PasswordChangeDialogUnavailable, GameNoticeKind.Error)]
+        [TestCase(MessageCode.PasswordChangeSignInUnavailable, GameNoticeKind.Error)]
         [TestCase(MessageCode.ConnectionFailed, GameNoticeKind.Error)]
         [TestCase(MessageCode.LeaderboardLoadFailed, GameNoticeKind.Error)]
         [TestCase(MessageCode.LoginResponseInvalid, GameNoticeKind.Error)]
@@ -103,6 +105,8 @@ namespace Client.View.Tests.Localization
         [TestCase(MessageCode.ProfileImageOperationFailed)]
         [TestCase(MessageCode.AccountDeleted)]
         [TestCase(MessageCode.AccountDeletionUnconfirmed)]
+        [TestCase(MessageCode.PasswordChangeDialogUnavailable)]
+        [TestCase(MessageCode.PasswordChangeSignInUnavailable)]
         [TestCase(MessageCode.LoginResponseInvalid)]
         [TestCase(MessageCode.ClientConfigurationInvalid)]
         public void ShowError_NewMessageCode_ResolvesLocalizedMessageText(int messageCode)

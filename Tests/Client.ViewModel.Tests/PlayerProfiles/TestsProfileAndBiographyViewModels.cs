@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Model.Services;
 using Model.Session;
@@ -40,6 +41,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         private INavigationService _navigationService;
         private IUserSession _userSession;
         private IAccountCredentialDialogService _credentialDialogs;
+        private IDialogService _dialogService;
 
         [SetUp]
         public void SetUp()
@@ -49,6 +51,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             _profileImagePicker = Substitute.For<IProfileImagePicker>();
             _navigationService = Substitute.For<INavigationService>();
             _credentialDialogs = Substitute.For<IAccountCredentialDialogService>();
+            _dialogService = Substitute.For<IDialogService>();
             _userSession = Substitute.For<IUserSession>();
             _userSession.CurrentUser.Returns(new UserSessionData
             {
@@ -326,6 +329,142 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                 }));
         }
 
+        [Test]
+        public void ChangeOwnPasswordCommand_DialogCannotOpen_ShowsError()
+        {
+            const int expectedDialogFailureCode = 1089;
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange()
+                .Returns(callInfo => throw new AccountCredentialDialogException());
+            ProfileViewModel model = CreateProfileViewModel();
+            int shownErrorCode = 0;
+            _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
+                .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(shownErrorCode, Is.EqualTo(expectedDialogFailureCode));
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_DialogCannotOpen_PreservesSession()
+        {
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange()
+                .Returns(callInfo => throw new AccountCredentialDialogException());
+            ProfileViewModel model = CreateProfileViewModel();
+            bool hasClearedSession = false;
+            _userSession.When(session => session.ClearSession()).Do(_ => hasClearedSession = true);
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(hasClearedSession, Is.False);
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_LoginNavigationFails_ShowsExitError()
+        {
+            const int expectedExitFailureCode = 1090;
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(true);
+            _navigationService.When(navigation => navigation.NavigateTo(ViewId.LoginPage))
+                .Do(_ => throw new AccountCredentialDialogException());
+            ProfileViewModel model = CreateProfileViewModel();
+            int shownErrorCode = 0;
+            _dialogService.When(dialog => dialog.ShowError(Arg.Any<int>()))
+                .Do(callInfo => shownErrorCode = callInfo.Arg<int>());
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(shownErrorCode, Is.EqualTo(expectedExitFailureCode));
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_DialogReentersCommand_OpensOnlyOnce()
+        {
+            ProfileViewModel model = CreateProfileViewModel();
+            int openingCount = 0;
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(_ =>
+            {
+                openingCount++;
+                if (openingCount == 1)
+                {
+                    model.ChangeOwnPasswordCommand.Execute(null);
+                }
+                return false;
+            });
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(openingCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_PresentationFailsAfterUpdate_ClosesSession()
+        {
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(callInfo =>
+                throw new AccountCredentialDialogException("fixture-completed-dialog-failure", null, true));
+            ProfileViewModel model = CreateProfileViewModel();
+            bool hasClearedSession = false;
+            _userSession.When(session => session.ClearSession()).Do(_ => hasClearedSession = true);
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(hasClearedSession, Is.True);
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_LoginNavigationFails_DoesNotRestoreSession()
+        {
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(true);
+            _navigationService.When(navigation => navigation.NavigateTo(ViewId.LoginPage))
+                .Do(_ => throw new AccountCredentialDialogException());
+            _userSession.When(session => session.ClearSession())
+                .Do(_ => _userSession.CurrentUser.Returns((UserSessionData)null));
+            ProfileViewModel model = CreateProfileViewModel();
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(_userSession.CurrentUser, Is.Null);
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_DialogCanceled_PreservesSession()
+        {
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(false);
+            ProfileViewModel model = CreateProfileViewModel();
+            bool hasClearedSession = false;
+            _userSession.When(session => session.ClearSession()).Do(_ => hasClearedSession = true);
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(hasClearedSession, Is.False);
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_GuestSession_IsDisabled()
+        {
+            _userSession.CurrentUser.Returns(new UserSessionData());
+            ProfileViewModel model = CreateProfileViewModel();
+
+            bool canChangePassword = model.ChangeOwnPasswordCommand.CanExecute(null);
+
+            Assert.That(canChangePassword, Is.False);
+        }
+
+        [Test]
+        public void ChangeOwnPasswordCommand_AccountExitNavigationAvailable_UsesProtectedExit()
+        {
+            _navigationService = Substitute.For<INavigationService, IAccountExitNavigation>();
+            _credentialDialogs.IsSignInRequiredAfterPasswordChange().Returns(true);
+            var accountExit = (IAccountExitNavigation)_navigationService;
+            bool hasUsedProtectedExit = false;
+            accountExit.When(navigation => navigation.ReturnToSignInAndClearHistory())
+                .Do(_ => hasUsedProtectedExit = true);
+            ProfileViewModel model = CreateProfileViewModel();
+
+            model.ChangeOwnPasswordCommand.Execute(null);
+
+            Assert.That(hasUsedProtectedExit, Is.True);
+        }
+
         private ProfileViewModel CreateProfileViewModel()
         {
             ViewModelNavigationLogging navigationLogging = new ViewModelNavigationLogging(_navigationService,
@@ -335,6 +474,7 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             };
             ProfileInteractionDependencyContext interactions = new ProfileInteractionDependencyContext
             {
+                DialogService = _dialogService,
                 PlayerProfileClient = _profileClient,
                 ProfileImages = _profileImageCache,
                 AccountCredentials = new AccountCredentialUiContext { Dialogs = _credentialDialogs }

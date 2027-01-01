@@ -54,6 +54,19 @@ namespace Server.Services.Tests.Account
         }
 
         [Test]
+        public void ChangeOwnPassword_AuthorizationStorageFails_ReturnsUnconfirmed()
+        {
+            IAccountCredentialUseCase coordinator = Substitute.For<IAccountCredentialUseCase>();
+            coordinator.ChangeOwnPassword(Arg.Any<AccountCredentialRequest>())
+                .Returns(callInfo => throw new ChatModerationPersistenceException());
+            var service = new AccountCredentialService(coordinator, Substitute.For<ILoggerService>());
+
+            AccountCredentialNotice notice = service.ChangeOwnPassword(new AccountCredentialSubmission());
+
+            Assert.That(notice.Status, Is.EqualTo(WireStatus.PasswordUpdateUnconfirmed));
+        }
+
+        [Test]
         public void ResetPassword_CryptographyFails_PreservesUnconfirmedStatus()
         {
             IAccountCredentialUseCase coordinator = Substitute.For<IAccountCredentialUseCase>();

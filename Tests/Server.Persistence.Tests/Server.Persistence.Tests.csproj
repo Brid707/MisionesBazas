@@ -38,9 +38,11 @@
   <ItemGroup>
     <Compile Include="Account\TestsLoginUserRepository.cs" />
     <Compile Include="Account\TestsRegistrationStorageFailures.cs" />
+    <Compile Include="Account\TestsPasswordChangeAuthorizationStorage.cs" />
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
     <ProjectReference Include="..\..\Server\Persistence\Persistence.csproj" />
     <ProjectReference Include="..\..\Server\Application\Application.csproj" />
+    <ProjectReference Include="..\..\Server\ServerTrickTakingMissions\Domain\Domain.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

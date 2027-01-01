@@ -1081,4 +1081,13 @@
   <data name="Credential_Error_RecoveryResetViewUnavailable" xml:space="preserve">
     <value>No se completó el restablecimiento. Solicita un código nuevo para continuar.</value>
   </data>
+  <data name="Credential_Error_ChangePasswordNotAllowed" xml:space="preserve">
+    <value>No se autorizó el cambio. Comprueba tu contraseña actual. Si el problema continúa, vuelve a iniciar sesión.</value>
+  </data>
+  <data name="Credential_Error_ChangePasswordViewUnavailable" xml:space="preserve">
+    <value>No se pudo abrir el cambio de contraseña. Tu sesión sigue abierta. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="Credential_Error_ChangePasswordSignInUnavailable" xml:space="preserve">
+    <value>Tu sesión se cerró, pero no pudimos abrir el inicio de sesión. Cierra y vuelve a abrir el juego. No repitas el cambio de contraseña.</value>
+  </data>
 </root>
