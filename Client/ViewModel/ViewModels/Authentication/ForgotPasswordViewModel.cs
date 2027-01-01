@@ -1,6 +1,8 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
@@ -13,7 +15,10 @@ namespace ViewModel.ViewModels
     /// <summary>Requests recovery without revealing whether the typed email identifies an account.</summary>
     public sealed class ForgotPasswordViewModel : ViewModelBase, IDisposable
     {
+        private const string RecoveryPresentationFailureTemplate =
+            "Recovery presentation failed. ExceptionType={ExceptionType}.";
         private readonly AccountCredentialUiContext _services;
+        private readonly CancellationTokenSource _requestCancellation = new CancellationTokenSource();
         private string _email;
         private bool _isBusy;
         private bool _isDisposed;
@@ -75,9 +80,32 @@ namespace ViewModel.ViewModels
 
         public ICommand CloseCommand { get; }
 
+        /// <summary>Restores email entry when the presentation adapter cannot display code entry.</summary>
+        public void ReportRecoveryPresentationFailure(AccountCredentialDialogException ex)
+        {
+            if (!_isDisposed)
+            {
+                _services.Logger?.Warning(RecoveryPresentationFailureTemplate,
+                    ex.InnerException?.GetType().Name ?? ex.GetType().Name);
+                IsRecoveryChallengeActive = false;
+                FeedbackResourceKey = AccountCredentialFeedback.RecoveryViewUnavailableKey;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                _requestCancellation.Cancel();
+                _requestCancellation.Dispose();
+            }
+        }
+
         private bool CanSend()
         {
-            return !_isDisposed && !IsBusy && AccountCredentialRules.IsEmailValid(Email?.Trim());
+            return !_isDisposed && !IsBusy && !IsRecoveryChallengeActive &&
+                AccountCredentialRules.IsEmailValid(Email?.Trim());
         }
 
         private async Task SendAsync()
@@ -85,6 +113,7 @@ namespace ViewModel.ViewModels
             if (CanSend())
             {
                 IsBusy = true;
+                CancellationToken cancellationToken = _requestCancellation.Token;
                 try
                 {
                     string email = Email.Trim();
@@ -94,37 +123,62 @@ namespace ViewModel.ViewModels
                         {
                             Email = email,
                             EmailCultureName = _services.GetCultureName()
-                        });
+                        }, cancellationToken);
                     if (!_isDisposed)
                     {
                         ApplyRecoveryNotice(notice, email);
                     }
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // Closing cancels the local request; it does not recall mail already accepted by the server.
+                }
+                catch (AccountCredentialDialogException ex)
+                {
+                    ReportRecoveryPresentationFailure(ex);
+                }
                 finally
                 {
-                    IsBusy = false;
+                    if (!_isDisposed)
+                    {
+                        IsBusy = false;
+                    }
                 }
             }
         }
 
         private void ApplyRecoveryNotice(AccountCredentialResult notice, string email)
         {
-            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-            if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
+            FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(
+                AccountCredentialClientStatus.Unavailable);
+            if (AccountEmailChallengeResponseValidator.HasValidIssuedChallenge(notice))
             {
-                IsRecoveryChallengeActive = true;
                 EmailSubmitted?.Invoke(this,
                     new EmailSubmittedEventArgs(new AccountEmailChallengeContext(notice, email, false)));
+                if (!_isDisposed)
+                {
+                    IsRecoveryChallengeActive = true;
+                    FeedbackResourceKey = AccountCredentialFeedback.RecoveryRequestedKey;
+                }
+            }
+            else if (notice != null && IsExpectedRequestRejection(notice.Status))
+            {
+                FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
             }
         }
 
-        public void Dispose()
+        private static bool IsExpectedRequestRejection(AccountCredentialClientStatus status)
         {
-            _isDisposed = true;
+            return status == AccountCredentialClientStatus.InvalidInput ||
+                status == AccountCredentialClientStatus.RetryLater ||
+                status == AccountCredentialClientStatus.ConnectionFailed ||
+                status == AccountCredentialClientStatus.ConnectionTimeout ||
+                status == AccountCredentialClientStatus.ClientConfigurationInvalid;
         }
 
         private void CloseDialog()
         {
+            Dispose();
             CloseRequested?.Invoke(this, EventArgs.Empty);
         }
     }

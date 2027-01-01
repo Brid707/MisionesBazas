@@ -1,4 +1,6 @@
+using System;
 using System.Data.SqlClient;
+
 using Persistence.Entities;
 
 namespace Persistence.Repository
@@ -20,6 +22,11 @@ namespace Persistence.Repository
                 moderationConnection.Open();
             }
             catch (SqlException)
+            {
+                moderationConnection.Dispose();
+                throw;
+            }
+            catch (InvalidOperationException)
             {
                 moderationConnection.Dispose();
                 throw;

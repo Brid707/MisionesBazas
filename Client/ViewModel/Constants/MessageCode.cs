@@ -80,6 +80,9 @@ namespace ViewModel.Constants
         public const int ProfileImageConnectionUnavailable = 1087;
         public const int ProfileImageOperationFailed = 1088;
 
+        public const int PasswordChangeDialogUnavailable = 1089;
+        public const int PasswordChangeSignInUnavailable = 1090;
+
         public const int ConnectionFailed = 2001;
         public const int RequestTimeout = 2002;
         public const int CommunicationError = 2003;

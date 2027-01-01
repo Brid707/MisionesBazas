@@ -4,5 +4,7 @@ namespace ViewModel.Services
     public interface IAccountExitNavigation
     {
         void ReturnHomeAndClearHistory();
+
+        void ReturnToSignInAndClearHistory();
     }
 }

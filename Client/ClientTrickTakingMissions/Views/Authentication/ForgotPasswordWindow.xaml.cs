@@ -2,6 +2,8 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+
+using View.Services;
 using ViewModel.Models;
 using ViewModel.Services;
 using ViewModel.ViewModels;
@@ -13,8 +15,10 @@ namespace View.Views
     /// </summary>
     public partial class ForgotPasswordWindow : Window
     {
+        private const string RecoveryNavigationFailureMessage = "The recovery page navigation was canceled.";
         private readonly ForgotPasswordViewModel _viewModel;
         private readonly Func<AccountEmailChallengeContext, Page> _createRecoveryPage;
+        private IDisposable _recoveryPageModel;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ForgotPasswordWindow"/> class with an injected ViewModel.
@@ -43,6 +47,8 @@ namespace View.Views
             _viewModel.CloseRequested -= OnCloseRequested;
             _viewModel.EmailSubmitted -= OnEmailSubmitted;
             _viewModel.Dispose();
+            _recoveryPageModel?.Dispose();
+            _recoveryPageModel = null;
         }
 
         private void OnCloseRequested(object sender, EventArgs e)
@@ -52,7 +58,33 @@ namespace View.Views
 
         private void OnEmailSubmitted(object sender, EmailSubmittedEventArgs e)
         {
-            ContentFrame.Navigate(_createRecoveryPage(e.ChallengeContext));
+            Page recoveryPage = null;
+            bool hasNavigated = false;
+            try
+            {
+                hasNavigated = AccountCredentialPresentationBoundary.Execute(() =>
+                {
+                    recoveryPage = _createRecoveryPage(e.ChallengeContext);
+                    if (recoveryPage == null)
+                    {
+                        throw new InvalidOperationException(RecoveryNavigationFailureMessage);
+                    }
+                    _recoveryPageModel = recoveryPage.DataContext as IDisposable;
+                    return ContentFrame.Navigate(recoveryPage);
+                });
+                if (!hasNavigated)
+                {
+                    throw new AccountCredentialDialogException(RecoveryNavigationFailureMessage);
+                }
+            }
+            finally
+            {
+                if (!hasNavigated && recoveryPage?.DataContext is IDisposable recoveryModel)
+                {
+                    recoveryModel.Dispose();
+                    _recoveryPageModel = null;
+                }
+            }
         }
 
         private void OnWindowMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

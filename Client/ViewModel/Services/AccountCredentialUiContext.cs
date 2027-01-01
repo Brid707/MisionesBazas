@@ -1,6 +1,7 @@
 using System;
 using Model.Services;
 using Model.Session;
+using TrickTakingMissions.Logging.Abstractions.Ports;
 
 namespace ViewModel.Services
 {
@@ -14,5 +15,7 @@ namespace ViewModel.Services
         public IUserSession UserSession { get; set; }
 
         public Func<string> GetCultureName { get; set; }
+
+        public ILoggerService Logger { get; set; }
     }
 }

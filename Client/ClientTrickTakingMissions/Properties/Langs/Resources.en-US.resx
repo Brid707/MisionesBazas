@@ -1066,4 +1066,28 @@
   <data name="ScoreBoard_Label_PlayerCountFormat" xml:space="preserve">
     <value>Players shown: {0} / 20</value>
   </data>
+  <data name="Credential_Error_RegistrationUnconfirmed" xml:space="preserve">
+    <value>We could not confirm registration. Try signing in with the same details; if the account is pending, you can request a new verification code.</value>
+  </data>
+  <data name="Credential_Error_RegistrationVerificationUnavailable" xml:space="preserve">
+    <value>We could not open email verification. Try signing in to continue verifying the pending account.</value>
+  </data>
+  <data name="Credential_Error_EmailVerificationUnconfirmed" xml:space="preserve">
+    <value>We could not confirm verification. Try signing in: your email may already be verified. The operation will not be repeated automatically.</value>
+  </data>
+  <data name="Credential_Error_RecoveryViewUnavailable" xml:space="preserve">
+    <value>Recovery verification could not open. Please try again later.</value>
+  </data>
+  <data name="Credential_Error_RecoveryResetViewUnavailable" xml:space="preserve">
+    <value>Password reset was not completed. Request a new code to continue.</value>
+  </data>
+  <data name="Credential_Error_ChangePasswordNotAllowed" xml:space="preserve">
+    <value>The change was not authorized. Check your current password. If the problem continues, sign in again.</value>
+  </data>
+  <data name="Credential_Error_ChangePasswordViewUnavailable" xml:space="preserve">
+    <value>The password change window could not open. You are still signed in. Please try again later.</value>
+  </data>
+  <data name="Credential_Error_ChangePasswordSignInUnavailable" xml:space="preserve">
+    <value>You have been signed out, but the sign-in page could not open. Close and reopen the game. Do not repeat the password change.</value>
+  </data>
 </root>

@@ -3,6 +3,8 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Reflection;
 
+using Application.Models;
+
 namespace Persistence.Repository
 {
     /// <summary>Owns one serializable credential transaction and parameterizes its fixed SQL statements.</summary>
@@ -10,14 +12,13 @@ namespace Persistence.Repository
     {
         private const int CredentialCommandTimeoutSeconds = 5;
         private const string SqlParameterPrefix = "@";
-
+        private const string ProviderStateFailureMessage = "The account credential database operation is unavailable.";
         private readonly SqlConnection _connection;
         private readonly SqlTransaction _transaction;
-
         public AccountCredentialSqlSession(SqlConnection connection)
         {
             _connection = connection;
-            _transaction = connection.BeginTransaction(IsolationLevel.Serializable);
+            _transaction = ExecuteProviderOperation(() => connection.BeginTransaction(IsolationLevel.Serializable));
         }
 
         internal SqlCommand CreateCommand(string sql, object parameters)
@@ -40,7 +41,7 @@ namespace Persistence.Repository
             int affected;
             using (SqlCommand command = CreateCommand(sql, parameters))
             {
-                affected = command.ExecuteNonQuery();
+                affected = ExecuteProviderOperation(command.ExecuteNonQuery);
             }
 
             return affected;
@@ -51,7 +52,7 @@ namespace Persistence.Repository
             object value;
             using (SqlCommand command = CreateCommand(sql, parameters))
             {
-                value = command.ExecuteScalar();
+                value = ExecuteProviderOperation(command.ExecuteScalar);
             }
 
             return value;
@@ -59,7 +60,28 @@ namespace Persistence.Repository
 
         internal void Commit()
         {
-            _transaction.Commit();
+            try
+            {
+                _transaction.Commit();
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new AccountCredentialStorageException(ProviderStateFailureMessage, ex);
+            }
+        }
+
+        internal static T ExecuteProviderOperation<T>(Func<T> operation)
+        {
+            T result;
+            try
+            {
+                result = operation();
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new AccountCredentialStorageException(ProviderStateFailureMessage, ex);
+            }
+            return result;
         }
 
         public void Dispose()

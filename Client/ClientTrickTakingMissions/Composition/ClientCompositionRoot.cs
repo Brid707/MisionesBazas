@@ -62,7 +62,20 @@ namespace View.Composition
         {
             RecoverPasswordViewModel viewModel = new RecoverPasswordViewModel(CreateAccountCredentialServices(),
                 context);
-            return new RecoverPasswordPage(viewModel);
+            bool hasCreatedPage = false;
+            try
+            {
+                Page page = AccountCredentialPresentationBoundary.Execute(() => new RecoverPasswordPage(viewModel));
+                hasCreatedPage = true;
+                return page;
+            }
+            finally
+            {
+                if (!hasCreatedPage)
+                {
+                    viewModel.Dispose();
+                }
+            }
         }
 
         private PlayerProfileWindow CreatePublicProfileWindowByUserId(int profileOwnerUserId)
@@ -299,7 +312,8 @@ namespace View.Composition
                 Client = new AccountCredentialClient(_loggerFactory.CreateLogger<AccountCredentialClient>()),
                 Dialogs = _credentialDialogService,
                 UserSession = UserSession.Current,
-                GetCultureName = () => Properties.Settings.Default.LanguageCode
+                GetCultureName = () => Properties.Settings.Default.LanguageCode,
+                Logger = _loggerFactory.CreateLogger<AccountCredentialUiContext>()
             };
         }
 

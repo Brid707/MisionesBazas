@@ -69,5 +69,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Rules\AccountCredentialRules.cs" />
+    <Compile Include="Rules\AccountUsernameRules.cs" />
   </ItemGroup>
 </Project>

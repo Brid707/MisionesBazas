@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Model.Services
@@ -7,5 +8,8 @@ namespace Model.Services
     {
         Task<AccountCredentialResult> ExecuteAsync(AccountCredentialOperation operation,
             AccountCredentialSubmission submission);
+
+        Task<AccountCredentialResult> ExecuteAsync(AccountCredentialOperation operation,
+            AccountCredentialSubmission submission, CancellationToken cancellationToken);
     }
 }

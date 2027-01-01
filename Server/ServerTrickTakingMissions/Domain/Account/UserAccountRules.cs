@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
+using TrickTakingMissions.Rules.Rules;
+
 namespace Domain
 {
     /// <summary>
@@ -9,12 +11,11 @@ namespace Domain
     /// </summary>
     public static class UserAccountRules
     {
-        public const int MinimumUsernameLength = 3;
-        public const int MaximumUsernameLength = 50;
+        public const int MinimumUsernameLength = AccountUsernameRules.MinimumUsernameLength;
+        public const int MaximumUsernameLength = AccountUsernameRules.MaximumUsernameLength;
         public const int MaximumEmailLength = 150;
         public const int Sha256HashLength = 64;
 
-        private const string UsernamePattern = @"^[a-zA-Z0-9_\-]+$";
         private const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
         private const int RegexTimeoutMilliseconds = 200;
 
@@ -27,20 +28,7 @@ namespace Domain
         /// <returns>True if the username complies with all invariants; otherwise, false.</returns>
         public static bool IsUsernameValid(string username)
         {
-            bool isValid = false;
-
-            if (!string.IsNullOrWhiteSpace(username))
-            {
-                string trimmedUsername = username.Trim();
-                if (trimmedUsername.Length >= MinimumUsernameLength &&
-                    trimmedUsername.Length <= MaximumUsernameLength &&
-                    Regex.IsMatch(trimmedUsername, UsernamePattern, RegexOptions.None, RegexMatchTimeout))
-                {
-                    isValid = true;
-                }
-            }
-
-            return isValid;
+            return AccountUsernameRules.IsUsernameValid(username);
         }
 
         /// <summary>

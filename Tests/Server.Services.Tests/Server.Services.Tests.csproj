@@ -65,5 +65,9 @@
     <Compile Include="..\..\Server\Host\DependencyInjection\FuncInstanceProvider.cs"><Link>Support\FuncInstanceProvider.cs</Link></Compile>
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Account\TestsRegistrationServiceFailures.cs" />
+    <Compile Include="Account\TestsEmailVerificationServiceFailures.cs" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

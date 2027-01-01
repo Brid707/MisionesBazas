@@ -36,9 +36,12 @@
     <Compile Include="Account\TestsAccountDeletion.cs" />
     <Compile Include="AccountCredentials\TestsAccountPasswordEntryViewModel.cs" />
     <Compile Include="AccountCredentials\TestsEmailChallengeViewModel.cs" />
+    <Compile Include="AccountCredentials\TestsEmailVerificationFailures.cs" />
+    <Compile Include="AccountCredentials\TestsPasswordRecoveryFailures.cs" />
     <Compile Include="AccountCredentials\TestsLoginViewModel.cs" />
     <Compile Include="AccountCredentials\TestsLoginViewModelExtended.cs" />
     <Compile Include="AccountCredentials\TestsRegisterAndForgotPasswordViewModels.cs" />
+    <Compile Include="AccountCredentials\TestsRegistrationFailures.cs" />
     <Compile Include="Base\TestsViewModelBaseAndCommands.cs" />
     <Compile Include="Friends\TestsFriendsAndRequestsViewModels.cs" />
     <Compile Include="Lobby\TestsLobbyChatViewModel.cs" />

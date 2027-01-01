@@ -14,6 +14,12 @@ namespace ViewModel.Constants
         public const string RegistrationPendingKey = "Credential_Message_RegistrationPending";
         public const string ResendRequestedKey = "Credential_Message_ResendRequested";
         public const string VerifyEmailTitleKey = "Credential_Title_VerifyEmail";
+        public const string RegistrationUnconfirmedKey = "Credential_Error_RegistrationUnconfirmed";
+        public const string RegistrationVerificationUnavailableKey =
+            "Credential_Error_RegistrationVerificationUnavailable";
+        public const string RecoveryViewUnavailableKey = "Credential_Error_RecoveryViewUnavailable";
+        public const string RecoveryResetViewUnavailableKey = "Credential_Error_RecoveryResetViewUnavailable";
+        public const string ChangePasswordNotAllowedKey = "Credential_Error_ChangePasswordNotAllowed";
         private const string ErrorKeyPrefix = "Credential_Error_";
         private const string MessageKeyPrefix = "Credential_Message_";
 

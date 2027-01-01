@@ -1,7 +1,10 @@
 using System;
 using System.IO;
+using System.Security;
 using System.Security.Cryptography;
 using System.Text;
+
+using Application.Models;
 using Application.Ports;
 using TrickTakingMissions.Rules.Rules;
 
@@ -12,6 +15,7 @@ namespace Persistence.Security
     public sealed class AccountCredentialCryptography : IAccountCredentialCryptography
     {
         private const int SecretByteCount = 32;
+        private const string CryptographyFailureMessage = "Account credential cryptography is unavailable.";
         private const int DecimalDigitCount = 10;
         private const int AcceptedRandomByteLimit = (byte.MaxValue + 1) / DecimalDigitCount * DecimalDigitCount;
         private const string ChallengeSecretFileName = "account-challenge-secret.bin";
@@ -46,6 +50,44 @@ namespace Persistence.Security
 
         public string GenerateVerificationCode()
         {
+            return ExecuteCryptographicOperation(CreateVerificationCode);
+        }
+
+        public string GenerateAuthorizationToken()
+        {
+            return ExecuteCryptographicOperation(CreateAuthorizationToken);
+        }
+
+        public byte[] ComputeDigest(string value)
+        {
+            return ExecuteCryptographicOperation(() => CreateDigest(value));
+        }
+
+        public string ComputePasswordHash(string password)
+        {
+            return ExecuteCryptographicOperation(() => CreatePasswordHash(password));
+        }
+
+        internal static T ExecuteCryptographicOperation<T>(Func<T> operation)
+        {
+            T result;
+            try
+            {
+                result = operation();
+            }
+            catch (CryptographicException ex)
+            {
+                throw new AccountCredentialCryptographyException(CryptographyFailureMessage, ex);
+            }
+            catch (SecurityException ex)
+            {
+                throw new AccountCredentialCryptographyException(CryptographyFailureMessage, ex);
+            }
+            return result;
+        }
+
+        private static string CreateVerificationCode()
+        {
             var code = new StringBuilder();
             var randomByte = new byte[1];
             using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
@@ -63,7 +105,7 @@ namespace Persistence.Security
             return code.ToString();
         }
 
-        public string GenerateAuthorizationToken()
+        private static string CreateAuthorizationToken()
         {
             var token = new byte[SecretByteCount];
             using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
@@ -74,7 +116,7 @@ namespace Persistence.Security
             return Convert.ToBase64String(token);
         }
 
-        public byte[] ComputeDigest(string value)
+        private byte[] CreateDigest(string value)
         {
             byte[] digest;
             using (var hmac = new HMACSHA256(_challengeSecret))
@@ -85,7 +127,7 @@ namespace Persistence.Security
             return digest;
         }
 
-        public string ComputePasswordHash(string password)
+        private static string CreatePasswordHash(string password)
         {
             var text = new StringBuilder();
             using (SHA256 algorithm = SHA256.Create())

@@ -1,5 +1,8 @@
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+
 using Model.Services;
 using TrickTakingMissions.Rules.Rules;
 using ViewModel.Base;
@@ -9,12 +12,20 @@ using ViewModel.Services;
 
 namespace ViewModel.ViewModels
 {
-    /// <summary>Registers a pending account and waits for authoritative email verification before returning to
-    /// login.</summary>
-    public sealed class RegisterViewModel : ViewModelBase, System.IDisposable
+    /// <summary>Registers once and validates the server response before presenting email verification.</summary>
+    public sealed class RegisterViewModel : ViewModelBase, IDisposable
     {
+        private const AccountCredentialClientStatus ChallengeIssuedStatus =
+            AccountCredentialClientStatus.ChallengeIssued;
+        private const string UnconfirmedFeedbackKey = AccountCredentialFeedback.RegistrationUnconfirmedKey;
+        private const string DialogUnavailableFeedbackKey =
+            AccountCredentialFeedback.RegistrationVerificationUnavailableKey;
+        private const string InvalidResponseTemplate = "Registration response was incomplete or unsupported.";
+        private const string DialogFailureTemplate =
+            "Registration verification could not open. ExceptionType={ExceptionType}.";
         private readonly ViewModelUiContext _uiServices;
         private readonly AccountCredentialUiContext _credentials;
+        private readonly CancellationTokenSource _registrationCancellation = new CancellationTokenSource();
         private string _email;
         private string _username;
         private string _password;
@@ -86,10 +97,19 @@ namespace ViewModel.ViewModels
             get => _feedbackResourceKey;
             private set => SetProperty(ref _feedbackResourceKey, value);
         }
-
         public ICommand BackCommand { get; }
-
         public ICommand SubmitCommand { get; }
+
+        public void Dispose()
+        {
+            if (!_isDisposed)
+            {
+                _isDisposed = true;
+                _registrationCancellation.Cancel();
+                _registrationCancellation.Dispose();
+                ClearPasswords();
+            }
+        }
 
         private void RefreshCommands()
         {
@@ -99,15 +119,21 @@ namespace ViewModel.ViewModels
         private bool CanSubmit()
         {
             return !_isDisposed && !IsLoading && AccountCredentialRules.IsEmailValid(Email?.Trim()) &&
-                !string.IsNullOrWhiteSpace(Username) && AccountCredentialRules.IsPasswordValid(Password) &&
+                AccountUsernameRules.IsUsernameValid(Username?.Trim()) &&
+                AccountCredentialRules.IsPasswordValid(Password) &&
                 Password == PasswordConfirm;
         }
 
         private void GoBack()
         {
+            ClearPasswords();
+            _uiServices.NavigationService.GoBack();
+        }
+
+        private void ClearPasswords()
+        {
             Password = string.Empty;
             PasswordConfirm = string.Empty;
-            _uiServices.NavigationService.GoBack();
         }
 
         private async Task SubmitAsync()
@@ -121,9 +147,10 @@ namespace ViewModel.ViewModels
         private async Task RegisterPendingAccountAsync()
         {
             IsLoading = true;
+            CancellationToken cancellationToken = _registrationCancellation.Token;
+            string email = Email.Trim();
             try
             {
-                string email = Email.Trim();
                 AccountCredentialResult notice = await _credentials.Client.ExecuteAsync(
                     AccountCredentialOperation.RegisterPendingAccount,
                     new AccountCredentialSubmission
@@ -132,36 +159,79 @@ namespace ViewModel.ViewModels
                         Username = Username?.Trim(),
                         NewPassword = Password,
                         EmailCultureName = _credentials.GetCultureName()
-                    });
+                    }, cancellationToken);
                 if (!_isDisposed)
                 {
-                    FeedbackResourceKey = AccountCredentialFeedback.CreateResourceKey(notice.Status);
-                    if (notice.Status == AccountCredentialClientStatus.ChallengeIssued)
-                    {
-                        ShowVerification(notice, email);
-                    }
+                    ApplyRegistrationNotice(notice, email);
                 }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Leaving this page aborts the channel; it does not roll back a server-side registration.
             }
             finally
             {
-                IsLoading = false;
-                Password = string.Empty;
-                PasswordConfirm = string.Empty;
+                if (!_isDisposed)
+                {
+                    IsLoading = false;
+                    ClearPasswords();
+                }
             }
         }
 
-        public void Dispose()
+        private void ApplyRegistrationNotice(AccountCredentialResult notice, string email)
         {
-            _isDisposed = true;
-            Password = string.Empty;
-            PasswordConfirm = string.Empty;
+            FeedbackResourceKey = ResolveRegistrationFeedback(notice?.Status);
+            if (notice?.Status == ChallengeIssuedStatus)
+            {
+                if (AccountEmailChallengeResponseValidator.HasValidIssuedChallenge(notice))
+                {
+                    ShowVerification(notice, email);
+                }
+                else
+                {
+                    FeedbackResourceKey = UnconfirmedFeedbackKey;
+                    _uiServices.Logger.Warning(InvalidResponseTemplate);
+                }
+            }
+        }
+
+        private static string ResolveRegistrationFeedback(AccountCredentialClientStatus? status)
+        {
+            string feedback;
+            switch (status)
+            {
+                case ChallengeIssuedStatus:
+                case AccountCredentialClientStatus.InvalidInput:
+                case AccountCredentialClientStatus.AccountUnavailable:
+                case AccountCredentialClientStatus.RetryLater:
+                case AccountCredentialClientStatus.ConnectionFailed:
+                case AccountCredentialClientStatus.ConnectionTimeout:
+                case AccountCredentialClientStatus.ClientConfigurationInvalid:
+                    feedback = AccountCredentialFeedback.CreateResourceKey(status.Value);
+                    break;
+                default:
+                    feedback = UnconfirmedFeedbackKey;
+                    break;
+            }
+            return feedback;
         }
 
         private void ShowVerification(AccountCredentialResult notice, string email)
         {
-            if (_credentials.Dialogs.IsRegistrationVerified(new AccountEmailChallengeContext(notice, email, true)))
+            try
             {
-                _uiServices.NavigationService.NavigateTo(ViewId.LoginPage);
+                bool isVerified = _credentials.Dialogs.IsRegistrationVerified(
+                    new AccountEmailChallengeContext(notice, email, true));
+                if (isVerified && !_isDisposed)
+                {
+                    _uiServices.NavigationService.NavigateTo(ViewId.LoginPage);
+                }
+            }
+            catch (AccountCredentialDialogException ex)
+            {
+                _uiServices.Logger.Warning(DialogFailureTemplate, ex.GetType().Name);
+                FeedbackResourceKey = DialogUnavailableFeedbackKey;
             }
         }
     }
