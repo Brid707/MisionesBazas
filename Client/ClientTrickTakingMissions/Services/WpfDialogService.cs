@@ -38,6 +38,8 @@ namespace View.Services
         private const string AccountSessionSignInUnavailableResourceKey = "Account_Error_SignInUnavailable";
         private const string FriendsStorageUnavailableResourceKey = "Friends_Error_StorageUnavailable";
         private const string FriendRequestsStorageUnavailableResourceKey = "FriendRequests_Error_StorageUnavailable";
+        private const string ProfileOpenUnavailableResourceKey = "Profile_Error_OpenUnavailable";
+        private const string ProfileReturnUnavailableResourceKey = "Profile_Error_ReturnUnavailable";
         private const string AccountSessionExpiredResourceKey = "Account_Error_SessionExpired";
         private const string AccountDeletionUnconfirmedResourceKey = "AccountDeletion_Error_ResultUnconfirmed";
         private const string FriendConfirmDeleteResourceKey = "FriendsBar_Dialog_ConfirmDelete";
@@ -83,6 +85,8 @@ namespace View.Services
             { MessageCode.PasswordChangeDialogUnavailable, PasswordChangeDialogUnavailableResourceKey },
             { MessageCode.PasswordChangeSignInUnavailable, PasswordChangeSignInUnavailableResourceKey },
             { MessageCode.AccountSessionExpired, AccountSessionExpiredResourceKey },
+            { MessageCode.ProfileOpenUnavailable, ProfileOpenUnavailableResourceKey },
+            { MessageCode.ProfileReturnUnavailable, ProfileReturnUnavailableResourceKey },
             { MessageCode.FriendsStorageUnavailable, FriendsStorageUnavailableResourceKey },
             { MessageCode.FriendRequestsStorageUnavailable, FriendRequestsStorageUnavailableResourceKey },
             { MessageCode.AccountSessionSignInUnavailable, AccountSessionSignInUnavailableResourceKey },
@@ -177,6 +181,8 @@ namespace View.Services
                 { MessageCode.PasswordChangeDialogUnavailable, CreateErrorContext() },
                 { MessageCode.PasswordChangeSignInUnavailable, CreateErrorContext() },
                 { MessageCode.AccountSessionExpired, CreateWarningContext() },
+                { MessageCode.ProfileOpenUnavailable, CreateErrorContext() },
+                { MessageCode.ProfileReturnUnavailable, CreateErrorContext() },
                 { MessageCode.FriendsStorageUnavailable, CreateWarningContext() },
                 { MessageCode.FriendRequestsStorageUnavailable, CreateWarningContext() },
                 { MessageCode.AccountSessionSignInUnavailable, CreateErrorContext() },

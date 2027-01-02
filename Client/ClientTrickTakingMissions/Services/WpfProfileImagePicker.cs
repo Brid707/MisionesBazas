@@ -1,8 +1,10 @@
 using System;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Win32;
 using Model.Services;
+using ProfileImages;
 using ViewModel.Constants;
 using ViewModel.Models;
 using ViewModel.Services;
@@ -33,7 +35,7 @@ namespace View.Services
                 Multiselect = false
             };
             ProfileImageSelection profileImageSelection = new ProfileImageSelection();
-            if (picker.ShowDialog(Application.Current.MainWindow) == true)
+            if (ShowPicker(picker) == true)
             {
                 profileImageSelection = await Task.Run(() => ReadSelectedImage(picker.FileName));
             }
@@ -69,6 +71,21 @@ namespace View.Services
             }
 
             return feedback;
+        }
+        private static bool? ShowPicker(OpenFileDialog picker)
+        {
+            try
+            {
+                return picker.ShowDialog(Application.Current?.MainWindow);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.OperationFailed, ex);
+            }
+            catch (Win32Exception ex)
+            {
+                throw new ProfileImageOperationException(ProfileImageFailureCodeCatalog.OperationFailed, ex);
+            }
         }
     }
 }

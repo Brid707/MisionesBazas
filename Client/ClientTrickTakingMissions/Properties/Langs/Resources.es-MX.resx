@@ -1241,4 +1241,10 @@
   <data name="FriendRequests_Error_StorageUnavailable" xml:space="preserve">
     <value>No pudimos actualizar tus solicitudes de amistad. Conservamos los datos disponibles. Inténtalo nuevamente más tarde.</value>
   </data>
+  <data name="Profile_Error_OpenUnavailable" xml:space="preserve">
+    <value>No pudimos abrir tu perfil. Inténtalo nuevamente.</value>
+  </data>
+  <data name="Profile_Error_ReturnUnavailable" xml:space="preserve">
+    <value>No pudimos volver a la pantalla anterior. Inténtalo nuevamente.</value>
+  </data>
 </root>

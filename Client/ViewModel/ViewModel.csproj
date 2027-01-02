@@ -44,6 +44,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\IOwnProfileNavigation.cs" />
+    <Compile Include="Models\Profile\ProfilePresentationException.cs" />
+    <Compile Include="Services\OwnProfileActivity.cs" />
     <Compile Include="Services\SocialQueryFeedback.cs" />
     <Compile Include="Services\AccountSessionInvalidationCoordinator.cs" />
     <Compile Include="Services\IAccountExitNavigation.cs" />

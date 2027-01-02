@@ -27,13 +27,13 @@ namespace View.Views
 
         private void OnProfileLoaded(object sender, RoutedEventArgs e)
         {
-            _viewModel.ActivateProfileImage();
+            _viewModel.Activate();
             _viewModel.BiographyEditor.ReloadProfileCommand.Execute(null);
         }
 
         private void OnProfileUnloaded(object sender, RoutedEventArgs e)
         {
-            _viewModel.DeactivateProfileImage();
+            _viewModel.Deactivate();
         }
     }
 }

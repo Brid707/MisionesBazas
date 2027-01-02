@@ -16,7 +16,7 @@ namespace View.Services
     /// WPF implementation of <see cref="INavigationService"/> utilizing integer view identifiers.
     /// Manages both MainFrame navigation and modal dialog lifecycles cleanly.
     /// </summary>
-    public sealed class WpfNavigationService : INavigationService, IAccountExitNavigation
+    public sealed class WpfNavigationService : INavigationService, IAccountExitNavigation, IOwnProfileNavigation
     {
         private const string LogUnrecognizedViewId = "Unrecognized ViewId={ViewId} requested for navigation.";
         private const string LogUnrecognizedDialogId =
@@ -24,6 +24,8 @@ namespace View.Services
 
         private const string PasswordChangeNavigationFailureMessage =
             "Sign-in navigation after password change could not complete.";
+
+        private const string ProfileNavigationFailureMessage = "The application dispatcher is unavailable.";
 
         private readonly Dictionary<int, Func<Page>> _pageFactories;
         private readonly Dictionary<int, Func<Window>> _dialogFactories;
@@ -43,7 +45,18 @@ namespace View.Services
         /// <param name="viewId">The integer identifier from <see cref="ViewId"/>.</param>
         public void NavigateTo(int viewId)
         {
-            Application.Current?.Dispatcher?.Invoke(() => NavigateToCore(viewId));
+            if (viewId == ViewId.Profile)
+            {
+                ProfilePresentationBoundary.Execute(() =>
+                {
+                    RequireDispatcher().Invoke(() => NavigateToCore(viewId));
+                    return true;
+                });
+            }
+            else
+            {
+                Application.Current?.Dispatcher?.Invoke(() => NavigateToCore(viewId));
+            }
         }
 
         /// <summary>
@@ -232,6 +245,24 @@ namespace View.Services
             }
 
             return owner;
+        }
+        public void GoBackFromProfile()
+        {
+            ProfilePresentationBoundary.Execute(() =>
+            {
+                RequireDispatcher().Invoke(GoBackCore);
+                return true;
+            });
+        }
+
+        private static Dispatcher RequireDispatcher()
+        {
+            Dispatcher dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted)
+            {
+                throw new InvalidOperationException(ProfileNavigationFailureMessage);
+            }
+            return dispatcher;
         }
     }
 }

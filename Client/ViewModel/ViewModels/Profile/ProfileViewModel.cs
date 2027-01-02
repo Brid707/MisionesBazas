@@ -18,6 +18,7 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class ProfileViewModel : ViewModelBase
     {
+        private const string ProfileReturnFailureTemplate = "Profile return failed ({ExceptionType}).";
         private const string LogProfileImageOperationFailed =
             "Profile image update failed with FailureCode={FailureCode} (Feedback={FeedbackCode}).";
 
@@ -30,6 +31,7 @@ namespace ViewModel.ViewModels
         private readonly IDialogService _dialogService;
         private readonly ILoggerService _logger;
         private readonly IProfileImagePicker _profileImagePicker;
+        private readonly OwnProfileActivity _profileActivity;
         private readonly IProfileImageCache _profileImageCache;
         private readonly IUserSession _userSession;
         private readonly AccountCredentialUiContext _accountCredentials;
@@ -59,8 +61,9 @@ namespace ViewModel.ViewModels
             _profileImageCache = profileInteractions.ProfileImages;
             _dialogService = profileInteractions.DialogService;
             _lobbySession = profileInteractions.LobbySession;
+            _profileActivity = new OwnProfileActivity(_userSession);
             BiographyEditor = new ProfileBiographyViewModel(profileInteractions.PlayerProfileClient,
-                _userSession?.CurrentUser?.AccountSessionToken, _dialogService);
+                _profileActivity, _dialogService);
             BiographyEditor.PropertyChanged += OnBiographyEditorPropertyChanged;
             _accountCredentials = profileInteractions.AccountCredentials;
             DeleteOwnAccountCommand = new RelayCommand(DeleteOwnAccount, CanManageOwnAccount);
@@ -145,7 +148,8 @@ namespace ViewModel.ViewModels
 
         private bool CanManageOwnAccount()
         {
-            return _accountCredentials != null && BiographyEditor.IsRegisteredAccount &&
+            return _profileActivity.CanUseAccount && _accountCredentials != null &&
+                BiographyEditor.IsRegisteredAccount &&
                 _userSession.CurrentUser?.IdUser > 0 &&
                 !string.IsNullOrEmpty(_userSession.CurrentUser.AccountSessionToken);
         }
@@ -220,35 +224,48 @@ namespace ViewModel.ViewModels
             }
         }
 
+        public void Activate()
+        {
+            BiographyEditor.Activate();
+            ActivateProfileImage();
+        }
+
+        public void Deactivate()
+        {
+            BiographyEditor.Deactivate();
+            DeactivateProfileImage();
+        }
+
         private bool CanChangeProfilePhoto()
         {
-            return !IsProfileImageUploading && _userSession.CurrentUser?.IdUser > 0 &&
+            return _profileActivity.CanUseAccount && !IsProfileImageUploading && _userSession.CurrentUser?.IdUser > 0 &&
                 !string.IsNullOrEmpty(_userSession.CurrentUser.AccountSessionToken);
         }
 
         private async Task ChangeProfilePhotoAsync()
         {
+            if (!CanChangeProfilePhoto())
+            {
+                return;
+            }
+            long version = _profileActivity.Version;
             IsProfileImageUploading = true;
             ProfileImageFeedbackCode = ProfileImageFeedback.None;
             try
             {
                 ProfileImageSelection profileImageSelection = await _profileImagePicker.PickProfileImageAsync();
-                ProfileImageFeedbackCode = profileImageSelection.SelectionFeedback;
-                if (profileImageSelection.SelectedProfileImageBytes != null &&
-                    profileImageSelection.SelectionFeedback == ProfileImageFeedback.None)
+                if (!_profileActivity.CanApply(version))
                 {
-                    ProfileImageFeedbackCode = ProfileImageFeedback.Uploading;
-                    await _profileImageCache.ChangeOwnProfileImageAsync(
-                        profileImageSelection.SelectedProfileImageBytes);
-                    ProfileImageFeedbackCode = ProfileImageFeedback.UploadSucceeded;
+                    return;
                 }
-                else
-                {
-                    ProfileFailureMessageMapper.ShowImageError(_dialogService, ProfileImageFeedbackCode);
-                }
+                await ApplySelectedImageAsync(profileImageSelection, version);
             }
             catch (ProfileImageOperationException ex)
             {
+                if (!_profileActivity.CanApply(version))
+                {
+                    return;
+                }
                 ProfileImageFeedback feedbackCode = ParseProfileImageFailureCode(ex.FailureCode);
                 _logger.Warning(LogProfileImageOperationFailed, ex.FailureCode, feedbackCode);
                 ProfileImageFeedbackCode = feedbackCode;
@@ -291,11 +308,55 @@ namespace ViewModel.ViewModels
                 Username = BiographyEditor.ProfileDetails.Username;
                 Email = BiographyEditor.ProfileDetails.Email;
             }
+            else if (!_profileActivity.IsCurrentAccount)
+            {
+                Username = string.Empty;
+                Email = string.Empty;
+            }
         }
 
         private void ExecuteClose()
         {
-            _navigationService.GoBack();
+            try
+            {
+                if (_navigationService is IOwnProfileNavigation navigation)
+                {
+                    navigation.GoBackFromProfile();
+                }
+                else
+                {
+                    _navigationService.GoBack();
+                }
+            }
+            catch (ProfilePresentationException ex)
+            {
+                _logger.Warning(ProfileReturnFailureTemplate, ex.InnerException?.GetType().Name ?? ex.GetType().Name);
+                _dialogService?.ShowError(MessageCode.ProfileReturnUnavailable);
+            }
+        }
+
+        private async Task ApplySelectedImageAsync(ProfileImageSelection selection, long version)
+        {
+            if (selection == null)
+            {
+                ProfileImageFeedbackCode = ProfileImageFeedback.OperationFailed;
+                ProfileFailureMessageMapper.ShowImageError(_dialogService, ProfileImageFeedbackCode);
+            }
+            else if (selection.SelectedProfileImageBytes != null &&
+                selection.SelectionFeedback == ProfileImageFeedback.None)
+            {
+                ProfileImageFeedbackCode = ProfileImageFeedback.Uploading;
+                await _profileImageCache.ChangeOwnProfileImageAsync(selection.SelectedProfileImageBytes);
+                if (_profileActivity.CanApply(version))
+                {
+                    ProfileImageFeedbackCode = ProfileImageFeedback.UploadSucceeded;
+                }
+            }
+            else
+            {
+                ProfileImageFeedbackCode = selection.SelectionFeedback;
+                ProfileFailureMessageMapper.ShowImageError(_dialogService, ProfileImageFeedbackCode);
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Model.ProfileImageService;
 using Model.Services;
+using Model.Session;
 using NSubstitute;
 using NUnit.Framework;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -10,6 +11,7 @@ using TrickTakingMissions.Logging.Abstractions.Ports;
 namespace Client.Model.Tests.ProfileImages
 {
     [TestFixture]
+    [NonParallelizable]
     public sealed class TestsProfileImageCache
     {
         private const int OwnerUserId = 7;
@@ -66,6 +68,44 @@ namespace Client.Model.Tests.ProfileImages
             }
 
             Assert.That(imageBytes, Is.Null);
+        }
+
+        [Test]
+        public async Task ChangeOwnProfileImageAsync_SessionChangesWhileQueued_RejectsQueuedUploadAsync()
+        {
+            UserSession.Current.SetUser(new UserSessionData
+            {
+                IdUser = OwnerUserId,
+                AccountSessionToken = "first"
+            });
+            var completion = new TaskCompletionSource<PlayerProfileImageReference>();
+            using (IProfileImageClient client = CreateClientWithImage())
+            using (var cache = new ProfileImageCache(client, Substitute.For<ILoggerService>()))
+            {
+                client.ChangeOwnProfileImageAsync(Arg.Any<byte[]>()).Returns(completion.Task);
+                try
+                {
+                    Task firstUpload = cache.ChangeOwnProfileImageAsync(DownloadedImage);
+                    Task queuedUpload = cache.ChangeOwnProfileImageAsync(DownloadedImage);
+
+                    UserSession.Current.SetUser(new UserSessionData
+                    {
+                        IdUser = OwnerUserId + 1,
+                        AccountSessionToken = "second"
+                    });
+                    completion.SetResult(new PlayerProfileImageReference
+                    {
+                        ProfileOwnerUserId = OwnerUserId
+                    });
+                    await firstUpload;
+
+                    Assert.ThrowsAsync<ProfileImageOperationException>(async () => await queuedUpload);
+                }
+                finally
+                {
+                    UserSession.Current.ClearSession();
+                }
+            }
         }
 
         private static IProfileImageClient CreateClientWithImage()

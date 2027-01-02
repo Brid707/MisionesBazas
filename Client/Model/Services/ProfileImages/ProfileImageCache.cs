@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Model.ProfileImageService;
+using Model.Security;
 using Model.Session;
 using ProfileImages;
 using TrickTakingMissions.Logging.Abstractions.Ports;
@@ -161,28 +162,36 @@ namespace Model.Services
 
         public async Task ChangeOwnProfileImageAsync(byte[] selectedProfileImageBytes)
         {
-            await _refreshGate.WaitAsync().ConfigureAwait(false);
-            try
+            using (var requestScope = new AccountSessionRequestScope(UserSession.Current))
             {
-                PlayerProfileImageReference changedImage =
-                    await _profileImageClient.ChangeOwnProfileImageAsync(selectedProfileImageBytes)
-                        .ConfigureAwait(false);
-                lock (_entryLock)
-                {
-                    EnsureCacheEntry(changedImage.ProfileOwnerUserId).LastValidatedAtUtc = DateTime.MinValue;
-                }
+                await _refreshGate.WaitAsync().ConfigureAwait(false);
                 try
                 {
-                    await RefreshActiveImagesAsync(changedImage.ProfileOwnerUserId).ConfigureAwait(false);
+                    if (!requestScope.CanSendRequest)
+                    {
+                        throw new ProfileImageOperationException(
+                            ProfileImageFailureCodeCatalog.AuthenticationRequired);
+                    }
+                    PlayerProfileImageReference changedImage =
+                        await _profileImageClient.ChangeOwnProfileImageAsync(selectedProfileImageBytes)
+                            .ConfigureAwait(false);
+                    lock (_entryLock)
+                    {
+                        EnsureCacheEntry(changedImage.ProfileOwnerUserId).LastValidatedAtUtc = DateTime.MinValue;
+                    }
+                    try
+                    {
+                        await RefreshActiveImagesAsync(changedImage.ProfileOwnerUserId).ConfigureAwait(false);
+                    }
+                    catch (ProfileImageOperationException ex)
+                    {
+                        _logger.Warning(UploadedRefreshDeferredTemplate, ex.FailureCode);
+                    }
                 }
-                catch (ProfileImageOperationException ex)
+                finally
                 {
-                    _logger.Warning(UploadedRefreshDeferredTemplate, ex.FailureCode);
+                    _refreshGate.Release();
                 }
-            }
-            finally
-            {
-                _refreshGate.Release();
             }
         }
 

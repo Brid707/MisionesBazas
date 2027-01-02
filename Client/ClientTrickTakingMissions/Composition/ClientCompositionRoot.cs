@@ -224,7 +224,20 @@ namespace View.Composition
             };
             ProfileViewModel viewModel = new ProfileViewModel(CreateNavigationLogging<ProfileViewModel>(),
                 new WpfProfileImagePicker(new LocalProfileImageReader()), dependencies);
-            return new ProfilePage(viewModel);
+            bool hasCreatedPage = false;
+            try
+            {
+                var page = new ProfilePage(viewModel);
+                hasCreatedPage = true;
+                return page;
+            }
+            finally
+            {
+                if (!hasCreatedPage)
+                {
+                    viewModel.Deactivate();
+                }
+            }
         }
 
         private Page CreateRecoverPasswordPage()

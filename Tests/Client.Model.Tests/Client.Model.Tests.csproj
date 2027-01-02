@@ -33,6 +33,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <Compile Include="PlayerProfiles\TestsOwnProfileClientFailures.cs" />
     <Compile Include="Friendship\TestsSocialStorageFaults.cs" />
     <Compile Include="Authentication\TestsAuthenticationClient.cs" />
     <Compile Include="Authentication\TestsGuestSessionClient.cs" />

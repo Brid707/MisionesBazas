@@ -89,6 +89,9 @@ namespace ViewModel.Constants
         public const int FriendsStorageUnavailable = 1093;
         public const int FriendRequestsStorageUnavailable = 1094;
 
+        public const int ProfileOpenUnavailable = 1095;
+        public const int ProfileReturnUnavailable = 1096;
+
         public const int ConnectionFailed = 2001;
         public const int RequestTimeout = 2002;
         public const int CommunicationError = 2003;

@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.Runtime.Serialization;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.PlayerProfileService;
@@ -52,6 +53,13 @@ namespace Model.Services
 
         public Task<PlayerProfileClientResult> UpdateOwnBiographyAsync(ProfileBiographyUpdate biographyUpdate)
         {
+            if (biographyUpdate == null)
+            {
+                return Task.FromResult(new PlayerProfileClientResult
+                {
+                    FailureReason = PlayerProfileFailureReason.InvalidBiography
+                });
+            }
             ProfileBiographyUpdateContract updateContract = PlayerProfileContractMapper.MapToContract(biographyUpdate);
             return Task.Run(() => Execute(service => service.UpdateOwnBiography(updateContract), CreateWriteResult,
                 true));
@@ -86,21 +94,28 @@ namespace Model.Services
             try
             {
                 channelFactory = _profileChannelFactory.CreateChannelFactory();
+                channelFactory.Open();
                 IPlayerProfileService service = channelFactory.CreateChannel();
                 channel = (IClientChannel)service;
+                channel.Open();
                 hasRequestStarted = true;
                 operationResult = createResult(operation(service));
             }
             catch (FaultException<PlayerProfileFault> ex)
             {
                 PlayerProfileFailureReason failureReason = PlayerProfileContractMapper.MapFailureReason(
-                    ex.Detail.FailureReason);
+                    ex.Detail == null ? Model.PlayerProfileService.PlayerProfileFailureReason.ProfileUnavailable :
+                        ex.Detail.FailureReason);
                 operationResult = new PlayerProfileClientResult
                 {
                     FailureReason = failureReason,
                     IsSaveUnconfirmed = isWriteOperation &&
                         failureReason == PlayerProfileFailureReason.ProfileUnavailable
                 };
+            }
+            catch (SerializationException ex)
+            {
+                operationResult = CreateConnectionFailure(ex, isWriteOperation, hasRequestStarted);
             }
             catch (CommunicationException ex)
             {
@@ -159,12 +174,18 @@ namespace Model.Services
 
         private static PlayerProfileClientResult CreateReadResult(PlayerProfileDetailsContract profile)
         {
-            return new PlayerProfileClientResult { Profile = PlayerProfileContractMapper.MapOwnProfile(profile) };
+            return OwnProfileResultPolicy.NormalizeRead(new PlayerProfileClientResult
+            {
+                Profile = PlayerProfileContractMapper.MapOwnProfile(profile)
+            });
         }
 
         private static PlayerProfileClientResult CreateWriteResult(string biography)
         {
-            return new PlayerProfileClientResult { SavedBiography = biography };
+            return OwnProfileResultPolicy.NormalizeSave(new PlayerProfileClientResult
+            {
+                SavedBiography = biography
+            });
         }
 
         private static PlayerProfileClientResult CreateCardSkinChangeResult(byte savedCardSkinId)

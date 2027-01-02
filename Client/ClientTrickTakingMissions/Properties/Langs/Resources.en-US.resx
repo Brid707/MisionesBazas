@@ -1241,4 +1241,10 @@
   <data name="FriendRequests_Error_StorageUnavailable" xml:space="preserve">
     <value>We could not refresh your friend requests. Available data has been kept. Please try again later.</value>
   </data>
+  <data name="Profile_Error_OpenUnavailable" xml:space="preserve">
+    <value>We could not open your profile. Please try again.</value>
+  </data>
+  <data name="Profile_Error_ReturnUnavailable" xml:space="preserve">
+    <value>We could not return to the previous screen. Please try again.</value>
+  </data>
 </root>

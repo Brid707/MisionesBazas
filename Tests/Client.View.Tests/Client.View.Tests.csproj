@@ -40,6 +40,7 @@
     <Compile Include="Controls\TestsPlayerProfileAvatar.cs" />
     <Compile Include="Match\TestsGameMatchPage.cs" />
     <Compile Include="Menu\TestsCardSkinsWindow.cs" />
+    <Compile Include="Profile\TestsOwnProfilePresentation.cs" />
     <Compile Include="Friends\TestsFriendsView.cs" />
     <Compile Include="Lobby\TestsLobbyPage.cs" />
     <Compile Include="Localization\TestsCardSkinsResources.cs" />

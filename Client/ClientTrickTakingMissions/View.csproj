@@ -87,6 +87,7 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Page Include="Views\Profile\AccountDeletionWindow.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
+    <Compile Include="Services\ProfilePresentationBoundary.cs" />
     <Compile Include="Properties\Langs\AccountDeletionResources.cs" />
     <Compile Include="Properties\Langs\CommonResources.cs" />
     <Compile Include="Properties\Langs\DialogResources.cs" />

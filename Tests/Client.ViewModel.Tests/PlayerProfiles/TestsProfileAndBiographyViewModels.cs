@@ -67,7 +67,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         [Test]
         public void Constructor_GuestWithoutSessionToken_SetsReadOnlyFeedbackAndDisablesReload()
         {
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, string.Empty);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(Substitute.For<IUserSession>()));
 
             bool isGuestReadOnly = !viewModel.IsRegisteredAccount &&
                 viewModel.FeedbackResourceKey == GuestReadOnlyFeedbackKey &&
@@ -80,7 +81,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         public async Task LoadOwnProfileAsync_SuccessfulRead_PopulatesProfileAndEnablesEditAsync()
         {
             ConfigureProfileRead(InitialBiography);
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
 
             await viewModel.LoadOwnProfileAsync();
 
@@ -93,7 +95,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         {
             _profileClient.GetOwnProfileAsync(AccountSessionToken).Returns(Task.FromResult(
                 new PlayerProfileClientResult { FailureReason = PlayerProfileFailureReason.ProfileUnavailable }));
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
 
             await viewModel.LoadOwnProfileAsync();
 
@@ -105,7 +108,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
         public async Task CancelBiographyCommand_WhileEditing_RevertsDraftAndExitsEditModeAsync()
         {
             ConfigureProfileRead(InitialBiography);
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
             await viewModel.LoadOwnProfileAsync();
             viewModel.EditBiographyCommand.Execute(null);
             viewModel.BiographyDraft = UpdatedBiography;
@@ -121,7 +125,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             ConfigureProfileRead(InitialBiography);
             _profileClient.UpdateOwnBiographyAsync(Arg.Any<ProfileBiographyUpdate>()).Returns(Task.FromResult(
                 new PlayerProfileClientResult { SavedBiography = UpdatedBiography }));
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
             await viewModel.LoadOwnProfileAsync();
             viewModel.EditBiographyCommand.Execute(null);
             viewModel.BiographyDraft = UpdatedBiography;
@@ -142,7 +147,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                     FailureReason = PlayerProfileFailureReason.ProfileUnavailable,
                     IsSaveUnconfirmed = true
                 }));
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
             await viewModel.LoadOwnProfileAsync();
             viewModel.EditBiographyCommand.Execute(null);
             viewModel.BiographyDraft = UpdatedBiography;
@@ -164,7 +170,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                     FailureReason = PlayerProfileFailureReason.ProfileUnavailable,
                     IsSaveUnconfirmed = true
                 }));
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
             await viewModel.LoadOwnProfileAsync();
             viewModel.EditBiographyCommand.Execute(null);
             viewModel.BiographyDraft = UpdatedBiography;
@@ -187,7 +194,8 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                     FailureReason = PlayerProfileFailureReason.ProfileUnavailable,
                     IsSaveUnconfirmed = true
                 }));
-            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient, AccountSessionToken);
+            ProfileBiographyViewModel viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
             await viewModel.LoadOwnProfileAsync();
             viewModel.EditBiographyCommand.Execute(null);
             viewModel.BiographyDraft = UpdatedBiography;
@@ -480,6 +488,91 @@ namespace Client.ViewModel.Tests.PlayerProfiles
             Assert.That(hasUsedProtectedExit, Is.True);
         }
 
+        [Test]
+        public async Task LoadOwnProfileAsync_PageDeactivated_IgnoresLateReadAsync()
+        {
+            var completion = new TaskCompletionSource<PlayerProfileClientResult>();
+            _profileClient.GetOwnProfileAsync(AccountSessionToken).Returns(completion.Task);
+            var model = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
+
+            Task pendingRead = model.LoadOwnProfileAsync();
+            model.Deactivate();
+            completion.SetResult(new PlayerProfileClientResult
+            {
+                Profile = new PlayerProfileDetails
+                {
+                    Biography = InitialBiography
+                }
+            });
+            await pendingRead;
+
+            Assert.That(model.HasLoadedProfile, Is.False);
+        }
+
+        [Test]
+        public async Task LoadOwnProfileAsync_PreviousPageRead_DoesNotReleaseCurrentBusyStateAsync()
+        {
+            var oldCompletion = new TaskCompletionSource<PlayerProfileClientResult>();
+            var currentCompletion = new TaskCompletionSource<PlayerProfileClientResult>();
+            _profileClient.GetOwnProfileAsync(AccountSessionToken).Returns(oldCompletion.Task, currentCompletion.Task);
+            var model = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
+
+            Task oldRead = model.LoadOwnProfileAsync();
+            model.Deactivate();
+            model.Activate();
+            Task currentRead = model.LoadOwnProfileAsync();
+            oldCompletion.SetResult(new PlayerProfileClientResult());
+            await oldRead;
+            bool isCurrentReadBusy = model.IsBusy;
+            currentCompletion.SetResult(new PlayerProfileClientResult());
+            await currentRead;
+
+            Assert.That(isCurrentReadBusy, Is.True);
+        }
+
+        [Test]
+        public async Task SaveBiographyCommand_ReturnDuringPendingSave_DoesNotPermitEarlyReloadAsync()
+        {
+            ConfigureProfileRead(InitialBiography);
+            var completion = new TaskCompletionSource<PlayerProfileClientResult>();
+            _profileClient.UpdateOwnBiographyAsync(Arg.Any<ProfileBiographyUpdate>()).Returns(completion.Task);
+            var model = new ProfileBiographyViewModel(_profileClient, new OwnProfileActivity(_userSession));
+            await model.LoadOwnProfileAsync();
+            model.EditBiographyCommand.Execute(null);
+            model.BiographyDraft = UpdatedBiography;
+
+            model.SaveBiographyCommand.Execute(null);
+            model.Deactivate();
+            model.Activate();
+            bool canReloadDuringSave = model.ReloadProfileCommand.CanExecute(null);
+            completion.SetResult(new PlayerProfileClientResult
+            {
+                SavedBiography = UpdatedBiography
+            });
+
+            Assert.That(canReloadDuringSave, Is.False);
+        }
+
+        [Test]
+        public async Task LoadOwnProfileAsync_SessionChanges_IgnoresPreviousFailureAsync()
+        {
+            var completion = new TaskCompletionSource<PlayerProfileClientResult>();
+            _profileClient.GetOwnProfileAsync(AccountSessionToken).Returns(completion.Task);
+            var model = new ProfileBiographyViewModel(_profileClient, new OwnProfileActivity(_userSession));
+
+            Task pendingRead = model.LoadOwnProfileAsync();
+            _userSession.AccountSessionVersion.Returns(1L);
+            completion.SetResult(new PlayerProfileClientResult
+            {
+                FailureReason = PlayerProfileFailureReason.AccessDenied
+            });
+            await pendingRead;
+
+            _userSession.DidNotReceive().HasInvalidatedSession(Arg.Any<AccountSessionInvalidatedEventArgs>());
+        }
+
         private ProfileViewModel CreateProfileViewModel()
         {
             ViewModelNavigationLogging navigationLogging = new ViewModelNavigationLogging(_navigationService,
@@ -496,6 +589,29 @@ namespace Client.ViewModel.Tests.PlayerProfiles
                 LobbySession = _lobbySession
             };
             return new ProfileViewModel(navigationLogging, _profileImagePicker, interactions);
+        }
+
+        [Test]
+        public async Task LoadOwnProfileAsync_NullResult_DoesNotEscapeAsync()
+        {
+            _profileClient.GetOwnProfileAsync(AccountSessionToken).Returns(
+                Task.FromResult<PlayerProfileClientResult>(null));
+            var viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
+
+            await Assert.ThatAsync(async () => await viewModel.LoadOwnProfileAsync(), Throws.Nothing);
+        }
+
+        [Test]
+        public async Task LoadOwnProfileAsync_MissingProfile_ShowsUnavailableAsync()
+        {
+            _profileClient.GetOwnProfileAsync(AccountSessionToken).Returns(new PlayerProfileClientResult());
+            var viewModel = new ProfileBiographyViewModel(_profileClient,
+                new OwnProfileActivity(_userSession));
+
+            await viewModel.LoadOwnProfileAsync();
+
+            Assert.That(viewModel.FeedbackResourceKey, Is.EqualTo(ExpectedLoadErrorFeedbackKey));
         }
     }
 }

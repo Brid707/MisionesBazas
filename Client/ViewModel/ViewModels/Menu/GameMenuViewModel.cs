@@ -7,6 +7,7 @@ using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using ViewModel.Base;
 using ViewModel.Constants;
+using ViewModel.Models;
 using ViewModel.Services;
 
 namespace ViewModel.ViewModels
@@ -16,6 +17,7 @@ namespace ViewModel.ViewModels
     /// </summary>
     public sealed class GameMenuViewModel : ViewModelBase, IDisposable
     {
+        private const string ProfileOpenFailureTemplate = "Own profile opening failed ({ExceptionType}).";
         private const string LogDialogDisplayError = "Error displaying dialog ViewId={ViewId}.";
         private const string LogSocialAttachFailed =
             "Failed to attach the social connection handler ({ExceptionType}).";
@@ -247,7 +249,15 @@ namespace ViewModel.ViewModels
 
         private void ExecuteProfile()
         {
-            _navigationService.NavigateTo(ViewId.Profile);
+            try
+            {
+                _navigationService.NavigateTo(ViewId.Profile);
+            }
+            catch (ProfilePresentationException ex)
+            {
+                _logger.Warning(ProfileOpenFailureTemplate, ex.InnerException?.GetType().Name ?? ex.GetType().Name);
+                _dialogService?.ShowError(MessageCode.ProfileOpenUnavailable);
+            }
         }
 
         private void ExecuteScoreBoard()
