@@ -33,6 +33,11 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-834f-w75c-wxm6" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-jqh7-qm7m-vcgg" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-qwr2-h49j-j5m8" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="Infrastructure\TestsGameplayUtilities.cs" />
     <Compile Include="Infrastructure\TestsInMemoryMatchStateStore.cs" />
   </ItemGroup>

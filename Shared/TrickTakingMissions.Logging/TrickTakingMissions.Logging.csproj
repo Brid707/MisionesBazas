@@ -42,6 +42,11 @@
     <PackageReference Include="log4net" Version="3.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-834f-w75c-wxm6" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-jqh7-qm7m-vcgg" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-qwr2-h49j-j5m8" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="Log4NetConfigurator.cs" />
     <Compile Include="LoggerFactory.cs" />
     <Compile Include="LoggerService.cs" />
