@@ -57,7 +57,7 @@ namespace ViewModel.ViewModels
             _accountAvailability = CreateAccountSubscription();
 
             BackCommand = new RelayCommand(ExecuteBack);
-            SendCommand = new AsyncRelayCommand(SendRequestAsync);
+            SendCommand = new AsyncRelayCommand(SendRequestAsync, () => _accountAvailability.CanUseSession);
             CancelSentRequestCommand = new AsyncRelayCommand(ExecuteCancelSentRequestAsync);
 
             _ = LoadSentRequestsAsync();
@@ -93,6 +93,8 @@ namespace ViewModel.ViewModels
             return new AccountAvailabilitySubscription(_friendshipSession,
                 new AccountAvailabilityHandlerContext
                 {
+                    UserSession = _userSession,
+                    InvalidateSession = Dispose,
                     InvalidateAccount = RemoveDeletedAccount,
                     RefreshAsync = LoadSentRequestsAsync
                 }, _logger);
@@ -102,10 +104,14 @@ namespace ViewModel.ViewModels
         {
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (currentUserId > 0)
+            if (_accountAvailability.CanUseSession && currentUserId > 0)
             {
                 IList<FriendRequest> requestsFromServer =
                     await _friendshipSession.RequestClient.GetSentFriendRequestByUserIdAsync(currentUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
                 PopulateSentRequests(requestsFromServer, currentUserId);
             }
         }
@@ -147,6 +153,10 @@ namespace ViewModel.ViewModels
 
         public async Task SendRequestAsync()
         {
+            if (!_accountAvailability.CanUseSession)
+            {
+                return;
+            }
             string trimmedUsername = _username?.Trim();
             if (string.IsNullOrWhiteSpace(trimmedUsername))
             {
@@ -161,10 +171,14 @@ namespace ViewModel.ViewModels
         private async Task SendToUsernameAsync(string targetUsername)
         {
             int currentUserId = _userSession.GetAuthenticatedUserId();
-            if (currentUserId > 0)
+            if (_accountAvailability.CanUseSession && currentUserId > 0)
             {
                 FriendshipOperationResult result = await _friendshipSession.RequestClient.SendFriendRequestAsync(
                     currentUserId, targetUsername);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
                 await ApplySendResultAsync(result, currentUserId, targetUsername);
             }
             else
@@ -217,10 +231,14 @@ namespace ViewModel.ViewModels
             FriendRequestItemViewModel requestItem = parameter as FriendRequestItemViewModel;
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (requestItem != null && currentUserId > 0)
+            if (_accountAvailability.CanUseSession && requestItem != null && currentUserId > 0)
             {
                 FriendshipOperationResult result = await _friendshipSession.RequestClient.CancelFriendRequestAsync(
                     currentUserId, requestItem.ReceiverUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
 
                 if (result == null)
                 {
@@ -261,6 +279,7 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _accountAvailability.Dispose();
+            SentRequests.Clear();
         }
     }
 }

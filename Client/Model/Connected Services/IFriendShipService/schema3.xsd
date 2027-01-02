@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Services.DataContracts" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Services.DataContracts" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="FriendshipOperationResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="FailureReason" type="tns:FriendshipFailureReason" />
+      <xs:element minOccurs="0" name="IsSuccess" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="FriendshipOperationResult" nillable="true" type="tns:FriendshipOperationResult" />
+  <xs:simpleType name="FriendshipFailureReason">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="ValidationFailed" />
+      <xs:enumeration value="UserNotFound" />
+      <xs:enumeration value="Duplicate" />
+      <xs:enumeration value="PlayerBlocked" />
+      <xs:enumeration value="InvalidState" />
+      <xs:enumeration value="PersistenceFailure" />
+      <xs:enumeration value="AccountSessionRequired" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="FriendshipFailureReason" nillable="true" type="tns:FriendshipFailureReason" />
+</xs:schema>

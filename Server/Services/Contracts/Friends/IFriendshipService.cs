@@ -18,6 +18,7 @@ namespace Services.Contracts.Friendship
         void UnsubscribeSocialEvents(int userId);
 
         [OperationContract]
+        [FaultContract(typeof(FriendshipOperationResult))]
         List<Friend> GetFriendsListByUserId(int userId);
 
         [OperationContract]

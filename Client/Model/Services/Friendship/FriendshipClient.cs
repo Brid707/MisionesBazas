@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.IFriendShipService;
+using Model.Security;
+using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using FriendContract = Model.IFriendShipService.Friend;
 using FriendRequestContract = Model.IFriendShipService.FriendRequest;
@@ -37,8 +39,12 @@ namespace Model.Services
         {
             _logger = logger;
             _serviceClientFactory = serviceClientFactory;
-            _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
-            InitializeClient();
+            _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError,
+                SocialSessionFaultClassifier.TryHandleFault);
+            if (!UserSession.Current.IsAccountSessionInvalidated)
+            {
+                InitializeClient();
+            }
         }
 
         public event EventHandler<FriendRequestReceivedEventArgs> FriendRequestReceived;
@@ -164,8 +170,10 @@ namespace Model.Services
 
         private Task<TResult> ExecuteRequestAsync<TResult>(Func<Task<TResult>> request, string operationName)
         {
-            return _faultHandler.ExecuteAndCloseOnFaultAsync(
-                () => WcfRequestRunner.RunAsync(EnsureClientIsOpen, request), operationName, () => _client);
+            return SocialSessionRequestRunner.RunAsync(
+                () => _faultHandler.ExecuteAndCloseOnFaultAsync(
+                    () => WcfRequestRunner.RunAsync(EnsureClientIsOpen, request), operationName, () => _client),
+                () => !_isDisposed);
         }
 
         private void InitializeClient()
@@ -178,7 +186,7 @@ namespace Model.Services
 
         private void HandleFriendshipChannelDisconnected(object sender, EventArgs e)
         {
-            if (!_isDisposed)
+            if (!_isDisposed && !UserSession.Current.IsAccountSessionInvalidated)
             {
                 RaiseConnectionError(AuthenticationErrorType.CommunicationError);
             }

@@ -32,6 +32,8 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\TestsSocialViewRevocation.cs" />
+    <Compile Include="Account\TestsSocialSessionInvalidation.cs" />
     <Compile Include="Account\TestsAccountAvailabilityRefresh.cs" />
     <Compile Include="Account\TestsAccountDeletion.cs" />
     <Compile Include="AccountCredentials\TestsAccountPasswordEntryViewModel.cs" />

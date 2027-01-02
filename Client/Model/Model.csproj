@@ -46,6 +46,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\Friendship\SocialSessionRequestRunner.cs" />
+    <Compile Include="Session\IAccountSessionInvalidationNotifications.cs" />
+    <Compile Include="Session\AccountSessionInvalidatedEventArgs.cs" />
+    <Compile Include="Session\AccountSessionSnapshot.cs" />
+    <Compile Include="Security\AccountSessionRequestScope.cs" />
+    <Compile Include="Services\Friendship\SocialSessionFaultClassifier.cs" />
     <Compile Include="Services\Account\AccountDeletionStatusContract.cs" />
     <Compile Include="Services\Account\AccountDeletionRequestContract.cs" />
     <Compile Include="Services\Account\AccountDeletionStatus.cs" />
@@ -171,15 +177,10 @@
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
     <None Include="Connected Services\IFriendShipService\service.wsdl" />
-    <None Include="Connected Services\IFriendShipService\service.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\IFriendShipService\service1.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\IFriendShipService\Services.DTO.xsd">
-      <SubType>Designer</SubType>
-    </None>
+    <None Include="Connected Services\IFriendShipService\schema0.xsd" />
+    <None Include="Connected Services\IFriendShipService\schema1.xsd" />
+    <None Include="Connected Services\IFriendShipService\schema2.xsd" />
+    <None Include="Connected Services\IFriendShipService\schema3.xsd" />
     <None Include="Connected Services\IFriendsRequestService\configuration.svcinfo" />
     <None Include="Connected Services\IFriendsRequestService\configuration91.svcinfo" />
     <None Include="Connected Services\IFriendsRequestService\Reference.svcmap">
@@ -187,15 +188,10 @@
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
     <None Include="Connected Services\IFriendsRequestService\service.wsdl" />
-    <None Include="Connected Services\IFriendsRequestService\service.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\IFriendsRequestService\service1.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\IFriendsRequestService\Services.DTO.xsd">
-      <SubType>Designer</SubType>
-    </None>
+    <None Include="Connected Services\IFriendsRequestService\schema0.xsd" />
+    <None Include="Connected Services\IFriendsRequestService\schema1.xsd" />
+    <None Include="Connected Services\IFriendsRequestService\schema2.xsd" />
+    <None Include="Connected Services\IFriendsRequestService\schema3.xsd" />
     <None Include="Connected Services\ILobbyService\configuration.svcinfo" />
     <None Include="Connected Services\ILobbyService\configuration91.svcinfo" />
     <None Include="Connected Services\ILobbyService\Model.ILobbyService.LobbyResult.datasource">

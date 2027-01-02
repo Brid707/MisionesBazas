@@ -25,9 +25,11 @@ namespace Services.Contracts.Friendship
         Task<FriendshipOperationResult> CancelFriendRequestAsync(int senderUserId, int receiverUserId);
 
         [OperationContract]
+        [FaultContract(typeof(FriendshipOperationResult))]
         Task<List<FriendRequest>> GetPendingFriendRequestByUserIdAsync(int userId);
 
         [OperationContract]
+        [FaultContract(typeof(FriendshipOperationResult))]
         Task<List<FriendRequest>> GetSentFriendRequestByUserIdAsync(int userId);
     }
 }

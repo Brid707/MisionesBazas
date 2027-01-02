@@ -22,11 +22,11 @@
     <MetadataSource Address="net.tcp://localhost:8090/FriendshipService/mex" Protocol="mex" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="17466263-9192-4194-9c01-36bb6dd6148c" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
-    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="52305715-ddc6-434f-8b8b-6e0427723bc1" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
-    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="509f5dbc-adea-49fb-9e3a-5a513d9da94d" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
-    <MetadataFile FileName="Services.DataContracts.Friendship.xsd" MetadataType="Schema" ID="356fa82c-cbc1-407b-9c8f-fb9bbae7e6d1" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
-    <MetadataFile FileName="Services.DTO.xsd" MetadataType="Schema" ID="0d4d1e9f-3e1c-45cf-8f5c-91c97a263812" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
+    <MetadataFile FileName="schema0.xsd" MetadataType="Schema" ID="1ab0dd9b-6e73-4497-b77e-6d749e3485bf" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
+    <MetadataFile FileName="schema1.xsd" MetadataType="Schema" ID="c56ccb27-57fb-4880-9bec-f62937dd13ba" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
+    <MetadataFile FileName="schema2.xsd" MetadataType="Schema" ID="a8ce920e-b664-4472-83d9-73a9e1f660c2" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
+    <MetadataFile FileName="schema3.xsd" MetadataType="Schema" ID="8b081550-5c24-4b15-9ba6-75e8778f3cc1" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="e1e56b10-929f-4123-829b-2facb79c17d7" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendshipService/mex" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

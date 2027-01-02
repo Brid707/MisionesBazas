@@ -1,3 +1,5 @@
+using System;
+
 using Model.Services;
 
 namespace Model.Session
@@ -13,6 +15,8 @@ namespace Model.Session
         private static UserSession _instance;
 
         private UserSessionData _currentUser;
+        private long _accountSessionVersion;
+        private bool _isAccountSessionInvalidated;
 
         private UserSession()
         {
@@ -43,12 +47,45 @@ namespace Model.Session
         /// <summary>
         /// Gets the data associated with the currently authenticated user.
         /// </summary>
-        public UserSessionData CurrentUser => _currentUser;
+        public UserSessionData CurrentUser
+        {
+            get
+            {
+                lock (SyncRoot)
+                {
+                    return _currentUser;
+                }
+            }
+        }
+
+        public long AccountSessionVersion
+        {
+            get
+            {
+                lock (SyncRoot)
+                {
+                    return _accountSessionVersion;
+                }
+            }
+        }
+
+        public bool IsAccountSessionInvalidated
+        {
+            get
+            {
+                lock (SyncRoot)
+                {
+                    return _isAccountSessionInvalidated;
+                }
+            }
+        }
 
         /// <summary>
         /// Gets a value indicating whether a user is currently authenticated in this session.
         /// </summary>
-        public bool IsAuthenticated => _currentUser != null;
+        public bool IsAuthenticated => CurrentUser != null && !IsAccountSessionInvalidated;
+
+        public event EventHandler<AccountSessionInvalidatedEventArgs> AccountSessionInvalidated;
 
         /// <summary>
         /// Sets the active user data for this session.
@@ -56,7 +93,12 @@ namespace Model.Session
         /// <param name="user">The authenticated user data to store.</param>
         public void SetUser(UserSessionData user)
         {
-            _currentUser = user;
+            lock (SyncRoot)
+            {
+                _currentUser = user;
+                _accountSessionVersion++;
+                _isAccountSessionInvalidated = false;
+            }
         }
 
         /// <summary>
@@ -80,7 +122,55 @@ namespace Model.Session
         /// </summary>
         public void ClearSession()
         {
-            _currentUser = null;
+            lock (SyncRoot)
+            {
+                _currentUser = null;
+                _accountSessionVersion++;
+                _isAccountSessionInvalidated = false;
+            }
+        }
+
+        public AccountSessionSnapshot CaptureAccountSession()
+        {
+            lock (SyncRoot)
+            {
+                return new AccountSessionSnapshot(_currentUser?.IdUser ?? UnassignedUserId,
+                    _accountSessionVersion, _currentUser?.AccountSessionToken);
+            }
+        }
+
+        public bool HasInvalidatedSession(AccountSessionInvalidatedEventArgs invalidation)
+        {
+            bool hasInvalidated = false;
+            lock (SyncRoot)
+            {
+                if (!_isAccountSessionInvalidated && invalidation.AccountSessionVersion == _accountSessionVersion &&
+                    invalidation.AccountUserId > UnassignedUserId && _currentUser?.IdUser == invalidation.AccountUserId)
+                {
+                    _isAccountSessionInvalidated = true;
+                    hasInvalidated = true;
+                }
+            }
+            if (hasInvalidated)
+            {
+                AccountSessionInvalidated?.Invoke(this, invalidation);
+            }
+            return hasInvalidated;
+        }
+
+        public bool HasClearedInvalidatedSession(long accountSessionVersion)
+        {
+            bool hasCleared = false;
+            lock (SyncRoot)
+            {
+                if (_isAccountSessionInvalidated && _accountSessionVersion == accountSessionVersion &&
+                    _currentUser != null)
+                {
+                    _currentUser = null;
+                    hasCleared = true;
+                }
+            }
+            return hasCleared;
         }
 
         /// <summary>
@@ -93,7 +183,7 @@ namespace Model.Session
         {
             lock (SyncRoot)
             {
-                if (_currentUser == null)
+                if (_currentUser == null && !_isAccountSessionInvalidated)
                 {
                     _currentUser = new UserSessionData
                     {
@@ -103,7 +193,7 @@ namespace Model.Session
                     };
                 }
 
-                return _currentUser.IdUser;
+                return _currentUser?.IdUser ?? UnassignedUserId;
             }
         }
     }

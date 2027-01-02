@@ -28,7 +28,7 @@ namespace Model.Services
 
         public static IList<FriendRequest> MapFriendRequests(IEnumerable<FriendRequestContract> friendRequests)
         {
-            return (friendRequests ?? Array.Empty<FriendRequestContract>()).Where(request => request != null)
+            return friendRequests?.Where(request => request != null)
                 .Select(MapFriendRequest).ToList();
         }
 

@@ -1091,4 +1091,10 @@
   <data name="Credential_Error_ChangePasswordSignInUnavailable" xml:space="preserve">
     <value>You have been signed out, but the sign-in page could not open. Close and reopen the game. Do not repeat the password change.</value>
   </data>
+  <data name="Account_Error_SessionExpired" xml:space="preserve">
+    <value>Your session has ended. Please sign in again.</value>
+  </data>
+  <data name="Account_Error_SignInUnavailable" xml:space="preserve">
+    <value>Your session ended, but we could not open sign-in. Close and reopen the game.</value>
+  </data>
 </root>

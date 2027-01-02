@@ -4,6 +4,7 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.IFriendsRequestService;
 using Model.Security;
+using Model.Session;
 using TrickTakingMissions.Logging.Abstractions.Ports;
 using FriendRequestContract = Model.IFriendsRequestService.FriendRequest;
 using FriendshipOperationResultContract = Model.IFriendsRequestService.FriendshipOperationResult;
@@ -26,12 +27,17 @@ namespace Model.Services
         private readonly ILoggerService _logger;
         private readonly WcfFaultHandler _faultHandler;
         private FriendsRequestServiceClient _client;
+        private bool _isDisposed;
 
         public FriendsRequestClient(ILoggerService logger)
         {
             _logger = logger;
-            _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError);
-            InitializeClient();
+            _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError,
+                SocialSessionFaultClassifier.TryHandleFault);
+            if (!UserSession.Current.IsAccountSessionInvalidated)
+            {
+                InitializeClient();
+            }
         }
 
         public event EventHandler<ConnectionErrorEventArgs> ConnectionErrorOccurred;
@@ -96,8 +102,10 @@ namespace Model.Services
 
         private Task<TResult> ExecuteRequestAsync<TResult>(Func<Task<TResult>> request, string operationName)
         {
-            return _faultHandler.ExecuteAndCloseOnFaultAsync(
-                () => WcfRequestRunner.RunAsync(EnsureClientIsOpen, request), operationName, () => _client);
+            return SocialSessionRequestRunner.RunAsync(
+                () => _faultHandler.ExecuteAndCloseOnFaultAsync(
+                    () => WcfRequestRunner.RunAsync(EnsureClientIsOpen, request), operationName, () => _client),
+                () => !_isDisposed);
         }
 
         private void InitializeClient()
@@ -122,6 +130,7 @@ namespace Model.Services
 
         private void Dispose(bool isDisposing)
         {
+            _isDisposed = true;
             if (isDisposing && _client != null)
             {
                 GameChannelCloser.CloseChannel(_client, _logger);

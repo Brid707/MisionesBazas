@@ -13,8 +13,11 @@ namespace ViewModel.Services
         private const string LogRefreshDeferred = "Account view refresh deferred ({ExceptionType}).";
 
         private readonly IAccountAvailability _availability;
+        private readonly IUserSession _userSession;
+        private readonly long _accountSessionVersion;
         private readonly ILoggerService _logger;
         private readonly Action<int> _invalidateAccount;
+        private readonly Action _invalidateSession;
         private readonly SynchronizationContext _uiContext;
         private readonly Func<Task> _refreshAsync;
         private readonly Timer _refreshTimer;
@@ -25,11 +28,15 @@ namespace ViewModel.Services
             AccountAvailabilityHandlerContext handlers, ILoggerService logger)
         {
             _availability = availability;
+            _userSession = handlers.UserSession ?? UserSession.Current;
+            _accountSessionVersion = _userSession.AccountSessionVersion;
+            _userSession.AccountSessionInvalidated += OnAccountSessionInvalidated;
             _logger = logger;
             _invalidateAccount = handlers.InvalidateAccount;
+            _invalidateSession = handlers.InvalidateSession;
             _uiContext = SynchronizationContext.Current;
             _refreshAsync = handlers.RefreshAsync;
-            if (_uiContext != null && _refreshAsync != null)
+            if (CanUseSession && _uiContext != null && _refreshAsync != null)
             {
                 _refreshTimer = new Timer(ScheduleRefresh, null, TimeSpan.FromSeconds(RefreshIntervalSeconds),
                     TimeSpan.FromSeconds(RefreshIntervalSeconds));
@@ -39,6 +46,9 @@ namespace ViewModel.Services
 
         public bool IsDisposed => _isDisposed;
 
+        public bool CanUseSession => !_isDisposed && !_userSession.IsAccountSessionInvalidated &&
+            _userSession.AccountSessionVersion == _accountSessionVersion;
+
         public bool IsAccountDeleted(int accountUserId)
         {
             return _availability.IsAccountDeleted(accountUserId);
@@ -46,7 +56,7 @@ namespace ViewModel.Services
 
         private void ScheduleRefresh(object state)
         {
-            if (!_isDisposed && Interlocked.CompareExchange(ref _isRefreshScheduled, 1, 0) == 0)
+            if (CanUseSession && Interlocked.CompareExchange(ref _isRefreshScheduled, 1, 0) == 0)
             {
                 _uiContext.Post(RefreshOnUiThread, null);
             }
@@ -61,22 +71,22 @@ namespace ViewModel.Services
         {
             try
             {
-                if (!_isDisposed && _refreshAsync != null)
+                if (CanUseSession && _refreshAsync != null)
                 {
                     await _refreshAsync();
                 }
             }
             catch (TimeoutException ex)
             {
-                ReportRefreshFailure(ex);
+                ReportRefreshFailure(ex.GetType().Name);
             }
             catch (InvalidOperationException ex)
             {
-                ReportRefreshFailure(ex);
+                ReportRefreshFailure(ex.GetType().Name);
             }
             catch (OperationCanceledException ex)
             {
-                ReportRefreshFailure(ex);
+                ReportRefreshFailure(ex.GetType().Name);
             }
             finally
             {
@@ -84,9 +94,9 @@ namespace ViewModel.Services
             }
         }
 
-        private void ReportRefreshFailure(Exception failure)
+        private void ReportRefreshFailure(string exceptionType)
         {
-            _logger.Warning(LogRefreshDeferred, failure.GetType().Name);
+            _logger.Warning(LogRefreshDeferred, exceptionType);
         }
 
         private void OnAccountDeleted(object sender, AccountDeletedEventArgs e)
@@ -103,9 +113,25 @@ namespace ViewModel.Services
 
         private void ApplyDeletion(object state)
         {
-            if (!_isDisposed && state is int accountUserId)
+            if (CanUseSession && state is int accountUserId)
             {
                 _invalidateAccount(accountUserId);
+            }
+        }
+
+        private void OnAccountSessionInvalidated(object sender, AccountSessionInvalidatedEventArgs e)
+        {
+            if (e.AccountSessionVersion == _accountSessionVersion)
+            {
+                Dispose();
+                if (_uiContext != null)
+                {
+                    _uiContext.Post(_ => _invalidateSession?.Invoke(), null);
+                }
+                else
+                {
+                    _invalidateSession?.Invoke();
+                }
             }
         }
 
@@ -114,6 +140,7 @@ namespace ViewModel.Services
             _isDisposed = true;
             _refreshTimer?.Dispose();
             _availability.AccountDeleted -= OnAccountDeleted;
+            _userSession.AccountSessionInvalidated -= OnAccountSessionInvalidated;
         }
     }
 }

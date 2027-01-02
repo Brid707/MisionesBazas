@@ -31,7 +31,6 @@ namespace Model.IFriendShipService {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string UsernameField;
 
-        [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
                 return this.extensionDataField;
@@ -90,35 +89,6 @@ namespace Model.IFriendShipService {
         }
     }
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    public enum FriendshipFailureReason : int {
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        None = 0,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        ValidationFailed = 1,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        UserNotFound = 2,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Duplicate = 3,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerBlocked = 4,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidState = 5,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        PersistenceFailure = 6,
-
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        AccountSessionRequired = 7,
-    }
-
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipOperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
@@ -134,7 +104,6 @@ namespace Model.IFriendShipService {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private bool IsSuccessField;
 
-        [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
                 return this.extensionDataField;
@@ -180,323 +149,33 @@ namespace Model.IFriendShipService {
         }
     }
 
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="OperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Model.IFriendShipService.LobbyResult))]
-    public partial class OperationResult : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+    [System.Runtime.Serialization.DataContractAttribute(Name="FriendshipFailureReason", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
+    public enum FriendshipFailureReason : int {
 
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
 
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int ErrorCodeField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ValidationFailed = 1,
 
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private bool IsSuccessField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        UserNotFound = 2,
 
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string MessageField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Duplicate = 3,
 
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PlayerBlocked = 4,
 
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int ErrorCode {
-            get {
-                return this.ErrorCodeField;
-            }
-            set {
-                if ((this.ErrorCodeField.Equals(value) != true)) {
-                    this.ErrorCodeField = value;
-                    this.RaisePropertyChanged("ErrorCode");
-                }
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidState = 5,
 
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public bool IsSuccess {
-            get {
-                return this.IsSuccessField;
-            }
-            set {
-                if ((this.IsSuccessField.Equals(value) != true)) {
-                    this.IsSuccessField = value;
-                    this.RaisePropertyChanged("IsSuccess");
-                }
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        PersistenceFailure = 6,
 
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string Message {
-            get {
-                return this.MessageField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.MessageField, value) != true)) {
-                    this.MessageField = value;
-                    this.RaisePropertyChanged("Message");
-                }
-            }
-        }
-
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
-            }
-        }
-    }
-
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    [System.SerializableAttribute()]
-    public partial class LobbyResult : Model.IFriendShipService.OperationResult {
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private Model.IFriendShipService.Lobby LobbyField;
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public Model.IFriendShipService.Lobby Lobby {
-            get {
-                return this.LobbyField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.LobbyField, value) != true)) {
-                    this.LobbyField = value;
-                    this.RaisePropertyChanged("Lobby");
-                }
-            }
-        }
-    }
-
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="Lobby", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    [System.SerializableAttribute()]
-    public partial class Lobby : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
-
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int HostUserIdField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string LobbyCodeField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte PlayerLimitField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private Model.IFriendShipService.LobbyPlayer[] PlayersField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte StatusField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte TargetMissionCountField;
-
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int HostUserId {
-            get {
-                return this.HostUserIdField;
-            }
-            set {
-                if ((this.HostUserIdField.Equals(value) != true)) {
-                    this.HostUserIdField = value;
-                    this.RaisePropertyChanged("HostUserId");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string LobbyCode {
-            get {
-                return this.LobbyCodeField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.LobbyCodeField, value) != true)) {
-                    this.LobbyCodeField = value;
-                    this.RaisePropertyChanged("LobbyCode");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte PlayerLimit {
-            get {
-                return this.PlayerLimitField;
-            }
-            set {
-                if ((this.PlayerLimitField.Equals(value) != true)) {
-                    this.PlayerLimitField = value;
-                    this.RaisePropertyChanged("PlayerLimit");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public Model.IFriendShipService.LobbyPlayer[] Players {
-            get {
-                return this.PlayersField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.PlayersField, value) != true)) {
-                    this.PlayersField = value;
-                    this.RaisePropertyChanged("Players");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte Status {
-            get {
-                return this.StatusField;
-            }
-            set {
-                if ((this.StatusField.Equals(value) != true)) {
-                    this.StatusField = value;
-                    this.RaisePropertyChanged("Status");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte TargetMissionCount {
-            get {
-                return this.TargetMissionCountField;
-            }
-            set {
-                if ((this.TargetMissionCountField.Equals(value) != true)) {
-                    this.TargetMissionCountField = value;
-                    this.RaisePropertyChanged("TargetMissionCount");
-                }
-            }
-        }
-
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
-            }
-        }
-    }
-
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="LobbyPlayer", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
-    [System.SerializableAttribute()]
-    public partial class LobbyPlayer : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
-
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int IdUserField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private bool IsHostField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private bool IsReadyField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string UsernameField;
-
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int IdUser {
-            get {
-                return this.IdUserField;
-            }
-            set {
-                if ((this.IdUserField.Equals(value) != true)) {
-                    this.IdUserField = value;
-                    this.RaisePropertyChanged("IdUser");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public bool IsHost {
-            get {
-                return this.IsHostField;
-            }
-            set {
-                if ((this.IsHostField.Equals(value) != true)) {
-                    this.IsHostField = value;
-                    this.RaisePropertyChanged("IsHost");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public bool IsReady {
-            get {
-                return this.IsReadyField;
-            }
-            set {
-                if ((this.IsReadyField.Equals(value) != true)) {
-                    this.IsReadyField = value;
-                    this.RaisePropertyChanged("IsReady");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string Username {
-            get {
-                return this.UsernameField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.UsernameField, value) != true)) {
-                    this.UsernameField = value;
-                    this.RaisePropertyChanged("Username");
-                }
-            }
-        }
-
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountSessionRequired = 7,
     }
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -505,14 +184,38 @@ namespace Model.IFriendShipService {
     [System.SerializableAttribute()]
     public partial class GameInvitation : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
 
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int CurrentPlayerCountField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string LobbyCodeField;
 
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private byte PlayerLimitField;
 
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int ReceiverUserIdField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int SenderUserIdField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SenderUsernameField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private byte TargetMissionCountField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
 
         [System.Runtime.Serialization.DataMemberAttribute()]
         public int CurrentPlayerCount {
@@ -528,57 +231,6 @@ namespace Model.IFriendShipService {
         }
 
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte PlayerLimit {
-            get {
-                return this.PlayerLimitField;
-            }
-            set {
-                if ((this.PlayerLimitField.Equals(value) != true)) {
-                    this.PlayerLimitField = value;
-                    this.RaisePropertyChanged("PlayerLimit");
-                }
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte TargetMissionCount {
-            get {
-                return this.TargetMissionCountField;
-            }
-            set {
-                if ((this.TargetMissionCountField.Equals(value) != true)) {
-                    this.TargetMissionCountField = value;
-                    this.RaisePropertyChanged("TargetMissionCount");
-                }
-            }
-        }
-
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string LobbyCodeField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int ReceiverUserIdField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int SenderUserIdField;
-
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string SenderUsernameField;
-
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
-
-        [System.Runtime.Serialization.DataMemberAttribute()]
         public string LobbyCode {
             get {
                 return this.LobbyCodeField;
@@ -587,6 +239,19 @@ namespace Model.IFriendShipService {
                 if ((object.ReferenceEquals(this.LobbyCodeField, value) != true)) {
                     this.LobbyCodeField = value;
                     this.RaisePropertyChanged("LobbyCode");
+                }
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte PlayerLimit {
+            get {
+                return this.PlayerLimitField;
+            }
+            set {
+                if ((this.PlayerLimitField.Equals(value) != true)) {
+                    this.PlayerLimitField = value;
+                    this.RaisePropertyChanged("PlayerLimit");
                 }
             }
         }
@@ -630,6 +295,19 @@ namespace Model.IFriendShipService {
             }
         }
 
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte TargetMissionCount {
+            get {
+                return this.TargetMissionCountField;
+            }
+            set {
+                if ((this.TargetMissionCountField.Equals(value) != true)) {
+                    this.TargetMissionCountField = value;
+                    this.RaisePropertyChanged("TargetMissionCount");
+                }
+            }
+        }
+
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
 
         protected void RaisePropertyChanged(string propertyName) {
@@ -667,7 +345,6 @@ namespace Model.IFriendShipService {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private byte StatusField;
 
-        [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
                 return this.extensionDataField;
@@ -782,6 +459,8 @@ namespace Model.IFriendShipService {
         System.Threading.Tasks.Task UnsubscribeSocialEventsAsync(int userId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/GetFriendsListByUserId", ReplyAction="http://tempuri.org/IFriendshipService/GetFriendsListByUserIdResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.IFriendShipService.FriendshipOperationResult), Action="http://tempuri.org/IFriendshipService/GetFriendsListByUserIdFriendshipOperationRe" +
+            "sultFault", Name="FriendshipOperationResult", Namespace="http://schemas.datacontract.org/2004/07/Services.DataContracts")]
         Model.IFriendShipService.Friend[] GetFriendsListByUserId(int userId);
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendshipService/GetFriendsListByUserId", ReplyAction="http://tempuri.org/IFriendshipService/GetFriendsListByUserIdResponse")]
@@ -824,8 +503,7 @@ namespace Model.IFriendShipService {
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IFriendshipService/OnFriendRemoved")]
         void OnFriendRemoved(int friendUserId);
 
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true,
-            Action="http://tempuri.org/IFriendshipService/OnAccountDeleted")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IFriendshipService/OnAccountDeleted")]
         void OnAccountDeleted(int accountUserId);
 
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IFriendshipService/OnReceiveGameInvitation")]

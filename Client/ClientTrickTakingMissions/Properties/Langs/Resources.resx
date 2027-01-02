@@ -1091,4 +1091,10 @@
   <data name="Credential_Error_ChangePasswordSignInUnavailable" xml:space="preserve">
     <value>Tu sesión se cerró, pero no pudimos abrir el inicio de sesión. Cierra y vuelve a abrir el juego. No repitas el cambio de contraseña.</value>
   </data>
+  <data name="Account_Error_SessionExpired" xml:space="preserve">
+    <value>Tu sesión ha finalizado. Inicia sesión nuevamente.</value>
+  </data>
+  <data name="Account_Error_SignInUnavailable" xml:space="preserve">
+    <value>Tu sesión se cerró, pero no pudimos abrir el inicio de sesión. Cierra y vuelve a abrir el juego.</value>
+  </data>
 </root>
