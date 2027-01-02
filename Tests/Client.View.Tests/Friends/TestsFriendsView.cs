@@ -19,17 +19,10 @@ namespace Client.View.Tests
     [NonParallelizable]
     public sealed class TestsFriendsView
     {
-        private const string ThemeAddressFormat = "/{0};component/Themes/{1}.xaml";
-
-        private static readonly string[] ThemeNames =
-        {
-            "Colors", "DialogStyles", "ProfileImages", "PlayerProfileStyles", "AccountCredentialStyles", "GameBranding"
-        };
-
         [Test]
         public void Loaded_PageSharesFactory_BindsCreatedViewModel()
         {
-            LoadApplicationThemes();
+            ApplicationThemes.Load();
             FriendsViewModel viewModel = CreateFriendsViewModel();
             var container = new Grid();
             FriendsView.SetViewModelFactory(container, () => viewModel);
@@ -46,18 +39,6 @@ namespace Client.View.Tests
             using (new ElementHost(container))
             {
                 return friendsView.DataContext;
-            }
-        }
-
-        private static void LoadApplicationThemes()
-        {
-            Application application = Application.Current ?? new Application();
-            string assemblyName = typeof(FriendsView).Assembly.GetName().Name;
-            foreach (string themeName in ThemeNames)
-            {
-                var themeAddress = new Uri(string.Format(ThemeAddressFormat, assemblyName, themeName),
-                    UriKind.Relative);
-                application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeAddress });
             }
         }
 

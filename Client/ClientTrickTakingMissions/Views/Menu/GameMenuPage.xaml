@@ -14,6 +14,12 @@
     Title="{x:Static language:Resources.Common_Title_Application}">
     <Page.Resources>
         <converters:MatchFeedbackKeyToStringConverter x:Key="OfflineTextConverter" />
+        <Geometry x:Key="GlobeIconGeometry">
+            M 12,2 A 10,10 0 1 0 12,22 A 10,10 0 1 0 12,2 Z
+            M 2,12 H 22
+            M 12,2 C 15,5 16.5,8.5 16.5,12 C 16.5,15.5 15,19 12,22
+            M 12,2 C 9,5 7.5,8.5 7.5,12 C 7.5,15.5 9,19 12,22
+        </Geometry>
     </Page.Resources>
     <Grid Background="{StaticResource RoyalPageSurfaceBrush}">
         <Grid.ColumnDefinitions>
@@ -89,6 +95,30 @@
                                 Margin="14,0,0,0"/>
                         </StackPanel>
                     </Border>
+                    <Button
+                        x:Name="LanguageButton"
+                        Style="{StaticResource RoyalSecondaryButtonStyle}"
+                        MinWidth="150"
+                        Height="50"
+                        Padding="18,6"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,31,128,0"
+                        Command="{Binding SelectLanguageCommand, Mode=OneWay}"
+                        AutomationProperties.Name="{x:Static language:Resources.HomeScreen_Button_Language}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource GlobeIconGeometry}"
+                                  Stroke="{StaticResource BrushGoldAccent}"
+                                  StrokeThickness="1.8"
+                                  Stretch="Uniform"
+                                  Width="20"
+                                  Height="20"
+                                  Margin="0,0,10,0"
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static language:Resources.HomeScreen_Button_Language}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button
                         x:Name="TrophyButton"
                         Width="64"
@@ -197,16 +227,46 @@
                                     FontWeight="SemiBold"
                                     Margin="0,0,0,14"
                                     Command="{Binding JoinLobbyCommand, Mode=OneWay}"/>
-                                <Button
-                                    x:Name="HowToPlayButton"
-                                    Style="{StaticResource RoyalSecondaryButtonStyle}"
-                                    Content="{x:Static language:Resources.GameMenu_Button_HowToPlay}"
-                                    Height="58"
-                                    Background="{StaticResource BrushBurgundyDark}"
-                                    BorderBrush="{StaticResource BrushGoldSoftBorder}"
-                                    Foreground="{StaticResource BrushLightBodyText}"
-                                    FontSize="{x:Static styles:FontTypography.ActionButtonFontSize}"
-                                    Command="{Binding HowToPlayCommand, Mode=OneWay}"/>
+                                <UniformGrid Columns="2">
+                                    <Button
+                                        x:Name="HowToPlayButton"
+                                        Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                        Content="{x:Static language:Resources.GameMenu_Button_HowToPlay}"
+                                        Height="58"
+                                        Margin="0,0,6,0"
+                                        Padding="10,8"
+                                        Background="{StaticResource BrushBurgundyDark}"
+                                        BorderBrush="{StaticResource BrushGoldSoftBorder}"
+                                        Foreground="{StaticResource BrushLightBodyText}"
+                                        FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                        Command="{Binding HowToPlayCommand, Mode=OneWay}"/>
+                                    <Button
+                                        x:Name="CardSkinsButton"
+                                        Style="{StaticResource RoyalSecondaryButtonStyle}"
+                                        Height="58"
+                                        Margin="6,0,0,0"
+                                        Padding="10,8"
+                                        BorderThickness="1.6"
+                                        FontSize="{x:Static styles:FontTypography.FormLabelFontSize}"
+                                        FontWeight="SemiBold"
+                                        Command="{Binding CardSkinsCommand, Mode=OneWay}"
+                                        ToolTip="{x:Static language:CardSkinsResources.CardSkins_Window_Title}"
+                                        AutomationProperties.Name="{x:Static language:CardSkinsResources.CardSkins_Window_Title}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource LayeredCardsIconGeometry}"
+                                                  Stroke="{StaticResource BrushGoldAccent}"
+                                                  StrokeThickness="1.8"
+                                                  StrokeLineJoin="Round"
+                                                  Stretch="Uniform"
+                                                  Width="18"
+                                                  Height="18"
+                                                  Margin="0,0,8,0"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="{x:Static language:CardSkinsResources.GameMenu_Button_CardSkins}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
                                 <Control Style="{StaticResource RoyalGoldDividerStyle}"
                                          Margin="16,16,16,16" />
                                 <Button

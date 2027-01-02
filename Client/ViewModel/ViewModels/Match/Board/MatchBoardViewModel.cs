@@ -911,15 +911,21 @@ namespace ViewModel.ViewModels
             CurrentTrickCardPlays.Clear();
             foreach (MatchCardPlay confirmedPlay in playerSnapshot.CurrentTrickCardPlays)
             {
-                CurrentTrickCardPlays.Add(new PlayedCardViewModel(confirmedPlay.CardId,
-                    GetParticipantName(confirmedPlay.PlayerUserId), GetTablePosition(confirmedPlay.PlayerUserId)));
+                CurrentTrickCardPlays.Add(CreatePlayedCard(confirmedPlay));
             }
             LastCompletedTrickCardPlays.Clear();
             foreach (MatchCardPlay completedPlay in playerSnapshot.LastCompletedTrickCardPlays)
             {
-                LastCompletedTrickCardPlays.Add(new PlayedCardViewModel(completedPlay.CardId,
-                    GetParticipantName(completedPlay.PlayerUserId), GetTablePosition(completedPlay.PlayerUserId)));
+                LastCompletedTrickCardPlays.Add(CreatePlayedCard(completedPlay));
             }
+        }
+
+        private PlayedCardViewModel CreatePlayedCard(MatchCardPlay cardPlay)
+        {
+            LobbyPlayerItemViewModel player =
+                _seatedPlayers.Find(seatedPlayer => seatedPlayer.IdUser == cardPlay.PlayerUserId);
+            return new PlayedCardViewModel(cardPlay.CardId, new PlayedCardOwner(
+                GetParticipantName(cardPlay.PlayerUserId), GetTablePosition(cardPlay.PlayerUserId), player));
         }
 
         private MatchTablePosition GetTablePosition(int participantUserId)

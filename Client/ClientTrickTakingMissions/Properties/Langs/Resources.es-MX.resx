@@ -1091,4 +1091,142 @@
   <data name="Credential_Error_ChangePasswordSignInUnavailable" xml:space="preserve">
     <value>Tu sesión se cerró, pero no pudimos abrir el inicio de sesión. Cierra y vuelve a abrir el juego. No repitas el cambio de contraseña.</value>
   </data>
+  <data name="GameMenu_Button_CardSkins" xml:space="preserve">
+    <value>Cartas</value>
+  </data>
+  <data name="CardSkins_Window_Title" xml:space="preserve">
+    <value>Aspecto de cartas</value>
+  </data>
+  <data name="CardSkins_Header_Title" xml:space="preserve">
+    <value>ASPECTO DE CARTAS</value>
+  </data>
+  <data name="CardSkins_Header_Subtitle" xml:space="preserve">
+    <value>Elige el estilo de tus cartas. Los demás jugadores lo verán en la sala y durante la partida.</value>
+  </data>
+  <data name="CardSkins_Label_CurrentLevel" xml:space="preserve">
+    <value>TU NIVEL ACTUAL</value>
+  </data>
+  <data name="CardSkins_Label_LevelFormat" xml:space="preserve">
+    <value>Nivel {0}</value>
+  </data>
+  <data name="CardSkins_Label_ProgressFormat" xml:space="preserve">
+    <value>{0} / {1} skins</value>
+  </data>
+  <data name="CardSkins_Label_CollectionTitle" xml:space="preserve">
+    <value>Colección de aspectos (desbloqueo por nivel)</value>
+  </data>
+  <data name="CardSkins_Label_PreviewHeading" xml:space="preserve">
+    <value>VISTA PREVIA</value>
+  </data>
+  <data name="CardSkins_Label_PreviewTitleFormat" xml:space="preserve">
+    <value>Aspecto {0}</value>
+  </data>
+  <data name="CardSkins_Label_PreviewHint" xml:space="preserve">
+    <value>Así verán tus cartas en la mesa (2–9, As, Rey y reverso)</value>
+  </data>
+  <data name="CardSkins_Label_PreviewNumber" xml:space="preserve">
+    <value>Numérica</value>
+  </data>
+  <data name="CardSkins_Label_PreviewAce" xml:space="preserve">
+    <value>As</value>
+  </data>
+  <data name="CardSkins_Label_PreviewKing" xml:space="preserve">
+    <value>Rey</value>
+  </data>
+  <data name="CardSkins_Label_PreviewBack" xml:space="preserve">
+    <value>Reverso</value>
+  </data>
+  <data name="CardSkins_Label_RequiredLevelFormat" xml:space="preserve">
+    <value>Nivel {0} requerido</value>
+  </data>
+  <data name="CardSkins_Label_EquippedBadge" xml:space="preserve">
+    <value>Equipada</value>
+  </data>
+  <data name="CardSkins_Label_SelectedBadgeFormat" xml:space="preserve">
+    <value>Seleccionada · Nv. {0}</value>
+  </data>
+  <data name="CardSkins_Label_UnlockedBadgeFormat" xml:space="preserve">
+    <value>Desbloqueada · Nv. {0}</value>
+  </data>
+  <data name="CardSkins_Label_LockedBadgeFormat" xml:space="preserve">
+    <value>Requiere Nivel {0}</value>
+  </data>
+  <data name="CardSkins_Label_HowToUnlockTitle" xml:space="preserve">
+    <value>Cómo desbloquear</value>
+  </data>
+  <data name="CardSkins_Label_HowToUnlockBody" xml:space="preserve">
+    <value>Sube de nivel jugando misiones para obtener nuevos aspectos. No se pueden cambiar durante una partida.</value>
+  </data>
+  <data name="CardSkins_Label_SyncNote" xml:space="preserve">
+    <value>Se guarda en tu perfil y se sincroniza con tu sala.</value>
+  </data>
+  <data name="CardSkins_Label_UnavailableLevel" xml:space="preserve">
+    <value>No disponible</value>
+  </data>
+  <data name="CardSkins_Label_Loading" xml:space="preserve">
+    <value>Cargando aspectos...</value>
+  </data>
+  <data name="CardSkins_Button_EquipFormat" xml:space="preserve">
+    <value>Equipar {0}</value>
+  </data>
+  <data name="CardSkins_Button_AlreadyEquipped" xml:space="preserve">
+    <value>Ya equipada</value>
+  </data>
+  <data name="CardSkins_Name_Default" xml:space="preserve">
+    <value>Clásica</value>
+  </data>
+  <data name="CardSkins_Name_Bronze" xml:space="preserve">
+    <value>Bronce</value>
+  </data>
+  <data name="CardSkins_Name_Silver" xml:space="preserve">
+    <value>Plata</value>
+  </data>
+  <data name="CardSkins_Name_Gold" xml:space="preserve">
+    <value>Oro</value>
+  </data>
+  <data name="CardSkins_Name_Diamond" xml:space="preserve">
+    <value>Diamante</value>
+  </data>
+  <data name="CardSkins_Description_Default" xml:space="preserve">
+    <value>Florituras azul grisáceo originales y reverso clásico.</value>
+  </data>
+  <data name="CardSkins_Description_Bronze" xml:space="preserve">
+    <value>Incluye florituras metálicas color bronce y reverso oscuro.</value>
+  </data>
+  <data name="CardSkins_Description_Silver" xml:space="preserve">
+    <value>Incluye florituras metálicas plateadas y reverso oscuro.</value>
+  </data>
+  <data name="CardSkins_Description_Gold" xml:space="preserve">
+    <value>Incluye florituras metálicas doradas y reverso oscuro.</value>
+  </data>
+  <data name="CardSkins_Description_Diamond" xml:space="preserve">
+    <value>Incluye florituras cristalinas diamante y reverso oscuro.</value>
+  </data>
+  <data name="CardSkins_Status_EquippedSuccess" xml:space="preserve">
+    <value>Aspecto equipado correctamente.</value>
+  </data>
+  <data name="CardSkins_Notice_GuestUnavailable" xml:space="preserve">
+    <value>Inicia sesión con una cuenta registrada para personalizar tus cartas.</value>
+  </data>
+  <data name="CardSkins_Error_LoadFailed" xml:space="preserve">
+    <value>No se pudo cargar tu colección de aspectos en este momento.</value>
+  </data>
+  <data name="CardSkins_Error_LevelRequired" xml:space="preserve">
+    <value>Aún no alcanzas el nivel necesario para equipar este aspecto.</value>
+  </data>
+  <data name="CardSkins_Error_MatchInProgress" xml:space="preserve">
+    <value>No puedes cambiar de aspecto mientras estás en una partida.</value>
+  </data>
+  <data name="CardSkins_Error_InvalidSkin" xml:space="preserve">
+    <value>El aspecto seleccionado no es válido.</value>
+  </data>
+  <data name="CardSkins_Error_AccessDenied" xml:space="preserve">
+    <value>Tu sesión no tiene permiso para cambiar el aspecto.</value>
+  </data>
+  <data name="CardSkins_Error_SaveFailed" xml:space="preserve">
+    <value>No se pudo guardar el cambio de aspecto. Inténtalo más tarde.</value>
+  </data>
+  <data name="CardSkins_Error_SaveUnconfirmed" xml:space="preserve">
+    <value>No pudimos confirmar el cambio. Vuelve a abrir esta ventana para verificarlo.</value>
+  </data>
 </root>

@@ -49,12 +49,23 @@ namespace Application
 
         public bool HasActiveParticipation(int accountUserId)
         {
+            return IsInAnyLobby(accountUserId, _ => true);
+        }
+
+        public bool HasActiveMatch(int accountUserId)
+        {
+            return IsInAnyLobby(accountUserId, lobby => lobby.IsInGame);
+        }
+
+        private bool IsInAnyLobby(int accountUserId, Func<LobbyRoomData, bool> isIncluded)
+        {
             bool hasParticipation = false;
             foreach (LobbyRoomData lobby in _activeLobbies.Values)
             {
                 lock (lobby)
                 {
-                    hasParticipation |= lobby.Players.Any(player => player.IdUser == accountUserId);
+                    hasParticipation |= isIncluded(lobby) &&
+                        lobby.Players.Any(player => player.IdUser == accountUserId);
                 }
             }
 

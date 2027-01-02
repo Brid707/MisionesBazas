@@ -11,7 +11,7 @@
         <converters:MatchFeedbackKeyToStringConverter x:Key="MatchTextConverter" />
         <converters:MissionObjectiveCardIdToImagePathConverter x:Key="ObjectiveCardImageConverter" />
         <converters:MissionObjectiveTokenToImagePathConverter x:Key="ObjectiveTokenImageConverter" />
-        <converters:CardIdToImagePathConverter x:Key="CardImageConverter" />
+        <converters:CardSkinToBackImagePathConverter x:Key="CardBackImageConverter" />
         <converters:RadioTokenPositionToVerticalAlignmentConverter x:Key="RadioTokenPositionConverter" />
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
@@ -171,9 +171,8 @@
             <Grid Width="72" Height="100" Margin="4">
                 <Border BorderThickness="1.5" CornerRadius="3"
                         BorderBrush="{StaticResource BrushGoldAccent}">
-                    <Image Stretch="Uniform"
-                           Source="{Binding CommunicatedCardId, Mode=OneWay,
-                               Converter={StaticResource CardImageConverter}}" />
+                    <controls:CardFaceView CardId="{Binding CommunicatedCardId, Mode=OneWay}"
+                                           CardSkin="{Binding EquippedCardSkin, Mode=OneWay}" />
                 </Border>
                 <Image Width="42" Height="42" Stretch="Uniform" HorizontalAlignment="Center"
                        Source="/View;component/Assets/Images/Icons/Icon_Token_Interference.png"
@@ -264,12 +263,14 @@
             <Grid Width="76" Height="104" VerticalAlignment="Center"
                   Visibility="{Binding HasWonTricks, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <Image Width="64" Height="88" HorizontalAlignment="Left" VerticalAlignment="Top"
-                       Stretch="Uniform" Source="/View;component/Assets/Images/Cards/Card_Back_Default.png" />
+                       Stretch="Uniform"
+                       Source="{Binding EquippedCardSkin, Mode=OneWay, Converter={StaticResource CardBackImageConverter}}" />
                 <Image Width="64" Height="88" Margin="6,8,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Top" Stretch="Uniform"
-                       Source="/View;component/Assets/Images/Cards/Card_Back_Default.png" />
+                       Source="{Binding EquippedCardSkin, Mode=OneWay, Converter={StaticResource CardBackImageConverter}}" />
                 <Image Width="64" Height="88" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Stretch="Uniform" Source="/View;component/Assets/Images/Cards/Card_Back_Default.png" />
+                       Stretch="Uniform"
+                       Source="{Binding EquippedCardSkin, Mode=OneWay, Converter={StaticResource CardBackImageConverter}}" />
             </Grid>
         </DataTemplate>
 
@@ -281,7 +282,9 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Image Width="84" Height="116" Margin="0,-102,0,0" Stretch="Uniform"
-                               Source="/View;component/Assets/Images/Cards/Card_Back_Default.png" />
+                               Source="{Binding DataContext.EquippedCardSkin, Mode=OneWay,
+                                   RelativeSource={RelativeSource AncestorType=ItemsControl},
+                                   Converter={StaticResource CardBackImageConverter}}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -295,7 +298,9 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Image Width="84" Height="116" Margin="-60,0,0,0" Stretch="Uniform"
-                               Source="/View;component/Assets/Images/Cards/Card_Back_Default.png" />
+                               Source="{Binding DataContext.EquippedCardSkin, Mode=OneWay,
+                                   RelativeSource={RelativeSource AncestorType=ItemsControl},
+                                   Converter={StaticResource CardBackImageConverter}}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -321,15 +326,16 @@
 
         <DataTemplate x:Key="PlayedCardTemplate">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Image Width="70" Height="96" Stretch="Uniform"
-                       Source="{Binding CardId, Mode=OneWay, Converter={StaticResource CardImageConverter}}">
-                    <Image.Effect>
+                <controls:CardFaceView Width="70" Height="96"
+                                       CardId="{Binding CardId, Mode=OneWay}"
+                                       CardSkin="{Binding Player.EquippedCardSkin, Mode=OneWay}">
+                    <controls:CardFaceView.Effect>
                         <DropShadowEffect Color="{StaticResource ColorTextDark}"
                                           BlurRadius="8"
                                           ShadowDepth="2"
                                           Opacity="0.55" />
-                    </Image.Effect>
-                </Image>
+                    </controls:CardFaceView.Effect>
+                </controls:CardFaceView>
                 <Border Background="{StaticResource BrushScorePillSurface}"
                         BorderBrush="{StaticResource BrushGoldSoftBorder}"
                         BorderThickness="1"
@@ -928,9 +934,10 @@
                                                                     </ControlTemplate.Triggers>
                                                                 </ControlTemplate>
                                                             </Button.Template>
-                                                            <Image Width="60" Height="84" Stretch="Uniform"
-                                                                   Source="{Binding Mode=OneWay, Converter={StaticResource
-                                                                       CardImageConverter}}" />
+                                                            <controls:CardFaceView Width="60" Height="84"
+                                                                CardId="{Binding Mode=OneWay}"
+                                                                CardSkin="{Binding DataContext.BottomPlayer.EquippedCardSkin,
+                                                                    Mode=OneWay, RelativeSource={RelativeSource AncestorType=Page}}" />
                                                         </Button>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
@@ -943,9 +950,10 @@
                                                            VerticalAlignment="Center"
                                                            FontFamily="{x:Static styles:FontTypography.BodyFontFamily}"
                                                            FontSize="{x:Static styles:FontTypography.CaptionFontSize}" />
-                                                <Image Width="48" Height="66" Stretch="Uniform" Margin="8,0,0,0"
-                                                       Source="{Binding SelectedDistressCardId, Mode=OneWay,
-                                                           Converter={StaticResource CardImageConverter}}" />
+                                                <controls:CardFaceView Width="48" Height="66" Margin="8,0,0,0"
+                                                    CardId="{Binding SelectedDistressCardId, Mode=OneWay}"
+                                                    CardSkin="{Binding DataContext.BottomPlayer.EquippedCardSkin,
+                                                        Mode=OneWay, RelativeSource={RelativeSource AncestorType=Page}}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -1582,11 +1590,12 @@
                                             </ControlTemplate>
                                         </Button.Template>
                                         <Grid Width="128" Height="178">
-                                            <Image Stretch="Uniform" VerticalAlignment="Bottom"
-                                                   Source="{Binding CardId, Mode=OneWay,
-                                                       Converter={StaticResource CardImageConverter}}">
-                                                <Image.Style>
-                                                    <Style TargetType="Image">
+                                            <controls:CardFaceView VerticalAlignment="Bottom"
+                                                CardId="{Binding CardId, Mode=OneWay}"
+                                                CardSkin="{Binding DataContext.BottomPlayer.EquippedCardSkin,
+                                                    Mode=OneWay, RelativeSource={RelativeSource AncestorType=Page}}">
+                                                <controls:CardFaceView.Style>
+                                                    <Style TargetType="controls:CardFaceView">
                                                         <Setter Property="Width" Value="128" />
                                                         <Setter Property="Height" Value="178" />
                                                         <Style.Triggers>
@@ -1597,8 +1606,8 @@
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </Image.Style>
-                                            </Image>
+                                                </controls:CardFaceView.Style>
+                                            </controls:CardFaceView>
                                             <!-- Communication Token Indicator -->
                                             <Image Width="30" Height="30" Stretch="Uniform"
                                                    HorizontalAlignment="Center"

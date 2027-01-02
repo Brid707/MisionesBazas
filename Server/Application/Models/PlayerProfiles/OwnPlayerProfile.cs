@@ -1,4 +1,5 @@
 using System;
+using Domain;
 
 namespace Application.Models
 {
@@ -16,5 +17,7 @@ namespace Application.Models
         public long? TotalXp { get; set; }
 
         public int? Level { get; set; }
+
+        public CardSkin EquippedCardSkin { get; set; }
     }
 }

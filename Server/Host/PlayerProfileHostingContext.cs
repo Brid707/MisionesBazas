@@ -10,6 +10,10 @@ namespace Host
     {
         public IAccountAccessPolicy AccountAccessPolicy { get; set; }
 
+        public IAccountOperationLock AccountOperations { get; set; }
+
+        public IAccountParticipationGuard Participation { get; set; }
+
         public IExperienceRepository ExperienceRepository { get; set; }
 
         public IGuestParticipantCredentialRegistry GuestCredentialRegistry { get; set; }

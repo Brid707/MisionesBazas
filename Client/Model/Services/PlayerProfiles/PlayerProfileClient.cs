@@ -4,6 +4,8 @@ using System.ServiceModel;
 using System.Threading.Tasks;
 using Model.PlayerProfileService;
 using TrickTakingMissions.Logging.Abstractions.Ports;
+using CardSkinChangeContract = Model.PlayerProfileService.CardSkinChange;
+using EquippedCardSkinContract = Model.PlayerProfileService.EquippedCardSkin;
 using PlayerLeaderboardEntryContract = Model.PlayerProfileService.PlayerLeaderboardEntry;
 using PlayerProfileDetailsContract = Model.PlayerProfileService.PlayerProfileDetails;
 using ProfileBiographyUpdateContract = Model.PlayerProfileService.ProfileBiographyUpdate;
@@ -59,6 +61,19 @@ namespace Model.Services
         {
             return Task.Run(() => Execute(service => service.GetExperienceLeaderboard(maxEntries),
                 CreateLeaderboardResult, false));
+        }
+
+        public Task<PlayerProfileClientResult> ChangeOwnCardSkinAsync(CardSkinChange cardSkinChange)
+        {
+            CardSkinChangeContract changeContract = PlayerProfileContractMapper.MapToContract(cardSkinChange);
+            return Task.Run(() => Execute(service => service.ChangeOwnCardSkin(changeContract),
+                CreateCardSkinChangeResult, true));
+        }
+
+        public Task<PlayerProfileClientResult> GetEquippedCardSkinsAsync(int[] participantUserIds)
+        {
+            return Task.Run(() => Execute(service => service.GetEquippedCardSkins(participantUserIds),
+                CreateEquippedCardSkinsResult, false));
         }
 
         private PlayerProfileClientResult Execute<T>(Func<IPlayerProfileService, T> operation,
@@ -150,6 +165,20 @@ namespace Model.Services
         private static PlayerProfileClientResult CreateWriteResult(string biography)
         {
             return new PlayerProfileClientResult { SavedBiography = biography };
+        }
+
+        private static PlayerProfileClientResult CreateCardSkinChangeResult(byte savedCardSkinId)
+        {
+            return new PlayerProfileClientResult { SavedCardSkinId = savedCardSkinId };
+        }
+
+        private static PlayerProfileClientResult CreateEquippedCardSkinsResult(
+            EquippedCardSkinContract[] equippedCardSkins)
+        {
+            return new PlayerProfileClientResult
+            {
+                EquippedCardSkins = PlayerProfileContractMapper.MapEquippedCardSkins(equippedCardSkins)
+            };
         }
 
         private static PlayerProfileClientResult CreateLeaderboardResult(PlayerLeaderboardEntryContract[] entries)

@@ -185,6 +185,24 @@ namespace Client.ViewModel.Tests.Match
         }
 
         [Test]
+        public async Task SynchronizeMatchAsync_PlayedCard_BelongsToSeatedPlayer()
+        {
+            PlayerMatchSnapshot snapshot = CreatePlayableSnapshot(VersionTwo, LocalUserId);
+            snapshot.CurrentTrickCardPlays = new[]
+            {
+                new MatchCardPlay { PlayerUserId = TopUserId, CardId = DiamondOneCardId }
+            };
+            _matchClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(snapshot));
+
+            using (MatchBoardViewModel board = CreateBoard(FourPlayersCount))
+            {
+                await board.SynchronizeMatchAsync();
+
+                Assert.That(board.CurrentTrickCardPlays[ZeroCount].Player.IdUser, Is.EqualTo(TopUserId));
+            }
+        }
+
+        [Test]
         public async Task SynchronizeMatchAsync_DifferentMatchId_SetsAccessUnavailableFeedback()
         {
             PlayerMatchSnapshot initial = CreatePlayableSnapshot(VersionOne, LocalUserId);
@@ -709,6 +727,18 @@ namespace Client.ViewModel.Tests.Match
                     player.CommunicatedTokenPosition == RadioTokenPosition.Only && player.IsOtherPlayer;
 
                 Assert.That(isStateValid, Is.True);
+            }
+        }
+
+        [Test]
+        public void AssignMatchCardSkin_SecondSkinDuringMatch_KeepsFirstSkin()
+        {
+            using (LobbyPlayerItemViewModel player = new LobbyPlayerItemViewModel(LocalUserId, LocalPlayerName, true))
+            {
+                player.AssignMatchCardSkin(CardSkin.Gold);
+                player.AssignMatchCardSkin(CardSkin.Diamond);
+
+                Assert.That(player.EquippedCardSkin, Is.EqualTo(CardSkin.Gold));
             }
         }
 

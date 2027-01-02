@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 
 namespace Model.Services
 {
-    /// <summary>Provides asynchronous own-profile operations without WPF dependencies.</summary>
+    /// <summary>Provides asynchronous profile and card skin operations without WPF dependencies.</summary>
     public interface IPlayerProfileClient
     {
         Task<PlayerProfileClientResult> GetPublicProfileAsync(PublicPlayerProfileLookup profileLookup);
@@ -12,5 +12,9 @@ namespace Model.Services
         Task<PlayerProfileClientResult> UpdateOwnBiographyAsync(ProfileBiographyUpdate biographyUpdate);
 
         Task<PlayerProfileClientResult> GetExperienceLeaderboardAsync(int maxEntries);
+
+        Task<PlayerProfileClientResult> ChangeOwnCardSkinAsync(CardSkinChange cardSkinChange);
+
+        Task<PlayerProfileClientResult> GetEquippedCardSkinsAsync(int[] participantUserIds);
     }
 }

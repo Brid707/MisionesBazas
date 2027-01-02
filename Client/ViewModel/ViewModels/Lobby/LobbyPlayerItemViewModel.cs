@@ -6,6 +6,7 @@ using System.Windows.Input;
 using Model.Services;
 using TrickTakingMissions.Rules.Enums;
 using ViewModel.Base;
+using ViewModel.Constants;
 
 namespace ViewModel.ViewModels
 {
@@ -21,6 +22,7 @@ namespace ViewModel.ViewModels
         private int _wonTrickCount;
         private int? _communicatedCardId;
         private RadioTokenPosition _communicatedTokenPosition;
+        private CardSkin? _matchCardSkin;
 
         public LobbyPlayerItemViewModel(int idUser, string username, bool isHost)
         {
@@ -58,6 +60,8 @@ namespace ViewModel.ViewModels
             get => _isReady;
             set => SetProperty(ref _isReady, value);
         }
+
+        public CardSkin EquippedCardSkin => _matchCardSkin ?? CardSkin.Default;
 
         public bool IsMissionCaptain
         {
@@ -103,6 +107,23 @@ namespace ViewModel.ViewModels
         {
             CommunicatedCardId = cardId;
             CommunicatedTokenPosition = tokenPosition;
+        }
+
+        public void AssignMatchCardSkin(CardSkin cardSkin)
+        {
+            if (!_matchCardSkin.HasValue)
+            {
+                _matchCardSkin = cardSkin;
+                OnPropertyChanged(nameof(EquippedCardSkin));
+            }
+        }
+
+        public void KeepMatchCardSkin(LobbyPlayerItemViewModel previousSeat)
+        {
+            if (previousSeat?._matchCardSkin != null)
+            {
+                AssignMatchCardSkin(previousSeat._matchCardSkin.Value);
+            }
         }
 
         public void UpdateRemainingHandCardCount(int remainingHandCardCount)

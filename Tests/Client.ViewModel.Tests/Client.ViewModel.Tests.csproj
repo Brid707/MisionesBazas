@@ -52,6 +52,7 @@
     <Compile Include="Match\TestsMatchDistressAndRadioViewModels.cs" />
     <Compile Include="Match\TestsMatchDraftAndPreparationViewModels.cs" />
     <Compile Include="Match\TestsMatchStatusAndReconnectionViewModels.cs" />
+    <Compile Include="Menu\TestsCardSkinsViewModel.cs" />
     <Compile Include="Menu\TestsGameMenuViewModel.cs" />
     <Compile Include="Menu\TestsHomeScreenViewModel.cs" />
     <Compile Include="Menu\TestsMenuAndWindowViewModels.cs" />
@@ -70,6 +71,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
+    <Compile Include="..\Support\CardSkinProfileFactory.cs"><Link>Support\CardSkinProfileFactory.cs</Link></Compile>
+    <Compile Include="..\..\Server\ServerTrickTakingMissions\Domain\Account\CardSkin.cs"><Link>Support\CardSkin.cs</Link></Compile>
+    <Compile Include="..\..\Server\ServerTrickTakingMissions\Domain\Account\CardSkinIdentifierMapper.cs"><Link>Support\CardSkinIdentifierMapper.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

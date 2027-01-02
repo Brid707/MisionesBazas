@@ -53,6 +53,7 @@
     <Compile Include="Match\TestsMatchRetryAndTransitionHandlers.cs" />
     <Compile Include="Match\TestsMatchSpecialPreparationHandler.cs" />
     <Compile Include="Match\TestsMatchUseCase.cs" />
+    <Compile Include="PlayerProfiles\TestsCardSkinUseCase.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileUseCase.cs" />
     <Compile Include="PlayerProfiles\TestsPlayerProfileStorageOutage.cs" />
     <Compile Include="PlayerProfiles\TestsProfileImageStorageOutage.cs" />

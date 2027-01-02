@@ -551,6 +551,38 @@ namespace Server.Application.Tests.Lobby
         }
 
         [Test]
+        public void HasActiveMatch_WaitingLobby_ReturnsFalse()
+        {
+            CreateThreeReadyPlayersWaitingLobby();
+
+            bool hasActiveMatch = _useCase.HasActiveMatch(SecondUserId);
+
+            Assert.That(hasActiveMatch, Is.False);
+        }
+
+        [TestCase(SecondUserId, true)]
+        [TestCase(FourthUserId, false)]
+        public void HasActiveMatch_StartedMatch_ReturnsParticipation(int accountUserId, bool isParticipant)
+        {
+            CreateThreePlayerInGameLobby();
+
+            bool hasActiveMatch = _useCase.HasActiveMatch(accountUserId);
+
+            Assert.That(hasActiveMatch, Is.EqualTo(isParticipant));
+        }
+
+        [Test]
+        public void HasActiveMatch_LobbyReturnedToWaiting_ReturnsFalse()
+        {
+            CreateThreePlayerInGameLobby();
+            _useCase.ReturnLobbyToWaitingState(PrimaryLobbyCode);
+
+            bool hasActiveMatch = _useCase.HasActiveMatch(SecondUserId);
+
+            Assert.That(hasActiveMatch, Is.False);
+        }
+
+        [Test]
         public void StartMatchFromLobby_HostWithThreeReadyPlayers_StartsMatchWithLobbyInstanceIdentifier()
         {
             Guid startedInstanceId = Guid.Empty;

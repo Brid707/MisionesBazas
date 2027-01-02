@@ -3,7 +3,7 @@ using Services.DataContracts;
 
 namespace Services.Contracts
 {
-    /// <summary>Provides authenticated access to the caller's own profile.</summary>
+    /// <summary>Provides the caller's own profile and the public profile data of other players.</summary>
     [ServiceContract]
     public interface IPlayerProfileService
     {
@@ -22,5 +22,13 @@ namespace Services.Contracts
         [OperationContract]
         [FaultContract(typeof(PlayerProfileFault))]
         PlayerLeaderboardEntry[] GetExperienceLeaderboard(int maxEntries);
+
+        [OperationContract]
+        [FaultContract(typeof(PlayerProfileFault))]
+        byte ChangeOwnCardSkin(CardSkinChange cardSkinChange);
+
+        [OperationContract]
+        [FaultContract(typeof(PlayerProfileFault))]
+        EquippedCardSkin[] GetEquippedCardSkins(int[] participantUserIds);
     }
 }

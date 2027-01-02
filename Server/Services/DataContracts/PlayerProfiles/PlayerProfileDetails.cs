@@ -24,5 +24,11 @@ namespace Services.DataContracts
 
         [DataMember(Order = 6)]
         public int? Level { get; set; }
+
+        [DataMember(Order = 7)]
+        public byte EquippedCardSkinId { get; set; }
+
+        [DataMember(Order = 8)]
+        public CardSkinUnlock[] CardSkins { get; set; }
     }
 }

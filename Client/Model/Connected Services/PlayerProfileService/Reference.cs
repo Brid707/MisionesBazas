@@ -33,6 +33,10 @@ namespace Model.PlayerProfileService
 
         private System.Nullable<int> LevelField;
 
+        private byte EquippedCardSkinIdField;
+
+        private Model.PlayerProfileService.CardSkinUnlock[] CardSkinsField;
+
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData
         {
             get
@@ -120,6 +124,32 @@ namespace Model.PlayerProfileService
             set
             {
                 this.LevelField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=6)]
+        public byte EquippedCardSkinId
+        {
+            get
+            {
+                return this.EquippedCardSkinIdField;
+            }
+            set
+            {
+                this.EquippedCardSkinIdField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=7)]
+        public Model.PlayerProfileService.CardSkinUnlock[] CardSkins
+        {
+            get
+            {
+                return this.CardSkinsField;
+            }
+            set
+            {
+                this.CardSkinsField = value;
             }
         }
     }
@@ -525,6 +555,159 @@ namespace Model.PlayerProfileService
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CardSkinChange", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+    public partial class CardSkinChange : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private string AccountSessionTokenField;
+
+        private byte CardSkinIdField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string AccountSessionToken
+        {
+            get
+            {
+                return this.AccountSessionTokenField;
+            }
+            set
+            {
+                this.AccountSessionTokenField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte CardSkinId
+        {
+            get
+            {
+                return this.CardSkinIdField;
+            }
+            set
+            {
+                this.CardSkinIdField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CardSkinUnlock", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+    public partial class CardSkinUnlock : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private byte CardSkinIdField;
+
+        private int RequiredLevelField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte CardSkinId
+        {
+            get
+            {
+                return this.CardSkinIdField;
+            }
+            set
+            {
+                this.CardSkinIdField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int RequiredLevel
+        {
+            get
+            {
+                return this.RequiredLevelField;
+            }
+            set
+            {
+                this.RequiredLevelField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="EquippedCardSkin", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+    public partial class EquippedCardSkin : object, System.Runtime.Serialization.IExtensibleDataObject
+    {
+
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        private int ProfileOwnerUserIdField;
+
+        private byte CardSkinIdField;
+
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData
+        {
+            get
+            {
+                return this.extensionDataField;
+            }
+            set
+            {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int ProfileOwnerUserId
+        {
+            get
+            {
+                return this.ProfileOwnerUserIdField;
+            }
+            set
+            {
+                this.ProfileOwnerUserIdField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute(Order=1)]
+        public byte CardSkinId
+        {
+            get
+            {
+                return this.CardSkinIdField;
+            }
+            set
+            {
+                this.CardSkinIdField = value;
+            }
+        }
+    }
+
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
     public partial class PlayerProfileFault : object, System.Runtime.Serialization.IExtensibleDataObject
     {
@@ -575,6 +758,15 @@ namespace Model.PlayerProfileService
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         ProfileNotFound = 4,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidCardSkin = 5,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CardSkinLocked = 6,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchInProgress = 7,
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -610,6 +802,20 @@ namespace Model.PlayerProfileService
 
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboard", ReplyAction="http://tempuri.org/IPlayerProfileService/GetExperienceLeaderboardResponse")]
         System.Threading.Tasks.Task<Model.PlayerProfileService.PlayerLeaderboardEntry[]> GetExperienceLeaderboardAsync(int maxEntries);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/ChangeOwnCardSkin", ReplyAction="http://tempuri.org/IPlayerProfileService/ChangeOwnCardSkinResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.PlayerProfileService.PlayerProfileFault), Action="http://tempuri.org/IPlayerProfileService/ChangeOwnCardSkinPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+        byte ChangeOwnCardSkin(Model.PlayerProfileService.CardSkinChange cardSkinChange);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/ChangeOwnCardSkin", ReplyAction="http://tempuri.org/IPlayerProfileService/ChangeOwnCardSkinResponse")]
+        System.Threading.Tasks.Task<byte> ChangeOwnCardSkinAsync(Model.PlayerProfileService.CardSkinChange cardSkinChange);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/GetEquippedCardSkins", ReplyAction="http://tempuri.org/IPlayerProfileService/GetEquippedCardSkinsResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(Model.PlayerProfileService.PlayerProfileFault), Action="http://tempuri.org/IPlayerProfileService/GetEquippedCardSkinsPlayerProfileFaultFault", Name="PlayerProfileFault", Namespace="http://schemas.datacontract.org/2004/07/PlayerProfiles")]
+        Model.PlayerProfileService.EquippedCardSkin[] GetEquippedCardSkins(int[] participantUserIds);
+
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/GetEquippedCardSkins", ReplyAction="http://tempuri.org/IPlayerProfileService/GetEquippedCardSkinsResponse")]
+        System.Threading.Tasks.Task<Model.PlayerProfileService.EquippedCardSkin[]> GetEquippedCardSkinsAsync(int[] participantUserIds);
     }
 
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -684,6 +890,26 @@ namespace Model.PlayerProfileService
         public System.Threading.Tasks.Task<Model.PlayerProfileService.PlayerLeaderboardEntry[]> GetExperienceLeaderboardAsync(int maxEntries)
         {
             return base.Channel.GetExperienceLeaderboardAsync(maxEntries);
+        }
+
+        public byte ChangeOwnCardSkin(Model.PlayerProfileService.CardSkinChange cardSkinChange)
+        {
+            return base.Channel.ChangeOwnCardSkin(cardSkinChange);
+        }
+
+        public System.Threading.Tasks.Task<byte> ChangeOwnCardSkinAsync(Model.PlayerProfileService.CardSkinChange cardSkinChange)
+        {
+            return base.Channel.ChangeOwnCardSkinAsync(cardSkinChange);
+        }
+
+        public Model.PlayerProfileService.EquippedCardSkin[] GetEquippedCardSkins(int[] participantUserIds)
+        {
+            return base.Channel.GetEquippedCardSkins(participantUserIds);
+        }
+
+        public System.Threading.Tasks.Task<Model.PlayerProfileService.EquippedCardSkin[]> GetEquippedCardSkinsAsync(int[] participantUserIds)
+        {
+            return base.Channel.GetEquippedCardSkinsAsync(participantUserIds);
         }
     }
 }

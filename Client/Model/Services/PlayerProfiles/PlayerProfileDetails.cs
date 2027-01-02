@@ -16,5 +16,9 @@ namespace Model.Services
         public long? TotalXp { get; set; }
 
         public int? Level { get; set; }
+
+        public byte EquippedCardSkinId { get; set; }
+
+        public CardSkinUnlock[] CardSkins { get; set; }
     }
 }

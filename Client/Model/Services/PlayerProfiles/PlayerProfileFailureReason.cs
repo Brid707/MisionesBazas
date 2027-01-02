@@ -6,6 +6,9 @@ namespace Model.Services
         AccessDenied,
         InvalidBiography,
         ProfileUnavailable,
-        ProfileNotFound
+        ProfileNotFound,
+        InvalidCardSkin,
+        CardSkinLocked,
+        MatchInProgress
     }
 }

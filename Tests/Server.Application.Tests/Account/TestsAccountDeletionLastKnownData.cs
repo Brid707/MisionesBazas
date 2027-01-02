@@ -6,6 +6,7 @@ using Application.Models;
 using Application.Models.Friendship;
 using Application.Ports;
 using Application.UseCases;
+using Domain;
 using NSubstitute;
 using NUnit.Framework;
 using TestSupport;
@@ -28,6 +29,7 @@ namespace Server.Application.Tests
         private IAccountDeletionRepository _deletionRepository;
         private PlayerProfileUseCase _profileUseCase;
         private ProfileImageUseCase _imageUseCase;
+        private CardSkinUseCase _cardSkinUseCase;
         private FriendshipUseCase _friendshipUseCase;
         private AccountDeletionUseCase _deletionUseCase;
         private bool _isStorageAvailable;
@@ -43,6 +45,11 @@ namespace Server.Application.Tests
             _profileUseCase = new PlayerProfileUseCase(_profileRepository, experienceRepository,
                 lastKnownAccountData);
             _imageUseCase = new ProfileImageUseCase(new ProfileImageDependencyContext
+            {
+                PlayerProfileRepository = _profileRepository,
+                LastKnownAccountData = lastKnownAccountData
+            });
+            _cardSkinUseCase = new CardSkinUseCase(new CardSkinDependencyContext
             {
                 PlayerProfileRepository = _profileRepository,
                 LastKnownAccountData = lastKnownAccountData
@@ -108,6 +115,16 @@ namespace Server.Application.Tests
         }
 
         [Test]
+        public void DeleteOwnAccount_StorageFailsAfterwards_ForgetsCardSkin()
+        {
+            DeleteAccountAndStopStorage();
+
+            EquippedCardSkinData[] equipped = _cardSkinUseCase.GetEquippedCardSkins(new[] { DeletedUserId });
+
+            Assert.That(equipped.Single().CardSkin, Is.EqualTo(CardSkin.Default));
+        }
+
+        [Test]
         public void DeleteOwnAccount_StorageFailsAfterwards_LeavesLeaderboardWithoutAccount()
         {
             DeleteAccountAndStopStorage();
@@ -155,6 +172,7 @@ namespace Server.Application.Tests
             _profileUseCase.GetOwnProfile(DeletedUserId);
             _profileUseCase.GetExperienceLeaderboard(LeaderboardSize);
             _imageUseCase.GetPlayerProfileImages(new[] { DeletedUserId });
+            _cardSkinUseCase.GetEquippedCardSkins(new[] { DeletedUserId });
             _friendshipUseCase.GetFriendsListByUserId(OtherUserId);
             await _friendshipUseCase.GetPendingFriendRequestsByUserIdAsync(OtherUserId);
             await _friendshipUseCase.GetSentFriendRequestsByUserIdAsync(OtherUserId);
@@ -192,6 +210,7 @@ namespace Server.Application.Tests
             IPlayerProfileRepository repository = Substitute.For<IPlayerProfileRepository>();
             repository.GetOwnProfile(DeletedUserId).Returns(_ => ReadOwnProfile());
             repository.GetProfileImages(Arg.Any<int[]>()).Returns(_ => ReadImageReferences());
+            repository.GetEquippedCardSkins(Arg.Any<int[]>()).Returns(_ => ReadEquippedCardSkins());
             return repository;
         }
 
@@ -210,6 +229,15 @@ namespace Server.Application.Tests
         {
             ThrowWhenProfilesUnavailable();
             return new OwnPlayerProfile();
+        }
+
+        private EquippedCardSkinData[] ReadEquippedCardSkins()
+        {
+            ThrowWhenProfilesUnavailable();
+            return new[]
+            {
+                new EquippedCardSkinData { ProfileOwnerUserId = DeletedUserId, CardSkin = CardSkin.Gold }
+            };
         }
 
         private PlayerProfileImageData[] ReadImageReferences()

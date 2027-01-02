@@ -44,6 +44,7 @@
           <Property Name="Biography" Type="nvarchar" MaxLength="300" />
           <Property Name="CreatedAt" Type="datetime2" Precision="0" Nullable="false" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="0" />
+          <Property Name="EquippedCardSkinId" Type="tinyint" Nullable="false" />
         </EntityType>
         <EntityType Name="User">
           <Key>
@@ -209,6 +210,7 @@
           <Property Name="Biography" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
+          <Property Name="EquippedCardSkinId" Type="Byte" Nullable="false" />
           <NavigationProperty Name="User" Relationship="Self.FK_R01_PlayerProfile_User" FromRole="PlayerProfile" ToRole="User" />
         </EntityType>
         <EntityType Name="User">
@@ -377,6 +379,7 @@
                 <ScalarProperty Name="Biography" ColumnName="Biography" />
                 <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
                 <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="EquippedCardSkinId" ColumnName="EquippedCardSkinId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

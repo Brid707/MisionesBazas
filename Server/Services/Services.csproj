@@ -133,6 +133,7 @@
     <Compile Include="DataContracts\Match\Tricks\MatchCardPlay.cs" />
     <Compile Include="DataContracts\Match\Tricks\MatchRejectionReason.cs" />
     <Compile Include="DataContracts\Match\Tricks\PlayerMatchSnapshot.cs" />
+    <Compile Include="Mapping\CardSkinContractMapper.cs" />
     <Compile Include="Mapping\MatchGameplayMapper.cs" />
     <Compile Include="Mapping\MatchGameplayContractEnumMapper.cs" />
     <Compile Include="Mapping\MissionEvaluationContractMapper.cs" />
@@ -266,7 +267,11 @@
     <Compile Include="DataContracts\PlayerProfiles\PlayerProfileFailureReason.cs" />
     <Compile Include="DataContracts\PlayerProfiles\PlayerProfileFault.cs" />
     <Compile Include="DataContracts\PlayerProfiles\ProfileBiographyUpdate.cs" />
+    <Compile Include="DataContracts\PlayerProfiles\CardSkinChange.cs" />
+    <Compile Include="DataContracts\PlayerProfiles\CardSkinUnlock.cs" />
+    <Compile Include="DataContracts\PlayerProfiles\EquippedCardSkin.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileService.cs" />
+    <Compile Include="Services\PlayerProfiles\PlayerProfileServiceDependencyContext.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>

@@ -1,6 +1,7 @@
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Description;
+using Application.Models;
 using Application.UseCases;
 using Host.Security;
 using Persistence.Repository;
@@ -26,8 +27,21 @@ namespace Host
                 context.DatabaseRecoveryMonitor);
             var profileUseCase = new PlayerProfileUseCase(repository, context.ExperienceRepository,
                 context.LastKnownAccountData);
-            var service = new PlayerProfileService(profileUseCase, context.AccountAccessPolicy,
-                new GuestLobbyProfileAccess(context.CallbackRegistry, context.GuestCredentialRegistry));
+            var cardSkinUseCase = new CardSkinUseCase(new CardSkinDependencyContext
+            {
+                PlayerProfileRepository = repository,
+                AccountOperations = context.AccountOperations,
+                Participation = context.Participation,
+                LastKnownAccountData = context.LastKnownAccountData
+            });
+            var service = new PlayerProfileService(new PlayerProfileServiceDependencyContext
+            {
+                PlayerProfileUseCase = profileUseCase,
+                CardSkinUseCase = cardSkinUseCase,
+                AccountAccessPolicy = context.AccountAccessPolicy,
+                GuestLobbyProfileAccess = new GuestLobbyProfileAccess(context.CallbackRegistry,
+                    context.GuestCredentialRegistry)
+            });
             var profileHost = new ServiceHost(service, new Uri(ProfileEndpointAddress));
             profileHost.AddServiceEndpoint(typeof(IPlayerProfileService), CreateBinding(), string.Empty);
             HostTlsCertificateConfigurator.Configure(profileHost);

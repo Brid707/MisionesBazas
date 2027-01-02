@@ -10,7 +10,7 @@ namespace View.Converters
         // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return CardArtworkPathResolver.ResolveCardPath(value, true);
+            return CardArtworkPathResolver.ResolveObjectiveCardPath(value as int?);
         }
 
         // Exception to Rule 2.2.2: Method signature imposed by external WPF interface (IValueConverter).

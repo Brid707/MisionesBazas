@@ -59,6 +59,8 @@ namespace ViewModel.ViewModels
             CreateRoomCommand = new RelayCommand(ExecuteCreateRoom, CanExecuteOnlineAction);
             JoinLobbyCommand = new RelayCommand(ExecuteJoinLobby, CanExecuteOnlineAction);
             HowToPlayCommand = new RelayCommand(ExecuteHowToPlay);
+            CardSkinsCommand = new RelayCommand(ExecuteCardSkins);
+            SelectLanguageCommand = new RelayCommand(ExecuteSelectLanguage);
             SignOutCommand = new AsyncRelayCommand(ExecuteSignOutAsync);
 
             Activate();
@@ -94,6 +96,10 @@ namespace ViewModel.ViewModels
         public ICommand JoinLobbyCommand { get; }
 
         public ICommand HowToPlayCommand { get; }
+
+        public ICommand CardSkinsCommand { get; }
+
+        public ICommand SelectLanguageCommand { get; }
 
         public ICommand SignOutCommand { get; }
 
@@ -264,6 +270,21 @@ namespace ViewModel.ViewModels
         private void ExecuteHowToPlay()
         {
             ShowModalDialogSafely(ViewId.HowToPlayDialog, null);
+        }
+
+        private void ExecuteCardSkins()
+        {
+            ShowModalDialogSafely(ViewId.CardSkinsDialog, null);
+        }
+
+        private void ExecuteSelectLanguage()
+        {
+            ShowModalDialogSafely(ViewId.SelectLanguageDialog, ReloadMenuInSelectedLanguage);
+        }
+
+        private void ReloadMenuInSelectedLanguage()
+        {
+            _navigationService.NavigateTo(ViewId.GameMenu);
         }
 
         private void NavigateToActiveLobbyIfPresent()

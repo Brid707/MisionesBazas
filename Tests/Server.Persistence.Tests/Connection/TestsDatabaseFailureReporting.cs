@@ -2,6 +2,7 @@ using System;
 using System.Data.Entity.Core;
 using Application.Models;
 using Application.Ports;
+using Domain;
 using NSubstitute;
 using NUnit.Framework;
 using Persistence.Repository;
@@ -37,6 +38,17 @@ namespace Server.Persistence.Tests.Connection
             var repository = new PlayerProfileRepository(_logger, _recoveryMonitor, () => throw _connectionFailure);
 
             ExceptionCapture.Capture<PlayerProfileUnavailableException>(() => repository.GetOwnProfile(UserId));
+
+            Assert.That(_reportedFailure, Is.SameAs(_connectionFailure));
+        }
+
+        [Test]
+        public void UpdateEquippedCardSkin_DatabaseUnavailable_ReportsFailure()
+        {
+            var repository = new PlayerProfileRepository(_logger, _recoveryMonitor, () => throw _connectionFailure);
+
+            ExceptionCapture.Capture<PlayerProfileUnavailableException>(
+                () => repository.UpdateEquippedCardSkin(UserId, CardSkin.Silver));
 
             Assert.That(_reportedFailure, Is.SameAs(_connectionFailure));
         }

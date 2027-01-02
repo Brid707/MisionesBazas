@@ -153,6 +153,7 @@
     <None Include="Migrations\003_SchemaCleanup.sql" />
     <None Include="Migrations\004_ChatSanctionAuditAndAccountEvolution.sql" />
     <None Include="Migrations\005_MissionExperience.sql" />
+    <None Include="Migrations\006_EquippedCardSkin.sql" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Repository\AccountCredentialDatabase.cs" />

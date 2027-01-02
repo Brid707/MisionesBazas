@@ -11,6 +11,10 @@ namespace Model.Services
 
         public PlayerLeaderboardEntry[] LeaderboardEntries { get; set; }
 
+        public byte? SavedCardSkinId { get; set; }
+
+        public EquippedCardSkin[] EquippedCardSkins { get; set; }
+
         public PlayerProfileFailureReason? FailureReason { get; set; }
 
         public PlayerProfileTransportErrorKind TransportErrorKind { get; set; }

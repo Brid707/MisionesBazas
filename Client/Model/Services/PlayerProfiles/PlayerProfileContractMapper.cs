@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using CardSkinChangeContract = Model.PlayerProfileService.CardSkinChange;
+using CardSkinUnlockContract = Model.PlayerProfileService.CardSkinUnlock;
+using EquippedCardSkinContract = Model.PlayerProfileService.EquippedCardSkin;
 using PlayerLeaderboardEntryContract = Model.PlayerProfileService.PlayerLeaderboardEntry;
 using PlayerProfileDetailsContract = Model.PlayerProfileService.PlayerProfileDetails;
 using PlayerProfileFailureReasonContract = Model.PlayerProfileService.PlayerProfileFailureReason;
@@ -21,7 +24,10 @@ namespace Model.Services
                     PlayerProfileFailureReasonContract.ProfileUnavailable,
                     PlayerProfileFailureReason.ProfileUnavailable
                 },
-                { PlayerProfileFailureReasonContract.ProfileNotFound, PlayerProfileFailureReason.ProfileNotFound }
+                { PlayerProfileFailureReasonContract.ProfileNotFound, PlayerProfileFailureReason.ProfileNotFound },
+                { PlayerProfileFailureReasonContract.InvalidCardSkin, PlayerProfileFailureReason.InvalidCardSkin },
+                { PlayerProfileFailureReasonContract.CardSkinLocked, PlayerProfileFailureReason.CardSkinLocked },
+                { PlayerProfileFailureReasonContract.MatchInProgress, PlayerProfileFailureReason.MatchInProgress }
             };
 
         public static PublicPlayerProfileLookupContract MapToContract(PublicPlayerProfileLookup profileLookup)
@@ -44,6 +50,33 @@ namespace Model.Services
                 AccountSessionToken = biographyUpdate.AccountSessionToken,
                 Biography = biographyUpdate.Biography
             };
+        }
+
+        public static CardSkinChangeContract MapToContract(CardSkinChange cardSkinChange)
+        {
+            return new CardSkinChangeContract
+            {
+                AccountSessionToken = cardSkinChange.AccountSessionToken,
+                CardSkinId = cardSkinChange.CardSkinId
+            };
+        }
+
+        public static EquippedCardSkin[] MapEquippedCardSkins(IEnumerable<EquippedCardSkinContract> equippedCardSkins)
+        {
+            return equippedCardSkins?.Where(equipped => equipped != null).Select(equipped => new EquippedCardSkin
+            {
+                ProfileOwnerUserId = equipped.ProfileOwnerUserId,
+                CardSkinId = equipped.CardSkinId
+            }).ToArray();
+        }
+
+        private static CardSkinUnlock[] MapCardSkins(IEnumerable<CardSkinUnlockContract> cardSkins)
+        {
+            return cardSkins?.Where(cardSkin => cardSkin != null).Select(cardSkin => new CardSkinUnlock
+            {
+                CardSkinId = cardSkin.CardSkinId,
+                RequiredLevel = cardSkin.RequiredLevel
+            }).ToArray();
         }
 
         public static PublicPlayerProfileDetails MapPublicProfile(PublicPlayerProfileDetailsContract profile)
@@ -76,7 +109,9 @@ namespace Model.Services
                     AccountCreatedAtUtc = profile.AccountCreatedAtUtc,
                     Biography = profile.Biography,
                     TotalXp = profile.TotalXp,
-                    Level = profile.Level
+                    Level = profile.Level,
+                    EquippedCardSkinId = profile.EquippedCardSkinId,
+                    CardSkins = MapCardSkins(profile.CardSkins)
                 };
             }
             return ownProfile;

@@ -4,5 +4,7 @@ namespace Application.Ports
     public interface IAccountParticipationGuard
     {
         bool HasActiveParticipation(int accountUserId);
+
+        bool HasActiveMatch(int accountUserId);
     }
 }

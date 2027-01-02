@@ -225,6 +225,25 @@ namespace ViewModel.ViewModels
             }
         }
 
+        public void ConfigureCardSkins(IPlayerProfileClient playerProfileClient)
+        {
+            _ = LoadCardSkinsAsync(playerProfileClient);
+        }
+
+        private async Task LoadCardSkinsAsync(IPlayerProfileClient playerProfileClient)
+        {
+            int[] participantUserIds = Players.Select(player => player.IdUser).ToArray();
+            PlayerProfileClientResult result = await playerProfileClient.GetEquippedCardSkinsAsync(participantUserIds);
+            if (!_isDisposed && result?.EquippedCardSkins != null)
+            {
+                foreach (EquippedCardSkin equipped in result.EquippedCardSkins)
+                {
+                    Players.FirstOrDefault(player => player.IdUser == equipped.ProfileOwnerUserId)?
+                        .AssignMatchCardSkin(CardSkinMapper.MapFromIdentifier(equipped.CardSkinId));
+                }
+            }
+        }
+
         public void Dispose()
         {
             _isDisposed = true;
@@ -252,6 +271,7 @@ namespace ViewModel.ViewModels
 
         private void AssignTableSeats(IList<LobbyPlayer> lobbyPlayers)
         {
+            LobbyPlayerItemViewModel[] previousSeats = Players.ToArray();
             DisposePlayers();
             Players.Clear();
             List<LobbyPlayerItemViewModel> orderedItems = new List<LobbyPlayerItemViewModel>();
@@ -264,6 +284,7 @@ namespace ViewModel.ViewModels
                 if (participant != null)
                 {
                     LobbyPlayerItemViewModel item = CreatePlayerSeatItem(participant);
+                    item.KeepMatchCardSkin(previousSeats.FirstOrDefault(seat => seat.IdUser == item.IdUser));
                     Players.Add(item);
                     orderedItems.Add(item);
                 }

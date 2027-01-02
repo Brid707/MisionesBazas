@@ -52,6 +52,9 @@
     <Compile Include="Compatibility\IsExternalInit.cs" />
     <Compile Include="Lobby\GuestIdentityRules.cs" />
     <Compile Include="Lobby\LobbyCodeRules.cs" />
+    <Compile Include="Account\CardSkin.cs" />
+    <Compile Include="Account\CardSkinIdentifierMapper.cs" />
+    <Compile Include="Account\CardSkinUnlockPolicy.cs" />
     <Compile Include="Lobby\LobbyRoomRules.cs" />
     <Compile Include="Match\Distress\DistressSignalContext.cs" />
     <Compile Include="Match\Distress\DistressSignalRules.cs" />

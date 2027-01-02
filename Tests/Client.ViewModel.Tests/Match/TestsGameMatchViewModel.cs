@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Model.Services;
@@ -456,24 +457,7 @@ namespace Client.ViewModel.Tests.Match
         {
             _lobbySession.CurrentLobby.Returns(CreateLobby(CreateFourPlayers(), CustomTargetMissions));
             ILobbyClient lobbyClient = Substitute.For<ILobbyClient>();
-            PlayerMatchSnapshot reducedSnapshot = new PlayerMatchSnapshot
-            {
-                MatchId = Guid.NewGuid(),
-                MatchStateVersion = InitialStateVersion,
-                ParticipantUserIds = new[] { LocalUserId, SecondUserId, ThirdUserId },
-                RemainingHandCardCounts = new[]
-                {
-                    DefaultRemainingCards, DefaultRemainingCards, DefaultRemainingCards
-                },
-                OwnHandCardIds = new[] { FirstCardId, SecondCardId, ThirdCardId },
-                CurrentTrickCardPlays = new MatchCardPlay[ZeroValue],
-                LastCompletedTrickCardPlays = new MatchCardPlay[ZeroValue],
-                MissionPreparation = new PlayerMissionPreparationSnapshot
-                {
-                    MissionAttemptId = SingleCount,
-                    IsPreparationComplete = true
-                }
-            };
+            PlayerMatchSnapshot reducedSnapshot = CreateThreePlayerSnapshot();
             lobbyClient.GetPlayerMatchAsync(LobbyCode, LocalUserId).Returns(Task.FromResult(reducedSnapshot));
 
             using (GameMatchViewModel viewModel = CreateViewModel())
@@ -486,6 +470,77 @@ namespace Client.ViewModel.Tests.Match
                     !viewModel.HasTopPlayer;
 
                 Assert.That(isRealignedToThree, Is.True);
+            }
+        }
+
+        [Test]
+        [Apartment(ApartmentState.STA)]
+        public void MatchParticipantsChanged_PlayerLeaves_KeepsMatchCardSkins()
+        {
+            _lobbySession.CurrentLobby.Returns(CreateLobby(CreateFourPlayers(), CustomTargetMissions));
+            ILobbyClient lobbyClient = Substitute.For<ILobbyClient>();
+            lobbyClient.GetPlayerMatchAsync(LobbyCode, LocalUserId)
+                .Returns(Task.FromResult(CreateThreePlayerSnapshot()));
+
+            using (GameMatchViewModel viewModel = CreateViewModel())
+            {
+                viewModel.BottomPlayer.AssignMatchCardSkin(CardSkin.Silver);
+                viewModel.ConfigureMatch(lobbyClient);
+
+                Assert.That(viewModel.BottomPlayer.EquippedCardSkin, Is.EqualTo(CardSkin.Silver));
+            }
+        }
+
+        [Test]
+        public void ConfigureCardSkins_RoomSkinsLoaded_AssignsSkinToEachOwner()
+        {
+            _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
+            IPlayerProfileClient playerProfileClient = Substitute.For<IPlayerProfileClient>();
+            playerProfileClient.GetEquippedCardSkinsAsync(Arg.Is<int[]>(userIds => userIds.Length == ThreePlayersCount))
+                .Returns(Task.FromResult(new PlayerProfileClientResult
+                {
+                    EquippedCardSkins = new[]
+                    {
+                        new EquippedCardSkin
+                        {
+                            ProfileOwnerUserId = LocalUserId,
+                            CardSkinId = (byte)CardSkin.Diamond
+                        },
+                        new EquippedCardSkin
+                        {
+                            ProfileOwnerUserId = SecondUserId,
+                            CardSkinId = (byte)CardSkin.Bronze
+                        }
+                    }
+                }));
+
+            using (GameMatchViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ConfigureCardSkins(playerProfileClient);
+
+                Assert.That(viewModel.Players.ToDictionary(player => player.IdUser, player => player.EquippedCardSkin),
+                    Is.EquivalentTo(new Dictionary<int, CardSkin>
+                    {
+                        { LocalUserId, CardSkin.Diamond },
+                        { SecondUserId, CardSkin.Bronze },
+                        { ThirdUserId, CardSkin.Default }
+                    }));
+            }
+        }
+
+        [Test]
+        public void ConfigureCardSkins_ServerUnavailable_KeepsDefaultSkin()
+        {
+            _lobbySession.CurrentLobby.Returns(CreateLobby(CreateThreePlayers(), CustomTargetMissions));
+            IPlayerProfileClient playerProfileClient = Substitute.For<IPlayerProfileClient>();
+            playerProfileClient.GetEquippedCardSkinsAsync(Arg.Any<int[]>()).Returns(Task.FromResult(
+                new PlayerProfileClientResult { FailureReason = PlayerProfileFailureReason.ProfileUnavailable }));
+
+            using (GameMatchViewModel viewModel = CreateViewModel())
+            {
+                viewModel.ConfigureCardSkins(playerProfileClient);
+
+                Assert.That(viewModel.BottomPlayer.EquippedCardSkin, Is.EqualTo(CardSkin.Default));
             }
         }
 
@@ -581,6 +636,28 @@ namespace Client.ViewModel.Tests.Match
             });
 
             return players.ToArray();
+        }
+
+        private static PlayerMatchSnapshot CreateThreePlayerSnapshot()
+        {
+            return new PlayerMatchSnapshot
+            {
+                MatchId = Guid.NewGuid(),
+                MatchStateVersion = InitialStateVersion,
+                ParticipantUserIds = new[] { LocalUserId, SecondUserId, ThirdUserId },
+                RemainingHandCardCounts = new[]
+                {
+                    DefaultRemainingCards, DefaultRemainingCards, DefaultRemainingCards
+                },
+                OwnHandCardIds = new[] { FirstCardId, SecondCardId, ThirdCardId },
+                CurrentTrickCardPlays = new MatchCardPlay[ZeroValue],
+                LastCompletedTrickCardPlays = new MatchCardPlay[ZeroValue],
+                MissionPreparation = new PlayerMissionPreparationSnapshot
+                {
+                    MissionAttemptId = SingleCount,
+                    IsPreparationComplete = true
+                }
+            };
         }
     }
 }

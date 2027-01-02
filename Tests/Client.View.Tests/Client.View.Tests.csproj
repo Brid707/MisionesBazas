@@ -34,10 +34,15 @@
   <ItemGroup>
     <Compile Include="Startup\TestsClientStartup.cs" />
     <Compile Include="Authentication\TestsLoginResources.cs" />
+    <Compile Include="Support\ApplicationThemes.cs" />
     <Compile Include="Support\ElementHost.cs" />
+    <Compile Include="Controls\TestsCardFaceView.cs" />
     <Compile Include="Controls\TestsPlayerProfileAvatar.cs" />
+    <Compile Include="Match\TestsGameMatchPage.cs" />
+    <Compile Include="Menu\TestsCardSkinsWindow.cs" />
     <Compile Include="Friends\TestsFriendsView.cs" />
     <Compile Include="Lobby\TestsLobbyPage.cs" />
+    <Compile Include="Localization\TestsCardSkinsResources.cs" />
     <Compile Include="Localization\TestsFeedbackResources.cs" />
     <Compile Include="Localization\TestsResourceParity.cs" />
     <Compile Include="Localization\RecordingGameNoticePresenter.cs" />
@@ -46,12 +51,14 @@
     <ProjectReference Include="..\..\Client\Model\Model.csproj" />
     <ProjectReference Include="..\..\Client\ViewModel\ViewModel.csproj" />
     <ProjectReference Include="..\..\Shared\TrickTakingMissions.Logging.Abstractions\TrickTakingMissions.Logging.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Shared\TrickTakingMissions.Rules\TrickTakingMissions.Rules.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Authentication\TestsRegistrationDialogs.cs" />
     <Compile Include="Authentication\TestsPasswordRecoveryPresentation.cs" />
     <Compile Include="Authentication\TestsProfilePasswordChangePresentation.cs" />
     <Compile Include="..\Support\ExceptionCapture.cs"><Link>Support\ExceptionCapture.cs</Link></Compile>
+    <Compile Include="..\Support\CardSkinProfileFactory.cs"><Link>Support\CardSkinProfileFactory.cs</Link></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

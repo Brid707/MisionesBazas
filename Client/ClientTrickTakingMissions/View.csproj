@@ -90,6 +90,7 @@
     <Compile Include="Properties\Langs\AccountDeletionResources.cs" />
     <Compile Include="Properties\Langs\CommonResources.cs" />
     <Compile Include="Properties\Langs\DialogResources.cs" />
+    <Compile Include="Properties\Langs\CardSkinsResources.cs" />
     <Compile Include="Properties\Langs\ScoreBoardResources.cs" />
     <Compile Include="Properties\Langs\ClientStartupResources.cs" />
     <Compile Include="ClientEntryPoint.cs" />
@@ -97,6 +98,7 @@
     <Compile Include="Composition\ClientStartupFailureKind.cs" />
     <Compile Include="Views\Profile\AccountDeletionWindow.xaml.cs" />
     <Compile Include="Services\ChatModerationPresenter.cs" />
+    <Compile Include="Controls\CardFaceView.cs" />
     <Compile Include="Controls\OverlappingCardHandPanel.cs" />
     <Compile Include="Controls\GameTitleView.xaml.cs">
       <DependentUpon>GameTitleView.xaml</DependentUpon>
@@ -138,6 +140,9 @@
     </Compile>
     <Compile Include="Views\Profile\ProfilePage.xaml.cs">
       <DependentUpon>ProfilePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Menu\CardSkinsWindow.xaml.cs">
+      <DependentUpon>CardSkinsWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Menu\ScoreBoardWindow.xaml.cs">
       <DependentUpon>ScoreBoardWindow.xaml</DependentUpon>
@@ -217,6 +222,10 @@
     </Page>
     <Page Include="Views\Authentication\RegisterPage.xaml">
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Menu\CardSkinsWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\Menu\ScoreBoardWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -351,6 +360,66 @@
     <Resource Include="Assets\Images\Cards\Card_Spade_Six.png" />
     <Resource Include="Assets\Images\Cards\Card_Spade_Three.png" />
     <Resource Include="Assets\Images\Cards\Card_Spade_Two.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Backs\Card_Back_Bronze.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Backs\Card_Back_Default.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Backs\Card_Back_Diamond.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Backs\Card_Back_Gold.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Backs\Card_Back_Silver.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Ace_Bronze.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Ace_Default.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Ace_Diamond.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Ace_Gold.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Ace_Silver.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_King_Bronze.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_King_Default.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_King_Diamond.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_King_Gold.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_King_Silver.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Number_Bronze.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Number_Default.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Number_Diamond.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Number_Gold.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Frames\Card_Frame_Number_Silver.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Eight.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Five.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Four.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_King.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Nine.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_One.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Seven.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Six.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Three.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Club_Two.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Eight.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Five.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Four.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_King.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Nine.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_One.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Seven.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Six.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Three.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Diamond_Two.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Eight.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Five.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Four.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_King.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Nine.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_One.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Seven.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Six.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Three.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Heart_Two.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Eight.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Five.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Four.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_King.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Nine.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_One.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Seven.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Six.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Three.png" />
+    <Resource Include="Assets\Images\Cards\Skins\Symbols\Card_Spade_Two.png" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Converters\ByteArrayToImageSourceConverter.cs" />
@@ -427,7 +496,8 @@
     <Resource Include="Assets\Images\Icons\Icon_Token_Order_Two.png" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Converters\CardIdToImagePathConverter.cs" />
+    <Compile Include="Converters\CardSkinKeyToStringConverter.cs" />
+    <Compile Include="Converters\CardSkinToBackImagePathConverter.cs" />
     <Compile Include="Converters\MatchFeedbackKeyToStringConverter.cs" />
   </ItemGroup>
   <ItemGroup>

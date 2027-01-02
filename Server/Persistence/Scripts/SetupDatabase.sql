@@ -98,6 +98,7 @@ CREATE TABLE dbo.[PlayerProfile] (
     [Biography]   NVARCHAR(300)  NULL,
     [CreatedAt]   DATETIME2(0)   NOT NULL CONSTRAINT [DF_PlayerProfile_CreatedAt] DEFAULT (SYSUTCDATETIME()),
     [UpdatedAt]   DATETIME2(0)   NULL,
+    [EquippedCardSkinId] TINYINT NOT NULL CONSTRAINT [DF_PlayerProfile_EquippedCardSkinId] DEFAULT (0),
     CONSTRAINT [PK_PlayerProfile_0] PRIMARY KEY ([IdUser]),
     CONSTRAINT [CK_PlayerProfile_0] CHECK (
         [UpdatedAt] IS NULL OR ([CreatedAt] IS NOT NULL AND [UpdatedAt] >= [CreatedAt])

@@ -149,6 +149,7 @@ namespace View.Composition
                 { ViewId.HowToPlayDialog, () => new HowToPlayWindow(new HowToPlayViewModel()) },
                 { ViewId.ManageFriendRequestDialog, CreateManageFriendRequestWindow },
                 { ViewId.ScoreBoardDialog, CreateScoreBoardWindow },
+                { ViewId.CardSkinsDialog, CreateCardSkinsWindow },
                 { ViewId.SelectLanguageDialog, CreateSelectLanguageWindow }
             };
         }
@@ -255,6 +256,7 @@ namespace View.Composition
                 LobbySession.Current);
             viewModel.ConfigureProfileImages(_profileImageCache);
             viewModel.ConfigureMatch(LobbySession.Current.Client);
+            viewModel.ConfigureCardSkins(CreatePlayerProfileClient());
             return new GameMatchPage(viewModel);
         }
 
@@ -286,6 +288,11 @@ namespace View.Composition
             ScoreBoardViewModel viewModel = new ScoreBoardViewModel(CreatePlayerProfileClient(), _profileImageCache,
                 _dialogService);
             return new ScoreBoardWindow(viewModel);
+        }
+
+        private Window CreateCardSkinsWindow()
+        {
+            return new CardSkinsWindow(new CardSkinsViewModel(CreatePlayerProfileClient(), UserSession.Current));
         }
 
         private Window CreateSelectLanguageWindow()

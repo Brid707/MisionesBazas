@@ -179,6 +179,17 @@ namespace Client.ViewModel.Tests.Menu
         }
 
         [Test]
+        public void CardSkinsCommand_Executed_OpensCardSkinsDialog()
+        {
+            using (GameMenuViewModel viewModel = CreateViewModel())
+            {
+                viewModel.CardSkinsCommand.Execute(null);
+
+                Assert.That(_shownDialogViewId, Is.EqualTo(ViewId.CardSkinsDialog));
+            }
+        }
+
+        [Test]
         public void CreateRoomCommand_ActiveLobbyCreated_NavigatesToLobby()
         {
             _lobbySession.HasActiveLobby.Returns(true);

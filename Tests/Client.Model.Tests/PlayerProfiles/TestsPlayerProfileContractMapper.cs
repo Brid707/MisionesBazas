@@ -1,6 +1,9 @@
 using System;
 using Model.Services;
 using NUnit.Framework;
+using CardSkinChangeContract = Model.PlayerProfileService.CardSkinChange;
+using CardSkinUnlockContract = Model.PlayerProfileService.CardSkinUnlock;
+using EquippedCardSkinContract = Model.PlayerProfileService.EquippedCardSkin;
 using PlayerLeaderboardEntryContract = Model.PlayerProfileService.PlayerLeaderboardEntry;
 using PlayerProfileDetailsContract = Model.PlayerProfileService.PlayerProfileDetails;
 using PlayerProfileFailureReasonContract = Model.PlayerProfileService.PlayerProfileFailureReason;
@@ -13,6 +16,7 @@ namespace Client.Model.Tests.PlayerProfiles
     [TestFixture]
     public sealed class TestsPlayerProfileContractMapper
     {
+        private const byte CardSkinId = 3;
         private const int ProfileOwnerUserId = 7;
         private const int GuestViewerUserId = -3;
         private const string Username = "captain_one";
@@ -119,6 +123,49 @@ namespace Client.Model.Tests.PlayerProfiles
             Assert.That(new object[] { profile.Username, profile.Email, profile.AccountCreatedAtUtc,
                 profile.Biography, profile.TotalXp, profile.Level }, Is.EqualTo(new object[] { Username, Email,
                 CreatedAtUtc, Biography, TotalExperience, Level }));
+        }
+
+        [Test]
+        public void MapOwnProfile_CardSkins_PreservesEquippedSkinAndLevels()
+        {
+            var contract = new PlayerProfileDetailsContract
+            {
+                EquippedCardSkinId = CardSkinId,
+                CardSkins = new[] { new CardSkinUnlockContract { CardSkinId = CardSkinId, RequiredLevel = Level } }
+            };
+
+            PlayerProfileDetails profile = PlayerProfileContractMapper.MapOwnProfile(contract);
+
+            Assert.That(new object[] { profile.EquippedCardSkinId, profile.CardSkins[0].CardSkinId,
+                profile.CardSkins[0].RequiredLevel }, Is.EqualTo(new object[] { CardSkinId, CardSkinId, Level }));
+        }
+
+        [Test]
+        public void MapToContract_CardSkinChange_PreservesData()
+        {
+            CardSkinChangeContract contract = PlayerProfileContractMapper.MapToContract(new CardSkinChange
+            {
+                AccountSessionToken = Username,
+                CardSkinId = CardSkinId
+            });
+
+            Assert.That(new object[] { contract.AccountSessionToken, contract.CardSkinId },
+                Is.EqualTo(new object[] { Username, CardSkinId }));
+        }
+
+        [Test]
+        public void MapEquippedCardSkins_RoomSkins_PreservesOwnerAndSkin()
+        {
+            var contract = new EquippedCardSkinContract
+            {
+                ProfileOwnerUserId = ProfileOwnerUserId,
+                CardSkinId = CardSkinId
+            };
+
+            EquippedCardSkin equipped = PlayerProfileContractMapper.MapEquippedCardSkins(new[] { contract })[0];
+
+            Assert.That(new object[] { equipped.ProfileOwnerUserId, equipped.CardSkinId },
+                Is.EqualTo(new object[] { ProfileOwnerUserId, CardSkinId }));
         }
 
         [Test]

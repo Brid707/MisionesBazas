@@ -386,6 +386,9 @@
     <Compile Include="Services\Match\RadioCommunicationMarker.cs" />
     <Compile Include="Services\Match\RadioCommunicationMode.cs" />
     <Compile Include="Services\Match\RadioCommunicationSubmission.cs" />
+    <Compile Include="Services\PlayerProfiles\CardSkinChange.cs" />
+    <Compile Include="Services\PlayerProfiles\CardSkinUnlock.cs" />
+    <Compile Include="Services\PlayerProfiles\EquippedCardSkin.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerLeaderboardEntry.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileContractMapper.cs" />
     <Compile Include="Services\PlayerProfiles\PlayerProfileDetails.cs" />

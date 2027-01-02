@@ -304,6 +304,11 @@
     <Compile Include="UseCases\Match\Departure\MatchReconnectionHandler.cs" />
     <Compile Include="Models\PlayerProfiles\OwnPlayerProfile.cs" />
     <Compile Include="Models\PlayerProfiles\PlayerProfileUnavailableException.cs" />
+    <Compile Include="Models\PlayerProfiles\EquippedCardSkinData.cs" />
+    <Compile Include="Models\PlayerProfiles\CardSkinChangeStatus.cs" />
+    <Compile Include="Models\PlayerProfiles\CardSkinDependencyContext.cs" />
+    <Compile Include="Ports\Account\ICardSkinUseCase.cs" />
+    <Compile Include="UseCases\PlayerProfiles\CardSkinUseCase.cs" />
     <Compile Include="Ports\Account\IPlayerProfileUseCase.cs" />
     <Compile Include="UseCases\PlayerProfiles\PlayerProfileUseCase.cs" />
   </ItemGroup>

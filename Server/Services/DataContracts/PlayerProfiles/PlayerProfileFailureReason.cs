@@ -9,6 +9,9 @@ namespace Services.DataContracts
         [EnumMember] AccessDenied = 1,
         [EnumMember] InvalidBiography = 2,
         [EnumMember] ProfileUnavailable = 3,
-        [EnumMember] ProfileNotFound = 4
+        [EnumMember] ProfileNotFound = 4,
+        [EnumMember] InvalidCardSkin = 5,
+        [EnumMember] CardSkinLocked = 6,
+        [EnumMember] MatchInProgress = 7
     }
 }

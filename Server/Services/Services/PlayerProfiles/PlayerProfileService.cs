@@ -4,8 +4,10 @@ using System.Linq;
 using System.ServiceModel;
 using Application.Models;
 using Application.Ports;
+using Domain;
 using Services.Contracts;
 using Services.DataContracts;
+using Services.Mapping;
 using TrickTakingMissions.Rules.Rules;
 
 namespace Services.Services
@@ -19,15 +21,16 @@ namespace Services.Services
         private const int MaximumAccountSessionTokenLength = 256;
         private const string ProfileFaultMessage = "Profile operation could not be completed.";
         private readonly IPlayerProfileUseCase _playerProfileUseCase;
+        private readonly ICardSkinUseCase _cardSkinUseCase;
         private readonly IAccountAccessPolicy _accountAccessPolicy;
         private readonly IGuestLobbyProfileAccess _guestLobbyProfileAccess;
 
-        public PlayerProfileService(IPlayerProfileUseCase playerProfileUseCase,
-            IAccountAccessPolicy accountAccessPolicy, IGuestLobbyProfileAccess guestLobbyProfileAccess)
+        public PlayerProfileService(PlayerProfileServiceDependencyContext dependencies)
         {
-            _playerProfileUseCase = playerProfileUseCase;
-            _accountAccessPolicy = accountAccessPolicy;
-            _guestLobbyProfileAccess = guestLobbyProfileAccess;
+            _playerProfileUseCase = dependencies.PlayerProfileUseCase;
+            _cardSkinUseCase = dependencies.CardSkinUseCase;
+            _accountAccessPolicy = dependencies.AccountAccessPolicy;
+            _guestLobbyProfileAccess = dependencies.GuestLobbyProfileAccess;
         }
 
         public PlayerProfileDetails GetOwnProfile(string accountSessionToken)
@@ -127,6 +130,39 @@ namespace Services.Services
             }).ToArray();
         }
 
+        public byte ChangeOwnCardSkin(CardSkinChange cardSkinChange)
+        {
+            if (cardSkinChange == null)
+            {
+                throw CreateFault(PlayerProfileFailureReason.InvalidCardSkin);
+            }
+            return ExecuteProfileOperation(cardSkinChange.AccountSessionToken,
+                accountUserId => EquipCardSkin(accountUserId, cardSkinChange.CardSkinId));
+        }
+
+        private byte EquipCardSkin(int accountUserId, byte cardSkinId)
+        {
+            CardSkin? requestedCardSkin = CardSkinIdentifierMapper.FindByIdentifier(cardSkinId);
+            CardSkinChangeStatus status = requestedCardSkin.HasValue
+                ? _cardSkinUseCase.ChangeOwnCardSkin(accountUserId, requestedCardSkin.Value)
+                : CardSkinChangeStatus.UnknownCardSkin;
+            if (status != CardSkinChangeStatus.Changed)
+            {
+                throw CreateFault(CardSkinContractMapper.MapFailureReason(status));
+            }
+            return cardSkinId;
+        }
+
+        public EquippedCardSkin[] GetEquippedCardSkins(int[] participantUserIds)
+        {
+            if (participantUserIds == null || participantUserIds.Length > LobbyRoomRules.MaximumPlayerLimit)
+            {
+                throw CreateFault(PlayerProfileFailureReason.ProfileNotFound);
+            }
+            return ExecuteProfileBoundary(() => CardSkinContractMapper.MapEquippedCardSkins(
+                _cardSkinUseCase.GetEquippedCardSkins(participantUserIds)));
+        }
+
         private T ExecuteProfileOperation<T>(string accountSessionToken, Func<int, T> profileOperation)
         {
             return ExecuteProfileBoundary(() => profileOperation(ResolveAccountUserId(accountSessionToken)));
@@ -165,7 +201,9 @@ namespace Services.Services
                 AccountCreatedAtUtc = ownProfile.AccountCreatedAtUtc,
                 Biography = ownProfile.Biography,
                 TotalXp = ownProfile.TotalXp,
-                Level = ownProfile.Level
+                Level = ownProfile.Level,
+                EquippedCardSkinId = CardSkinIdentifierMapper.MapToIdentifier(ownProfile.EquippedCardSkin),
+                CardSkins = CardSkinContractMapper.MapUnlocks(CardSkinUnlockPolicy.RequiredLevels)
             };
         }
 

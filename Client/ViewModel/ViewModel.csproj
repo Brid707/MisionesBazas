@@ -108,6 +108,8 @@
     <Compile Include="ViewModels\Profile\ProfileViewModel.cs" />
     <Compile Include="ViewModels\Authentication\RecoverPasswordViewModel.cs" />
     <Compile Include="ViewModels\Authentication\RegisterViewModel.cs" />
+    <Compile Include="ViewModels\Menu\CardSkinItemViewModel.cs" />
+    <Compile Include="ViewModels\Menu\CardSkinsViewModel.cs" />
     <Compile Include="ViewModels\Menu\ScoreBoardViewModel.cs" />
     <Compile Include="ViewModels\Menu\UserRankingItem.cs" />
     <Compile Include="ViewModels\Menu\SelectLanguageViewModel.cs" />
@@ -161,9 +163,12 @@
     <Compile Include="ViewModels\Match\Board\MatchReconnectionViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ViewModels\Match\Cards\PlayedCardOwner.cs" />
     <Compile Include="ViewModels\Match\Cards\PlayedCardViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Constants\CardSkin.cs" />
+    <Compile Include="Constants\CardSkinMapper.cs" />
     <Compile Include="Constants\MatchTablePosition.cs" />
   </ItemGroup>
   <ItemGroup />

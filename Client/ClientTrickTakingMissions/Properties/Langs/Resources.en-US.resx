@@ -1091,4 +1091,142 @@
   <data name="Credential_Error_ChangePasswordSignInUnavailable" xml:space="preserve">
     <value>You have been signed out, but the sign-in page could not open. Close and reopen the game. Do not repeat the password change.</value>
   </data>
+  <data name="GameMenu_Button_CardSkins" xml:space="preserve">
+    <value>Card skins</value>
+  </data>
+  <data name="CardSkins_Window_Title" xml:space="preserve">
+    <value>Card skins</value>
+  </data>
+  <data name="CardSkins_Header_Title" xml:space="preserve">
+    <value>CARD SKINS</value>
+  </data>
+  <data name="CardSkins_Header_Subtitle" xml:space="preserve">
+    <value>Choose the style for your cards. Other players will see it in the lobby and during matches.</value>
+  </data>
+  <data name="CardSkins_Label_CurrentLevel" xml:space="preserve">
+    <value>YOUR LEVEL</value>
+  </data>
+  <data name="CardSkins_Label_LevelFormat" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
+  <data name="CardSkins_Label_ProgressFormat" xml:space="preserve">
+    <value>{0} / {1} skins</value>
+  </data>
+  <data name="CardSkins_Label_CollectionTitle" xml:space="preserve">
+    <value>Skin collection (unlocked by level)</value>
+  </data>
+  <data name="CardSkins_Label_PreviewHeading" xml:space="preserve">
+    <value>PREVIEW</value>
+  </data>
+  <data name="CardSkins_Label_PreviewTitleFormat" xml:space="preserve">
+    <value>{0} skin</value>
+  </data>
+  <data name="CardSkins_Label_PreviewHint" xml:space="preserve">
+    <value>How your cards appear on the table (2–9, Ace, King, and back)</value>
+  </data>
+  <data name="CardSkins_Label_PreviewNumber" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="CardSkins_Label_PreviewAce" xml:space="preserve">
+    <value>Ace</value>
+  </data>
+  <data name="CardSkins_Label_PreviewKing" xml:space="preserve">
+    <value>King</value>
+  </data>
+  <data name="CardSkins_Label_PreviewBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="CardSkins_Label_RequiredLevelFormat" xml:space="preserve">
+    <value>Level {0} required</value>
+  </data>
+  <data name="CardSkins_Label_EquippedBadge" xml:space="preserve">
+    <value>Equipped</value>
+  </data>
+  <data name="CardSkins_Label_SelectedBadgeFormat" xml:space="preserve">
+    <value>Selected · Lv. {0}</value>
+  </data>
+  <data name="CardSkins_Label_UnlockedBadgeFormat" xml:space="preserve">
+    <value>Unlocked · Lv. {0}</value>
+  </data>
+  <data name="CardSkins_Label_LockedBadgeFormat" xml:space="preserve">
+    <value>Requires Level {0}</value>
+  </data>
+  <data name="CardSkins_Label_HowToUnlockTitle" xml:space="preserve">
+    <value>How to unlock</value>
+  </data>
+  <data name="CardSkins_Label_HowToUnlockBody" xml:space="preserve">
+    <value>Level up by playing missions to unlock new card skins. Skins cannot be changed during a match.</value>
+  </data>
+  <data name="CardSkins_Label_SyncNote" xml:space="preserve">
+    <value>Saved to your profile and synced with your room.</value>
+  </data>
+  <data name="CardSkins_Label_UnavailableLevel" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="CardSkins_Label_Loading" xml:space="preserve">
+    <value>Loading skins...</value>
+  </data>
+  <data name="CardSkins_Button_EquipFormat" xml:space="preserve">
+    <value>Equip {0}</value>
+  </data>
+  <data name="CardSkins_Button_AlreadyEquipped" xml:space="preserve">
+    <value>Equipped</value>
+  </data>
+  <data name="CardSkins_Name_Default" xml:space="preserve">
+    <value>Classic</value>
+  </data>
+  <data name="CardSkins_Name_Bronze" xml:space="preserve">
+    <value>Bronze</value>
+  </data>
+  <data name="CardSkins_Name_Silver" xml:space="preserve">
+    <value>Silver</value>
+  </data>
+  <data name="CardSkins_Name_Gold" xml:space="preserve">
+    <value>Gold</value>
+  </data>
+  <data name="CardSkins_Name_Diamond" xml:space="preserve">
+    <value>Diamond</value>
+  </data>
+  <data name="CardSkins_Description_Default" xml:space="preserve">
+    <value>Original blue-gray filigree with the classic card back.</value>
+  </data>
+  <data name="CardSkins_Description_Bronze" xml:space="preserve">
+    <value>Features metallic bronze filigree with a dark card back.</value>
+  </data>
+  <data name="CardSkins_Description_Silver" xml:space="preserve">
+    <value>Features metallic silver filigree with a dark card back.</value>
+  </data>
+  <data name="CardSkins_Description_Gold" xml:space="preserve">
+    <value>Features metallic gold filigree with a dark card back.</value>
+  </data>
+  <data name="CardSkins_Description_Diamond" xml:space="preserve">
+    <value>Features crystalline diamond filigree with a dark card back.</value>
+  </data>
+  <data name="CardSkins_Status_EquippedSuccess" xml:space="preserve">
+    <value>Card skin equipped successfully.</value>
+  </data>
+  <data name="CardSkins_Notice_GuestUnavailable" xml:space="preserve">
+    <value>Sign in with a registered account to customize your cards.</value>
+  </data>
+  <data name="CardSkins_Error_LoadFailed" xml:space="preserve">
+    <value>Could not load your card skin collection right now.</value>
+  </data>
+  <data name="CardSkins_Error_LevelRequired" xml:space="preserve">
+    <value>You have not reached the required level for this skin yet.</value>
+  </data>
+  <data name="CardSkins_Error_MatchInProgress" xml:space="preserve">
+    <value>You cannot change your card skin while a match is in progress.</value>
+  </data>
+  <data name="CardSkins_Error_InvalidSkin" xml:space="preserve">
+    <value>The selected card skin is invalid.</value>
+  </data>
+  <data name="CardSkins_Error_AccessDenied" xml:space="preserve">
+    <value>Your session is not authorized to change the card skin.</value>
+  </data>
+  <data name="CardSkins_Error_SaveFailed" xml:space="preserve">
+    <value>Could not save the card skin change. Please try again later.</value>
+  </data>
+  <data name="CardSkins_Error_SaveUnconfirmed" xml:space="preserve">
+    <value>Could not confirm the change. Reopen this window to verify it.</value>
+  </data>
 </root>

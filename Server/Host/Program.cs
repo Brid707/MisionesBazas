@@ -177,15 +177,6 @@ namespace Host
                 Challenges = credentialChallenges,
                 DatabaseRecoveryMonitor = databaseRecoveryMonitor
             }, loggerFactory));
-            serviceHosts.Add(PlayerProfileHosting.Create(new PlayerProfileHostingContext
-            {
-                AccountAccessPolicy = accountAccessPolicy,
-                ExperienceRepository = experienceRepository,
-                GuestCredentialRegistry = guestCredentialRegistry,
-                CallbackRegistry = connectionRegistry,
-                DatabaseRecoveryMonitor = databaseRecoveryMonitor,
-                LastKnownAccountData = lastKnownAccountData
-            }, loggerFactory));
             serviceHosts.Add(ProfileImageHosting.Create(new ProfileImageHostingContext
             {
                 AccountAccessPolicy = accountAccessPolicy,
@@ -216,6 +207,17 @@ namespace Host
             ServiceHost lobbyServiceHost = CreateLobbyServiceHost(lobbyContext);
             lobbyServiceHost.Closed += experienceRepository.OnHostStopped;
             serviceHosts.Add(lobbyServiceHost);
+            serviceHosts.Add(PlayerProfileHosting.Create(new PlayerProfileHostingContext
+            {
+                AccountAccessPolicy = accountAccessPolicy,
+                ExperienceRepository = experienceRepository,
+                AccountOperations = credentialChallenges,
+                Participation = lobbyContext.Participation,
+                GuestCredentialRegistry = guestCredentialRegistry,
+                CallbackRegistry = connectionRegistry,
+                DatabaseRecoveryMonitor = databaseRecoveryMonitor,
+                LastKnownAccountData = lastKnownAccountData
+            }, loggerFactory));
             var notificationDispatcher = new FriendshipNotificationDispatcher(
                 loggerFactory.CreateLogger<FriendshipNotificationDispatcher>());
             serviceHosts.Add(CreateAccountManagementServiceHost(new AccountDeletionDependencyContext

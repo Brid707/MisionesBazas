@@ -20,6 +20,7 @@ namespace Persistence.Entities
         public string Biography { get; set; }
         public System.DateTime CreatedAt { get; set; }
         public Nullable<System.DateTime> UpdatedAt { get; set; }
+        public byte EquippedCardSkinId { get; set; }
     
         public virtual User User { get; set; }
     }

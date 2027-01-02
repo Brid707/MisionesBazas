@@ -17,6 +17,9 @@ namespace Application.UseCases
         internal LastKnownRegistry<PlayerProfileImageData> ProfileImages { get; } =
             new LastKnownRegistry<PlayerProfileImageData>();
 
+        internal LastKnownRegistry<EquippedCardSkinData> EquippedCardSkins { get; } =
+            new LastKnownRegistry<EquippedCardSkinData>();
+
         internal LastKnownRegistry<FriendSummaryData[]> FriendLists { get; } =
             new LastKnownRegistry<FriendSummaryData[]>();
 
@@ -44,6 +47,7 @@ namespace Application.UseCases
         {
             OwnProfiles.Remove(accountUserId);
             ProfileImages.Remove(accountUserId);
+            EquippedCardSkins.Remove(accountUserId);
             FriendLists.Remove(accountUserId);
             PendingRequests.Remove(accountUserId);
             SentRequests.Remove(accountUserId);

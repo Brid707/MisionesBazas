@@ -64,6 +64,17 @@ namespace Persistence.Repository
                 authenticatedAccountUserId, profileImageId));
         }
 
+        public EquippedCardSkinData[] GetEquippedCardSkins(int[] profileOwnerUserIds)
+        {
+            return _databaseAccess.Execute(context => ReadEquippedCardSkins(context, profileOwnerUserIds));
+        }
+
+        public void UpdateEquippedCardSkin(int authenticatedAccountUserId, CardSkin cardSkin)
+        {
+            _databaseAccess.Execute(context => SaveEquippedCardSkinInTransaction(context,
+                authenticatedAccountUserId, cardSkin));
+        }
+
         public bool IsProfileImageAvailable(Guid profileImageId)
         {
             string imagePath = BuildProfileImagePath(profileImageId);
@@ -123,12 +134,14 @@ namespace Persistence.Repository
                     AccountCreatedAtUtc = row.AccountCreatedAtUtc,
                     Biography = row.Biography,
                     TotalXp = row.TotalXp,
-                    Level = row.Level
+                    Level = row.Level,
+                    EquippedCardSkin = CardSkinUnlockPolicy.ResolveStoredSkin(row.EquippedCardSkinId)
                 };
         }
 
         private static PlayerProfileRow ReadNormalizedProfileRow(IQueryable<User> matchingActiveAccounts)
         {
+            byte defaultCardSkinId = CardSkinIdentifierMapper.MapToIdentifier(CardSkin.Default);
             PlayerProfileRow row = matchingActiveAccounts.Select(account => new PlayerProfileRow
             {
                 IdUser = account.IdUser,
@@ -136,7 +149,10 @@ namespace Persistence.Repository
                 Email = account.Email,
                 AccountCreatedAtUtc = account.CreatedAt,
                 Biography = account.PlayerProfile == null ? string.Empty : account.PlayerProfile.Biography,
-                TotalXp = account.Experience == null ? 0L : account.Experience.TotalXP
+                TotalXp = account.Experience == null ? 0L : account.Experience.TotalXP,
+                EquippedCardSkinId = account.PlayerProfile == null
+                    ? defaultCardSkinId
+                    : account.PlayerProfile.EquippedCardSkinId
             }).SingleOrDefault();
             if (row != null)
             {
@@ -168,6 +184,37 @@ namespace Persistence.Repository
             profile.UpdatedAt = DateTime.UtcNow;
             context.SaveChanges();
             return profile.Biography;
+        }
+
+        private static EquippedCardSkinData[] ReadEquippedCardSkins(TrickTakingMissionsBDEntities context,
+            int[] profileOwnerUserIds)
+        {
+            return context.PlayerProfile.AsNoTracking()
+                .Where(profile => profileOwnerUserIds.Contains(profile.IdUser) &&
+                    profile.User.Status == ActiveAccountStatus)
+                .Select(profile => new { profile.IdUser, profile.EquippedCardSkinId })
+                .AsEnumerable()
+                .Select(profile => new EquippedCardSkinData
+                {
+                    ProfileOwnerUserId = profile.IdUser,
+                    CardSkin = CardSkinUnlockPolicy.ResolveStoredSkin(profile.EquippedCardSkinId)
+                }).ToArray();
+        }
+
+        private int SaveEquippedCardSkinInTransaction(TrickTakingMissionsBDEntities context,
+            int authenticatedAccountUserId, CardSkin cardSkin)
+        {
+            int savedRows;
+            using (DbContextTransaction transaction = context.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                PlayerProfile profile = GetOrCreateProfile(context, authenticatedAccountUserId);
+                profile.EquippedCardSkinId = CardSkinIdentifierMapper.MapToIdentifier(cardSkin);
+                profile.UpdatedAt = DateTime.UtcNow;
+                savedRows = context.SaveChanges();
+                transaction.Commit();
+            }
+
+            return savedRows;
         }
 
         private static PlayerProfileImageData[] ReadProfileImages(TrickTakingMissionsBDEntities context,
@@ -264,6 +311,8 @@ namespace Persistence.Repository
             public long TotalXp { get; set; }
 
             public int Level { get; set; }
+
+            public byte EquippedCardSkinId { get; set; }
         }
 
         private sealed class StoredProfileImageReference
