@@ -44,6 +44,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\SocialQueryFeedback.cs" />
     <Compile Include="Services\AccountSessionInvalidationCoordinator.cs" />
     <Compile Include="Services\IAccountExitNavigation.cs" />
     <Compile Include="ViewModels\Profile\AccountDeletionViewModel.cs" />

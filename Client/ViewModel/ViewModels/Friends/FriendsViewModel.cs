@@ -39,6 +39,7 @@ namespace ViewModel.ViewModels
 
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
+        private readonly SocialQueryFeedback _queryFeedback;
         private readonly ILoggerService _logger;
         private readonly AccountAvailabilitySubscription _accountAvailability;
         private IFriendshipClient _socialClient;
@@ -80,6 +81,8 @@ namespace ViewModel.ViewModels
                     InvalidateAccount = RemoveDeletedAccount,
                     RefreshAsync = InitializeSocialStateAsync
                 }, _logger);
+            _queryFeedback = new SocialQueryFeedback(_dialogService,
+                () => _accountAvailability.CanUseSession, MessageCode.FriendsStorageUnavailable);
             _isInLobby = false;
             _isFilteringOnlineOnly = false;
 
@@ -156,14 +159,13 @@ namespace ViewModel.ViewModels
 
             if (IsValidUserId(currentUserId))
             {
-                IList<Friend> friendsFromServer = await
-                    _friendshipSession.Client.GetFriendsListByUserIdAsync(currentUserId);
-                if (!_accountAvailability.CanUseSession)
-                {
-                    return;
-                }
-                PopulateFriendsList(friendsFromServer, currentUserId);
-                ApplyFriendsFilter();
+                await _queryFeedback.LoadAsync(
+                    () => _friendshipSession.Client.GetFriendsListByUserIdAsync(currentUserId),
+                    items =>
+                    {
+                        PopulateFriendsList(items, currentUserId);
+                        ApplyFriendsFilter();
+                    });
             }
         }
 

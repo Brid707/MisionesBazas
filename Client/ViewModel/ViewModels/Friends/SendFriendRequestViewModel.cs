@@ -32,6 +32,7 @@ namespace ViewModel.ViewModels
 
         private readonly INavigationService _navigationService;
         private readonly IDialogService _dialogService;
+        private readonly SocialQueryFeedback _queryFeedback;
         private readonly ILoggerService _logger;
         private AccountAvailabilitySubscription _accountAvailability;
         private readonly IFriendshipSession _friendshipSession;
@@ -56,6 +57,8 @@ namespace ViewModel.ViewModels
             SentRequests = new ObservableCollection<FriendRequestItemViewModel>();
             _accountAvailability = CreateAccountSubscription();
 
+            _queryFeedback = new SocialQueryFeedback(_dialogService,
+                () => _accountAvailability.CanUseSession, MessageCode.FriendRequestsStorageUnavailable);
             BackCommand = new RelayCommand(ExecuteBack);
             SendCommand = new AsyncRelayCommand(SendRequestAsync, () => _accountAvailability.CanUseSession);
             CancelSentRequestCommand = new AsyncRelayCommand(ExecuteCancelSentRequestAsync);
@@ -106,13 +109,9 @@ namespace ViewModel.ViewModels
 
             if (_accountAvailability.CanUseSession && currentUserId > 0)
             {
-                IList<FriendRequest> requestsFromServer =
-                    await _friendshipSession.RequestClient.GetSentFriendRequestByUserIdAsync(currentUserId);
-                if (!_accountAvailability.CanUseSession)
-                {
-                    return;
-                }
-                PopulateSentRequests(requestsFromServer, currentUserId);
+                await _queryFeedback.LoadAsync(
+                    () => _friendshipSession.RequestClient.GetSentFriendRequestByUserIdAsync(currentUserId),
+                    items => PopulateSentRequests(items, currentUserId));
             }
         }
 

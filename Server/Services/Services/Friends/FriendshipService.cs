@@ -64,7 +64,16 @@ namespace Services.Services
             }
 
             List<Friend> friends = new List<Friend>();
-            List<FriendSummaryData> domainFriends = _friendshipUseCase.GetFriendsListByUserId(userId);
+            List<FriendSummaryData> domainFriends;
+            try
+            {
+                domainFriends = _friendshipUseCase.GetFriendsListByUserId(userId);
+            }
+            catch (InvalidOperationException)
+            {
+                // The use case already records the translated storage failure.
+                throw FriendshipOperationResultMapper.CreatePersistenceFailureFault();
+            }
 
             foreach (FriendSummaryData friendSummaryData in domainFriends)
             {
@@ -159,7 +168,16 @@ namespace Services.Services
 
         private void NotifyFriendsAboutStatusChange(int userId, bool isOnline)
         {
-            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(userId);
+            List<FriendSummaryData> friends;
+            try
+            {
+                friends = _friendshipUseCase.GetFriendsListByUserId(userId);
+            }
+            catch (InvalidOperationException)
+            {
+                // Presence registration is complete; only its optional notice is lost and storage already logged it.
+                return;
+            }
 
             foreach (FriendSummaryData friend in friends)
             {

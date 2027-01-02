@@ -633,6 +633,82 @@ namespace Client.ViewModel.Tests.Friends
                 }));
         }
 
+        [Test]
+        public void FriendsListChanged_StorageFailure_KeepsVisibleFriends()
+        {
+            _friendshipClient.GetFriendsListByUserIdAsync(CurrentUserId).Returns(new List<Friend>
+            {
+                new Friend
+                {
+                    UserId = TargetUserId,
+                    Username = TargetUsername
+                }
+            });
+            using (var viewModel = new FriendsViewModel(CreateUiServices(), _friendshipSession, _lobbySession))
+            {
+                _friendshipClient.GetFriendsListByUserIdAsync(CurrentUserId).Returns(
+                    Task.FromException<IList<Friend>>(new SocialQueryUnavailableException()));
+
+                _friendshipSession.FriendsListChanged += Raise.Event();
+
+                Assert.That(viewModel.Friends.Count, Is.EqualTo(SingleItemCount));
+            }
+        }
+
+        [Test]
+        public void Constructor_StorageUnavailable_DoesNotClaimThereAreNoRequests()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                Task.FromException<IList<FriendRequest>>(new SocialQueryUnavailableException()));
+
+            using ManageFriendRequestViewModel viewModel = new ManageFriendRequestViewModel(_friendshipSession,
+                CreateUiServices());
+
+            Assert.That(viewModel.HasNoPendingRequests, Is.False);
+        }
+
+        [Test]
+        public void LoadRequestsCommand_StorageUnavailable_KeepsVisibleRequests()
+        {
+            _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(new List<FriendRequest>
+            {
+                CreateFriendRequest(TargetUserId, CurrentUserId)
+            });
+            using (var viewModel = new ManageFriendRequestViewModel(_friendshipSession, CreateUiServices()))
+            {
+                _requestClient.GetPendingFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                    Task.FromException<IList<FriendRequest>>(new SocialQueryUnavailableException()));
+
+                viewModel.LoadRequestsCommand.Execute(null);
+
+                Assert.That(viewModel.PendingRequests.Count, Is.EqualTo(SingleItemCount));
+            }
+        }
+
+        [Test]
+        public async Task SendRequestAsync_RefreshUnavailable_KeepsSentRequestsAsync()
+        {
+            _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(new List<FriendRequest>
+            {
+                CreateFriendRequest(CurrentUserId, TargetUserId)
+            });
+            _requestClient.SendFriendRequestAsync(CurrentUserId, SecondFriendUsername).Returns(
+                new FriendshipOperationResult
+                {
+                    IsSuccess = true
+                });
+            using (var viewModel = new SendFriendRequestViewModel(CreateUiServices(), _friendshipSession))
+            {
+                viewModel.Username = SecondFriendUsername;
+                _requestClient.GetSentFriendRequestByUserIdAsync(CurrentUserId).Returns(
+                    Task.FromException<IList<FriendRequest>>(new SocialQueryUnavailableException()));
+
+                await viewModel.SendRequestAsync();
+
+                Assert.That(viewModel.SentRequests.Count, Is.EqualTo(SingleItemCount));
+            }
+        }
+
         private ViewModelUiContext CreateUiServices()
         {
             return new ViewModelUiContext(_navigationService, _dialogService, _logger)

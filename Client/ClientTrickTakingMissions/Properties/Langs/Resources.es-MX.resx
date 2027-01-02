@@ -1097,4 +1097,10 @@
   <data name="Account_Error_SignInUnavailable" xml:space="preserve">
     <value>Tu sesión se cerró, pero no pudimos abrir el inicio de sesión. Cierra y vuelve a abrir el juego.</value>
   </data>
+  <data name="Friends_Error_StorageUnavailable" xml:space="preserve">
+    <value>No pudimos actualizar tus amigos. Conservamos los datos disponibles. Inténtalo nuevamente más tarde.</value>
+  </data>
+  <data name="FriendRequests_Error_StorageUnavailable" xml:space="preserve">
+    <value>No pudimos actualizar tus solicitudes de amistad. Conservamos los datos disponibles. Inténtalo nuevamente más tarde.</value>
+  </data>
 </root>

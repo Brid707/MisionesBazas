@@ -1097,4 +1097,10 @@
   <data name="Account_Error_SignInUnavailable" xml:space="preserve">
     <value>Your session ended, but we could not open sign-in. Close and reopen the game.</value>
   </data>
+  <data name="Friends_Error_StorageUnavailable" xml:space="preserve">
+    <value>We could not refresh your friends. Available data has been kept. Please try again later.</value>
+  </data>
+  <data name="FriendRequests_Error_StorageUnavailable" xml:space="preserve">
+    <value>We could not refresh your friend requests. Available data has been kept. Please try again later.</value>
+  </data>
 </root>

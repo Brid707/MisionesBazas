@@ -138,5 +138,35 @@ namespace Server.Services.Tests.Friends
 
             Assert.That(fault.DetailType, Is.EqualTo(typeof(FriendshipOperationResult)));
         }
+        [Test]
+        public void GetFriendsListByUserId_StorageUnavailable_ThrowsTypedFailure()
+        {
+            _friendshipUseCase.When(useCase => useCase.GetFriendsListByUserId(CallerUserId))
+                .Throw<InvalidOperationException>();
+
+            Assert.That(() => _service.GetFriendsListByUserId(CallerUserId),
+                Throws.TypeOf<FaultException<FriendshipOperationResult>>());
+        }
+        [Test]
+        public void UnsubscribeSocialEvents_StorageUnavailable_DoesNotBreakChannel()
+        {
+            _dispatcher.HasRemovedSubscriber(CallerUserId).Returns(true);
+            _friendshipUseCase.When(useCase => useCase.GetFriendsListByUserId(CallerUserId))
+                .Throw<InvalidOperationException>();
+
+            Assert.That(() => _service.UnsubscribeSocialEvents(CallerUserId), Throws.Nothing);
+        }
+
+        [Test]
+        public void GetFriendsListByUserId_StorageUnavailable_ReportsPersistenceFailure()
+        {
+            _friendshipUseCase.When(useCase => useCase.GetFriendsListByUserId(CallerUserId))
+                .Throw<InvalidOperationException>();
+
+            Assert.That(() => _service.GetFriendsListByUserId(CallerUserId),
+                Throws.TypeOf<FaultException<FriendshipOperationResult>>()
+                    .With.Property("Detail").Property("FailureReason")
+                    .EqualTo(ContractData.FriendshipFailureReason.PersistenceFailure));
+        }
     }
 }

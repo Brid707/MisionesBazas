@@ -40,7 +40,7 @@ namespace Model.Services
             _logger = logger;
             _serviceClientFactory = serviceClientFactory;
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError,
-                SocialSessionFaultClassifier.TryHandleFault);
+                SocialServiceFaultHandler.TryHandleFault);
             if (!UserSession.Current.IsAccountSessionInvalidated)
             {
                 InitializeClient();

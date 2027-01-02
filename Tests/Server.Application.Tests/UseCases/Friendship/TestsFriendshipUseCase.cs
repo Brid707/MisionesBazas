@@ -556,14 +556,13 @@ namespace Server.Application.Tests.UseCases.Friendship
         }
 
         [Test]
-        public void GetFriendsListByUserId_RepositoryThrowsInvalidOperation_ReturnsEmptyList()
+        public void GetFriendsListByUserId_RepositoryThrowsInvalidOperation_ThrowsStorageFailure()
         {
             _friendshipRepository.When(repository => repository.GetFriendsListByUserId(SenderUserId))
                 .Throw<InvalidOperationException>();
 
-            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
-
-            Assert.That(friends, Is.Empty);
+            Assert.That(() => _friendshipUseCase.GetFriendsListByUserId(SenderUserId),
+                Throws.TypeOf<InvalidOperationException>());
         }
 
         [Test]
@@ -580,16 +579,15 @@ namespace Server.Application.Tests.UseCases.Friendship
         }
 
         [Test]
-        public void GetFriendsListByUserId_StorageFailsForAnotherAccount_ReturnsEmptyList()
+        public void GetFriendsListByUserId_StorageFailsForAnotherAccount_ThrowsStorageFailure()
         {
             ConfigureStoredFriends(SenderUserId, ReceiverUserId);
             ConfigureStoredFriends(ThirdUserId, ReceiverUserId);
             _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
             _isStorageAvailable = false;
 
-            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(ThirdUserId);
-
-            Assert.That(friends, Is.Empty);
+            Assert.That(() => _friendshipUseCase.GetFriendsListByUserId(ThirdUserId),
+                Throws.TypeOf<InvalidOperationException>());
         }
 
         [Test]
@@ -648,16 +646,15 @@ namespace Server.Application.Tests.UseCases.Friendship
         }
 
         [Test]
-        public void GetFriendsListByUserId_FriendRemovedDuringRead_DoesNotRestoreRemovedFriend()
+        public void GetFriendsListByUserId_RemovalInvalidatesFirstRead_ThrowsStorageFailure()
         {
             _isStorageAvailable = true;
             _friendshipRepository.GetFriendsListByUserId(SenderUserId).Returns(_ => ReadFriendsDuringRemoval());
             _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
             _isStorageAvailable = false;
 
-            List<FriendSummaryData> friends = _friendshipUseCase.GetFriendsListByUserId(SenderUserId);
-
-            Assert.That(friends, Is.Empty);
+            Assert.That(() => _friendshipUseCase.GetFriendsListByUserId(SenderUserId),
+                Throws.TypeOf<InvalidOperationException>());
         }
 
         [Test]

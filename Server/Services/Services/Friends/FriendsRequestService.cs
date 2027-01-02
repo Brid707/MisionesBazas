@@ -131,7 +131,7 @@ namespace Services.Services
             catch (InvalidOperationException)
             {
                 // The use case already logged the storage failure.
-                throw FriendshipOperationResultMapper.CreateFriendRequestsUnavailableFault();
+                throw FriendshipOperationResultMapper.CreatePersistenceFailureFault();
             }
 
             return domainRequests.Select(MapToFriendRequest).ToList();
