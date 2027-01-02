@@ -36,6 +36,8 @@ namespace View.Services
         private const string PasswordChangeSignInUnavailableResourceKey =
             "Credential_Error_ChangePasswordSignInUnavailable";
         private const string AccountSessionSignInUnavailableResourceKey = "Account_Error_SignInUnavailable";
+        private const string FriendsStorageUnavailableResourceKey = "Friends_Error_StorageUnavailable";
+        private const string FriendRequestsStorageUnavailableResourceKey = "FriendRequests_Error_StorageUnavailable";
         private const string AccountSessionExpiredResourceKey = "Account_Error_SessionExpired";
         private const string AccountDeletionUnconfirmedResourceKey = "AccountDeletion_Error_ResultUnconfirmed";
         private const string FriendConfirmDeleteResourceKey = "FriendsBar_Dialog_ConfirmDelete";
@@ -81,6 +83,8 @@ namespace View.Services
             { MessageCode.PasswordChangeDialogUnavailable, PasswordChangeDialogUnavailableResourceKey },
             { MessageCode.PasswordChangeSignInUnavailable, PasswordChangeSignInUnavailableResourceKey },
             { MessageCode.AccountSessionExpired, AccountSessionExpiredResourceKey },
+            { MessageCode.FriendsStorageUnavailable, FriendsStorageUnavailableResourceKey },
+            { MessageCode.FriendRequestsStorageUnavailable, FriendRequestsStorageUnavailableResourceKey },
             { MessageCode.AccountSessionSignInUnavailable, AccountSessionSignInUnavailableResourceKey },
             { MessageCode.EmptyEmail, nameof(Resources.Login_Error_EmptyEmail) },
             { MessageCode.EmptyPassword, nameof(Resources.Login_Error_EmptyPassword) },
@@ -173,6 +177,8 @@ namespace View.Services
                 { MessageCode.PasswordChangeDialogUnavailable, CreateErrorContext() },
                 { MessageCode.PasswordChangeSignInUnavailable, CreateErrorContext() },
                 { MessageCode.AccountSessionExpired, CreateWarningContext() },
+                { MessageCode.FriendsStorageUnavailable, CreateWarningContext() },
+                { MessageCode.FriendRequestsStorageUnavailable, CreateWarningContext() },
                 { MessageCode.AccountSessionSignInUnavailable, CreateErrorContext() },
                 { MessageCode.UnexpectedError, CreateErrorContext() },
                 { MessageCode.ChatAccountBanned, CreateBlockedContext() },

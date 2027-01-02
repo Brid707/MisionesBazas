@@ -148,7 +148,12 @@ namespace Application.UseCases
                 catch (InvalidOperationException ex)
                 {
                     _logger.Error(ex, FriendshipQueryPersistenceFailureTemplate, QueryFriendsList, userId);
-                    friends = FindLastKnownFriends(userId);
+                    FriendSummaryData[] lastKnownFriends = _lastKnownAccountData.FriendLists.Find(userId);
+                    if (lastKnownFriends == null)
+                    {
+                        throw;
+                    }
+                    friends = lastKnownFriends.ToList();
                 }
             }
 

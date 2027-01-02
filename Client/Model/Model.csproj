@@ -46,6 +46,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Services\Friendship\SocialServiceFaultHandler.cs" />
+    <Compile Include="Services\Friendship\SocialQueryUnavailableException.cs" />
     <Compile Include="Services\Friendship\SocialSessionRequestRunner.cs" />
     <Compile Include="Session\IAccountSessionInvalidationNotifications.cs" />
     <Compile Include="Session\AccountSessionInvalidatedEventArgs.cs" />

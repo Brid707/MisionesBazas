@@ -92,23 +92,23 @@ namespace Server.Services.Tests.Friends
         }
 
         [Test]
-        public void GetPendingFriendRequestByUserIdAsync_RequestsUnavailable_ThrowsFault()
+        public void GetPendingFriendRequestByUserIdAsync_RequestsUnavailable_ThrowsTypedFailure()
         {
             _friendshipUseCase.When(useCase => useCase.GetPendingFriendRequestsByUserIdAsync(CallerUserId))
                 .Throw<InvalidOperationException>();
 
             Assert.That(async () => await _service.GetPendingFriendRequestByUserIdAsync(CallerUserId),
-                Throws.TypeOf<FaultException>());
+                Throws.TypeOf<FaultException<FriendshipOperationResult>>());
         }
 
         [Test]
-        public void GetSentFriendRequestByUserIdAsync_RequestsUnavailable_ThrowsFault()
+        public void GetSentFriendRequestByUserIdAsync_RequestsUnavailable_ThrowsTypedFailure()
         {
             _friendshipUseCase.When(useCase => useCase.GetSentFriendRequestsByUserIdAsync(CallerUserId))
                 .Throw<InvalidOperationException>();
 
             Assert.That(async () => await _service.GetSentFriendRequestByUserIdAsync(CallerUserId),
-                Throws.TypeOf<FaultException>());
+                Throws.TypeOf<FaultException<FriendshipOperationResult>>());
         }
 
         [Test]

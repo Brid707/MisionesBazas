@@ -86,6 +86,9 @@ namespace ViewModel.Constants
         public const int AccountSessionExpired = 1091;
         public const int AccountSessionSignInUnavailable = 1092;
 
+        public const int FriendsStorageUnavailable = 1093;
+        public const int FriendRequestsStorageUnavailable = 1094;
+
         public const int ConnectionFailed = 2001;
         public const int RequestTimeout = 2002;
         public const int CommunicationError = 2003;

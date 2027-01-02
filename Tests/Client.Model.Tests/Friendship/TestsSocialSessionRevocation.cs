@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Model.Security;
@@ -224,6 +224,72 @@ namespace Client.Model.Tests.Friendship
                 Assert.That(outgoing.Headers.GetHeader<string>("AccountSessionToken",
                     "urn:misiones-bazas:account-session"), Is.EqualTo("fixture-account-session"));
             }
+        }
+
+        [Test]
+        public void GetFriendsListByUserIdAsync_StorageFault_ThrowsLocalStorageFailure()
+        {
+            ConfigureStorageFailure();
+
+            Assert.That(async () => await _client.GetFriendsListByUserIdAsync(AccountUserId),
+                Throws.TypeOf<SocialQueryUnavailableException>());
+        }
+
+        [Test]
+        public async Task GetFriendsListByUserIdAsync_StorageFault_KeepsSessionAsync()
+        {
+            ConfigureStorageFailure();
+
+            await ObserveStorageFailureAsync();
+
+            Assert.That(UserSession.Current.IsAccountSessionInvalidated, Is.False);
+        }
+
+        [Test]
+        public async Task GetFriendsListByUserIdAsync_StorageFault_DoesNotReportConnectionFailureAsync()
+        {
+            ConfigureStorageFailure();
+            int errors = 0;
+            _client.ConnectionErrorOccurred += (_, __) => errors++;
+
+            await ObserveStorageFailureAsync();
+
+            Assert.That(errors, Is.Zero);
+        }
+
+        [Test]
+        public async Task GetFriendsListByUserIdAsync_StorageRecovered_QueriesAgainAsync()
+        {
+            ConfigureStorageFailure();
+            await ObserveStorageFailureAsync();
+            _connection.GetFriendsListByUserIdAsync(AccountUserId).Returns(Array.Empty<FriendContract>());
+
+            IList<Friend> friends = await _client.GetFriendsListByUserIdAsync(AccountUserId);
+
+            Assert.That(friends, Is.Empty);
+        }
+
+        private async Task ObserveStorageFailureAsync()
+        {
+            try
+            {
+                await _client.GetFriendsListByUserIdAsync(AccountUserId);
+            }
+            catch (SocialQueryUnavailableException)
+            {
+                // The dedicated regression verifies the exception; these cases verify the surviving session.
+            }
+        }
+
+        private void ConfigureStorageFailure()
+        {
+            var failure = new FriendsFault
+            {
+                IsSuccess = false,
+                FailureReason = FriendsReason.PersistenceFailure
+            };
+            _connection.GetFriendsListByUserIdAsync(AccountUserId).Returns(
+                Task.FromException<FriendContract[]>(new FaultException<FriendsFault>(failure)));
         }
 
         private static void SetNewSession()

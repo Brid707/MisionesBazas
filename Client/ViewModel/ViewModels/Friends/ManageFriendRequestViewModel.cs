@@ -35,6 +35,7 @@ namespace ViewModel.ViewModels
         private readonly IFriendshipSession _friendshipSession;
         private readonly IUserSession _userSession;
         private readonly IDialogService _dialogService;
+        private readonly SocialQueryFeedback _queryFeedback;
         private readonly ILoggerService _logger;
         private readonly SynchronizationContext _uiSyncContext;
         private bool _hasPendingRequests;
@@ -62,6 +63,8 @@ namespace ViewModel.ViewModels
                     InvalidateAccount = RemoveDeletedAccount,
                     RefreshAsync = LoadPendingRequestsAsync
                 }, _logger);
+            _queryFeedback = new SocialQueryFeedback(_dialogService,
+                () => _accountAvailability.CanUseSession, MessageCode.FriendRequestsStorageUnavailable);
             _hasPendingRequests = false;
 
             CloseCommand = new RelayCommand(ExecuteClose);
@@ -101,7 +104,7 @@ namespace ViewModel.ViewModels
         /// <summary>
         /// Gets a value indicating whether the pending requests collection is empty.
         /// </summary>
-        public bool HasNoPendingRequests => !_hasPendingRequests;
+        public bool HasNoPendingRequests => !_hasPendingRequests && !_queryFeedback.HasUnavailableStorage;
 
         public ICommand CloseCommand { get; }
 
@@ -117,13 +120,13 @@ namespace ViewModel.ViewModels
 
             if (_accountAvailability.CanUseSession && currentUserId > 0)
             {
-                IList<FriendRequest> requestsFromServer =
-                    await _friendshipSession.RequestClient.GetPendingFriendRequestByUserIdAsync(currentUserId);
-                if (!_accountAvailability.CanUseSession)
+                await _queryFeedback.LoadAsync(
+                    () => _friendshipSession.RequestClient.GetPendingFriendRequestByUserIdAsync(currentUserId),
+                    items => PopulatePendingRequests(items, currentUserId));
+                if (_accountAvailability.CanUseSession)
                 {
-                    return;
+                    OnPropertyChanged(nameof(HasNoPendingRequests));
                 }
-                PopulatePendingRequests(requestsFromServer, currentUserId);
             }
             else
             {

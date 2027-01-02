@@ -33,7 +33,7 @@ namespace Model.Services
         {
             _logger = logger;
             _faultHandler = new WcfFaultHandler(_logger, RaiseConnectionError,
-                SocialSessionFaultClassifier.TryHandleFault);
+                SocialServiceFaultHandler.TryHandleFault);
             if (!UserSession.Current.IsAccountSessionInvalidated)
             {
                 InitializeClient();
