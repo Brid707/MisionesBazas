@@ -38,6 +38,7 @@
     <Compile Include="Account\TestsAccountManagementContract.cs" />
     <Compile Include="Account\TestsAccountCredentialClient.cs" />
     <Compile Include="Friendship\TestsFriendshipClient.cs" />
+    <Compile Include="Friendship\TestsSocialSessionRevocation.cs" />
     <Compile Include="Friendship\TestsFriendshipContractMapper.cs" />
     <Compile Include="Friendship\TestsFriendshipServiceClient.cs" />
     <Compile Include="Friendship\TestsFriendshipServiceClientFactory.cs" />

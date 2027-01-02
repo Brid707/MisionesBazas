@@ -27,11 +27,11 @@ namespace Client.Model.Tests.Friendship
         private static readonly DateTime RequestedAt = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
 
         [Test]
-        public void MapFriends_MissingList_ReturnsEmptyList()
+        public void MapFriends_MissingList_PreservesUnavailableResult()
         {
             IList<Friend> friends = FriendshipContractMapper.MapFriends(null);
 
-            Assert.That(friends, Is.Empty);
+            Assert.That(friends, Is.Null);
         }
 
         [Test]

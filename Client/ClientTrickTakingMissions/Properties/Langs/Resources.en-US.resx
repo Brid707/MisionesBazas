@@ -1229,4 +1229,10 @@
   <data name="CardSkins_Error_SaveUnconfirmed" xml:space="preserve">
     <value>Could not confirm the change. Reopen this window to verify it.</value>
   </data>
+  <data name="Account_Error_SessionExpired" xml:space="preserve">
+    <value>Your session has ended. Please sign in again.</value>
+  </data>
+  <data name="Account_Error_SignInUnavailable" xml:space="preserve">
+    <value>Your session ended, but we could not open sign-in. Close and reopen the game.</value>
+  </data>
 </root>

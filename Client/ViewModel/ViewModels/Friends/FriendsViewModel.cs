@@ -75,6 +75,8 @@ namespace ViewModel.ViewModels
             _accountAvailability = new AccountAvailabilitySubscription(friendshipSession,
                 new AccountAvailabilityHandlerContext
                 {
+                    UserSession = _userSession,
+                    InvalidateSession = Dispose,
                     InvalidateAccount = RemoveDeletedAccount,
                     RefreshAsync = InitializeSocialStateAsync
                 }, _logger);
@@ -85,11 +87,15 @@ namespace ViewModel.ViewModels
                 CanUseSocialFeatures);
             AddFriendCommand = new RelayCommand(ExecuteAddFriend, CanUseSocialFeatures);
 
-            DeleteFriendCommand = new AsyncRelayCommand(ExecuteDeleteFriendAsync);
-            InviteFriendCommand = new AsyncRelayCommand(ExecuteInviteFriendAsync);
-            AcceptGameInvitationCommand = new AsyncRelayCommand(ExecuteAcceptGameInvitationAsync);
+            DeleteFriendCommand = new AsyncRelayCommand(ExecuteDeleteFriendAsync,
+                _ => _accountAvailability.CanUseSession);
+            InviteFriendCommand = new AsyncRelayCommand(ExecuteInviteFriendAsync,
+                _ => _accountAvailability.CanUseSession);
+            AcceptGameInvitationCommand = new AsyncRelayCommand(ExecuteAcceptGameInvitationAsync,
+                _ => _accountAvailability.CanUseSession);
             RejectGameInvitationCommand = new RelayCommand(ExecuteRejectGameInvitation);
-            FilterFriendsCommand = new AsyncRelayCommand(ExecuteFilterFriendsAsync);
+            FilterFriendsCommand = new AsyncRelayCommand(ExecuteFilterFriendsAsync,
+                () => _accountAvailability.CanUseSession);
 
             SubscribeToSocialEvents();
             _ = InitializeSocialStateAsync();
@@ -136,6 +142,10 @@ namespace ViewModel.ViewModels
             if (IsValidUserId(currentUserId))
             {
                 await _friendshipSession.Client.SubscribeSocialEventsAsync(currentUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
                 await LoadFriendsListAsync();
             }
         }
@@ -148,6 +158,10 @@ namespace ViewModel.ViewModels
             {
                 IList<Friend> friendsFromServer = await
                     _friendshipSession.Client.GetFriendsListByUserIdAsync(currentUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
                 PopulateFriendsList(friendsFromServer, currentUserId);
                 ApplyFriendsFilter();
             }
@@ -233,6 +247,10 @@ namespace ViewModel.ViewModels
 
         private void ApplyFriendStatusUpdate(int friendUserId, bool isOnline)
         {
+            if (!_accountAvailability.CanUseSession)
+            {
+                return;
+            }
             FriendItemViewModel matchingFriend = FindFriendById(friendUserId);
 
             if (matchingFriend != null)
@@ -327,6 +345,10 @@ namespace ViewModel.ViewModels
 
         private void AddOrReplaceGameInvitation(GameInvitationItemViewModel newInvitation)
         {
+            if (!_accountAvailability.CanUseSession)
+            {
+                return;
+            }
             GameInvitationItemViewModel existing = null;
 
             foreach (GameInvitationItemViewModel item in GameInvitations)
@@ -343,7 +365,8 @@ namespace ViewModel.ViewModels
                 GameInvitations.Remove(existing);
             }
 
-            if (!_accountAvailability.IsAccountDeleted(newInvitation.SenderUserId))
+            if (_accountAvailability.CanUseSession &&
+                !_accountAvailability.IsAccountDeleted(newInvitation.SenderUserId))
             {
                 GameInvitations.Add(newInvitation);
             }
@@ -366,7 +389,7 @@ namespace ViewModel.ViewModels
 
         private bool CanUseSocialFeatures()
         {
-            return PlayerProfiles.CanUseSocialFeatures;
+            return _accountAvailability.CanUseSession && PlayerProfiles.CanUseSocialFeatures;
         }
 
         private async Task ExecuteOpenManageFriendRequestsAsync()
@@ -404,11 +427,15 @@ namespace ViewModel.ViewModels
             FriendItemViewModel targetFriend = parameter as FriendItemViewModel;
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (targetFriend != null && IsValidUserId(currentUserId) &&
+            if (_accountAvailability.CanUseSession && targetFriend != null && IsValidUserId(currentUserId) &&
                 (_dialogService == null || _dialogService.IsConfirmationAccepted(MessageCode.FriendConfirmDelete)))
             {
                 FriendshipOperationResult result = await _friendshipSession.Client.RemoveFriendAsync(currentUserId,
                     targetFriend.UserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
 
                 if (result == null)
                 {
@@ -440,6 +467,10 @@ namespace ViewModel.ViewModels
             if (canSendInvitation)
             {
                 bool isAuthorized = await IsReentryAuthorizedAsync(activeLobby, currentUserId, targetFriend.UserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
                 if (isAuthorized)
                 {
                     await DispatchGameInvitationAsync(activeLobby, currentUserId, targetFriend.UserId);
@@ -452,6 +483,10 @@ namespace ViewModel.ViewModels
             bool isAuthorized = false;
             LobbyResult reentryAuthorization = await _lobbySession.Client.AuthorizeKickedPlayerReentryAsync(
                 activeLobby.LobbyCode, inviterUserId, targetUserId);
+            if (!_accountAvailability.CanUseSession)
+            {
+                return false;
+            }
 
             if (reentryAuthorization == null)
             {
@@ -495,6 +530,10 @@ namespace ViewModel.ViewModels
             };
 
             bool isInvitationSent = await _friendshipSession.Client.IsGameInvitationSentAsync(invitation);
+            if (!_accountAvailability.CanUseSession)
+            {
+                return;
+            }
             if (isInvitationSent)
             {
                 _dialogService?.ShowInformation(MessageCode.FriendInvitationSent);
@@ -515,6 +554,10 @@ namespace ViewModel.ViewModels
                 _lobbySession.ClearLobby();
                 LobbyResult result = await _lobbySession.Client.JoinLobbyByCodeAsync(
                     invitationItem.LobbyCode.Trim().ToUpperInvariant(), currentUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
 
                 if (result == null)
                 {
@@ -554,17 +597,24 @@ namespace ViewModel.ViewModels
         public void Dispose()
         {
             _accountAvailability.Dispose();
+            Friends.Clear();
+            GameInvitations.Clear();
+            _allFriends.Clear();
             IFriendshipClient client = _socialClient;
-            _socialClient = client;
+            _socialClient = null;
+            _friendshipSession.FriendsListChanged -= OnSessionFriendsListChanged;
+            if (client == null)
+            {
+                return;
+            }
             client.FriendStatusChanged -= OnServerFriendStatusChanged;
             client.FriendRemoved -= OnServerFriendRemoved;
             client.GameInvitationReceived -= OnServerGameInvitationReceived;
-            _friendshipSession.FriendsListChanged -= OnSessionFriendsListChanged;
         }
 
         private bool IsValidUserId(int userId)
         {
-            return userId > 0;
+            return _accountAvailability.CanUseSession && userId > 0;
         }
     }
 }

@@ -77,7 +77,7 @@ namespace Server.Services.Tests.Friends
         public void GetSentFriendRequestByUserIdAsync_SessionOfAnotherAccount_ThrowsFault()
         {
             Assert.That(async () => await _service.GetSentFriendRequestByUserIdAsync(OtherUserId),
-                Throws.TypeOf<FaultException>());
+                Throws.TypeOf<FaultException<FriendshipOperationResult>>());
         }
 
         [Test]

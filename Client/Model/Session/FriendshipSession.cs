@@ -146,26 +146,22 @@ namespace Model.Session
 
         public void ClearSession()
         {
+            IFriendshipClient client;
+            IFriendsRequestClient requestClient;
             lock (SyncRoot)
             {
-                if (_client != null)
+                client = _client;
+                requestClient = _requestClient;
+                _client = null;
+                _requestClient = null;
+                if (client is IAccountDeletionNotifications notifications)
                 {
-                    if (_client is IAccountDeletionNotifications notifications)
-                    {
-                        notifications.AccountDeleted -= OnAccountDeleted;
-                    }
-                    _client.Dispose();
-                    _client = null;
+                    notifications.AccountDeleted -= OnAccountDeleted;
                 }
-
-                if (_requestClient != null)
-                {
-                    _requestClient.Dispose();
-                    _requestClient = null;
-                }
-
-                _sessionLogger?.Information(SocialSessionClearedTemplate);
             }
+            client?.Dispose();
+            requestClient?.Dispose();
+            _sessionLogger?.Information(SocialSessionClearedTemplate);
         }
 
         private void EnsureClientsConfigured()

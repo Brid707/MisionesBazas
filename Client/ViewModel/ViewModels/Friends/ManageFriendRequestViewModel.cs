@@ -57,6 +57,8 @@ namespace ViewModel.ViewModels
             _accountAvailability = new AccountAvailabilitySubscription(friendshipSession,
                 new AccountAvailabilityHandlerContext
                 {
+                    UserSession = _userSession,
+                    InvalidateSession = OnSessionInvalidated,
                     InvalidateAccount = RemoveDeletedAccount,
                     RefreshAsync = LoadPendingRequestsAsync
                 }, _logger);
@@ -113,10 +115,14 @@ namespace ViewModel.ViewModels
         {
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (currentUserId > 0)
+            if (_accountAvailability.CanUseSession && currentUserId > 0)
             {
                 IList<FriendRequest> requestsFromServer =
                     await _friendshipSession.RequestClient.GetPendingFriendRequestByUserIdAsync(currentUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
                 PopulatePendingRequests(requestsFromServer, currentUserId);
             }
             else
@@ -204,7 +210,8 @@ namespace ViewModel.ViewModels
                 }
             }
 
-            if (!hasExistingRequest && !_accountAvailability.IsAccountDeleted(item.SenderUserId))
+            if (_accountAvailability.CanUseSession && !hasExistingRequest &&
+                !_accountAvailability.IsAccountDeleted(item.SenderUserId))
             {
                 PendingRequests.Add(item);
                 HasPendingRequests = PendingRequests.Count > 0;
@@ -222,10 +229,14 @@ namespace ViewModel.ViewModels
             FriendRequestItemViewModel requestItem = parameter as FriendRequestItemViewModel;
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (requestItem != null && currentUserId > 0)
+            if (_accountAvailability.CanUseSession && requestItem != null && currentUserId > 0)
             {
                 FriendshipOperationResult result = await _friendshipSession.RequestClient.AcceptFriendRequestAsync(
                     currentUserId, requestItem.SenderUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
 
                 ApplyRequestDecision(result, requestItem, OperationAcceptRequest);
                 if (result?.IsSuccess == true)
@@ -240,10 +251,14 @@ namespace ViewModel.ViewModels
             FriendRequestItemViewModel requestItem = parameter as FriendRequestItemViewModel;
             int currentUserId = _userSession.GetAuthenticatedUserId();
 
-            if (requestItem != null && currentUserId > 0)
+            if (_accountAvailability.CanUseSession && requestItem != null && currentUserId > 0)
             {
                 FriendshipOperationResult result = await _friendshipSession.RequestClient.RejectFriendRequestAsync(
                     currentUserId, requestItem.SenderUserId);
+                if (!_accountAvailability.CanUseSession)
+                {
+                    return;
+                }
 
                 ApplyRequestDecision(result, requestItem, OperationRejectRequest);
             }
@@ -281,10 +296,21 @@ namespace ViewModel.ViewModels
             HasPendingRequests = PendingRequests.Count > 0;
         }
 
+        private void OnSessionInvalidated()
+        {
+            Dispose();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         public void Dispose()
         {
             _accountAvailability.Dispose();
-            _socialClient.FriendRequestReceived -= OnServerFriendRequestReceived;
+            PendingRequests.Clear();
+            HasPendingRequests = false;
+            if (_socialClient != null)
+            {
+                _socialClient.FriendRequestReceived -= OnServerFriendRequestReceived;
+            }
         }
     }
 }

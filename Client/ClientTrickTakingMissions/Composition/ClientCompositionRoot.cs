@@ -23,6 +23,7 @@ namespace View.Composition
         private const int DefaultGuestViewerUserId = 0;
 
         private readonly ILoggerFactory _loggerFactory;
+        private AccountSessionInvalidationCoordinator _sessionInvalidation;
         private readonly IProfileImageCache _profileImageCache;
         private readonly IGameNoticePresenter _gameNoticePresenter;
         private readonly IDialogService _dialogService;
@@ -48,7 +49,25 @@ namespace View.Composition
         {
             MainWindowViewModel viewModel = new MainWindowViewModel(_loggerFactory.CreateLogger<MainWindowViewModel>(),
                 LobbySession.Current, UserSession.Current);
-            return new MainWindow(viewModel, CreateHomeScreenPage(), _loggerFactory.CreateLogger<MainWindow>());
+            var window = new MainWindow(viewModel, CreateHomeScreenPage(), _loggerFactory.CreateLogger<MainWindow>());
+            window.Loaded += OnMainWindowLoaded;
+            window.Closed += OnMainWindowClosed;
+            return window;
+        }
+
+        private void OnMainWindowLoaded(object sender, RoutedEventArgs e)
+        {
+            if (_sessionInvalidation == null)
+            {
+                _sessionInvalidation = new AccountSessionInvalidationCoordinator(
+                    CreateUiServices<AccountSessionInvalidationCoordinator>(false), FriendshipSession.Current,
+                    LobbySession.Current);
+            }
+        }
+
+        private void OnMainWindowClosed(object sender, EventArgs e)
+        {
+            _sessionInvalidation?.Dispose();
         }
 
         private Page CreateHomeScreenPage()

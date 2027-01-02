@@ -35,6 +35,8 @@ namespace View.Services
             "Credential_Error_ChangePasswordViewUnavailable";
         private const string PasswordChangeSignInUnavailableResourceKey =
             "Credential_Error_ChangePasswordSignInUnavailable";
+        private const string AccountSessionSignInUnavailableResourceKey = "Account_Error_SignInUnavailable";
+        private const string AccountSessionExpiredResourceKey = "Account_Error_SessionExpired";
         private const string AccountDeletionUnconfirmedResourceKey = "AccountDeletion_Error_ResultUnconfirmed";
         private const string FriendConfirmDeleteResourceKey = "FriendsBar_Dialog_ConfirmDelete";
         private const string FriendInvitationSentResourceKey = "FriendsBar_Message_InvitationSent";
@@ -78,6 +80,8 @@ namespace View.Services
             { MessageCode.AccountDeletionUnconfirmed, AccountDeletionUnconfirmedResourceKey },
             { MessageCode.PasswordChangeDialogUnavailable, PasswordChangeDialogUnavailableResourceKey },
             { MessageCode.PasswordChangeSignInUnavailable, PasswordChangeSignInUnavailableResourceKey },
+            { MessageCode.AccountSessionExpired, AccountSessionExpiredResourceKey },
+            { MessageCode.AccountSessionSignInUnavailable, AccountSessionSignInUnavailableResourceKey },
             { MessageCode.EmptyEmail, nameof(Resources.Login_Error_EmptyEmail) },
             { MessageCode.EmptyPassword, nameof(Resources.Login_Error_EmptyPassword) },
             { MessageCode.ChatStorageUnavailable, ChatStorageUnavailableResourceKey },
@@ -168,6 +172,8 @@ namespace View.Services
                 { MessageCode.ProfileImageOperationFailed, CreateErrorContext() },
                 { MessageCode.PasswordChangeDialogUnavailable, CreateErrorContext() },
                 { MessageCode.PasswordChangeSignInUnavailable, CreateErrorContext() },
+                { MessageCode.AccountSessionExpired, CreateWarningContext() },
+                { MessageCode.AccountSessionSignInUnavailable, CreateErrorContext() },
                 { MessageCode.UnexpectedError, CreateErrorContext() },
                 { MessageCode.ChatAccountBanned, CreateBlockedContext() },
                 { MessageCode.RegisterEmailPermanentlyBlocked, CreateBlockedContext() },

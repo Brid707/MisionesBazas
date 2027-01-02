@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using Application.Models.Friendship;
 using Application.Ports;
 using NSubstitute;
 using NUnit.Framework;
+using Services.Contracts.Friendship;
 using Services.DataContracts;
 using Services.DataContracts.Friendship;
 using Services.Security;
@@ -41,7 +44,8 @@ namespace Server.Services.Tests.Friends
         [Test]
         public void GetFriendsListByUserId_SessionOfAnotherAccount_ThrowsFault()
         {
-            Assert.That(() => _service.GetFriendsListByUserId(FriendUserId), Throws.TypeOf<FaultException>());
+            Assert.That(() => _service.GetFriendsListByUserId(FriendUserId),
+                Throws.TypeOf<FaultException<FriendshipOperationResult>>());
         }
 
         [Test]
@@ -123,6 +127,16 @@ namespace Server.Services.Tests.Friends
                 ReceiverUserId = receiverUserId,
                 LobbyCode = lobbyCode
             };
+        }
+        [TestCase(typeof(IFriendshipService), "GetFriendsListByUserId")]
+        [TestCase(typeof(IFriendsRequestService), "GetPendingFriendRequestByUserIdAsync")]
+        [TestCase(typeof(IFriendsRequestService), "GetSentFriendRequestByUserIdAsync")]
+        public void QueryContract_SessionRejection_DeclaresTypedFault(Type contractType, string methodName)
+        {
+            FaultContractAttribute fault = contractType.GetMethod(methodName)
+                .GetCustomAttributes(typeof(FaultContractAttribute), false).Cast<FaultContractAttribute>().Single();
+
+            Assert.That(fault.DetailType, Is.EqualTo(typeof(FriendshipOperationResult)));
         }
     }
 }

@@ -22,11 +22,11 @@
     <MetadataSource Address="net.tcp://localhost:8090/FriendsRequestService/mex" Protocol="mex" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="45755a4c-3f9a-42ee-a0e2-c0875f554ad2" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
-    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="435c9440-2609-49bb-bc9b-31f00d6fb5cd" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
-    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="df42e805-d390-4719-a5c0-51eb13defb99" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
-    <MetadataFile FileName="Services.DTO.xsd" MetadataType="Schema" ID="17809b05-9f05-4392-9a39-836c00975406" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
-    <MetadataFile FileName="Services.DataContracts.Friendship.xsd" MetadataType="Schema" ID="b0de3697-44dc-411e-adeb-56e5f1417d02" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
+    <MetadataFile FileName="schema0.xsd" MetadataType="Schema" ID="77b5b859-04b8-4e92-8e91-78d425afda65" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
+    <MetadataFile FileName="schema1.xsd" MetadataType="Schema" ID="f2c96494-0bf3-4a93-acb0-4871002f375c" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
+    <MetadataFile FileName="schema2.xsd" MetadataType="Schema" ID="1d090f78-fa17-4013-976d-5af427cd384d" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
+    <MetadataFile FileName="schema3.xsd" MetadataType="Schema" ID="0f15a163-0aae-4ca7-a7cb-b8cf1f2c22b1" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="a8cc115d-e19f-4fc5-94c6-d1c5d64830c1" SourceId="1" SourceUrl="net.tcp://localhost:8090/FriendsRequestService/mex" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

@@ -30,9 +30,10 @@ namespace Services.Mapping
         }
 
         /// <summary>Creates the fault for queries, whose contracts have no result code to report a rejection.</summary>
-        internal static FaultException CreateSessionRequiredFault()
+        internal static FaultException<FriendshipOperationResult> CreateSessionRequiredFault()
         {
-            return new FaultException(MessageAccountSessionRequired);
+            return new FaultException<FriendshipOperationResult>(CreateSessionRequiredResult(),
+                new FaultReason(MessageAccountSessionRequired));
         }
 
         /// <summary>Creates the fault that tells unavailable requests apart from an empty list.</summary>

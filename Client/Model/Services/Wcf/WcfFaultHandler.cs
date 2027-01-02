@@ -25,11 +25,19 @@ namespace Model.Services
 
         private readonly ILoggerService _logger;
         private readonly Action<AuthenticationErrorType> _connectionErrorNotifier;
+        private readonly Func<FaultException, bool> _handleServiceFault;
 
         public WcfFaultHandler(ILoggerService logger, Action<AuthenticationErrorType> connectionErrorNotifier)
+            : this(logger, connectionErrorNotifier, null)
+        {
+        }
+
+        public WcfFaultHandler(ILoggerService logger, Action<AuthenticationErrorType> connectionErrorNotifier,
+            Func<FaultException, bool> handleServiceFault)
         {
             _logger = logger;
             _connectionErrorNotifier = connectionErrorNotifier;
+            _handleServiceFault = handleServiceFault;
         }
 
         /// <inheritdoc />
@@ -50,6 +58,14 @@ namespace Model.Services
             catch (TimeoutException ex)
             {
                 ReportFaultAndClose(ex, operationName, channelAccessor());
+            }
+            catch (FaultException ex)
+            {
+                if (_handleServiceFault == null || !_handleServiceFault(ex))
+                {
+                    ReportFaultAndClose(ex, operationName, channelAccessor());
+                }
+                // A recognized authorization rejection invalidates local state instead of simulating a network fault.
             }
             catch (CommunicationException ex)
             {

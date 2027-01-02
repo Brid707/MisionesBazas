@@ -30,7 +30,7 @@ namespace Model.Services
 
         public static IList<Friend> MapFriends(IEnumerable<FriendContract> friends)
         {
-            return (friends ?? Array.Empty<FriendContract>()).Where(friend => friend != null)
+            return friends?.Where(friend => friend != null)
                 .Select(MapFriend).ToList();
         }
 
